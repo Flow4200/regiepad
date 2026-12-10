@@ -4980,7 +4980,7 @@
             try {
                 localStorage.setItem(AUTO_OPEN_REASSIGN_STARTUP_KEY, String(enabled));
             } catch (error) {
-                console.error('Impossible d’enregistrer la préférence de réassignation au démarrage', error);
+                console.error('Impossible d’enregistrer la préférence de réassignation au démarrage.', error);
                 alert('Impossible d’enregistrer cette préférence dans le navigateur.');
                 const checkbox = document.getElementById('autoOpenReassignStartupCheckbox');
                 if (checkbox) checkbox.checked = !enabled;
