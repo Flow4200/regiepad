@@ -3133,6 +3133,9 @@
         const SUPABASE_PUBLIC_KEY = 'sb_publishable_-0Gi1Ih7W7Kv1BsKHLBPgw_wwTj2pNx';
         const SUPABASE_STORAGE_BUCKET = 'regiepad-json';
         const SUPABASE_CONFIG_PATH = 'regiepad-config.json';
+        const MOLLY_SUPABASE_USER_ID = 'ecc8f2ed-7c71-40db-8182-46fefb11e6d0';
+        const MOLLY_CONFIG_PATH = 'regiepad-config-molly.json';
+        const CLOUD_CONFIG_PATH_KEY = 'regiepadCloudConfigPath';
         const CLOUD_SYNC_ENABLED_KEY = 'regiepadCloudSyncEnabled';
         const CLOUD_SYNC_PENDING_KEY = 'regiepadCloudSyncPending';
         const CLOUD_LOAD_AT_STARTUP_KEY = 'regiepadCloudLoadAtStartup';
@@ -4720,6 +4723,10 @@
             }
         }
 
+        function getCloudConfigPath(userId) {
+            return userId === MOLLY_SUPABASE_USER_ID ? MOLLY_CONFIG_PATH : SUPABASE_CONFIG_PATH;
+        }
+
         function updateCloudPanels(session) {
             const authPanel = document.getElementById('cloudAuthPanel');
             const connectedPanel = document.getElementById('cloudConnectedPanel');
@@ -4873,9 +4880,10 @@
             const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
             if (sessionError) throw sessionError;
             if (!session) throw new Error('Session expirée. Reconnecte-toi à Supabase.');
+            const configPath = getCloudConfigPath(session.user.id);
             const { data, error } = await supabaseClient.storage
                 .from(SUPABASE_STORAGE_BUCKET)
-                .download(SUPABASE_CONFIG_PATH);
+                .download(configPath);
             if (error) throw error;
             let config;
             try {
@@ -4886,11 +4894,13 @@
             if (!config || typeof config !== 'object' || Array.isArray(config)) {
                 throw new Error('Le fichier partagé ne contient pas une configuration RégiePad valide.');
             }
+            localStorage.setItem(CLOUD_CONFIG_PATH_KEY, configPath);
             return config;
         }
 
         async function handleCloudSessionReady(session) {
             if (!session) return;
+            const configPath = getCloudConfigPath(session.user.id);
             if (cloudSessionInitializedUserId === session.user.id) {
                 setCloudStatus(cloudSyncEnabled
                     ? 'Connecté au fichier partagé. Synchronisation automatique active.'
@@ -4900,7 +4910,17 @@
             }
             cloudSessionInitializedUserId = session.user.id;
             updateCloudPanels(session);
-            if (cloudStartupLoadPending) {
+            const previousConfigPath = localStorage.getItem(CLOUD_CONFIG_PATH_KEY) || SUPABASE_CONFIG_PATH;
+            const configPathChanged = previousConfigPath !== configPath;
+            if (configPathChanged && localStorage.getItem(CLOUD_SYNC_PENDING_KEY) === 'true') {
+                cloudStartupLoadPending = false;
+                cloudSyncEnabled = false;
+                localStorage.setItem(CLOUD_SYNC_ENABLED_KEY, 'false');
+                setCloudStatus('Des changements locaux attendent encore leur envoi vers un autre fichier de configuration. Charge la version cloud avant d’activer la synchronisation, ou remplace explicitement le fichier par la configuration locale.', 'pending');
+                updateCloudSyncPanels();
+                return;
+            }
+            if (cloudStartupLoadPending || configPathChanged) {
                 cloudStartupLoadPending = false;
                 setCloudStatus('Chargement du fichier partagé…', 'pending');
                 try {
@@ -9342,15 +9362,17 @@
             const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
             if (sessionError) throw sessionError;
             if (!session) throw new Error('Session expirée. Reconnecte-toi pour enregistrer le fichier.');
+            const configPath = getCloudConfigPath(session.user.id);
             const file = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
             const { error } = await supabaseClient.storage
                 .from(SUPABASE_STORAGE_BUCKET)
-                .upload(SUPABASE_CONFIG_PATH, file, {
+                .upload(configPath, file, {
                     cacheControl: '0',
                     contentType: 'application/json',
                     upsert: true
                 });
             if (error) throw error;
+            localStorage.setItem(CLOUD_CONFIG_PATH_KEY, configPath);
         }
 
         async function saveCurrentConfigToCloud() {
@@ -9387,7 +9409,7 @@
 
         async function uploadLocalConfigToCloud() {
             try {
-                if (!confirm('Cela remplacera le fichier partagé regiepad-config.json par la configuration de cet appareil. Continuer ?')) return;
+                if (!confirm('Cela remplacera le fichier de configuration cloud associé à ce compte par la configuration de cet appareil. Continuer ?')) return;
                 await writeCloudConfigFile(buildPortableConfigSnapshot());
                 localStorage.removeItem(CLOUD_SYNC_PENDING_KEY);
                 activateCloudSync();
