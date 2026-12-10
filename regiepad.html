@@ -2725,6 +2725,14 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="cloudWelcomeModal" style="z-index:1100;" onclick="closeCloudWelcomeModal()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="cloudWelcomeTitle" onclick="event.stopPropagation()" style="border-color:#8f5cff; box-shadow:0 0 24px rgba(143,92,255,0.28);">
+            <div class="modal-title" id="cloudWelcomeTitle" style="color:#c5aaff;">✨ Message de bienvenue ✨</div>
+            <div id="cloudWelcomeMessage" style="font-size:0.9rem; color:#c7d5e0; line-height:1.6; white-space:pre-wrap; text-align:center; padding:12px; background:rgba(143,92,255,0.08); border:1px solid rgba(143,92,255,0.3); border-radius:8px;"></div>
+            <button type="button" class="modal-cat-btn" style="background:rgba(0,255,102,0.16); border-color:#00ff66; color:#00ff66; justify-content:center;" onclick="closeCloudWelcomeModal()">Continuer</button>
+        </div>
+    </div>
+
     <!-- MODALE DE PREMIER LANCEMENT / RAPPEL -->
     <div class="modal-overlay" id="firstStartupModal" onclick="closeFirstStartupModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
@@ -3136,6 +3144,7 @@
         const MOLLY_SUPABASE_USER_ID = 'ecc8f2ed-7c71-40db-8182-46fefb11e6d0';
         const MOLLY_CONFIG_PATH = 'regiepad-config-molly.json';
         const CLOUD_CONFIG_PATH_KEY = 'regiepadCloudConfigPath';
+        const CLOUD_CONFIG_WELCOME_MESSAGE_PREFIX = 'regiepadCloudWelcomeMessage:';
         const CLOUD_SYNC_ENABLED_KEY = 'regiepadCloudSyncEnabled';
         const CLOUD_SYNC_PENDING_KEY = 'regiepadCloudSyncPending';
         const CLOUD_LOAD_AT_STARTUP_KEY = 'regiepadCloudLoadAtStartup';
@@ -3152,6 +3161,7 @@
         let cloudSyncGeneration = 0;
         let cloudSyncApplyingConfig = false;
         let cloudSessionInitializedUserId = null;
+        let cloudConfigWelcomeMessage = null;
 
         const DEFAULT_PAD_COLOR = "#151e38";
         const PAD_PALETTE_8 = [
@@ -4727,6 +4737,10 @@
             return userId === MOLLY_SUPABASE_USER_ID ? MOLLY_CONFIG_PATH : SUPABASE_CONFIG_PATH;
         }
 
+        function getCloudConfigWelcomeMessageKey(userId) {
+            return `${CLOUD_CONFIG_WELCOME_MESSAGE_PREFIX}${getCloudConfigPath(userId)}`;
+        }
+
         function updateCloudPanels(session) {
             const authPanel = document.getElementById('cloudAuthPanel');
             const connectedPanel = document.getElementById('cloudConnectedPanel');
@@ -4840,6 +4854,24 @@
             document.getElementById('cloudSyncModal').style.display = 'none';
         }
 
+        function showCloudWelcomeMessage(message) {
+            const modal = document.getElementById('cloudWelcomeModal');
+            const messageElement = document.getElementById('cloudWelcomeMessage');
+            if (!modal || !messageElement) {
+                throw new Error('La fenêtre du message de bienvenue est introuvable.');
+            }
+            if (typeof message !== 'string' || !message.trim()) {
+                modal.style.display = 'none';
+                return;
+            }
+            messageElement.textContent = message;
+            modal.style.display = 'flex';
+        }
+
+        function closeCloudWelcomeModal() {
+            document.getElementById('cloudWelcomeModal').style.display = 'none';
+        }
+
         async function signInToCloud() {
             const email = document.getElementById('cloudEmailInput').value.trim();
             const password = document.getElementById('cloudPasswordInput').value;
@@ -4910,6 +4942,7 @@
             }
             cloudSessionInitializedUserId = session.user.id;
             updateCloudPanels(session);
+            cloudConfigWelcomeMessage = localStorage.getItem(getCloudConfigWelcomeMessageKey(session.user.id));
             const previousConfigPath = localStorage.getItem(CLOUD_CONFIG_PATH_KEY) || SUPABASE_CONFIG_PATH;
             const configPathChanged = previousConfigPath !== configPath;
             if (configPathChanged && localStorage.getItem(CLOUD_SYNC_PENDING_KEY) === 'true') {
@@ -9266,7 +9299,7 @@
                     fadeOut: !!pad.fadeOut
                 };
             }
-            return {
+            const snapshot = {
                 version: 7,
                 categories: categories.slice(),
                 categoryColors: categoryColors.slice(),
@@ -9276,11 +9309,24 @@
                     .map(file => ({ ...file })),
                 globalCompressorEnabled
             };
+            if (typeof cloudConfigWelcomeMessage === 'string') {
+                snapshot.welcomeMessage = cloudConfigWelcomeMessage;
+            }
+            return snapshot;
         }
 
         function applyPortableConfig(data) {
             if (!data || typeof data !== 'object' || Array.isArray(data)) {
                 throw new Error('La configuration reçue est invalide.');
+            }
+            cloudConfigWelcomeMessage = typeof data.welcomeMessage === 'string' ? data.welcomeMessage : null;
+            if (cloudSessionInitializedUserId) {
+                const welcomeMessageKey = getCloudConfigWelcomeMessageKey(cloudSessionInitializedUserId);
+                if (cloudConfigWelcomeMessage === null) {
+                    localStorage.removeItem(welcomeMessageKey);
+                } else {
+                    localStorage.setItem(welcomeMessageKey, cloudConfigWelcomeMessage);
+                }
             }
             if (Array.isArray(data.categories) && data.categories.every(name => typeof name === 'string')) {
                 categories = data.categories.slice();
@@ -9325,6 +9371,7 @@
             renderCarouselTrack();
             renderLibrary();
             refreshGlobalCompressorUI();
+            showCloudWelcomeMessage(cloudConfigWelcomeMessage);
         }
 
         function saveData() {
