@@ -249,6 +249,91 @@
             opacity: 1;
         }
 
+        .app-notice {
+            position: fixed;
+            top: max(14px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translate(-50%, -8px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: max-content;
+            max-width: min(560px, calc(100vw - 24px));
+            padding: 9px 12px;
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            border-radius: 7px;
+            background: rgba(12, 15, 29, 0.97);
+            color: #c7d5e0;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+        }
+        .app-notice.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0);
+        }
+        .app-notice[data-type="success"] {
+            border-color: rgba(0, 255, 102, 0.55);
+            color: #a9ffca;
+        }
+        .app-notice[data-type="warning"] {
+            border-color: rgba(255, 165, 2, 0.6);
+            color: #ffd27a;
+        }
+        .app-notice[data-type="error"] {
+            border-color: rgba(255, 0, 85, 0.65);
+            color: #ff9fba;
+        }
+        .app-notice-message {
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+        .app-notice-close {
+            flex: 0 0 auto;
+            padding: 0 2px;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .app-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: rgba(5, 5, 8, 0.78);
+        }
+        .app-confirm-content {
+            border-color: rgba(0, 243, 255, 0.55);
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.12);
+        }
+        .app-confirm-message {
+            color: #c7d5e0;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+        .app-confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .app-confirm-actions button {
+            min-width: 90px;
+            justify-content: center;
+        }
+
         .quick-scan-header-btn {
             background: none;
             border: none;
@@ -2568,6 +2653,20 @@
     </header>
 
     <div class="undo-toast" id="undoToast"></div>
+    <div class="app-notice" id="appNotice" role="status" aria-live="polite" aria-atomic="true">
+        <span class="app-notice-message" id="appNoticeMessage"></span>
+        <button type="button" class="app-notice-close" aria-label="Fermer" onclick="dismissAppNotice()">×</button>
+    </div>
+    <div class="app-confirm-overlay" id="appConfirmOverlay" onclick="if (event.target === this) resolveAppConfirm(false)">
+        <div class="modal-content app-confirm-content" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" onclick="event.stopPropagation()">
+            <div class="modal-title" id="appConfirmTitle">Confirmation</div>
+            <div class="app-confirm-message" id="appConfirmMessage"></div>
+            <div class="app-confirm-actions">
+                <button type="button" class="modal-cat-btn" id="appConfirmCancel" onclick="resolveAppConfirm(false)">Annuler</button>
+                <button type="button" class="modal-cat-btn selected" id="appConfirmAccept" onclick="resolveAppConfirm(true)">Continuer</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 2e LIGNE : 3 ONGLETS + BOUTON CARRÉ MICRO LIVE (CAPSULE PLEINE SVG) -->
     <div class="main-nav">
@@ -3303,6 +3402,8 @@
         const MAX_UNDO_STEPS = 10;
         let undoHistory = [];
         let undoToastTimer = null;
+        let appNoticeTimer = null;
+        let appConfirmResolver = null;
         let isSyncingScrollFromTab = false;
         let padsViewportScrollTimer = null;
         let categoryMoveSourceIndex = null;
@@ -3342,6 +3443,73 @@
             undoToastTimer = setTimeout(() => {
                 toast.classList.remove('visible');
             }, 2400);
+        }
+
+        function showAppNotice(message, type = 'info') {
+            const notice = document.getElementById('appNotice');
+            const messageElement = document.getElementById('appNoticeMessage');
+            if (!notice || !messageElement) throw new Error('Le composant de notification est introuvable.');
+
+            const noticeType = ['success', 'warning', 'error'].includes(type) ? type : 'info';
+            messageElement.textContent = String(message);
+            notice.dataset.type = noticeType;
+            notice.setAttribute('role', noticeType === 'error' ? 'alert' : 'status');
+            notice.setAttribute('aria-live', noticeType === 'error' ? 'assertive' : 'polite');
+            notice.classList.add('visible');
+            if (appNoticeTimer) clearTimeout(appNoticeTimer);
+            appNoticeTimer = setTimeout(dismissAppNotice, noticeType === 'error' ? 8000 : 5000);
+        }
+
+        function dismissAppNotice() {
+            const notice = document.getElementById('appNotice');
+            if (notice) notice.classList.remove('visible');
+            if (appNoticeTimer) clearTimeout(appNoticeTimer);
+            appNoticeTimer = null;
+        }
+
+        function showAppConfirm(message) {
+            const overlay = document.getElementById('appConfirmOverlay');
+            const messageElement = document.getElementById('appConfirmMessage');
+            const cancelButton = document.getElementById('appConfirmCancel');
+            if (!overlay || !messageElement || !cancelButton) throw new Error('Le composant de confirmation est introuvable.');
+
+            if (appConfirmResolver) resolveAppConfirm(false);
+            messageElement.textContent = String(message);
+            overlay.style.display = 'flex';
+
+            return new Promise(resolve => {
+                appConfirmResolver = resolve;
+                cancelButton.focus();
+                document.addEventListener('keydown', handleAppConfirmKeydown);
+            });
+        }
+
+        function resolveAppConfirm(confirmed) {
+            if (!appConfirmResolver) return;
+            const resolve = appConfirmResolver;
+            appConfirmResolver = null;
+            document.getElementById('appConfirmOverlay').style.display = 'none';
+            document.removeEventListener('keydown', handleAppConfirmKeydown);
+            resolve(confirmed);
+        }
+
+        function handleAppConfirmKeydown(event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                resolveAppConfirm(false);
+                return;
+            }
+            if (event.key !== 'Tab') return;
+
+            const cancelButton = document.getElementById('appConfirmCancel');
+            const acceptButton = document.getElementById('appConfirmAccept');
+            if (event.shiftKey && document.activeElement === cancelButton) {
+                event.preventDefault();
+                acceptButton.focus();
+            } else if (!event.shiftKey && document.activeElement === acceptButton) {
+                event.preventDefault();
+                cancelButton.focus();
+            }
         }
 
         function recordUndoSnapshot(actionLabel) {
@@ -5072,7 +5240,7 @@
         async function signOutFromCloud() {
             if (!supabaseClient) return;
             if (localStorage.getItem(CLOUD_SYNC_PENDING_KEY) === 'true' &&
-                !confirm('Des changements locaux ne sont pas encore envoyés au fichier partagé. Se déconnecter quand même ?')) return;
+                !await showAppConfirm('Des changements locaux ne sont pas encore envoyés au fichier partagé. Se déconnecter quand même ?')) return;
             try {
                 const { error } = await supabaseClient.auth.signOut();
                 if (error) throw error;
@@ -5340,15 +5508,15 @@
                 const scope = onlyBruitage ? all.filter(p => isBruitageCategoryName(categories[p.category])) : all;
                 const web = scope.filter(isWebPad);
                 const skipped = scope.length - web.length;
-                if (!web.length) { alert('Aucun pad web à publier.'); return; }
-                if (!confirm(`Remplacer tout le contenu du pack « ${slug} » par ${web.length} pad(s) web ?` + (skipped ? `\n${skipped} pad(s) local/locaux seront ignorés.` : ''))) return;
+                if (!web.length) { showAppNotice('Aucun pad web à publier.', 'warning'); return; }
+                if (!await showAppConfirm(`Remplacer tout le contenu du pack « ${slug} » par ${web.length} pad(s) web ?` + (skipped ? `\n${skipped} pad(s) local/locaux seront ignorés.` : ''))) return;
                 const content = emptyPackContent();
                 web.sort((a, b) => a.category - b.category || (a.order ?? 0) - (b.order ?? 0)).forEach(p => addPadToPackContent(content, p));
                 await savePackContent(slug, content);
                 setPacksStatus(`Pack « ${slug} » publié : ${web.length} pad(s)` + (skipped ? `, ${skipped} local/locaux ignoré(s).` : '.'), 'success');
                 openPacksModal();
             } catch (error) {
-                alert(`Publication impossible : ${error.message || error}`);
+                showAppNotice(`Publication impossible : ${error.message || error}`, 'error');
             }
         }
 
@@ -5411,14 +5579,14 @@
                         delete content.pads[pad.instanceId];
                         message = 'Pad retiré du pack.';
                     } else {
-                        if (!isWebPad(pad)) { alert('Ce pad pointe vers un fichier local : impossible de le mettre dans un pack.'); return; }
+                        if (!isWebPad(pad)) { showAppNotice('Ce pad pointe vers un fichier local : impossible de le mettre dans un pack.', 'warning'); return; }
                         addPadToPackContent(content, pad);
                         message = 'Pad ajouté au pack.';
                     }
                 } else {
                     const pads = getPadsForCategory(ctx.target);
                     const web = pads.filter(isWebPad);
-                    if (!web.length) { alert('Aucun pad web dans cette catégorie.'); return; }
+                    if (!web.length) { showAppNotice('Aucun pad web dans cette catégorie.', 'warning'); return; }
                     web.forEach(p => addPadToPackContent(content, p));
                     message = `${web.length} pad(s) publié(s)` + (pads.length > web.length ? `, ${pads.length - web.length} local/locaux ignoré(s).` : '.');
                 }
@@ -5426,7 +5594,7 @@
                 closePackPicker();
                 showUndoToast(message);
             } catch (error) {
-                alert(`Action impossible : ${error.message || error}`);
+                showAppNotice(`Action impossible : ${error.message || error}`, 'error');
             }
         }
 
@@ -5462,7 +5630,7 @@
                 localStorage.setItem(AUTO_OPEN_REASSIGN_STARTUP_KEY, String(enabled));
             } catch (error) {
                 console.error('Impossible d’enregistrer la préférence de réassignation au démarrage.', error);
-                alert('Impossible d’enregistrer cette préférence dans le navigateur.');
+                showAppNotice('Impossible d’enregistrer cette préférence dans le navigateur.', 'error');
                 const checkbox = document.getElementById('autoOpenReassignStartupCheckbox');
                 if (checkbox) checkbox.checked = !enabled;
             }
@@ -5531,7 +5699,7 @@
                     saveData();
                 }
                 if (!folderName && !detectedFolderName) {
-                    alert("Le navigateur n'a pas transmis le nom du dossier. Les fichiers sélectionnés restent utilisables pour cette session.");
+                    showAppNotice("Le navigateur n'a pas transmis le nom du dossier. Les fichiers sélectionnés restent utilisables pour cette session.", 'warning');
                 }
                 renderSelectedFolders();
             };
@@ -5857,9 +6025,9 @@
 
             if (savedFolderHandles.length === 0 && selectedFolderFiles.size === 0) {
                 if (rememberedFolderNames.length > 0) {
-                    alert("Veuillez d'abord reconnecter vos dossiers mémorisés.");
+                    showAppNotice("Veuillez d'abord reconnecter vos dossiers mémorisés.", 'warning');
                 } else {
-                    alert("Veuillez d'abord ajouter au moins un dossier.");
+                    showAppNotice("Veuillez d'abord ajouter au moins un dossier.", 'warning');
                 }
                 return;
             }
@@ -5979,7 +6147,7 @@
                 input.accept = 'audio/*';
                 input.onchange = async (e) => {
                     let file = e.target.files[0];
-                    if (file) processSelectedUnassignedFile(instanceId, file, expectedName);
+                    if (file) await processSelectedUnassignedFile(instanceId, file, expectedName);
                 };
                 input.click();
                 return;
@@ -5991,19 +6159,19 @@
                 });
                 if (fileHandle) {
                     let file = await fileHandle.getFile();
-                    processSelectedUnassignedFile(instanceId, file, expectedName);
+                    await processSelectedUnassignedFile(instanceId, file, expectedName);
                 }
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);
             }
         }
 
-        function processSelectedUnassignedFile(instanceId, file, expectedName) {
+        async function processSelectedUnassignedFile(instanceId, file, expectedName) {
             let newCleanName = file.name.replace(/\.[^/.]+$/, "").trim();
             let expectedClean = expectedName.replace(/\.[^/.]+$/, "").trim().toLowerCase();
 
             if (newCleanName.toLowerCase() !== expectedClean && !newCleanName.toLowerCase().includes(expectedClean) && !expectedClean.includes(newCleanName.toLowerCase())) {
-                if (!confirm(`⚠️ Attention !\nLe nom du fichier sélectionné ("${file.name}") ne correspond pas exactement au nom attendu ("${expectedName}").\n\nVoulez-vous quand même continuer et réassigner ce fichier ?`)) {
+                if (!await showAppConfirm(`⚠️ Attention !\nLe nom du fichier sélectionné ("${file.name}") ne correspond pas exactement au nom attendu ("${expectedName}").\n\nVoulez-vous quand même continuer et réassigner ce fichier ?`)) {
                     return;
                 }
             }
@@ -6032,7 +6200,7 @@
                 };
                 saveData();
                 renderCarouselTrack();
-                alert(`✅ Fichier réassigné avec succès pour le pad "${padObj.customName}" !`);
+                showAppNotice(`Fichier réassigné avec succès pour le pad "${padObj.customName}".`, 'success');
             }
         }
 
@@ -6121,7 +6289,7 @@
             }
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-                alert("Micro non disponible sur ce navigateur.");
+                showAppNotice("Micro non disponible sur ce navigateur.", 'error');
                 return;
             }
 
@@ -6298,7 +6466,7 @@
 
         function confirmQuickAddPad() {
             if (!quickAddDraftUrl) {
-                alert("Choisissez un fichier audio ou enregistrez avant de créer le pad.");
+                showAppNotice("Choisissez un fichier audio ou enregistrez avant de créer le pad.", 'warning');
                 return;
             }
             recordUndoSnapshot("Création de pad");
@@ -6618,7 +6786,7 @@
 
         function confirmMultiAssign() {
             if (!pendingAssignItem || selectedCategoryIndices.length === 0) {
-                alert("Veuillez sélectionner au moins une catégorie.");
+                showAppNotice("Veuillez sélectionner au moins une catégorie.", 'warning');
                 return;
             }
             recordUndoSnapshot("Ajout de pad");
@@ -6711,7 +6879,7 @@
             const padObj = soundBoardPads[targetId];
 
             if (!selectedCategoryIndices || selectedCategoryIndices.length === 0) {
-                alert("Veuillez garder au moins une catégorie sélectionnée.");
+                showAppNotice("Veuillez garder au moins une catégorie sélectionnée.", 'warning');
                 return;
             }
 
@@ -7877,7 +8045,7 @@
             if (index === null || !categories[index]) return;
             const name = document.getElementById('editCategoryNameInput').value.trim();
             if (!name) {
-                alert('Le nom de la catégorie ne peut pas être vide.');
+                showAppNotice('Le nom de la catégorie ne peut pas être vide.', 'warning');
                 return;
             }
             recordUndoSnapshot('Modification catégorie');
@@ -7897,10 +8065,10 @@
             updateCarouselPosition(true);
         }
 
-        function deleteCategoryFromModal() {
+        async function deleteCategoryFromModal() {
             const index = editingCategoryIndex;
             if (index === null || categories.length <= 1) return;
-            if (!confirm(`Supprimer la catégorie « ${categories[index]} » et ses pads ?`)) return;
+            if (!await showAppConfirm(`Supprimer la catégorie « ${categories[index]} » et ses pads ?`)) return;
             recordUndoSnapshot('Suppression catégorie');
             for (let pId in soundBoardPads) {
                 const pad = soundBoardPads[pId];
@@ -9491,23 +9659,22 @@
             updateSinglePadView(currentMenuInstanceId);
         }
 
-        function confirmRemovePadFromMenu() {
+        async function confirmRemovePadFromMenu() {
             const targetId = currentMenuInstanceId;
             if (!targetId || !soundBoardPads[targetId]) return;
             let padObj = soundBoardPads[targetId];
-            if (confirm(`Supprimer le pad "${padObj.customName}" de cette catégorie ?`)) {
-                recordUndoSnapshot("Suppression pad");
-                clearLoopFadeTimer(targetId);
-                clearPitchSpinTimer(targetId);
-                cleanupAudioGraphForInstance(targetId);
-                if (activeAudioElements[targetId]) { activeAudioElements[targetId].pause(); delete activeAudioElements[targetId]; }
-                if (pausedAudioElements[targetId]) { pausedAudioElements[targetId].pause(); delete pausedAudioElements[targetId]; }
-                delete soundBoardPads[targetId];
-                unassignedLocalFilesSet.delete(targetId);
-                persistUnassignedSet();
-                currentMenuInstanceId = null;
-                saveData(); closePadMenu(); renderCarouselTrack(); renderLibrary();
-            }
+            if (!await showAppConfirm(`Supprimer le pad "${padObj.customName}" de cette catégorie ?`)) return;
+            recordUndoSnapshot("Suppression pad");
+            clearLoopFadeTimer(targetId);
+            clearPitchSpinTimer(targetId);
+            cleanupAudioGraphForInstance(targetId);
+            if (activeAudioElements[targetId]) { activeAudioElements[targetId].pause(); delete activeAudioElements[targetId]; }
+            if (pausedAudioElements[targetId]) { pausedAudioElements[targetId].pause(); delete pausedAudioElements[targetId]; }
+            delete soundBoardPads[targetId];
+            unassignedLocalFilesSet.delete(targetId);
+            persistUnassignedSet();
+            currentMenuInstanceId = null;
+            saveData(); closePadMenu(); renderCarouselTrack(); renderLibrary();
         }
 
         function closeModal() {
@@ -9789,22 +9956,21 @@
             renderLibrary();
         }
 
-        function clearLibrary() {
-            if (confirm("Vider toute la playlist ?")) {
-                if (activeLibAudio) {
-                    activeLibAudio.pause();
-                    activeLibAudio = null;
-                    activeLibAudioId = null;
-                }
-                libraryFiles.forEach(item => {
-                    if (item.url && item.url.startsWith("blob:")) {
-                        try { URL.revokeObjectURL(item.url); } catch(e) {}
-                    }
-                });
-                libraryFiles = [];
-                saveData();
-                renderLibrary();
+        async function clearLibrary() {
+            if (!await showAppConfirm("Vider toute la playlist ?")) return;
+            if (activeLibAudio) {
+                activeLibAudio.pause();
+                activeLibAudio = null;
+                activeLibAudioId = null;
             }
+            libraryFiles.forEach(item => {
+                if (item.url && item.url.startsWith("blob:")) {
+                    try { URL.revokeObjectURL(item.url); } catch(e) {}
+                }
+            });
+            libraryFiles = [];
+            saveData();
+            renderLibrary();
         }
 
         function searchYouTube() { let q = document.getElementById('ytQuery').value.trim(); if (!q) return; window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank'); }
@@ -10014,7 +10180,7 @@
 
         async function uploadLocalConfigToCloud() {
             try {
-                if (!confirm('Cela remplacera le fichier de configuration cloud associé à ce compte par la configuration de cet appareil. Continuer ?')) return;
+                if (!await showAppConfirm('Cela remplacera le fichier de configuration cloud associé à ce compte par la configuration de cet appareil. Continuer ?')) return;
                 await writeCloudConfigFile(buildPortableConfigSnapshot(), true);
                 localStorage.removeItem(CLOUD_SYNC_PENDING_KEY);
                 activateCloudSync();
@@ -10135,7 +10301,7 @@
                 }
             }
 
-            if (!confirm("Ce navigateur ne permet pas de choisir un emplacement d'enregistrement. Le fichier sera enregistré selon le réglage de téléchargement du navigateur. Continuer ?")) {
+            if (!await showAppConfirm("Ce navigateur ne permet pas de choisir un emplacement d'enregistrement. Le fichier sera enregistré selon le réglage de téléchargement du navigateur. Continuer ?")) {
                 return;
             }
 
@@ -10164,7 +10330,7 @@
                         applyPortableConfig(data);
                     } catch (error) {
                         console.error('Échec de l’import de la configuration :', error);
-                        alert(`Impossible d’importer cette configuration : ${error.message || 'fichier invalide'}`);
+                        showAppNotice(`Impossible d’importer cette configuration : ${error.message || 'fichier invalide'}`, 'error');
                     }
                 };
                 reader.readAsText(file);
