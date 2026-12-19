@@ -2695,10 +2695,20 @@
                 <span>Charger automatiquement la dernière version du fichier au démarrage</span>
             </label>
 
+            <label style="display:flex; align-items:center; gap:8px; margin:4px 0; color:#c7d5e0; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" id="cloudAutoSaveCheckbox" onchange="setCloudAutoSave(this.checked)" style="width:16px; height:16px; margin:0; accent-color:#8f5cff;">
+                <span>Sauvegarder automatiquement à chaque modification</span>
+            </label>
+
             <div id="cloudAuthPanel" class="cloud-auth-fields">
                 <input type="email" id="cloudEmailInput" placeholder="E-mail Supabase" autocomplete="username">
                 <input type="password" id="cloudPasswordInput" placeholder="Mot de passe" autocomplete="current-password">
                 <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="signInToCloud()">Se connecter</button>
+                <label style="display:flex; align-items:center; gap:8px; color:#c7d5e0; font-size:0.78rem; cursor:pointer;">
+                    <input type="checkbox" id="cloudStartPackCheckbox" checked style="width:16px; height:16px; margin:0; accent-color:#00ff66;">
+                    <span>Nouveau compte : démarrer avec le pack bruitage</span>
+                </label>
+                <button type="button" class="modal-cat-btn" style="justify-content:center; background:rgba(0,255,102,0.15); border-color:#00ff66; color:#00ff66;" onclick="signUpToCloud()">Créer un compte</button>
             </div>
 
             <div id="cloudConnectedPanel" style="display:none; flex-direction:column; gap:7px;">
@@ -2712,7 +2722,7 @@
                 </div>
                 <div id="cloudSyncActivePanel" class="cloud-actions" style="display:none;">
                     <div style="font-size:0.78rem; line-height:1.45; color:#ffd27a;">
-                        Les modifications sont envoyées automatiquement. Si plusieurs appareils modifient le fichier en même temps, la dernière sauvegarde remplace les précédentes.
+                        Les modifications sont envoyées automatiquement. Si le fichier est modifié ailleurs, l’enregistrement est refusé et tu peux recharger la dernière version.
                     </div>
                     <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="useCloudConfig()">Recharger le fichier partagé</button>
                     <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="pauseCloudSync()">Désactiver l’enregistrement automatique</button>
@@ -2744,7 +2754,9 @@
                 <input type="checkbox" id="neverShowAgainCheckbox" style="cursor: pointer; width: 16px; height: 16px;">
                 <label for="neverShowAgainCheckbox" style="cursor: pointer;">Ne plus afficher ce message</label>
             </div>
-            <button class="modal-cat-btn" style="background: rgba(0,255,102,0.2); border-color: #00ff66; color: #00ff66; width:100%; justify-content:center; margin-top: 6px;" onclick="closeFirstStartupModal()">OK, J'AI COMPRIS</button>
+            <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5; margin-top: 6px;">☁️ Crée un compte pour sauvegarder ta configuration en ligne et la retrouver sur tous tes appareils.</div>
+            <button class="modal-cat-btn" style="background: rgba(143,92,255,0.18); border-color: #8f5cff; color: #c5aaff; width:100%; justify-content:center;" onclick="closeFirstStartupModal(); openCloudSyncModal();">☁️ Créer un compte / me connecter</button>
+            <button class="modal-cat-btn" style="background: rgba(0,255,102,0.2); border-color: #00ff66; color: #00ff66; width:100%; justify-content:center; margin-top: 6px;" onclick="closeFirstStartupModal()">CONTINUER SANS COMPTE</button>
         </div>
     </div>
 
@@ -3140,6 +3152,8 @@
         const SUPABASE_URL = 'https://dtuezoupkypmprqeucym.supabase.co';
         const SUPABASE_PUBLIC_KEY = 'sb_publishable_-0Gi1Ih7W7Kv1BsKHLBPgw_wwTj2pNx';
         const SUPABASE_STORAGE_BUCKET = 'regiepad-json';
+        const SUPABASE_CONFIG_TABLE = 'regiepad_configs';
+        let cloudKnownVersion = null;
         const SUPABASE_CONFIG_PATH = 'regiepad-config.json';
         const MOLLY_SUPABASE_USER_ID = 'ecc8f2ed-7c71-40db-8182-46fefb11e6d0';
         const MOLLY_CONFIG_PATH = 'regiepad-config-molly.json';
@@ -4758,6 +4772,8 @@
             if (choicePanel) choicePanel.style.display = cloudSyncEnabled ? 'none' : 'flex';
             if (activePanel) activePanel.style.display = cloudSyncEnabled ? 'flex' : 'none';
             if (retryButton) retryButton.style.display = cloudSyncEnabled ? 'flex' : 'none';
+            const autoSaveBox = document.getElementById('cloudAutoSaveCheckbox');
+            if (autoSaveBox) autoSaveBox.checked = cloudSyncEnabled;
         }
 
         async function ensureSupabaseClient() {
@@ -4803,6 +4819,7 @@
                     if (session) {
                         window.setTimeout(() => handleCloudSessionReady(session), 0);
                     } else if (event === 'SIGNED_OUT') {
+                        cloudKnownVersion = null;
                         cloudSessionInitializedUserId = null;
                         cloudSyncEnabled = false;
                         localStorage.setItem(CLOUD_SYNC_ENABLED_KEY, 'false');
@@ -4892,6 +4909,55 @@
             }
         }
 
+        async function signUpToCloud() {
+            const email = document.getElementById('cloudEmailInput').value.trim();
+            const password = document.getElementById('cloudPasswordInput').value;
+            if (!email || !password) {
+                setCloudStatus('Saisis un e-mail et un mot de passe pour créer ton compte.', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                setCloudStatus('Le mot de passe doit contenir au moins 6 caractères.', 'error');
+                return;
+            }
+            const startPack = document.getElementById('cloudStartPackCheckbox').checked;
+            try {
+                const client = await ensureSupabaseClient();
+                setCloudStatus('Création du compte…', 'pending');
+                const { data, error } = await client.auth.signUp({
+                    email, password,
+                    options: { data: startPack ? { start_pack: 'bruitage' } : {} }
+                });
+                if (error) throw error;
+                if (!data.session) {
+                    setCloudStatus('Compte créé. Confirme ton e-mail, puis connecte-toi.', 'success');
+                    return;
+                }
+                cloudStartupLoadPending = false;
+                cloudSessionInitializedUserId = data.session.user.id;
+                document.getElementById('cloudPasswordInput').value = '';
+                updateCloudPanels(data.session);
+                setCloudStatus(startPack
+                    ? 'Compte créé avec le pack bruitage. Charge le fichier partagé pour le récupérer, ou remplace-le par ta configuration locale.'
+                    : 'Compte créé. Charge le fichier partagé, ou remplace-le par ta configuration locale.', 'success');
+            } catch (error) {
+                setCloudStatus(error.message || 'Échec de la création du compte.', 'error');
+            }
+        }
+
+        function setCloudAutoSave(enabled) {
+            const box = document.getElementById('cloudAutoSaveCheckbox');
+            if (!enabled) { pauseCloudSync(); return; }
+            if (cloudKnownVersion === null) {
+                if (box) box.checked = false;
+                setCloudStatus('Connecte-toi, puis charge le fichier partagé ou remplace-le par ta configuration locale avant d’activer cette option.', 'error');
+                return;
+            }
+            activateCloudSync();
+            scheduleCloudConfigSave();
+            setCloudStatus('Sauvegarde automatique activée.', 'success');
+        }
+
         async function signOutFromCloud() {
             if (!supabaseClient) return;
             if (localStorage.getItem(CLOUD_SYNC_PENDING_KEY) === 'true' &&
@@ -4900,6 +4966,7 @@
                 const { error } = await supabaseClient.auth.signOut();
                 if (error) throw error;
                 cloudSyncEnabled = false;
+                cloudKnownVersion = null;
                 localStorage.setItem(CLOUD_SYNC_ENABLED_KEY, 'false');
                 updateCloudPanels(null);
                 setCloudStatus('Déconnecté. Les réglages locaux restent sur cet appareil.', 'info');
@@ -4908,26 +4975,43 @@
             }
         }
 
+        function isValidCloudConfigObject(value) {
+            return !!value && typeof value === 'object' && !Array.isArray(value);
+        }
+
         async function readCloudConfigFile() {
             const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
             if (sessionError) throw sessionError;
             if (!session) throw new Error('Session expirée. Reconnecte-toi à Supabase.');
-            const configPath = getCloudConfigPath(session.user.id);
-            const { data, error } = await supabaseClient.storage
-                .from(SUPABASE_STORAGE_BUCKET)
-                .download(configPath);
+            const userId = session.user.id;
+            const configPath = getCloudConfigPath(userId);
+            let { data: row, error } = await supabaseClient
+                .from(SUPABASE_CONFIG_TABLE).select('contenu, version').eq('user_id', userId).maybeSingle();
             if (error) throw error;
-            let config;
-            try {
-                config = JSON.parse(await data.text());
-            } catch (error) {
-                throw new Error('Le fichier partagé existe, mais son contenu n’est pas un JSON valide.');
+            if (!row) {
+                const { data: legacyBlob, error: legacyError } = await supabaseClient.storage
+                    .from(SUPABASE_STORAGE_BUCKET).download(configPath);
+                if (legacyError) {
+                    throw new Error('Aucune configuration trouvée pour ce compte. Utilise « Remplacer le fichier par ma configuration locale ».');
+                }
+                let legacyConfig;
+                try { legacyConfig = JSON.parse(await legacyBlob.text()); }
+                catch (e) { throw new Error('L’ancien fichier partagé n’est pas un JSON valide.'); }
+                if (!isValidCloudConfigObject(legacyConfig)) {
+                    throw new Error('L’ancien fichier partagé ne contient pas une configuration RégiePad valide.');
+                }
+                const { data: inserted, error: insertError } = await supabaseClient
+                    .from(SUPABASE_CONFIG_TABLE).insert({ user_id: userId, contenu: legacyConfig })
+                    .select('contenu, version').single();
+                if (insertError) throw insertError;
+                row = inserted;
             }
-            if (!config || typeof config !== 'object' || Array.isArray(config)) {
-                throw new Error('Le fichier partagé ne contient pas une configuration RégiePad valide.');
+            if (!isValidCloudConfigObject(row.contenu)) {
+                throw new Error('La configuration en ligne ne contient pas une configuration RégiePad valide.');
             }
+            cloudKnownVersion = row.version;
             localStorage.setItem(CLOUD_CONFIG_PATH_KEY, configPath);
-            return config;
+            return row.contenu;
         }
 
         async function handleCloudSessionReady(session) {
@@ -6185,7 +6269,7 @@
             );
             saveData(); closeModal(); renderCarouselTrack(); renderLibrary();
         }
-        
+
                 function renderPadCategoriesGrid() {
             const grid = document.getElementById('padCatGrid');
             if (!grid) return;
@@ -7634,7 +7718,7 @@
                 let durationFormatted = formatTime(padObj.duration);
 
                 let rightBtn =
-                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>`;
+                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>`;
 
                 let padEl = document.createElement('div');
                 padEl.className = `pad ${isPlaying ? 'playing' : ''} ${isBruitage ? 'is-bruitage' : ''} ${isUnassigned ? 'is-unassigned' : ''}`;
@@ -9405,21 +9489,38 @@
             cloudSyncTimer = setTimeout(saveCurrentConfigToCloud, 900);
         }
 
-        async function writeCloudConfigFile(config) {
+        function createCloudConflictError() {
+            const err = new Error('Le fichier partagé a été modifié ailleurs (autre appareil ou dashboard). Clique sur « Recharger le fichier partagé » pour récupérer la dernière version.');
+            err.code = 'REGIEPAD_CONFLICT';
+            return err;
+        }
+
+        async function writeCloudConfigFile(config, force = false) {
             const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
             if (sessionError) throw sessionError;
             if (!session) throw new Error('Session expirée. Reconnecte-toi pour enregistrer le fichier.');
-            const configPath = getCloudConfigPath(session.user.id);
-            const file = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
-            const { error } = await supabaseClient.storage
-                .from(SUPABASE_STORAGE_BUCKET)
-                .upload(configPath, file, {
-                    cacheControl: '0',
-                    contentType: 'application/json',
-                    upsert: true
-                });
-            if (error) throw error;
-            localStorage.setItem(CLOUD_CONFIG_PATH_KEY, configPath);
+            const userId = session.user.id;
+            const table = () => supabaseClient.from(SUPABASE_CONFIG_TABLE);
+            let newVersion;
+            if (force) {
+                const { data, error } = await table().upsert({ user_id: userId, contenu: config }, { onConflict: 'user_id' }).select('version').single();
+                if (error) throw error;
+                newVersion = data.version;
+            } else if (cloudKnownVersion === null) {
+                const { data: existing, error: checkError } = await table().select('version').eq('user_id', userId).maybeSingle();
+                if (checkError) throw checkError;
+                if (existing) throw createCloudConflictError();
+                const { data, error } = await table().insert({ user_id: userId, contenu: config }).select('version').single();
+                if (error) throw error;
+                newVersion = data.version;
+            } else {
+                const { data, error } = await table().update({ contenu: config }).eq('user_id', userId).eq('version', cloudKnownVersion).select('version');
+                if (error) throw error;
+                if (!data || data.length === 0) throw createCloudConflictError();
+                newVersion = data[0].version;
+            }
+            cloudKnownVersion = newVersion;
+            localStorage.setItem(CLOUD_CONFIG_PATH_KEY, getCloudConfigPath(userId));
         }
 
         async function saveCurrentConfigToCloud() {
@@ -9457,7 +9558,7 @@
         async function uploadLocalConfigToCloud() {
             try {
                 if (!confirm('Cela remplacera le fichier de configuration cloud associé à ce compte par la configuration de cet appareil. Continuer ?')) return;
-                await writeCloudConfigFile(buildPortableConfigSnapshot());
+                await writeCloudConfigFile(buildPortableConfigSnapshot(), true);
                 localStorage.removeItem(CLOUD_SYNC_PENDING_KEY);
                 activateCloudSync();
                 setCloudStatus('Fichier partagé remplacé. Les prochains changements seront enregistrés automatiquement.', 'success');
@@ -9613,7 +9714,7 @@
             };
             input.click();
         }
-        
+
              function bindPlaylistImportInputs() {
             const viewLib = document.getElementById('view-library');
             if (!viewLib) return;
