@@ -2661,7 +2661,7 @@
         </div>
     </div>
 
-    <!-- MODALE MENU HAMBURGER GLOBAL-->
+    <!-- MODALE MENU HAMBURGER GLOBAL -->
     <div class="modal-overlay" id="hamburgerModal" onclick="closeHamburgerMenu()">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title">Menu Général</div>
@@ -2701,9 +2701,9 @@
             </label>
 
             <div id="cloudAuthPanel" class="cloud-auth-fields">
-                <input type="email" id="cloudEmailInput" placeholder="E-mail Supabase" autocomplete="username">
-                <input type="password" id="cloudPasswordInput" placeholder="Mot de passe" autocomplete="current-password">
-                <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="signInToCloud()">Se connecter</button>
+                <input type="email" id="cloudEmailInput" onkeydown="if(event.key==='Enter'){event.preventDefault();signInToCloud();}" placeholder="E-mail Supabase" autocomplete="username">
+                <input type="password" id="cloudPasswordInput" onkeydown="if(event.key==='Enter'){event.preventDefault();signInToCloud();}" placeholder="Mot de passe" autocomplete="current-password">
+                <button type="button" class="modal-cat-btn" style="justify-content:center; color:#00f3ff; border-color:#00f3ff;" onclick="signInToCloud()">Se connecter</button>
                 <label style="display:flex; align-items:center; gap:8px; color:#c7d5e0; font-size:0.78rem; cursor:pointer;">
                     <input type="checkbox" id="cloudStartPackCheckbox" checked style="width:16px; height:16px; margin:0; accent-color:#00ff66;">
                     <span>Nouveau compte : démarrer avec le pack bruitage</span>
@@ -2724,10 +2724,10 @@
                     <div style="font-size:0.78rem; line-height:1.45; color:#ffd27a;">
                         Les modifications sont envoyées automatiquement. Si le fichier est modifié ailleurs, l’enregistrement est refusé et tu peux recharger la dernière version.
                     </div>
-                    <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="useCloudConfig()">Recharger le fichier partagé</button>
-                    <button type="button" class="modal-cat-btn" style="justify-content:center;" onclick="pauseCloudSync()">Désactiver l’enregistrement automatique</button>
+                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#a9ffca; border-color:#00ff66;" onclick="useCloudConfig()">Recharger le fichier partagé</button>
+                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#ffd27a; border-color:#ffa502;" onclick="pauseCloudSync()">Désactiver l’enregistrement automatique</button>
                 </div>
-                <button type="button" class="modal-cat-btn" id="cloudSyncRetryBtn" style="display:none; justify-content:center;" onclick="retryCloudSync()">Réessayer la synchronisation</button>
+                <button type="button" class="modal-cat-btn" id="cloudSyncRetryBtn" style="display:none; justify-content:center; color:#70d6ff; border-color:#00a8ff;" onclick="retryCloudSync()">Réessayer la synchronisation</button>
                 <button type="button" class="modal-cat-btn" style="justify-content:center; color:#ff829f; border-color:#ff0055;" onclick="signOutFromCloud()">Se déconnecter</button>
             </div>
 
@@ -6269,7 +6269,7 @@
             );
             saveData(); closeModal(); renderCarouselTrack(); renderLibrary();
         }
-
+        
                 function renderPadCategoriesGrid() {
             const grid = document.getElementById('padCatGrid');
             if (!grid) return;
@@ -7718,7 +7718,7 @@
                 let durationFormatted = formatTime(padObj.duration);
 
                 let rightBtn =
-                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>`;
+                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>`;
 
                 let padEl = document.createElement('div');
                 padEl.className = `pad ${isPlaying ? 'playing' : ''} ${isBruitage ? 'is-bruitage' : ''} ${isUnassigned ? 'is-unassigned' : ''}`;
@@ -9714,7 +9714,7 @@
             };
             input.click();
         }
-
+        
              function bindPlaylistImportInputs() {
             const viewLib = document.getElementById('view-library');
             if (!viewLib) return;
