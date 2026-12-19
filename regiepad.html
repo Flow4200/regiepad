@@ -3658,6 +3658,13 @@
             document.removeEventListener('click', enableFullscreenOnce);
         }, { once: true });
 
+        document.addEventListener('keydown', function exitFullscreenOnEscape(event) {
+            if (event.key !== 'Escape' || !document.fullscreenElement) return;
+            document.exitFullscreen().catch(error => {
+                console.error('Impossible de quitter le plein écran :', error);
+            });
+        });
+
         let categories = ["Ambiance", "Bruitage", "Transition"];
         let categoryColors = [];
         let soundBoardPads = {};
