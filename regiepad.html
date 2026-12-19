@@ -2447,6 +2447,10 @@
             text-transform: uppercase;
         }
         .fs-load-more-btn:active { background: rgba(0, 243, 255, 0.25); }
+    
+        .admin-only { display: none !important; }
+        .is-cloud-admin .admin-only { display: flex !important; }
+        .settings-svg-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
 </head>
 <body>
@@ -2668,6 +2672,7 @@
             <button class="modal-cat-btn" style="background: rgba(0,243,255,0.15); border-color: #00f3ff; color: #00f3ff; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); exportConfigAdvanced()">💾 Enregistrer la configuration</button>
             <button class="modal-cat-btn" style="background: rgba(0,255,102,0.15); border-color: #00ff66; color: #00ff66; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); importConfigAdvanced()">📂 Ouvrir une configuration</button>
             <button class="modal-cat-btn" style="background: rgba(143,92,255,0.15); border-color: #8f5cff; color: #c5aaff; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); openCloudSyncModal()">☁️ Sauvegarde et synchronisation</button>
+            <button class="modal-cat-btn" style="background: rgba(0,255,200,0.12); border-color: #00e0b0; color: #5ff5d6; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); openPacksModal()">📦 Packs</button>
             <button class="modal-cat-btn" style="background: rgba(0,168,255,0.15); border-color: #00a8ff; color: #00a8ff; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); openAutoScanModal()">⚡ Réassignation des fichiers locaux</button>
             <button class="modal-cat-btn" style="background: rgba(255,165,0,0.15); border-color: #ffa502; color: #ffa502; width:100%; justify-content:center;" onclick="closeHamburgerMenu(); openAddCategoryModal()">➕ Ajouter une catégorie</button>
 
@@ -2889,6 +2894,28 @@
     <input type="file" id="changeSoundFileInput" accept="audio/*" style="display:none;" onchange="onChangeSoundFileChosen(event)">
 
     <!-- MODALES SECONDAIRES -->
+    <div class="modal-overlay" id="packsModal" style="z-index:1050;" onclick="closePacksModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title">📦 Packs</div>
+            <div id="packsStatus" class="cloud-status" role="status" aria-live="polite">Chargement…</div>
+            <div id="packsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div class="admin-only" style="flex-direction:column; gap:6px;">
+                <div class="pad-fx-section-title">Administration</div>
+                <button type="button" class="modal-cat-btn" style="justify-content:center; background:rgba(143,92,255,0.15); border-color:#8f5cff; color:#c5aaff;" onclick="publishWebPadsToPack('bruitage', true)">Publier les bruitages web → pack bruitage</button>
+                <button type="button" class="modal-cat-btn" style="justify-content:center; background:rgba(143,92,255,0.15); border-color:#8f5cff; color:#c5aaff;" onclick="publishWebPadsToPack('fichiers-web', false)">Publier tous les fichiers web → pack fichiers web</button>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="closePacksModal()">Fermer</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="packPickModal" style="z-index:1060;" onclick="closePackPicker()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" id="packPickTitle">Choisir un pack</div>
+            <div id="packPickList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <button type="button" class="modal-close-btn" onclick="closePackPicker()">Fermer</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="addCategoryModal" onclick="closeAddCategoryModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title">Ajouter une catégorie</div>
@@ -2920,6 +2947,7 @@
             </label>
             <button type="button" class="category-color-default-btn" onclick="resetCategoryColor()">↺ Revenir au cyan par défaut</button>
             <button type="button" class="modal-cat-btn" style="width:100%; justify-content:center; background:rgba(0,255,102,0.18); border-color:#00ff66; color:#00ff66;" onclick="saveCategoryEdits()">💾 Enregistrer</button>
+            <button type="button" class="modal-cat-btn admin-only" style="width:100%; justify-content:center; background:rgba(143,92,255,0.15); border-color:#8f5cff; color:#c5aaff;" onclick="openPackPicker('category')">📦 Publier cette catégorie dans un pack</button>
             <div style="display:flex; gap:8px; margin-top:6px;">
                 <button type="button" class="modal-cat-btn" style="flex:1; justify-content:center; background:rgba(255,165,2,0.14); border-color:#ffa502; color:#ffd27a;" onclick="beginCategoryMove()">↔ Déplacer</button>
                 <button type="button" class="modal-cat-btn" id="deleteCategoryBtn" style="flex:1; justify-content:center; background:rgba(255,0,85,0.14); border-color:#ff0055; color:#ff6b9d;" onclick="deleteCategoryFromModal()">🗑️ Supprimer</button>
@@ -3010,6 +3038,7 @@
                 <button type="button" class="pad-menu-action-btn green" onclick="openPadCategoriesModal()">🏷️ Catégories</button>
                 <button type="button" class="pad-menu-action-btn amber" onclick="duplicateCurrentPad()">📑 Dupliquer</button>
                 <button type="button" class="pad-menu-action-btn folder-btn" onclick="pickSoundFileForPad()" title="Choisir un fichier son">📂 Changer le son</button>
+                <button type="button" class="pad-menu-action-btn admin-only" style="grid-column: 1 / -1; background: rgba(143,92,255,0.15); border-color: #8f5cff; color: #c5aaff;" onclick="openPackPicker('pad')">📦 Pack (admin)</button>
             </div>
 
             <div class="pad-live-cadre">
@@ -4756,6 +4785,7 @@
         }
 
         function updateCloudPanels(session) {
+            refreshCloudAdminStatus(session);
             const authPanel = document.getElementById('cloudAuthPanel');
             const connectedPanel = document.getElementById('cloudConnectedPanel');
             const accountLabel = document.getElementById('cloudAccountLabel');
@@ -5064,6 +5094,259 @@
                 setCloudStatus('Connecté. Choisis de charger le fichier partagé ou de le remplacer par cette configuration locale.', 'info');
             }
             updateCloudSyncPanels();
+        }
+
+        let cloudIsAdmin = false;
+        let packPickContext = null;
+
+        async function refreshCloudAdminStatus(session) {
+            let isAdmin = false;
+            try {
+                if (session && supabaseClient) {
+                    const { data } = await supabaseClient.from('regiepad_admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+                    isAdmin = !!data;
+                }
+            } catch (e) {}
+            cloudIsAdmin = isAdmin;
+            document.body.classList.toggle('is-cloud-admin', isAdmin);
+        }
+
+        function setPacksStatus(message, state = 'info') {
+            const el = document.getElementById('packsStatus');
+            if (!el) return;
+            el.textContent = message;
+            el.dataset.state = state;
+        }
+
+        async function fetchPacks() {
+            const client = await ensureSupabaseClient();
+            const { data: { session } } = await client.auth.getSession();
+            if (!session) throw new Error('Connecte-toi pour accéder aux packs (menu Sauvegarde et synchronisation).');
+            const { data, error } = await client.from('regiepad_packs').select('slug, nom, description, version, contenu').order('nom');
+            if (error) throw error;
+            return data || [];
+        }
+
+        function isWebPad(pad) {
+            return !!pad && /^https?:\/\//i.test(String(pad.webSourceUrl || '').trim());
+        }
+
+        function emptyPackContent() { return { categories: [], categoryColors: [], pads: {} }; }
+
+        function normalizePackContent(raw) {
+            const out = emptyPackContent();
+            if (raw && typeof raw === 'object') {
+                if (Array.isArray(raw.categories)) out.categories = raw.categories.slice();
+                if (Array.isArray(raw.categoryColors)) out.categoryColors = raw.categoryColors.slice();
+                if (raw.pads && typeof raw.pads === 'object' && !Array.isArray(raw.pads)) out.pads = { ...raw.pads };
+            }
+            return out;
+        }
+
+        function addPadToPackContent(content, pad) {
+            const catName = categories[pad.category];
+            let ci = content.categories.indexOf(catName);
+            if (ci < 0) {
+                ci = content.categories.length;
+                content.categories.push(catName);
+                content.categoryColors[ci] = categoryColors[pad.category] || null;
+            }
+            const url = String(pad.webSourceUrl).trim();
+            const data = { ...pad, sourceUrl: url, webSourceUrl: url, playbackMode: 'web', isRemote: true, category: ci };
+            delete data.packOrigin;
+            delete data.packPadId;
+            content.pads[pad.instanceId] = data;
+        }
+
+        async function savePackContent(slug, content) {
+            const { data, error } = await supabaseClient.from('regiepad_packs').update({ contenu: content }).eq('slug', slug).select('slug');
+            if (error) throw error;
+            if (!data || data.length === 0) throw new Error('Pack introuvable, ou droits administrateur manquants.');
+        }
+
+        function renderPacksList(packs) {
+            const list = document.getElementById('packsList');
+            list.innerHTML = '';
+            if (!packs.length) { setPacksStatus('Aucun pack disponible pour le moment.'); return; }
+            setPacksStatus('« Mettre à jour » n’ajoute que les nouveaux pads du pack : tes modifications ne sont jamais écrasées.');
+            packs.forEach(pack => {
+                const content = normalizePackContent(pack.contenu);
+                const total = Object.keys(content.pads).length;
+                const installed = Object.values(soundBoardPads).filter(p => p && p.packOrigin === pack.slug).length;
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:8px; border:1px solid rgba(0,243,255,0.25); border-radius:6px; background:rgba(0,0,0,0.3);';
+                const info = document.createElement('div');
+                info.style.cssText = 'flex:1; min-width:0;';
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:800; font-size:0.85rem; color:#fff;';
+                title.textContent = pack.nom;
+                const sub = document.createElement('div');
+                sub.style.cssText = 'font-size:0.7rem; color:#8b9bb4; line-height:1.3;';
+                sub.textContent = `${total} pad(s)` + (pack.description ? ` — ${pack.description}` : '') + (installed ? ` · ${installed} installé(s)` : '');
+                info.append(title, sub);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'modal-cat-btn';
+                btn.style.cssText = 'flex:0 0 auto; background:rgba(0,255,102,0.15); border-color:#00ff66; color:#00ff66;';
+                btn.textContent = total === 0 ? 'Vide' : (installed ? 'Mettre à jour' : 'Installer');
+                btn.disabled = total === 0;
+                btn.onclick = () => installPack(pack);
+                row.append(info, btn);
+                list.appendChild(row);
+            });
+        }
+
+        async function openPacksModal() {
+            document.getElementById('packsModal').style.display = 'flex';
+            document.getElementById('packsList').innerHTML = '';
+            setPacksStatus('Chargement des packs…', 'pending');
+            try {
+                renderPacksList(await fetchPacks());
+            } catch (error) {
+                setPacksStatus(error.message || 'Impossible de charger les packs.', 'error');
+            }
+        }
+
+        function closePacksModal() { document.getElementById('packsModal').style.display = 'none'; }
+
+        function installPack(pack) {
+            const content = normalizePackContent(pack.contenu);
+            const existingKeys = new Set(Object.values(soundBoardPads).filter(p => p && p.packOrigin === pack.slug).map(p => p.packPadId));
+            let added = 0, already = 0, skipped = 0, snapshotDone = false;
+            const ensureSnapshot = () => { if (!snapshotDone) { recordUndoSnapshot('Installation pack'); snapshotDone = true; } };
+            const ensureCategory = (name, packIdx) => {
+                const found = categories.findIndex(c => c.trim().toLowerCase() === String(name).trim().toLowerCase());
+                if (found >= 0) return found;
+                ensureSnapshot();
+                categories.push(String(name));
+                categoryColors.push(normalizeStoredCategoryColor(content.categoryColors[packIdx], categories.length - 1));
+                return categories.length - 1;
+            };
+            for (const [key, src] of Object.entries(content.pads)) {
+                if (!src || typeof src !== 'object') { skipped++; continue; }
+                const url = String(src.webSourceUrl || src.sourceUrl || '').trim();
+                const catName = content.categories[src.category];
+                if (!/^https?:\/\//i.test(url) || typeof catName !== 'string') { skipped++; continue; }
+                const catIdx = ensureCategory(catName, src.category);
+                if (existingKeys.has(key) || getPadsForCategory(catIdx).some(p => String(p.webSourceUrl || '').trim() === url)) { already++; continue; }
+                ensureSnapshot();
+                const id = 'pad_' + Math.random().toString(36).substr(2, 9);
+                const pad = { ...src, instanceId: id, category: catIdx, sourceUrl: url, webSourceUrl: url, playbackMode: 'web', isRemote: true,
+                              packOrigin: pack.slug, packPadId: key, isBruitage: isBruitageCategoryName(categories[catIdx]),
+                              order: getPadsForCategory(catIdx).length };
+                pad.bgColor = snapToNearestPaletteColor(pad.bgColor);
+                normalizePadEffectsList(pad);
+                pad.gainDb = clampGainDb(pad.gainDb ?? 0);
+                pad.gain = dbToLinearGain(pad.gainDb);
+                if (typeof pad.pitch !== 'number' || !isFinite(pad.pitch)) pad.pitch = 1.0;
+                if (typeof pad.pitchSliderPos !== 'number' || !isFinite(pad.pitchSliderPos)) pad.pitchSliderPos = pitchToSliderPos(pad.pitch);
+                soundBoardPads[id] = pad;
+                added++;
+            }
+            if (added > 0 || snapshotDone) {
+                saveData();
+                initCategories();
+                renderCarouselTrack();
+                renderLibrary();
+            }
+            setPacksStatus(`${pack.nom} : ${added} pad(s) ajouté(s), ${already} déjà présent(s)` + (skipped ? `, ${skipped} ignoré(s).` : '.'), added ? 'success' : 'info');
+            openPacksModal();
+        }
+
+        async function publishWebPadsToPack(slug, onlyBruitage) {
+            try {
+                const all = Object.values(soundBoardPads).filter(p => p && typeof p.category === 'number' && categories[p.category] !== undefined);
+                const scope = onlyBruitage ? all.filter(p => isBruitageCategoryName(categories[p.category])) : all;
+                const web = scope.filter(isWebPad);
+                const skipped = scope.length - web.length;
+                if (!web.length) { alert('Aucun pad web à publier.'); return; }
+                if (!confirm(`Remplacer tout le contenu du pack « ${slug} » par ${web.length} pad(s) web ?` + (skipped ? `\n${skipped} pad(s) local/locaux seront ignorés.` : ''))) return;
+                const content = emptyPackContent();
+                web.sort((a, b) => a.category - b.category || (a.order ?? 0) - (b.order ?? 0)).forEach(p => addPadToPackContent(content, p));
+                await savePackContent(slug, content);
+                setPacksStatus(`Pack « ${slug} » publié : ${web.length} pad(s)` + (skipped ? `, ${skipped} local/locaux ignoré(s).` : '.'), 'success');
+                openPacksModal();
+            } catch (error) {
+                alert(`Publication impossible : ${error.message || error}`);
+            }
+        }
+
+        async function openPackPicker(kind) {
+            const target = kind === 'pad' ? currentMenuInstanceId : editingCategoryIndex;
+            if (target === null || target === undefined) return;
+            packPickContext = { kind, target };
+            const list = document.getElementById('packPickList');
+            document.getElementById('packPickTitle').textContent = kind === 'pad' ? 'Pad → quel pack ?' : 'Catégorie → quel pack ?';
+            list.innerHTML = '<div class="cloud-status" data-state="pending">Chargement…</div>';
+            document.getElementById('packPickModal').style.display = 'flex';
+            try {
+                const packs = await fetchPacks();
+                list.innerHTML = '';
+                packs.forEach(pack => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; gap:6px; align-items:center;';
+                    const add = document.createElement('button');
+                    add.type = 'button';
+                    add.className = 'modal-cat-btn';
+                    add.style.cssText = 'flex:1; justify-content:center; background:rgba(0,255,102,0.15); border-color:#00ff66; color:#00ff66;';
+                    add.textContent = pack.nom + ' : ajouter / mettre à jour';
+                    add.onclick = () => applyPackPick(pack.slug, false);
+                    row.appendChild(add);
+                    if (kind === 'pad') {
+                        const del = document.createElement('button');
+                        del.type = 'button';
+                        del.className = 'modal-cat-btn';
+                        del.style.cssText = 'flex:0 0 auto; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff6b9d;';
+                        del.textContent = 'Retirer';
+                        del.onclick = () => applyPackPick(pack.slug, true);
+                        row.appendChild(del);
+                    }
+                    list.appendChild(row);
+                });
+            } catch (error) {
+                list.innerHTML = '';
+                const msg = document.createElement('div');
+                msg.className = 'cloud-status';
+                msg.dataset.state = 'error';
+                msg.textContent = error.message || 'Impossible de charger les packs.';
+                list.appendChild(msg);
+            }
+        }
+
+        function closePackPicker() { document.getElementById('packPickModal').style.display = 'none'; }
+
+        async function applyPackPick(slug, remove) {
+            const ctx = packPickContext;
+            if (!ctx) return;
+            try {
+                const { data, error } = await supabaseClient.from('regiepad_packs').select('contenu').eq('slug', slug).single();
+                if (error) throw error;
+                const content = normalizePackContent(data.contenu);
+                let message;
+                if (ctx.kind === 'pad') {
+                    const pad = soundBoardPads[ctx.target];
+                    if (!pad) return;
+                    if (remove) {
+                        delete content.pads[pad.instanceId];
+                        message = 'Pad retiré du pack.';
+                    } else {
+                        if (!isWebPad(pad)) { alert('Ce pad pointe vers un fichier local : impossible de le mettre dans un pack.'); return; }
+                        addPadToPackContent(content, pad);
+                        message = 'Pad ajouté au pack.';
+                    }
+                } else {
+                    const pads = getPadsForCategory(ctx.target);
+                    const web = pads.filter(isWebPad);
+                    if (!web.length) { alert('Aucun pad web dans cette catégorie.'); return; }
+                    web.forEach(p => addPadToPackContent(content, p));
+                    message = `${web.length} pad(s) publié(s)` + (pads.length > web.length ? `, ${pads.length - web.length} local/locaux ignoré(s).` : '.');
+                }
+                await savePackContent(slug, content);
+                closePackPicker();
+                showUndoToast(message);
+            } catch (error) {
+                alert(`Action impossible : ${error.message || error}`);
+            }
         }
 
         function checkFirstStartupAlert() {
@@ -7718,7 +8001,7 @@
                 let durationFormatted = formatTime(padObj.duration);
 
                 let rightBtn =
-                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>`;
+                    `<button class="settings-svg-btn" onclick="event.stopPropagation(); openPadMenu('${instanceId}')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>`;
 
                 let padEl = document.createElement('div');
                 padEl.className = `pad ${isPlaying ? 'playing' : ''} ${isBruitage ? 'is-bruitage' : ''} ${isUnassigned ? 'is-unassigned' : ''}`;
