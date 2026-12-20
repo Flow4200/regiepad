@@ -2611,6 +2611,285 @@
         .admin-only { display: none !important; }
         .is-cloud-admin .admin-only { display: flex !important; }
         .settings-svg-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord ===== */
+        .pl-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
+        .pl-tab {
+            flex: 1;
+            background: var(--panel-color);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: var(--text-color);
+            padding: 10px 8px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.12s ease, box-shadow 0.12s ease;
+        }
+        .pl-tab:hover { background: rgba(0, 243, 255, 0.1); }
+        .pl-tab.active {
+            background: rgba(0, 243, 255, 0.18);
+            border-color: #00f3ff;
+            color: #00f3ff;
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.2), 0 0 8px rgba(0, 243, 255, 0.25);
+        }
+        .pl-tab-count {
+            background: rgba(0, 243, 255, 0.2);
+            border-radius: 10px;
+            padding: 1px 7px;
+            font-size: 0.72rem;
+            color: #00f3ff;
+        }
+        /* En mode "Importer" seulement : outils d'import + liste d'import */
+        #view-library:not([data-pl-mode="import"]) #libraryList,
+        #view-library:not([data-pl-mode="import"]) #playlistImportStatus { display: none !important; }
+
+        .pl-dashboard, .pl-current { width: 100%; max-width: 860px; margin: 0 auto; }
+        .pl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+        @media (min-width: 700px) { .pl-stats { grid-template-columns: repeat(6, 1fr); } }
+        .pl-stat {
+            background: var(--panel-color);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-top: 2px solid var(--c, #00f3ff);
+            border-radius: 6px;
+            padding: 10px 6px 8px;
+            text-align: center;
+        }
+        .pl-stat b { display: block; font-size: 1.5rem; line-height: 1.1; color: var(--c, #00f3ff); text-shadow: 0 0 8px rgba(0, 243, 255, 0.25); }
+        .pl-stat span { display: block; margin-top: 3px; font-size: 0.66rem; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(199, 213, 224, 0.7); }
+        .pl-panel {
+            background: var(--panel-color);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .pl-panel h3 { margin: 0 0 8px; font-size: 0.74rem; letter-spacing: 1px; text-transform: uppercase; color: #00f3ff; }
+        .pl-split { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+        .pl-split i { display: block; height: 100%; transition: width 0.3s ease; }
+        .pl-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 0.75rem; flex-wrap: wrap; }
+        .pl-cat-row {
+            display: grid;
+            grid-template-columns: 10px minmax(0, 1fr) auto auto;
+            grid-template-areas: "dot name meta count" "bar bar bar bar";
+            align-items: center;
+            column-gap: 8px; row-gap: 5px;
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+        }
+        .pl-cat-row:last-child { border-bottom: none; }
+        .pl-cat-row:hover { background: rgba(255, 255, 255, 0.04); }
+        .pl-cat-dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+        .pl-cat-name { grid-area: name; font-weight: bold; font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pl-cat-meta { grid-area: meta; font-size: 0.72rem; color: rgba(199, 213, 224, 0.7); white-space: nowrap; }
+        .pl-cat-count { grid-area: count; font-weight: 900; font-size: 1rem; color: var(--c); min-width: 24px; text-align: right; }
+        .pl-cat-bar { grid-area: bar; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+        .pl-cat-bar i { display: block; height: 100%; background: var(--c); border-radius: 3px; transition: width 0.3s ease; }
+        .pl-top-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.82rem; }
+        .pl-top-row .rank { color: #ffa502; font-weight: 900; width: 18px; }
+        .pl-top-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+        .pl-top-row .ct { color: #00ff66; font-weight: bold; font-family: monospace; }
+        .pl-footnote { font-size: 0.68rem; color: rgba(199, 213, 224, 0.5); text-align: center; margin: 4px 0 12px; }
+        .pl-footnote button { background: none; border: none; color: rgba(255, 0, 85, 0.8); cursor: pointer; text-decoration: underline; font-size: inherit; padding: 0 2px; }
+
+        /* Liste actuelle */
+        .pl-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+        .pl-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--c, rgba(0, 243, 255, 0.4));
+            color: var(--c, #00f3ff);
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .pl-chip em { font-style: normal; opacity: 0.75; margin-left: 4px; }
+        .pl-chip.active { background: var(--c, #00f3ff); color: #050508; box-shadow: 0 0 8px var(--c, #00f3ff); }
+        .pl-ctrl-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+        .pl-seg { display: flex; border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 5px; overflow: hidden; }
+        .pl-seg button { background: var(--panel-color); border: none; color: var(--text-color); padding: 7px 10px; font-size: 0.72rem; font-weight: bold; cursor: pointer; }
+        .pl-seg button.active { background: rgba(0, 243, 255, 0.22); color: #00f3ff; }
+        .pl-select {
+            background: var(--panel-color);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: #00f3ff;
+            border-radius: 5px;
+            padding: 7px 8px;
+            font-size: 0.74rem;
+            outline: none;
+        }
+        .pl-summary { font-size: 0.75rem; color: rgba(199, 213, 224, 0.7); margin: 2px 0 8px; }
+        .pl-group-head {
+            display: flex; align-items: center; gap: 8px;
+            margin: 10px 0 6px;
+            font-size: 0.74rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+            color: var(--c);
+        }
+        .pl-group-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--c), transparent); opacity: 0.5; }
+        .pl-item { border-left: 4px solid var(--c, #00f3ff); margin-bottom: 6px; }
+        .pl-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+        .pl-badge {
+            font-size: 0.66rem; font-weight: bold; text-transform: uppercase;
+            padding: 2px 7px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(199, 213, 224, 0.85);
+        }
+        .pl-badge.cat { color: var(--c); border-color: var(--c); background: transparent; }
+        .pl-badge.web { color: #00f3ff; border-color: rgba(0, 243, 255, 0.5); }
+        .pl-badge.local { color: #ffa502; border-color: rgba(255, 165, 2, 0.5); }
+        .pl-badge.plays { color: #00ff66; border-color: rgba(0, 255, 102, 0.45); }
+        .pl-badge.warn { color: #ff0055; border-color: #ff0055; }
+        .pl-empty { text-align: center; color: #556; padding: 30px 10px; }
+            /* ===== PLAYLIST : défilement + 2 colonnes sur grand écran ===== */
+        /* Accueil et Liste actuelle : toute la vue défile (téléphone / petite fenêtre) */
+        #view-library[data-pl-mode="home"],
+        #view-library[data-pl-mode="current"] {
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        #view-library[data-pl-mode="home"] > *,
+        #view-library[data-pl-mode="current"] > * { flex-shrink: 0; }
+ 
+        /* Les onglets restent visibles en haut pendant le défilement */
+        .pl-tabs {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-color);
+            margin-bottom: 0;
+            padding-bottom: 8px;
+        }
+        .pl-current { scroll-margin-top: 56px; }
+ 
+        /* Fenêtre assez large : tableau de bord à gauche, liste à droite */
+        @media (min-width: 1000px) {
+            #view-library.active[data-pl-mode="current"] {
+                display: grid;
+                grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+                grid-template-rows: auto minmax(0, 1fr);
+                column-gap: 16px;
+                overflow: hidden;
+            }
+            #view-library[data-pl-mode="current"] > .pl-tabs { grid-column: 1 / -1; }
+            #view-library[data-pl-mode="current"] > .pl-dashboard {
+                grid-column: 1; grid-row: 2;
+                max-width: none; margin: 0;
+                min-height: 0; overflow-y: auto; padding-right: 4px;
+            }
+            #view-library[data-pl-mode="current"] > .pl-current {
+                grid-column: 2; grid-row: 2;
+                max-width: none; margin: 0;
+                min-height: 0; overflow-y: auto; padding-right: 4px;
+            }
+            #view-library[data-pl-mode="current"] .pl-stats { grid-template-columns: repeat(3, 1fr); }
+        }
+        /* Très grand écran : la liste passe sur 2 colonnes */
+        @media (min-width: 1500px) {
+            #view-library[data-pl-mode="current"] #plCurrentList {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 8px;
+                align-content: start;
+            }
+            #view-library[data-pl-mode="current"] #plCurrentList > .pl-group-head,
+            #view-library[data-pl-mode="current"] #plCurrentList > .pl-empty { grid-column: 1 / -1; }
+        }
+        /* ===== HEADER : survol plus brillant + boutons rétablir / plein écran ===== */
+        @media (hover: hover) {
+            .hamburger-icon-btn:hover {
+                color: #ffffff;
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 3px rgba(0, 243, 255, 1)) drop-shadow(0 0 12px rgba(0, 243, 255, 0.95));
+            }
+            .undo-header-btn.has-history:hover {
+                color: #ffffff;
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 3px rgba(0, 243, 255, 1)) drop-shadow(0 0 12px rgba(0, 243, 255, 0.95));
+            }
+            .undo-header-btn:not(.has-history):hover {
+                opacity: 0.55;
+                color: #9fb0c3;
+                cursor: default;
+                filter: drop-shadow(0 0 4px rgba(159, 176, 195, 0.55));
+            }
+        }
+        .hamburger-icon-btn:active,
+        .undo-header-btn:active { transform: scale(0.9); }
+        .fullscreen-header-btn .fs-exit { display: none; }
+        .fullscreen-header-btn.is-fullscreen .fs-exit { display: inline; }
+        .fullscreen-header-btn.is-fullscreen .fs-enter { display: none; }
+
+        /* ===== Grand écran (1000 px et +) : listes sur 2 colonnes ===== */
+        @media (min-width: 1000px) {
+            #view-library[data-pl-mode="import"] #libraryList {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px 8px;
+                align-content: start;
+            }
+            #libraryList > :not(.lib-item) { grid-column: 1 / -1; }
+            #fsResultsList {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px 8px;
+                align-content: start;
+                max-height: max(350px, calc(100dvh - 360px));
+            }
+            #fsResultsList > :not(.fs-item) { grid-column: 1 / -1; }
+        }
+
+        /* ===== Contour des pads à la couleur de la catégorie (1 px) ===== */
+        .pads-page[data-cat-outline] .pad[data-instance-id]:not(.is-bruitage):not(.is-unassigned):not(.playing):not(.is-dragging) {
+            border-color: var(--cat-outline);
+        }
+        @media (hover: hover) {
+            .pads-page[data-cat-outline] .pad[data-instance-id]:not(.is-bruitage):not(.is-unassigned):not(.playing):not(.is-dragging):hover {
+                border-color: var(--cat-outline) !important;
+                box-shadow: 0 0 12px var(--cat-outline);
+            }
+        }
+        .cat-outline-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.8rem;
+            color: #c7d5e0;
+            cursor: pointer;
+        }
+        .cat-outline-row input { width: auto; flex: none; margin: 0; accent-color: #00f3ff; }
+                /* ===== AJUSTEMENTS HEADER ===== */
+ 
+        /* Plein écran : icône plus petite */
+        .fullscreen-header-btn svg { width: 20px; height: 20px; }
+ 
+        /* Annuler / rétablir sans historique : même couleur, juste une légère surbrillance */
+        @media (hover: hover) {
+            .undo-header-btn:not(.has-history):hover {
+                color: #00f3ff;
+                opacity: 0.55;
+                cursor: default;
+                transform: none;
+                filter: drop-shadow(0 0 6px rgba(0, 243, 255, 0.7));
+            }
+            /* Éclair du scan : survol net (halo + léger agrandissement) */
+            .quick-scan-header-btn:not(.scanning):hover {
+                transform: scale(1.15);
+                filter: brightness(1.25) drop-shadow(0 0 3px rgba(0, 168, 255, 1)) drop-shadow(0 0 10px rgba(0, 168, 255, 0.95));
+            }
+        }
+ 
+        /* Slider du volume master plus long sur tablette et PC */
+        @media (min-width: 768px) { .master-slider { width: 110px; } }
+        @media (min-width: 1024px) { .master-slider { width: 150px; } }
     </style>
 </head>
 <body>
@@ -2623,6 +2902,15 @@
             <h1>RÉGIE PAD</h1>
             <button type="button" class="undo-header-btn" id="undoHeaderBtn" onclick="performUndo()" title="Annuler la dernière modification">
                 <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            </button>
+            <button type="button" class="undo-header-btn redo-header-btn pc-only" id="redoHeaderBtn" onclick="performRedo()" title="Rien à rétablir">
+                <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+            </button>
+            <button type="button" class="undo-header-btn has-history fullscreen-header-btn pc-only" id="fullscreenHeaderBtn" onclick="toggleFullscreen()" title="Plein écran">
+                <svg viewBox="0 0 24 24">
+                    <g class="fs-enter"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></g>
+                    <g class="fs-exit"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></g>
+                </svg>
             </button>
         </div>
 
@@ -2721,23 +3009,58 @@
     </div>
 
     <!-- VUE PLAYLIST -->
-    <div id="view-library" class="view-section">
-        <div class="search-bar" style="gap: 6px;">
-            <div class="lib-import-row">
-                <label class="lib-import-btn" title="Importer un ou plusieurs fichiers audio">
-                    ➕ FICHIERS
-                    <input type="file" accept="audio/*" multiple style="display:none;" onchange="importLibraryFiles(event)">
-                </label>
-                <label class="lib-import-btn folder-import" title="Importer un dossier complet d'audios">
-                    📁 DOSSIER
-                    <input type="file" accept="audio/*" webkitdirectory directory multiple style="display:none;" onchange="importLibraryFiles(event)">
-                </label>
+    <div id="view-library" class="view-section" data-pl-mode="home">
+        <div class="pl-tabs">
+            <button type="button" class="pl-tab" id="plTabImport" onclick="setPlaylistMode('import')">📥 Importer</button>
+            <button type="button" class="pl-tab" id="plTabCurrent" onclick="setPlaylistMode('current')">📊 Liste actuelle <span class="pl-tab-count" id="plTabCount">0</span></button>
+        </div>
+
+        <!-- Outils d'import : visibles seulement après un clic sur "Importer" -->
+        <div id="plImportTools" style="display:none;">
+            <div class="search-bar" style="gap: 6px;">
+                <div class="lib-import-row">
+                    <label class="lib-import-btn" title="Importer un ou plusieurs fichiers audio">
+                        ➕ FICHIERS
+                        <input type="file" accept="audio/*" multiple style="display:none;" onchange="importLibraryFiles(event)">
+                    </label>
+                    <label class="lib-import-btn folder-import" title="Importer un dossier complet d'audios">
+                        📁 DOSSIER
+                        <input type="file" accept="audio/*" webkitdirectory directory multiple style="display:none;" onchange="importLibraryFiles(event)">
+                    </label>
+                </div>
+                <button class="nav-btn" style="flex:0 0 auto; padding:4px 10px; background: rgba(255,0,85,0.15); border-color: #ff0055; color: #ff0055;" onclick="clearLibrary()">🧹 VIDER</button>
             </div>
-            <button class="nav-btn" style="flex:0 0 auto; padding:4px 10px; background: rgba(255,0,85,0.15); border-color: #ff0055; color: #ff0055;" onclick="clearLibrary()">🧹 VIDER</button>
+            <div class="search-bar">
+                <input type="text" id="libSearch" placeholder="[ FILTRER PLAYLIST ]..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="renderLibrary()">
+            </div>
         </div>
-        <div class="search-bar">
-            <input type="text" id="libSearch" placeholder="[ FILTRER PLAYLIST ]..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="renderLibrary()">
+
+        <!-- Tableau de bord (accueil Playlist et en tête de "Liste actuelle") -->
+        <div class="pl-dashboard" id="plDashboard"></div>
+
+        <!-- Liste actuelle : filtres + liste des pads -->
+        <div class="pl-current" id="plCurrent" style="display:none;">
+            <div class="pl-chips" id="plCatChips"></div>
+            <div class="pl-ctrl-row">
+                <div class="pl-seg" id="plTypeSeg">
+                    <button type="button" data-type="all" onclick="plSetType('all')">Tous</button>
+                    <button type="button" data-type="web" onclick="plSetType('web')">🌐 Web</button>
+                    <button type="button" data-type="local" onclick="plSetType('local')">💾 Local</button>
+                </div>
+                <select class="pl-select" id="plSort" onchange="plSetSort(this.value)">
+                    <option value="cat">Trier : par catégorie</option>
+                    <option value="name">Trier : nom A → Z</option>
+                    <option value="plays">Trier : les plus jouées</option>
+                    <option value="recent">Trier : dernière lecture</option>
+                </select>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="plSearch" placeholder="[ FILTRER LA LISTE ACTUELLE ]..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="plSetQuery(this.value)">
+            </div>
+            <div class="pl-summary" id="plSummary"></div>
+            <div id="plCurrentList"></div>
         </div>
+
         <div class="library-list" id="libraryList"></div>
     </div>
 
@@ -3652,20 +3975,16 @@
         }
 
         document.addEventListener('click', function enableFullscreenOnce() {
-            if (!document.fullscreenElement) {
+            // Plein écran automatique au premier clic : seulement sur téléphone / tablette.
+            // Sur PC, on passe par le bouton plein écran du header.
+            const isPC = window.matchMedia('(min-width: 1024px) and (hover: hover)').matches;
+            if (!isPC && !document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {});
             }
             document.removeEventListener('click', enableFullscreenOnce);
         }, { once: true });
 
-        document.addEventListener('keydown', function exitFullscreenOnEscape(event) {
-            if (event.key !== 'Escape' || !document.fullscreenElement) return;
-            document.exitFullscreen().catch(error => {
-                console.error('Impossible de quitter le plein écran :', error);
-            });
-        });
-
-        let categories = ["Ambiance", "Bruitage", "Transition"];
+        let categories = ["Ambiance", "Bruitage", "Emotion"];
         let categoryColors = [];
         let soundBoardPads = {};
         let libraryFiles = [];
@@ -10367,6 +10686,563 @@
         refreshGlobalCompressorUI();
         setTimeout(() => { checkFirstStartupAlert(); }, 250);
         if (cloudSyncEnabled || cloudStartupLoadPending) setTimeout(resumeCloudSync, 0);
+        // ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord =====
+        const PL = { mode: 'home', cat: 'all', type: 'all', sort: 'cat', q: '' };
+        let plAudio = null, plAudioId = null, plSaveTimer = null, plRefreshTimer = null;
+
+        function plEsc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function plCatColor(i) {
+            return (i >= 0 && normalizeCategoryColor(categoryColors[i])) || DEFAULT_CATEGORY_COLOR;
+        }
+        function plCatName(i) { return (i >= 0 && categories[i] != null) ? categories[i] : 'Sans catégorie'; }
+        function plItems() {
+            return Object.keys(soundBoardPads).filter(id => soundBoardPads[id]).map(id => {
+                const pad = soundBoardPads[id];
+                const c = Number.isInteger(pad.category) && pad.category >= 0 && pad.category < categories.length ? pad.category : -1;
+                return { id, pad, cat: c, web: hasWebUrl(pad), name: String(pad.customName || pad.fileName || id) };
+            });
+        }
+        function plViewActive() {
+            const v = document.getElementById('view-library');
+            return !!v && v.classList.contains('active');
+        }
+                // Sur petit écran, descend jusqu'à la liste quand on l'ouvre (en 2 colonnes, rien à faire)
+        function plScrollToList() {
+            if (window.innerWidth >= 1000 || PL.mode !== 'current') return;
+            requestAnimationFrame(() => {
+                const el = document.getElementById('plCurrent');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+        function setPlaylistMode(mode) {
+            PL.mode = (PL.mode === mode) ? 'home' : mode;   // re-cliquer l'onglet actif revient à l'accueil
+            plRefresh();
+            plScrollToList();
+        }
+        function plOpenCategory(i) {
+            PL.mode = 'current'; PL.cat = i;
+            plRefresh();
+            plScrollToList();
+        }
+        function plSetCat(c) { PL.cat = c; plRenderCurrent(); }
+        function plSetType(t) { PL.type = t; plRenderCurrent(); }
+        function plSetSort(s) { PL.sort = s; plRenderCurrent(); }
+        function plSetQuery(q) { PL.q = q; plRenderCurrentList(); }
+
+        function plRefresh() {
+            const view = document.getElementById('view-library');
+            if (!view) return;
+            view.dataset.plMode = PL.mode;
+            const count = Object.keys(soundBoardPads).filter(id => soundBoardPads[id]).length;
+            const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+            set('plTabCount', el => { el.textContent = count; });
+            set('plTabImport', el => el.classList.toggle('active', PL.mode === 'import'));
+            set('plTabCurrent', el => el.classList.toggle('active', PL.mode === 'current'));
+            set('plImportTools', el => { el.style.display = PL.mode === 'import' ? 'block' : 'none'; });
+            set('plDashboard', el => { el.style.display = PL.mode === 'import' ? 'none' : 'block'; });
+            set('plCurrent', el => { el.style.display = PL.mode === 'current' ? 'block' : 'none'; });
+            if (!plViewActive()) return;
+            if (PL.mode !== 'import') plRenderDashboard();
+            if (PL.mode === 'current') plRenderCurrent();
+        }
+
+        function plRenderDashboard() {
+            const box = document.getElementById('plDashboard');
+            if (!box) return;
+            const items = plItems();
+            const total = items.length;
+            const web = items.filter(x => x.web).length;
+            const local = total - web;
+            const plays = items.reduce((s, x) => s + (x.pad.playCount || 0), 0);
+            const never = items.filter(x => !x.pad.playCount).length;
+            const broken = items.filter(x => !x.web && unassignedLocalFilesSet && unassignedLocalFilesSet.has(x.id)).length;
+
+            const rows = categories.map((name, i) => ({ i, name, list: items.filter(x => x.cat === i) }));
+            const orphans = items.filter(x => x.cat === -1);
+            if (orphans.length) rows.push({ i: -1, name: 'Sans catégorie', list: orphans });
+            const maxCount = Math.max(1, ...rows.map(r => r.list.length));
+
+            const top = items.filter(x => x.pad.playCount > 0).sort((a, b) => b.pad.playCount - a.pad.playCount).slice(0, 3);
+            const pct = total ? Math.round(web / total * 100) : 0;
+
+            box.innerHTML = `
+                <div class="pl-stats">
+                    <div class="pl-stat" style="--c:#00f3ff"><b>${total}</b><span>Pads</span></div>
+                    <div class="pl-stat" style="--c:#c77dff"><b>${categories.length}</b><span>Catégories</span></div>
+                    <div class="pl-stat" style="--c:#00f3ff"><b>${web}</b><span>🌐 Web</span></div>
+                    <div class="pl-stat" style="--c:#ffa502"><b>${local}</b><span>💾 Locaux</span></div>
+                    <div class="pl-stat" style="--c:#00ff66"><b>${plays}</b><span>▶ Lectures</span></div>
+                    <div class="pl-stat" style="--c:#8899aa"><b>${(libraryFiles || []).length}</b><span>📥 Import</span></div>
+                </div>
+                <div class="pl-panel">
+                    <h3>Web / Local</h3>
+                    <div class="pl-split"><i style="width:${pct}%; background:#00f3ff"></i><i style="width:${total ? 100 - pct : 0}%; background:#ffa502"></i></div>
+                    <div class="pl-legend">
+                        <span style="color:#00f3ff">🌐 ${web} fichier${web > 1 ? 's' : ''} web</span>
+                        <span style="color:#ffa502">💾 ${local} fichier${local > 1 ? 's' : ''} ${local > 1 ? 'locaux' : 'local'}</span>
+                        ${broken ? `<span style="color:#ff0055">⚠ ${broken} à relier</span>` : ''}
+                    </div>
+                </div>
+                <div class="pl-panel">
+                    <h3>Par catégorie</h3>
+                    ${rows.length ? rows.map(r => {
+                        const w = r.list.filter(x => x.web).length;
+                        const p = r.list.reduce((s, x) => s + (x.pad.playCount || 0), 0);
+                        return `<div class="pl-cat-row" style="--c:${plCatColor(r.i)}" onclick="plOpenCategory(${r.i})" title="Voir cette catégorie">
+                            <span class="pl-cat-dot"></span>
+                            <span class="pl-cat-name">${plEsc(r.name)}</span>
+                            <span class="pl-cat-meta">🌐 ${w} · 💾 ${r.list.length - w} · ▶ ${p}</span>
+                            <span class="pl-cat-count">${r.list.length}</span>
+                            <div class="pl-cat-bar"><i style="width:${Math.round(r.list.length / maxCount * 100)}%"></i></div>
+                        </div>`;
+                    }).join('') : '<div class="pl-empty">Aucune catégorie</div>'}
+                </div>
+                <div class="pl-panel">
+                    <h3>🔥 Les plus joués</h3>
+                    ${top.length ? top.map((x, k) => `<div class="pl-top-row"><span class="rank">${k + 1}</span><span class="nm">${plEsc(x.name)}</span><span class="ct">▶ ${x.pad.playCount}</span></div>`).join('')
+                        : '<div class="pl-empty" style="padding:8px">Pas encore de lecture comptée.</div>'}
+                    <div style="font-size:0.72rem; color:rgba(199,213,224,0.6); margin-top:6px;">${never} pad${never > 1 ? 's' : ''} jamais joué${never > 1 ? 's' : ''}</div>
+                </div>
+                <div class="pl-footnote">Les lectures sont comptées depuis l'ajout de cette fonction. <button type="button" onclick="plResetCounters()">Remettre à zéro</button></div>`;
+        }
+
+        function plRenderCurrent() {
+            const items = plItems();
+            const chips = document.getElementById('plCatChips');
+            if (chips) {
+                const counts = {};
+                items.forEach(x => { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+                const chip = (key, label, color, n) =>
+                    `<button type="button" class="pl-chip ${String(PL.cat) === String(key) ? 'active' : ''}" style="--c:${color}" onclick="plSetCat(${typeof key === 'string' ? `'${key}'` : key})">${plEsc(label)}<em>${n}</em></button>`;
+                let html = chip('all', 'Toutes', '#00f3ff', items.length);
+                categories.forEach((name, i) => { html += chip(i, name, plCatColor(i), counts[i] || 0); });
+                if (counts[-1]) html += chip(-1, 'Sans catégorie', '#8899aa', counts[-1]);
+                chips.innerHTML = html;
+            }
+            document.querySelectorAll('#plTypeSeg button').forEach(b => b.classList.toggle('active', b.dataset.type === PL.type));
+            const sortEl = document.getElementById('plSort');
+            if (sortEl && sortEl.value !== PL.sort) sortEl.value = PL.sort;
+            plRenderCurrentList();
+        }
+
+        function plRenderCurrentList() {
+            const list = document.getElementById('plCurrentList');
+            const summary = document.getElementById('plSummary');
+            if (!list) return;
+            const q = (PL.q || '').trim().toLowerCase();
+            let items = plItems().filter(x =>
+                (PL.cat === 'all' || x.cat === Number(PL.cat)) &&
+                (PL.type === 'all' || (PL.type === 'web' ? x.web : !x.web)) &&
+                (!q || x.name.toLowerCase().includes(q))
+            );
+            const order = x => (x.pad.order ?? 0);
+            if (PL.sort === 'name') items.sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+            else if (PL.sort === 'plays') items.sort((a, b) => (b.pad.playCount || 0) - (a.pad.playCount || 0) || a.name.localeCompare(b.name, 'fr'));
+            else if (PL.sort === 'recent') items.sort((a, b) => (b.pad.lastPlayed || 0) - (a.pad.lastPlayed || 0));
+            else items.sort((a, b) => (a.cat === -1 ? 9999 : a.cat) - (b.cat === -1 ? 9999 : b.cat) || order(a) - order(b));
+
+            if (summary) summary.textContent = `${items.length} pad${items.length > 1 ? 's' : ''} affiché${items.length > 1 ? 's' : ''}`;
+            if (!items.length) { list.innerHTML = '<div class="pl-empty">[ AUCUN PAD ]</div>'; return; }
+
+            const grouped = PL.sort === 'cat' && PL.cat === 'all';
+            let lastCat = null, html = '';
+            items.forEach(x => {
+                if (grouped && x.cat !== lastCat) {
+                    lastCat = x.cat;
+                    html += `<div class="pl-group-head" style="--c:${plCatColor(x.cat)}">${plEsc(plCatName(x.cat))}</div>`;
+                }
+                const color = plCatColor(x.cat);
+                const playing = plAudioId === x.id;
+                const plays = x.pad.playCount || 0;
+                const broken = !x.web && unassignedLocalFilesSet && unassignedLocalFilesSet.has(x.id);
+                html += `
+                <div class="lib-item pl-item" data-id="${plEsc(x.id)}" style="--c:${color}">
+                    <div class="lib-top-row">
+                        <div class="lib-name" title="${plEsc(x.name)}">${plEsc(x.name)}</div>
+                        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+                            <button type="button" class="fs-action-btn ${playing ? 'fs-btn-stop' : 'fs-btn-play'}" data-role="play" onclick="plPreview(this)" title="${playing ? 'Stop' : 'Écouter'}">${playing ? '⏹' : '▶'}</button>
+                            <button type="button" class="fs-action-btn fs-btn-stop" onclick="plRemovePad(this)" title="Supprimer ce pad">🗑</button>
+                        </div>
+                    </div>
+                    <div class="pl-badges">
+                        <span class="pl-badge cat">${plEsc(plCatName(x.cat))}</span>
+                        <span class="pl-badge ${x.web ? 'web' : 'local'}">${x.web ? '🌐 Web' : '💾 Local'}</span>
+                        <span class="pl-badge plays">▶ ${plays}</span>
+                        ${broken ? '<span class="pl-badge warn">⚠ fichier à relier</span>' : ''}
+                    </div>
+                    <div class="lib-bottom-row">
+                        <span class="lib-time-display" data-role="time">${formatTime(x.pad.duration || 0)}</span>
+                        <div class="lib-progress-track" onclick="plSeek(event, this)"><div class="lib-progress-fill" data-role="prog"></div></div>
+                    </div>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // --- Écoute d'un pad depuis la liste (même principe que la playlist d'import) ---
+        function plItemEl(id) {
+            return Array.from(document.querySelectorAll('#plCurrentList .pl-item')).find(el => el.dataset.id === id) || null;
+        }
+        function plUpdateItem(id, isPlaying) {
+            const el = plItemEl(id);
+            if (!el) return;
+            const btn = el.querySelector('[data-role="play"]');
+            if (btn) {
+                btn.textContent = isPlaying ? '⏹' : '▶';
+                btn.className = 'fs-action-btn ' + (isPlaying ? 'fs-btn-stop' : 'fs-btn-play');
+                btn.title = isPlaying ? 'Stop' : 'Écouter';
+            }
+            if (!isPlaying) {
+                const pad = soundBoardPads[id];
+                const t = el.querySelector('[data-role="time"]');
+                const p = el.querySelector('[data-role="prog"]');
+                if (t) t.textContent = formatTime(pad ? (pad.duration || 0) : 0);
+                if (p) p.style.width = '0%';
+            }
+        }
+        function plStopPreview() {
+            const old = plAudioId;
+            if (plAudio) { plAudio.onended = null; plAudio.ontimeupdate = null; plAudio.pause(); }
+            plAudio = null; plAudioId = null;
+            if (old) plUpdateItem(old, false);
+        }
+        function plPreview(btn) {
+            const item = btn.closest('.pl-item');
+            if (!item) return;
+            const id = item.dataset.id;
+            if (plAudioId === id) { plStopPreview(); return; }
+            plStopPreview();
+            const pad = soundBoardPads[id];
+            if (!pad) return;
+            const url = getEffectiveSourceUrlForPad(pad);
+            if (!url) { alert('Aucune source audio pour ce pad.'); return; }
+            const a = new Audio(url);
+            a.volume = (typeof masterVolume === 'number') ? masterVolume : 1;
+            try { applyAudioSink(a, getAudioDeviceForCueState(true)); } catch (e) {}
+            plAudio = a; plAudioId = id;
+            plUpdateItem(id, true);
+            a.ontimeupdate = () => {
+                const el = plItemEl(id);
+                if (!el) return;
+                const dur = a.duration || pad.duration || 0;
+                const t = el.querySelector('[data-role="time"]');
+                const p = el.querySelector('[data-role="prog"]');
+                if (t) t.textContent = formatTime(dur > 0 ? Math.max(0, dur - a.currentTime) : 0);
+                if (p) p.style.width = (dur > 0 ? Math.max(0, Math.min(100, a.currentTime / dur * 100)) : 0) + '%';
+            };
+            a.onended = () => { if (plAudio === a) plStopPreview(); };
+            a.play().catch(() => { if (plAudio === a) plStopPreview(); });
+        }
+        function plSeek(event, track) {
+            const item = track.closest('.pl-item');
+            if (!item || plAudioId !== item.dataset.id || !plAudio || !plAudio.duration) return;
+            const r = track.getBoundingClientRect();
+            plAudio.currentTime = Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) * plAudio.duration;
+        }
+
+        // --- Suppression d'un pad (même nettoyage que "Supprimer le pad" du menu du pad) ---
+        function plRemovePad(btn) {
+            const item = btn.closest('.pl-item');
+            if (!item) return;
+            const id = item.dataset.id;
+            const pad = soundBoardPads[id];
+            if (!pad) return;
+            const name = pad.customName || pad.fileName || id;
+            if (plAudioId === id) plStopPreview();
+            recordUndoSnapshot(`Suppression du pad "${name}"`);   // annulable avec le bouton précédent
+            clearLoopFadeTimer(id);
+            clearPitchSpinTimer(id);
+            cleanupAudioGraphForInstance(id);
+            if (activeAudioElements[id]) { activeAudioElements[id].pause(); delete activeAudioElements[id]; }
+            if (pausedAudioElements[id]) { pausedAudioElements[id].pause(); delete pausedAudioElements[id]; }
+            delete soundBoardPads[id];
+            unassignedLocalFilesSet.delete(id);
+            persistUnassignedSet();
+            saveData();
+            renderCarouselTrack();
+            renderLibrary();   // rafraîchit aussi la Playlist
+ 
+            // Message en rouge, même petite fenêtre que celle du bouton précédent
+            showUndoToast(`Suppression du pad "${name}"`);
+            const toast = document.getElementById('undoToast');
+            if (toast) {
+                toast.style.color = '#ff0055';
+                toast.style.borderColor = '#ff0055';
+                setTimeout(() => { toast.style.color = ''; toast.style.borderColor = ''; }, 2500);
+            }
+        }
+
+
+        function plResetCounters() {
+            if (!confirm('Remettre tous les compteurs de lecture à zéro ?')) return;
+            Object.values(soundBoardPads).forEach(p => { if (p) { delete p.playCount; delete p.lastPlayed; } });
+            saveData();
+            plRefresh();
+        }
+
+        // --- Comptage des lectures : un pad lancé = +1 (relances de boucle / reprises non comptées) ---
+        if (!window.__plHooked) {
+            window.__plHooked = true;
+            const origTriggerPad = triggerPad;
+            triggerPad = function (instanceId, url, fromMenu, requestedStartTime, crossfadeFadeInSeconds) {
+                const result = origTriggerPad.apply(this, arguments);
+                try {
+                    const pad = soundBoardPads[instanceId];
+                    const isResume = Number.isFinite(requestedStartTime);
+                    const isCrossfade = crossfadeFadeInSeconds > 0;
+                    if (pad && activeAudioElements[instanceId] && !isResume && !isCrossfade) {
+                        pad.playCount = (pad.playCount || 0) + 1;
+                        pad.lastPlayed = Date.now();
+                        clearTimeout(plSaveTimer);
+                        plSaveTimer = setTimeout(saveData, 3000);
+                        if (plViewActive() && PL.mode !== 'import') {
+                            clearTimeout(plRefreshTimer);
+                            plRefreshTimer = setTimeout(plRefresh, 400);
+                        }
+                    }
+                } catch (e) { console.error(e); }
+                return result;
+            };
+
+            // renderLibrary() est déjà appelée à l'ouverture de la Playlist et après chaque import / suppression
+            const origRenderLibrary = renderLibrary;
+            renderLibrary = function () {
+                origRenderLibrary.apply(this, arguments);
+                plRefresh();
+            };
+        }
+        plRefresh();
+        // ===== HEADER : rétablir (redo), plein écran, stop global =====
+        let redoHistory = [];
+
+        function plSnapNow(label) {
+            return {
+                label,
+                categories: JSON.parse(JSON.stringify(categories)),
+                categoryColors: JSON.parse(JSON.stringify(categoryColors)),
+                pads: JSON.parse(JSON.stringify(serializePadsForSnapshot())),
+                activeCategory: activeCategory,
+                outlineOff: Array.from(CAT_OUTLINE_OFF)
+            };
+        }
+        // Remet la case "contour des pads" de chaque catégorie dans l'état d'un instantané
+        function restoreOutlineFlags(list) {
+            if (!Array.isArray(list)) return;
+            CAT_OUTLINE_OFF = new Set(list.filter(n => typeof n === 'string'));
+            try { localStorage.setItem('categoryOutlineOff', JSON.stringify(Array.from(CAT_OUTLINE_OFF))); } catch (e) {}
+            applyCategoryOutlines();
+        }
+        function updateRedoButtonUI() {
+            const btn = document.getElementById('redoHeaderBtn');
+            if (!btn) return;
+            const has = redoHistory.length > 0;
+            btn.classList.toggle('has-history', has);
+            btn.title = has
+                ? `Rétablir : ${redoHistory[redoHistory.length - 1].label} (${redoHistory.length} dispo)`
+                : 'Rien à rétablir';
+        }
+
+        if (!window.__hdrHooked) {
+            window.__hdrHooked = true;
+
+            // Toute nouvelle modification efface les "rétablir" en attente
+            const origRecordUndoSnapshot = recordUndoSnapshot;
+            recordUndoSnapshot = function () {
+                redoHistory.length = 0;
+                updateRedoButtonUI();
+                const r = origRecordUndoSnapshot.apply(this, arguments);
+                const top = undoHistory[undoHistory.length - 1];
+                if (top) top.outlineOff = Array.from(CAT_OUTLINE_OFF);   // l'état de la case fait partie de l'annulation
+                return r;
+            };
+
+            // Annuler : on garde l'état actuel pour pouvoir le rétablir
+            const origPerformUndo = performUndo;
+            performUndo = function () {
+                if (undoHistory.length === 0) return origPerformUndo.apply(this, arguments);
+                const snap = undoHistory[undoHistory.length - 1];
+                const label = snap.label;
+                const current = plSnapNow(label);
+                origPerformUndo.apply(this, arguments);
+                restoreOutlineFlags(snap.outlineOff);
+                redoHistory.push(current);
+                if (redoHistory.length > MAX_UNDO_STEPS) redoHistory.shift();
+                updateRedoButtonUI();
+            };
+
+            // Rétablir : miroir exact d'annuler
+            window.performRedo = function () {
+                if (redoHistory.length === 0) { showUndoToast('Rien à rétablir'); return; }
+                const snap = redoHistory.pop();
+                undoHistory.push(plSnapNow(snap.label));       // l'état actuel redevient annulable
+                if (undoHistory.length > MAX_UNDO_STEPS) undoHistory.shift();
+                undoHistory.push(snap);
+                origPerformUndo();                              // applique snap
+                restoreOutlineFlags(snap.outlineOff);
+                showUndoToast(`Rétabli : ${snap.label}`);
+                updateRedoButtonUI();
+            };
+
+            // STOP (bouton, barre espace) : coupe aussi les écoutes de la Playlist "Liste actuelle"
+            const origStopAllWithFade = stopAllWithFade;
+            stopAllWithFade = function () {
+                try { if (typeof plStopPreview === 'function') plStopPreview(); } catch (e) {}
+                return origStopAllWithFade.apply(this, arguments);
+            };
+        }
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else document.documentElement.requestFullscreen().catch(() => {});
+        }
+        function syncFullscreenBtn() {
+            const btn = document.getElementById('fullscreenHeaderBtn');
+            if (!btn) return;
+            const on = !!document.fullscreenElement;
+            btn.classList.toggle('is-fullscreen', on);
+            btn.title = on ? 'Quitter le plein écran' : 'Plein écran';
+        }
+        document.addEventListener('fullscreenchange', syncFullscreenBtn);
+        syncFullscreenBtn();
+        updateRedoButtonUI();
+
+        // ===== CONTOUR DES PADS À LA COULEUR DE LA CATÉGORIE =====
+        // Réglage mémorisé par NOM de catégorie : seules les catégories "décochées" sont listées.
+        let CAT_OUTLINE_OFF = new Set();
+        try { CAT_OUTLINE_OFF = new Set(JSON.parse(localStorage.getItem('categoryOutlineOff') || '[]')); } catch (e) {}
+        let catAddColor = null;
+
+        function applyCategoryOutlines() {
+            document.querySelectorAll('#padsCarouselTrack .pads-page').forEach(page => {
+                const i = parseInt(page.dataset.catIndex, 10);
+                const color = normalizeCategoryColor(categoryColors[i]);
+                if (color && !CAT_OUTLINE_OFF.has(categories[i])) {
+                    page.style.setProperty('--cat-outline', color);
+                    page.dataset.catOutline = '1';
+                } else {
+                    page.style.removeProperty('--cat-outline');
+                    delete page.dataset.catOutline;
+                }
+            });
+        }
+        function catSetOutline(name, on) {
+            if (on) CAT_OUTLINE_OFF.delete(name); else CAT_OUTLINE_OFF.add(name);
+            try { localStorage.setItem('categoryOutlineOff', JSON.stringify(Array.from(CAT_OUTLINE_OFF))); } catch (e) {}
+        }
+
+        function catOutlineRow(id) {
+            const label = document.createElement('label');
+            label.className = 'cat-outline-row';
+            label.innerHTML = `<input type="checkbox" id="${id}" checked><span>Appliquer la couleur au contour des pads</span>`;
+            return label;
+        }
+        function catAddPickColor(color) {
+            catAddColor = color;
+            document.querySelectorAll('#addCategoryPalette .category-color-swatch').forEach(s => {
+                const sel = s.dataset.color.toLowerCase() === color.toLowerCase();
+                s.classList.toggle('selected', sel);
+                s.setAttribute('aria-pressed', String(sel));
+            });
+        }
+        function ensureCategoryModalExtras() {
+            // Modale "Modifier la catégorie" : case à cocher avant "Enregistrer"
+            if (!document.getElementById('editCategoryOutlineChk')) {
+                const saveBtn = document.querySelector('#editCategoryModal [onclick="saveCategoryEdits()"]');
+                if (saveBtn) saveBtn.parentNode.insertBefore(catOutlineRow('editCategoryOutlineChk'), saveBtn);
+            }
+            // Modale "Ajouter une catégorie" : couleur + case à cocher
+            if (!document.getElementById('addCategoryPalette')) {
+                const content = document.querySelector('#addCategoryModal .modal-content');
+                if (content) {
+                    const colors = [['#00f3ff', 'Cyan (par défaut)'], ['#00ff66', 'Vert néon'], ['#ff0055', 'Rose néon'], ['#ffa502', 'Ambre'], ['#8f5cff', 'Violet électrique'], ['#238bff', 'Bleu électrique']];
+                    const extra = document.createElement('div');
+                    extra.innerHTML = `
+                        <div class="category-edit-color-row"><span>Couleur de la catégorie</span></div>
+                        <div class="category-color-palette" id="addCategoryPalette" role="group" aria-label="Couleurs proposées">
+                            ${colors.map(([c, t]) => `<button type="button" class="category-color-swatch" data-color="${c}" style="--swatch-color:${c};" title="${t}" aria-label="${t}" aria-pressed="false" onclick="catAddPickColor('${c}')"></button>`).join('')}
+                        </div>`;
+                    extra.appendChild(catOutlineRow('addCategoryOutlineChk'));
+                    content.insertBefore(extra, content.lastElementChild);
+                }
+            }
+        }
+
+        if (!window.__catOutlineHooked) {
+            window.__catOutlineHooked = true;
+
+            const origRenderCarouselTrack = renderCarouselTrack;
+            renderCarouselTrack = function () {
+                const r = origRenderCarouselTrack.apply(this, arguments);
+                try { applyCategoryOutlines(); } catch (e) {}
+                return r;
+            };
+
+            const origOpenAddCategoryModal = openAddCategoryModal;
+            openAddCategoryModal = function () {
+                ensureCategoryModalExtras();
+                origOpenAddCategoryModal.apply(this, arguments);
+                catAddPickColor(DEFAULT_CATEGORY_COLOR);
+                const chk = document.getElementById('addCategoryOutlineChk');
+                if (chk) chk.checked = true;
+            };
+
+            const origConfirmAddCategory = confirmAddCategory;
+            confirmAddCategory = function () {
+                const before = categories.length;
+                const chk = document.getElementById('addCategoryOutlineChk');
+                const wantOutline = chk ? chk.checked : true;
+                const color = normalizeCategoryColor(catAddColor);
+                origConfirmAddCategory.apply(this, arguments);
+                if (categories.length === before + 1) {
+                    const idx = categories.length - 1;
+                    if (color && color.toLowerCase() !== DEFAULT_CATEGORY_COLOR.toLowerCase()) categoryColors[idx] = color;
+                    catSetOutline(categories[idx], wantOutline);
+                    saveData();
+                    initCategories();
+                    renderCarouselTrack();
+                }
+            };
+
+            const origEditCategory = editCategory;
+            editCategory = function (index) {
+                ensureCategoryModalExtras();
+                origEditCategory.apply(this, arguments);
+                const chk = document.getElementById('editCategoryOutlineChk');
+                if (chk && categories[index] != null) chk.checked = !CAT_OUTLINE_OFF.has(categories[index]);
+            };
+
+            const origSaveCategoryEdits = saveCategoryEdits;
+            saveCategoryEdits = function () {
+                const idx = editingCategoryIndex;
+                const chk = document.getElementById('editCategoryOutlineChk');
+                const wantOutline = chk ? chk.checked : true;
+                const oldName = idx !== null ? categories[idx] : null;
+                origSaveCategoryEdits.apply(this, arguments);
+                if (idx === null || editingCategoryIndex !== null) return;   // enregistrement refusé (nom vide)
+                if (oldName != null) CAT_OUTLINE_OFF.delete(oldName);
+                catSetOutline(categories[idx], wantOutline);
+                applyCategoryOutlines();
+            };
+
+            // Sauvegarde / chargement du réglage avec le reste de la configuration (dont le cloud)
+            const origBuildSnapshot = buildPortableConfigSnapshot;
+            buildPortableConfigSnapshot = function () {
+                const snap = origBuildSnapshot.apply(this, arguments);
+                snap.categoryOutlineOff = Array.from(CAT_OUTLINE_OFF);
+                return snap;
+            };
+            const origApplyPortableConfig = applyPortableConfig;
+            applyPortableConfig = function (data) {
+                if (data && Array.isArray(data.categoryOutlineOff)) {
+                    CAT_OUTLINE_OFF = new Set(data.categoryOutlineOff.filter(n => typeof n === 'string'));
+                    try { localStorage.setItem('categoryOutlineOff', JSON.stringify(Array.from(CAT_OUTLINE_OFF))); } catch (e) {}
+                }
+                return origApplyPortableConfig.apply(this, arguments);
+            };
+        }
+        applyCategoryOutlines();
     </script>
 </body>
 </html>
