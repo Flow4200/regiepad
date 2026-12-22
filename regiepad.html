@@ -1,4 +1,82 @@
 <!DOCTYPE html>
+<!--
+  SOMMAIRE DU FICHIER (numéros de ligne approximatifs)
+
+  Partie 1 : STYLES (balise style)           ligne 98
+  Partie 2 : INTERFACE (balise body)         ligne 3498
+  Partie 3 : LOGIQUE (script principal)      ligne 4446
+
+  --- STYLES : sections ---
+     136  Header
+    1093  Scrolling horizontal des pads
+    1618  Playlist
+    1822  Bloc renommage immédiat lors de l assignation
+    1904  Réglage son dans hamburger modal
+    1952  Navigation, catégories, dégradés et texte plus blanc
+    1976  Page Web : 2 colonnes sur PC (Freesound | YouTube)
+    2103  Menu hamburger : bouton retour des sous-menus
+    2123  Repère "casque" sur les pads : style choisi dans Menu > Affichage des pads
+    2172  Animation d'ouverture et vagues de fond
+    2208  Déplacement des pads : trait d'insertion, pad fantôme, défilement automatique
+    2237  Barre de défilement fine, par-dessus le contenu, visible au survol (PC)
+    2247  Fenêtre de bienvenue
+    2254  Renommer : info fichier d'origine
+    2259  Poubelle
+    2262  Recherche : menu ⋮, surlignage, compteur
+    2286  Chargement d'un son (mode compatibilité Firefox) : barre indéterminée
+    2296  Retour visuel PC : survol, appui (souris uniquement) et flash de fond des pads
+    2372  Menu central micro live
+    2488  Menu pad unifié
+    3219  PLAYLIST : onglets Importer / Liste actuelle + tableau de bord
+    3359  PLAYLIST : défilement + 2 colonnes sur grand écran
+    3414  HEADER : survol plus brillant + boutons rétablir / plein écran
+    3433  Grand écran (1000 px et +) : listes sur 2 colonnes
+    3452  Contour des pads à la couleur de la catégorie (1 px)
+    3472  AJUSTEMENTS HEADER
+
+  --- INTERFACE : zones et fenêtres ---
+    3588  2e LIGNE : 3 ONGLETS + BOUTON CARRÉ MICRO LIVE (CAPSULE PLEINE SVG) ->
+    3606  VUE PADS ->
+    3655  VUE PLAYLIST ->
+    3722  VUE WEB ->
+    3780  MODALE CENTRALE MICRO LIVE ->
+    3851  MODALE MENU HAMBURGER GLOBAL ->
+    3997  MODALE DE PREMIER LANCEMENT / RAPPEL ->
+    4014  MODALE INFO MODE GRAND ÉCRAN (PREMIER LANCEMENT) ->
+    4029  MODALE DE GESTION DES DOSSIERS (SCAN EN ARRIÈRE-PLAN) ->
+    4076  MODALE DE SUIVI DU SCAN EN ARRIÈRE-PLAN ->
+    4110  MODALE DE RÉASSIGNATION UNITAIRE DÉDIÉE ->
+    4126  MODALE NOUVEAU PAD (+) ->
+    4154  SÉLECTEUR FICHIER CACHÉ POUR "CHANGER LE SON" ->
+    4157  MODALES SECONDAIRES ->
+    4232  MODALE ASSIGNATION + RENOMMAGE DIRECT ->
+    4314  MODALE MENU PAD UNIFIÉ ->
+
+  --- LOGIQUE : sections ---
+    5389  Mode compatibilité Firefox : lecture par buffer décodé (sans balise <audio>)
+    7160  MODALE INFO MODE GRAND ÉCRAN (uniquement après 1er passage en plein écran)
+    9753  Trait glissant sous l'onglet actif (couleur de la catégorie, dégradé pendant le déplacemen
+   10278  Déplacement d'un pad (souris : glisser ; doigt : appui long puis glisser)
+   11949  YouTube : recherche via relais Supabase, lecteurs intégrés (4 max), vidéos gardées
+   12339  Historique des sauvegardes automatiques (IndexedDB, 20 dernières)
+   12580  PLAYLIST : onglets Importer / Liste actuelle + tableau de bord
+   12914  HEADER : rétablir (redo), plein écran, stop global
+   13001  Barre de défilement par-dessus le contenu, visible au survol (PC)
+   13063  Options : animation d'ouverture et vagues de fond (état ON/OFF)
+   13079  Animation d'ouverture + vagues de fond (un seul canvas, sous l'appli)
+   13302  Barres de spectre dans l'en-tête (niveau sonore du master)
+   13405  CONTOUR DES PADS À LA COULEUR DE LA CATÉGORIE
+   13541  Menu hamburger : flèche retour depuis les sous-menus
+   13584  Une fenêtre ne se ferme que si le clic commence ET finit sur le fond
+   13597  Retour visuel à l'appui (souris uniquement) : flash du fond des pads, surbrillance des bou
+   13621  Affichage des pads : repère casque, boucle, zone tactile
+   13650  Micro brut (sans traitement vocal) : évite le passage en "mode appel" d'Android
+   13667  Icône poubelle (simple, identique sur tous les navigateurs)
+   13672  Renommer : info "fichier d'origine"
+   13686  Bienvenue : état du compte
+   13706  Recherche de pads : opérateurs, traduction FR⇄EN dictionnaire, surlignage
+
+-->
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -831,7 +909,6 @@
             border: none;
             border-left: 1px solid rgba(0, 243, 255, 0.2);
             border-right: 1px solid rgba(0, 243, 255, 0.2);
-            color: var(--cat-tab-color, var(--text-color));
             padding: 0 16px;
             font-size: 0.8rem;
             white-space: nowrap;
@@ -850,7 +927,6 @@
         }
         .cat-tab.active {
             background: color-mix(in srgb, var(--cat-tab-color, #00f3ff) 18%, transparent) !important;
-            color: var(--cat-tab-color, #00f3ff) !important;
         }
         /* Pad en cours dans la catégorie : petit point vert qui pulse (dessiné dans le fond) */
         .cat-tab.has-active-pads {
@@ -1742,15 +1818,6 @@
             flex-direction: column;
             gap: 6px;
         }
-        .cloud-conflict-box {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 8px;
-            border: 1px solid rgba(255, 165, 2, 0.55);
-            border-radius: 5px;
-            background: rgba(255, 165, 2, 0.06);
-        }
 
         /* BLOC RENOMMAGE IMMÉDIAT LORS DE L ASSIGNATION */
         .assign-rename-box {
@@ -1835,22 +1902,6 @@
         }
 
         /* RÉGLAGE SON DANS HAMBURGER MODAL */
-        .hamburger-sound-box {
-            background: rgba(0, 0, 0, 0.32);
-            border: 1px solid rgba(0, 243, 255, 0.25);
-            border-radius: 6px;
-            padding: 8px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .hamburger-sound-title {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #00f3ff;
-        }
         .compressor-toggle-row {
             display: flex;
             align-items: center;
@@ -1863,23 +1914,13 @@
             color: #c7d5e0;
         }
         .compressor-state-btn {
-            padding: 5px 12px;
-            border-radius: 5px;
-            font-size: 0.75rem;
             font-weight: 900;
             text-transform: uppercase;
             cursor: pointer;
-            border: 1px solid #00ff66;
-            background: rgba(0, 255, 102, 0.18);
-            color: #00ff66;
-            min-width: 68px;
         }
         .compressor-state-btn.is-off {
-            border-color: rgba(199, 213, 224, 0.35);
-            background: rgba(255, 255, 255, 0.06);
             color: #8b9bb4;
         }
-
 
         .unassigned-cat-tag { display:inline-block; background:rgba(255,0,85,0.22); border:1px solid rgba(255,0,85,0.55); color:#ff6b94; border-radius:9px; padding:0 7px; font-size:0.62rem; line-height:1.5; margin-left:3px; vertical-align:middle; }
         .lib-sort-row { display:flex; align-items:center; gap:8px; margin:4px 0; }
@@ -1908,7 +1949,7 @@
         html.phone-device .as-hist-restore { padding:5px 10px; }
         html.phone-device .as-hist-x { padding:4px 10px; font-size:1.3rem; }
 
-        /* ===== LOT 10 : navigation (option 6), catégories, dégradés, texte plus blanc ===== */
+        /* ===== Navigation, catégories, dégradés et texte plus blanc ===== */
         :root { --text-soft: #e6edf5; }
         .pad:not(.is-add-slot):not(.playing) { background-image: linear-gradient(145deg, rgba(0, 110, 255, 0.08), rgba(130, 30, 240, 0.14)); border-color: rgba(0, 243, 255, 0.35); }
         .pad.playing { background-image: none; }
@@ -1920,9 +1961,9 @@
         .nav-tabs-row.has-pill .nav-btn:not(.active):hover { border-color: rgba(0, 243, 255, 0.35) !important; color: #fff; text-shadow: 0 0 8px rgba(255, 255, 255, 0.6); background: transparent !important; }
         .nav-tabs-row.has-pill .nav-btn.active, .nav-tabs-row.has-pill .nav-btn.active:hover { color: #fff !important; }
         /* Sous-onglets Playlist : léger dégradé */
-        .pl-tab { background: linear-gradient(135deg, rgba(0, 243, 255, 0.05), rgba(143, 92, 255, 0.05)) !important; color: var(--text-soft); }
+        .pl-tab { background: linear-gradient(135deg, rgba(0, 243, 255, 0.05), rgba(143, 92, 255, 0.05)) !important;  }
         .pl-tab:hover { background: linear-gradient(135deg, rgba(0, 243, 255, 0.12), rgba(143, 92, 255, 0.12)) !important; color: #fff; }
-        .pl-tab.active { background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(143, 92, 255, 0.2)) !important; color: #fff; }
+        .pl-tab.active { background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(143, 92, 255, 0.2)) !important;  }
         /* Onglets de catégories : texte gris clair, 1re lettre colorée ; actif tout blanc */
         .cat-tab { color: #b4bfd0; border-left-color: rgba(255, 255, 255, 0.05); border-right-color: rgba(255, 255, 255, 0.05); }
         .cat-fl { color: var(--cat-tab-color, #00f3ff); transition: color 0.15s ease; }
@@ -1931,7 +1972,6 @@
         .cat-tab.active { color: #fff !important; text-shadow: 0 0 6px rgba(255, 255, 255, 0.25); }
         .cat-tab.active .cat-fl { color: #fff; }
         .cat-tab.active:hover { color: #fff !important; }
-
 
         /* ===== Page Web : 2 colonnes sur PC (Freesound | YouTube) ===== */
         .web-grid { display: flex; flex-direction: column; gap: 12px; }
@@ -2079,7 +2119,6 @@
             z-index: 5;
         }
         .hb-back-btn:hover { color: #00f3ff; }
-        .hb-from-menu .hb-back-btn { display: flex; }        .hb-from-menu .hb-back-btn { display: flex; }
 
         /* ===== Repère "casque" sur les pads : style choisi dans Menu > Affichage des pads ===== */
         html { --cue-c: #ffa502; }
@@ -2129,10 +2168,8 @@
         .hb-sel { height: 32px; width: auto; max-width: 55%; font-size: 0.78rem; }
         .pad-loop-compact-btn.mode-cue { border-color: #ffa502; background: rgba(255, 165, 2, 0.16); }
         .pad-loop-compact-btn.mode-cue .lbl-state { color: #ffa502; }
-        .pad-loop-compact-btn { min-width: 58px; padding: 4px 6px; }
 
-
-        /* ===== Animation d'ouverture (rejouée à chaque ouverture tant que l'option est ON) ===== */
+        /* ===== Animation d'ouverture et vagues de fond ===== */
         #bgWaves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
         #introSplash { position: fixed; inset: 0; z-index: 99999; pointer-events: none; overflow: hidden; animation: introSafety 0s 12s forwards; }
         #introSplash.is-hidden { display: none; }
@@ -2168,7 +2205,6 @@
         #iCline { position: absolute; height: 3px; background: linear-gradient(90deg, #00f3ff, #8f5cff); box-shadow: 0 0 8px #00f3ff; opacity: 0; }
         #iChead { position: absolute; width: 3px; height: 16px; background: #fff; box-shadow: 0 0 10px 3px #00f3ff; opacity: 0; }
 
-
         /* ===== Déplacement des pads : trait d'insertion, pad fantôme, défilement automatique ===== */
         .pad.pad-pressing { animation: padPressRing 0.35s linear forwards; }
         @keyframes padPressRing { to { box-shadow: 0 0 0 3px rgba(0, 243, 255, 0.8); transform: scale(0.96); } }
@@ -2197,7 +2233,6 @@
         }
         .pad.pad-shake { animation: padShake 0.35s; }
         @keyframes padShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-
 
         /* ===== Barre de défilement fine, par-dessus le contenu, visible au survol (PC) ===== */
         @media (hover: hover) and (pointer: fine) {
@@ -3177,12 +3212,12 @@
             text-transform: uppercase;
         }
         .fs-load-more-btn:active { background: rgba(0, 243, 255, 0.25); }
-    
+
         .admin-only { display: none !important; }
         .is-cloud-admin .admin-only { display: flex !important; }
         .settings-svg-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     /* ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord ===== */
-        .pl-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
+        .pl-tabs { display: flex; gap: 6px;  flex-shrink: 0; }
         .pl-tab {
             flex: 1;
             background: var(--panel-color);
@@ -3331,7 +3366,7 @@
         }
         #view-library[data-pl-mode="home"] > *,
         #view-library[data-pl-mode="current"] > * { flex-shrink: 0; }
- 
+
         /* Les onglets restent visibles en haut pendant le défilement */
         .pl-tabs {
             position: sticky;
@@ -3342,7 +3377,7 @@
             padding-bottom: 8px;
         }
         .pl-current { scroll-margin-top: 56px; }
- 
+
         /* Fenêtre assez large : tableau de bord à gauche, liste à droite */
         @media (min-width: 1000px) {
             #view-library.active[data-pl-mode="current"] {
@@ -3387,12 +3422,6 @@
                 color: #ffffff;
                 transform: scale(1.1);
                 filter: drop-shadow(0 0 3px rgba(0, 243, 255, 1)) drop-shadow(0 0 12px rgba(0, 243, 255, 0.95));
-            }
-            .undo-header-btn:not(.has-history):hover {
-                opacity: 0.55;
-                color: #9fb0c3;
-                cursor: default;
-                filter: drop-shadow(0 0 4px rgba(159, 176, 195, 0.55));
             }
         }
         .hamburger-icon-btn:active,
@@ -3441,10 +3470,10 @@
         }
         .cat-outline-row input { width: auto; flex: none; margin: 0; accent-color: #00f3ff; }
                 /* ===== AJUSTEMENTS HEADER ===== */
- 
+
         /* Plein écran : icône plus petite */
         .fullscreen-header-btn svg { width: 20px; height: 20px; }
- 
+
         /* Annuler / rétablir sans historique : même couleur, juste une légère surbrillance */
         @media (hover: hover) {
             .undo-header-btn:not(.has-history):hover {
@@ -3460,11 +3489,11 @@
                 filter: brightness(1.25) drop-shadow(0 0 3px rgba(0, 168, 255, 1)) drop-shadow(0 0 10px rgba(0, 168, 255, 0.95));
             }
         }
- 
+
         /* Slider du volume master plus long sur tablette et PC */
         @media (min-width: 768px) { .master-slider { width: 110px; } }
         @media (min-width: 1024px) { .master-slider { width: 150px; } }
-    </style>
+</style>
 </head>
 <body>
 
@@ -6674,7 +6703,6 @@
 
         // Le message de bienvenue lié à un compte a été retiré (fonctions conservées vides pour compatibilité).
         function showCloudWelcomeMessage() {}
-        function closeCloudWelcomeModal() {}
 
         async function signInToCloud() {
             const email = document.getElementById('cloudEmailInput').value.trim();
@@ -8367,7 +8395,7 @@
             );
             saveData(); closeModal(); renderCarouselTrack(); renderLibrary();
         }
-        
+
                 function renderPadCategoriesGrid() {
             const grid = document.getElementById('padCatGrid');
             if (!grid) return;
@@ -8798,13 +8826,6 @@
         }
 
         function closeRenameModal() { document.getElementById('renamePadModal').style.display = 'none'; }
-
-        function getComparablePadUrl(padObj) {
-            if (!padObj) return "";
-            const u = (padObj.webSourceUrl || padObj.sourceUrl || "").trim();
-            if (!u || u.startsWith("blob:")) return "";
-            return u;
-        }
 
         function confirmRenamePad(applyEverywhere) {
             const targetId = currentMenuInstanceId;
@@ -12533,7 +12554,7 @@
             };
             input.click();
         }
-        
+
              function bindPlaylistImportInputs() {
             const viewLib = document.getElementById('view-library');
             if (!viewLib) return;
@@ -12839,7 +12860,7 @@
             saveData();
             renderCarouselTrack();
             renderLibrary();   // rafraîchit aussi la Playlist
- 
+
             // Message en rouge, même petite fenêtre que celle du bouton précédent
             showUndoToast(`Suppression du pad "${name}"`);
             const toast = document.getElementById('undoToast');
@@ -13039,7 +13060,7 @@
             });
         })();
 
-        // ===== Animation d'ouverture : trait de cardiogramme, battement, "Flow" écrit par le trait =====
+        // ===== Options : animation d'ouverture et vagues de fond (état ON/OFF) =====
         function introAnimEnabled() {
             try { return localStorage.getItem('introAnim') !== '0'; } catch (e) { return true; }
         }
@@ -13516,7 +13537,7 @@
             };
         }
         applyCategoryOutlines();
-    
+
         // ===== Menu hamburger : flèche retour depuis les sous-menus =====
         let hbReturnModalId = null;
         const HB_SUB_MODALS = ['cloudSyncModal', 'packsModal', 'autoScanModal', 'addCategoryModal', 'audioSettingsModal'];
@@ -13596,7 +13617,7 @@
                 setTimeout(() => el.classList.remove('fx-press'), 170);
             }, true);
         })();
-    
+
         // ===== Affichage des pads : repère casque, boucle, zone tactile =====
         const PAD_DISPLAY_KEY = 'padDisplaySettings';
         let padDisplay = { cueStyle: null, cueColor: 'orange', showLoop: true, tapEdge: true };
@@ -13702,6 +13723,7 @@
             return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         }
 
+        // DICTIONNAIRE
         const SEARCH_DICT_RAW = 'pluie=rain;averse=shower|downpour;orage=storm|thunderstorm;tonnerre=thunder;éclair=lightning|flash;foudre=lightning;vent=wind;tempête=storm;neige=snow;glace=ice;gel=frost;grêle=hail;feu=fire;flamme=flame;flammes=flames;braise=ember;bûcher=bonfire;eau=water;vague=wave;vagues=waves;mer=sea|ocean;océan=ocean;rivière=river;ruisseau=stream|brook;cascade=waterfall;lac=lake;goutte=drop;gouttes=drops;bulle=bubble;bulles=bubbles;marée=tide;plage=beach;sable=sand;pierre=stone|rock;rocher=rock;terre=earth|ground;sol=ground|floor;boue=mud;forêt=forest;bois=wood|woods|woodwinds;arbre=tree;arbres=trees;feuille=leaf|sheet;feuilles=leaves;herbe=grass;fleur=flower;désert=desert;montagne=mountain;grotte=cave;caverne=cave|cavern;marais=swamp|marsh;nuit=night;jour=day;matin=morning;soir=evening;aube=dawn;crépuscule=dusk|twilight;soleil=sun;lune=moon;étoile=star;ciel=sky;nuage=cloud;brouillard=fog|mist;chaleur=heat;froid=cold;chien=dog;chat=cat;oiseau=bird;oiseaux=birds;cheval=horse;vache=cow;cochon=pig;mouton=sheep;chèvre=goat;poule=hen|chicken;coq=rooster;canard=duck;oie=goose;hibou=owl;chouette=owl;corbeau=crow|raven;loup=wolf;ours=bear;tigre=tiger;singe=monkey;éléphant=elephant;serpent=snake;grenouille=frog;grillon=cricket;insecte=insect;mouche=fly;abeille=bee;moustique=mosquito;baleine=whale;dauphin=dolphin;requin=shark;aboiement=bark;miaulement=meow;rugissement=roar;hurlement=howl|scream;ronronnement=purr|hum;amour=love;haine=hate|hatred;joie=joy;tristesse=sadness;peur=fear;colère=anger;rire=laugh|laughter;pleurs=crying|tears;pleurer=cry;soupir=sigh;souffle=breath|breathing|blow;respiration=breathing;toux=cough;éternuement=sneeze;applaudissements=applause;foule=crowd;voix=voice;murmure=whisper|murmur;chuchotement=whisper;cri=scream|shout|cry;bébé=baby;enfant=child;enfants=children;homme=man;femme=woman;cœur=heart;battement=heartbeat|beat|flap;marche=walk|walking;course=run|running|race;saut=jump;nage=swim|swimming;tir=shot|gunshot|shooting;arme=weapon;épée=sword;combat=fight|combat|battle;coup=hit|punch|blow|knock;chute=fall|drop;casse=break|breaking;verre=glass;porte=door;fenêtre=window;clé=key;clés=keys;serrure=lock;sonnette=doorbell;cloche=bell;cloches=bells;horloge=clock;alarme=alarm;sirène=siren;klaxon=horn;moteur=engine|motor;voiture=car;camion=truck|lorry;moto=motorcycle|motorbike;avion=plane|airplane;hélicoptère=helicopter;bateau=boat|ship;vélo=bicycle|bike;freinage=braking;électricité=electricity;étincelle=spark;bip=beep;sonnerie=ringtone|ring;téléphone=phone|telephone;clavier=keyboard;souris=mouse;ordinateur=computer;musique=music;guitare=guitar;violon=violin;batterie=drums|battery|drum kit;tambour=drum;flûte=flute;trompette=trumpet;orgue=organ;harpe=harp;basse=bass;synthé=synth|synthesizer;chanson=song;chant=chant|singing|song;mélodie=melody;rythme=rhythm;accord=chord;orchestre=orchestra;chœur=choir|chorus;ambiance=ambience|ambient|atmosphere;fond=background;ville=city|town;rue=street;marché=market;taverne=tavern;auberge=inn;château=castle;donjon=dungeon;église=church;cimetière=cemetery|graveyard;fantôme=ghost;monstre=monster;sorcière=witch;magie=magic;mystère=mystery;horreur=horror;guerre=war;bataille=battle;paix=peace;victoire=victory|win;défaite=defeat;mort=death|dead;sang=blood;rêve=dream;cauchemar=nightmare;espace=space;vaisseau=spaceship|ship;bruit=noise|sound;bruitage=sfx|foley;grand=big|large|tall;petit=small|little;lent=slow;rapide=fast|quick;fort=loud|strong;doux=soft|gentle|sweet;lourd=heavy;léger=light|slight;sombre=dark;lumineux=bright;lointain=distant|far;proche=close|near;court=short;militaire=military;fête=party|festival;foraine=fair;cirque=circus;manège=carousel;mariage=wedding;noël=christmas;anniversaire=birthday;école=school;hôpital=hospital;cuisine=kitchen;bureau=office|desk;jardin=garden;ferme=farm;port=harbor|port;gare=station|train station;aéroport=airport;usine=factory;chantier=construction|construction site;marteau=hammer;scie=saw;perceuse=drill;pelle=shovel;chaîne=chain;corde=rope;papier=paper;tissu=fabric|cloth;métal=metal;plastique=plastic;argent=money|silver;brume=mist|haze;nuages=clouds;étoiles=stars;aurore=dawn;soirée=evening|party;midi=noon;minuit=midnight;printemps=spring;automne=autumn|fall;hiver=winter;canicule=heatwave;gelée=frost;verglas=black ice;tornade=tornado;ouragan=hurricane;typhon=typhoon;inondation=flood;sécheresse=drought;séisme=earthquake;tremblement=tremor|quake;éruption=eruption;volcan=volcano;lave=lava;cendres=ash;fumée=smoke;vapeur=steam;brise=breeze;bourrasque=gust;rafale=gust;rafales=gusts;grondement=rumble;sifflement=whistle|hiss;bruissement=rustle;clapotis=lapping|splashing;éclaboussure=splash;éclaboussures=splashes;ruissellement=runoff|trickle;égouttement=dripping;gouttière=gutter;flaque=puddle;étang=pond;mare=pond;source=spring;fontaine=fountain;rapides=rapids;falaise=cliff;colline=hill;vallée=valley;savane=savanna;prairie=meadow|prairie;champ=field;pré=meadow;campagne=countryside;verger=orchard;vigne=vineyard;parc=park;bosquet=grove;buisson=bush;fleurs=flowers;mousse=moss;roseau=reed;roseaux=reeds;bambou=bamboo;palmier=palm;pin=pine;sapin=fir|pine;chêne=oak;branche=branch;brindille=twig;racine=root;écorce=bark;sève=sap;graine=seed;champignon=mushroom;fougère=fern;épine=thorn;ronce=bramble;nid=nest;terrier=burrow;ruche=hive|beehive;toile=web;polaire=polar;arctique=arctic;équateur=equator;marécage=swamp;lagon=lagoon;récif=reef;corail=coral;banquise=ice floe;craquement=crack|crunch;craquements=cracks;crépitement=crackle;crépitements=crackling;pétillement=fizz|sparkle;grésillement=sizzle|crackle;ronflement=snore|roar|snoring;bourdonnement=buzz|hum;vrombissement=roar|rumble;grincement=creak|squeak;couinement=squeak;cliquetis=rattle|clatter;tintement=tinkle|ring;carillon=chime|chimes;résonance=resonance;écho=echo;réverbération=reverb;chiot=puppy;chaton=kitten;chevaux=horses;âne=donkey;taureau=bull;veau=calf;agneau=lamb;porc=pig;sanglier=boar;poulet=chicken;poussin=chick;dinde=turkey;colombe=dove;corneille=crow;aigle=eagle;faucon=falcon;vautour=vulture;mouette=seagull;goéland=gull;perroquet=parrot;moineau=sparrow;rossignol=nightingale;merle=blackbird;pie=magpie;cigogne=stork;cygne=swan;crapaud=toad;lézard=lizard;tortue=turtle;araignée=spider;guêpe=wasp;frelon=hornet;papillon=butterfly;sauterelle=grasshopper;criquet=locust;cigale=cicada;fourmi=ant;scarabée=beetle;insectes=insects;renard=fox;panthère=panther;léopard=leopard;guépard=cheetah;girafe=giraffe;zèbre=zebra;hippopotame=hippo;rhinocéros=rhino;gorille=gorilla;chimpanzé=chimpanzee;cerf=deer|stag;biche=doe;élan=moose;lapin=rabbit;lièvre=hare;écureuil=squirrel;chauve-souris=bat;hérisson=hedgehog;taupe=mole;phoque=seal;morse=walrus;pingouin=penguin;poisson=fish;poissons=fish;pieuvre=octopus;méduse=jellyfish;crabe=crab;homard=lobster;licorne=unicorn;dinosaure=dinosaur;créature=creature;bête=beast;animaux=animals;aboiements=barking;hennissement=neigh;beuglement=moo|bellow;bêlement=bleat;grognement=growl|grunt|groan;gazouillis=chirping|twitter;cris=cries|screams;coassement=croak;croassement=croak|caw;caquètement=cluck;mugissement=moo;barrissement=trumpet;essaim=swarm;meute=pack;troupeau=herd|flock;volée=flock;ailes=wings;aile=wing;plumes=feathers;griffes=claws;patte=paw;pattes=paws;sabots=hooves;galop=gallop;corps=body;tête=head;visage=face;main=hand;mains=hands;pied=foot;pieds=feet;bras=arm;jambe=leg;doigt=finger;doigts=fingers;poing=fist;battements=beats;halètement=panting|gasp;bâillement=yawn;hoquet=hiccup;rot=burp;sifflet=whistle;hurler=scream|yell|howl;crier=shout|yell|scream;chuchoter=whisper;murmurer=murmur|whisper;parler=talk|speak;voix-off=voiceover;discours=speech;bavardage=chatter|chat;bavardages=chatter;public=audience|crowd;spectateurs=spectators;applaudir=applaud|clap;acclamation=cheer;acclamations=cheers;huées=boos;sifflets=whistles|boos;rires=laughs|laughter;ricanement=giggle|snicker;fou-rire=giggle|laughter;sanglot=sob;sanglots=sobs;larmes=tears;gémissement=moan|groan;gémissements=moans;plainte=moan|complaint;hurlements=screams|howls;terreur=terror;panique=panic;angoisse=anguish|anxiety;choc=shock|impact;dégoût=disgust;fureur=fury;chagrin=grief|sorrow;mélancolie=melancholy;nostalgie=nostalgia;solitude=loneliness;bonheur=happiness;allégresse=glee;euphorie=euphoria;tendresse=tenderness;romantique=romantic;espoir=hope;confiance=trust|confidence;fierté=pride;honte=shame;culpabilité=guilt;jalousie=jealousy;ennui=boredom;fatigue=fatigue|tiredness;sérénité=serenity;détente=relaxation;méditation=meditation;sommeil=sleep;réveil=wake-up|alarm|alarm clock;atmosphère=atmosphere;décor=setting|backdrop;paysage=landscape;scène=scene;bagarre=fight|brawl;conflit=conflict;dispute=argument|quarrel;querelle=quarrel;engueulade=argument;réconciliation=reconciliation;pardon=forgiveness|sorry|excuse me;retrouvailles=reunion;adieux=goodbye|farewell;rencontre=meeting|encounter;arrivée=arrival;départ=departure;fuite=escape|flight;poursuite=chase;évasion=escape;embuscade=ambush;attaque=attack;défense=defense;triomphe=triumph;échec=failure;réussite=success;meurtre=murder;enquête=investigation;alerte=alert;urgence=emergency;pompiers=firefighters;médecin=doctor;cellule=cell;tribunal=court;cérémonie=ceremony;enterrement=funeral;messe=mass;prière=prayer;cathédrale=cathedral;mosquée=mosque;monastère=monastery;palais=palace;manoir=mansion;maison=house;appartement=apartment;salon=living room;chambre=bedroom;salle de bain=bathroom;cave=cellar;grenier=attic;escalier=stairs|staircase;couloir=corridor|hallway;portail=gate|portal;interphone=intercom;ascenseur=elevator|lift;atelier=workshop;entrepôt=warehouse;magasin=shop|store;supermarché=supermarket;boutique=shop;centre commercial=mall;café=cafe|coffee shop;hôtel=hotel;cantine=canteen;récréation=playground|recess;cour=courtyard|yard;université=university;bibliothèque=library;musée=museum;théâtre=theater|theatre;cinéma=cinema;fête foraine=fairground;parc d\'attractions=amusement park;stade=stadium;gymnase=gym;piscine=pool;patinoire=ice rink;salle de concert=concert hall;boîte de nuit=nightclub;discothèque=nightclub;route=road;autoroute=highway|motorway;carrefour=crossroads|intersection;trottoir=sidewalk;ruelle=alley;pont=bridge;quai=dock|platform;banlieue=suburb;métropole=metropolis;ruines=ruins;hanté=haunted;spectre=ghost|specter;esprit=spirit;démon=demon;diable=devil;ange=angel;sorcier=wizard;magicien=magician;loup-garou=werewolf;squelette=skeleton;momie=mummy;extraterrestre=alien;galaxie=galaxy;planète=planet;astéroïde=asteroid;météorite=meteorite;trou noir=black hole;laboratoire=laboratory;futuriste=futuristic;science-fiction=sci-fi|science fiction;médiéval=medieval;antique=ancient;préhistoire=prehistoric;chevalier=knight;samouraï=samurai;soldat=soldier;armée=army;marins=sailors;équipage=crew;auto=car;camionnette=van;autobus=bus;tracteur=tractor;métro=subway|metro;tramway=tram;wagon=wagon|carriage;fusée=rocket;navire=ship;paquebot=liner;voilier=sailboat;barque=rowboat;canot=canoe;sous-marin=submarine;radeau=raft;charrette=cart;carriole=cart;calèche=carriage;traîneau=sleigh|sled;hélice=propeller;frein=brake;dérapage=skid;accélération=acceleration;démarrage=start|startup;embrayage=clutch;pneu=tire;pneus=tires;crissement=screech;crissements=screeching;accident=accident|crash;carambolage=pileup;décollage=takeoff|liftoff;atterrissage=landing;passage=passage|passing;embouteillage=traffic jam;circulation=traffic;ralenti=idle;gyrophare=beacon;timbre=bell|stamp;portable=mobile|cell phone;bips=beeps;clic=click;clics=clicks;déclic=click;tic-tac=tick-tock;pendule=clock;montre=watch;minuteur=timer;chronomètre=stopwatch;compte à rebours=countdown;télévision=television|tv;haut-parleur=speaker;micro=microphone|mic;casque=headphones;écouteurs=earphones;ampli=amp|amplifier;statique=static;parasites=static|noise;bruits=noises|sounds;sons=sounds;vacarme=racket|din;fracas=crash|din;boucan=racket;tapage=racket;brouhaha=hubbub;tumulte=tumult;remue-ménage=commotion;claquement=slam|slap;claquer=slam;grincer=creak;craquer=crack|creak;cogner=knock|bang;frapper=knock|hit|strike;frappe=hit|strike;coups=hits|blows|knocks;détonation=detonation|blast;déflagration=blast;bombe=bomb;feu d\'artifice=fireworks;pétard=firecracker;pétards=firecrackers;fusillade=shooting|gunfire;tirs=shots;coup de feu=gunshot;coups de feu=gunshots;pistolet=pistol|handgun;fusil=rifle|shotgun;mitrailleuse=machine gun;canon=cannon;rechargement=reload;cartouche=cartridge|shell;douille=shell casing;balle=bullet|ball;sabre=saber;couteau=knife;poignard=dagger;hache=axe;lance=spear;flèche=arrow;arc=bow;bouclier=shield;armure=armor;massue=club;enclume=anvil;tournevis=screwdriver;clou=nail;clous=nails;pioche=pickaxe;râteau=rake;tronçonneuse=chainsaw;tondeuse=lawn mower;aspirateur=vacuum;mixeur=blender;machine à laver=washing machine;sèche-cheveux=hair dryer;ventilateur=fan;climatisation=air conditioning;chauffage=heating;chaudière=boiler;réfrigérateur=fridge|refrigerator;congélateur=freezer;four=oven;micro-ondes=microwave;grille-pain=toaster;bouilloire=kettle;cafetière=coffee maker;robinet=faucet|tap;évier=sink;douche=shower;baignoire=bathtub|bath;chasse d\'eau=flush|toilet flush;toilettes=toilet;lavabo=sink;verres=glasses;bouteille=bottle;canette=can;tasse=cup|mug;assiette=plate;assiettes=plates;couverts=cutlery;fourchette=fork;cuillère=spoon;casserole=pot|saucepan;poêle=pan|frying pan;marmite=pot;vaisselle=dishes;cuisson=cooking;friture=frying;ébullition=boiling;mijoter=simmer;grésiller=sizzle;découper=cut|slice;hacher=chop;éplucher=peel;mélanger=mix;remuer=stir;verser=pour;servir=serve;boire=drink;manger=eat;mâcher=chew;avaler=swallow;gorgée=sip|gulp;lapper=lap;carton=cardboard|box;boîte=box;sac=bag;verre brisé=broken glass;métallique=metallic;chaînes=chains;fil=wire|thread;câble=cable;cadenas=padlock;menottes=handcuffs;coffre=chest|safe;coffre-fort=safe;tiroir=drawer;placard=cupboard|closet;valise=suitcase;livre=book;tourner=turn|spin;stylo=pen;crayon=pencil;gomme=eraser;règle=ruler;souris d\'ordinateur=computer mouse;imprimante=printer;photocopieuse=photocopier;caméra=camera;appareil photo=camera;obturateur=shutter;projecteur=projector;lumière=light;lampe=lamp;ampoule=bulb;néon=neon;bougie=candle;torche=torch|flashlight;allumette=match;briquet=lighter;interrupteur=switch;prise=socket|plug;étincelles=sparks;court-circuit=short circuit;décharge=discharge|shock;disque dur=hard drive;connexion=connection;déconnexion=disconnection;erreur=error;succès=success;validation=confirmation;refus=refusal|denied;marcher=walk;pas de course=running steps;courir=run;sauter=jump;ramper=crawl;glisser=slide|slip;glissade=slide;tomber=fall;trébucher=trip|stumble;grimper=climb;escalade=climbing;descendre=descend;monter=climb|go up;nager=swim;plonger=dive;plongeon=dive;flotter=float;couler=sink|flow;éclabousser=splash;ruisseler=stream;déborder=overflow;remplir=fill;vider=empty;tirer=pull|shoot;pousser=push;lancer=throw;jeter=throw;attraper=catch;ramasser=pick up;poser=put down|place;déposer=drop|put down;lâcher=drop|release;secouer=shake;agiter=shake|wave;balancer=swing;osciller=oscillate;tournoyer=whirl;rouler=roll;rebondir=bounce;rebond=bounce;ricocher=ricochet;frotter=rub;gratter=scratch;racler=scrape;poncer=sand;limer=file;polir=polish;percer=pierce|drill;couper=cut;trancher=slice;déchirer=tear|rip;arracher=tear off|rip;briser=break|shatter;casser=break;fracasser=smash;écraser=crush|squash;broyer=grind|crush;écrabouiller=squash;plier=fold;froisser=crumple;enrouler=wind|roll;dérouler=unroll;ouvrir=open;fermer=close;verrouiller=lock;déverrouiller=unlock;allumer=turn on|light;éteindre=turn off|extinguish;démarrer=start;arrêter=stop;stopper=stop;reprendre=resume;accélérer=accelerate;ralentir=slow down;freiner=brake;virer=turn;dériver=drift;décoller=take off;atterrir=land;s\'écraser=crash;exploser=explode;éclater=burst;imploser=implode;fondre=melt;geler=freeze;bouillir=boil;brûler=burn;enflammer=ignite;embraser=blaze;éteindre le feu=extinguish;souffler=blow;aspirer=suck;siffler=whistle;chanter=sing;fredonner=hum;tousser=cough;éternuer=sneeze;respirer=breathe;haleter=pant;soupirer=sigh;gémir=moan;grogner=growl;rugir=roar;appeler=call;répondre=answer;frapper à la porte=knock;sonner=ring;sonne=rings;résonner=resonate;vibrer=vibrate;pulsation=pulse;pulsations=pulses;battre=beat;taper=tap|type;tapoter=tap;pianoter=type|drum fingers;claquer des doigts=snap fingers;claquement de doigts=finger snap;rythmique=rhythmic;chorale=choir;refrain=chorus;couplet=verse;introduction=intro;conclusion=outro|ending;fin=end|ending|thin;générique=credits|theme;thème=theme;bande originale=soundtrack;bande-son=soundtrack;ost=soundtrack;hymne=anthem;marche militaire=military march;berceuse=lullaby;comptine=nursery rhyme;ballade=ballad;valse=waltz;hip-hop=hip hop;rnb=r&b;électro=electro|electronic;électronique=electronic;lofi=lo-fi;classique=classical;symphonie=symphony;opéra=opera;épique=epic;cinématique=cinematic;dramatique=dramatic;lyrique=lyrical;acoustique=acoustic;percussions=percussion;tambours=drums;caisse claire=snare;grosse caisse=bass drum|kick;cymbale=cymbal;cymbales=cymbals;charleston=hi-hat;timbales=timpani;tambourin=tambourine;ukulélé=ukulele;mandoline=mandolin;luth=lute;alto=viola;violoncelle=cello;contrebasse=double bass;cordes=strings;clavecin=harpsichord;accordéon=accordion;clarinette=clarinet;hautbois=oboe;basson=bassoon;cor=horn;cuivres=brass;cornemuse=bagpipes;flûte de pan=pan flute;synthétiseur=synthesizer;boîte à rythmes=drum machine;boucle=loop;nappe=pad|drone;basse profonde=sub bass;grave=low|deep;graves=bass|lows;aigu=high|treble|high-pitched|sharp;aigus=highs|treble;mélodique=melodic;harmonie=harmony;gamme=scale;karaoké=karaoke;vite=fast|quickly;lente=slow;lentement=slowly;douce=soft|gentle;doucement=softly|gently;forte=loud|strong;puissant=powerful;faible=weak|faint;légère=light;lourde=heavy;gros=big|large;grosse=big|large;petite=small|little;énorme=huge|enormous;immense=huge|immense;géant=giant;minuscule=tiny;longue=long;courte=short;haut=high|tall;bas=low;profond=deep;profonde=deep;large=wide;étroit=narrow;épais=thick;mince=thin;sourd=dull|muffled;étouffé=muffled;clair=clear|bright;cristallin=crystal clear;net=clean|sharp;strident=shrill;perçant=piercing;rauque=hoarse|raspy;chaud=warm|hot;tiède=lukewarm;glacial=freezing|icy;frais=fresh|cool;humide=humid|wet;mouillé=wet;sec=dry;sèche=dry;doré=golden;brillant=shiny|bright;obscur=dark|obscure;noir=black|dark;blanc=white;rouge=red;bleu=blue;vert=green;jaune=yellow;violet=purple|violet;rose=pink;marron=brown;gris=gray|grey;ancien=old|ancient;vieux=old;vieille=old;neuf=new;nouveau=new;moderne=modern;rétro=retro;sale=dirty;propre=clean;rouillé=rusty;cassé=broken;abîmé=damaged;fendu=cracked;vide=empty;plein=full;pleine=full;ouvert=open;fermé=closed;étrange=strange|weird;bizarre=weird|odd;inquiétant=disturbing|ominous;menaçant=menacing|threatening;effrayant=scary|frightening;angoissant=anxious|distressing;sinistre=sinister;lugubre=gloomy|eerie;glauque=murky|grim;mystérieux=mysterious;magique=magical|magic;féerique=fairy|magical;merveilleux=wonderful;héroïque=heroic;tragique=tragic;comique=comic|funny;drôle=funny;ridicule=silly|ridiculous;absurde=absurd;dessin animé=cartoon;enfantin=childlike|childish;mignon=cute;joyeux=joyful|cheerful;gai=cheerful;enjoué=playful|upbeat;festif=festive;entraînant=catchy|upbeat;dansant=danceable;énergique=energetic;dynamique=dynamic;sauvage=wild;furieux=furious;agressif=aggressive;tendu=tense;nerveux=nervous;stressant=stressful;oppressant=oppressive;lourd d\'ambiance=heavy atmosphere;triste=sad;mélancolique=melancholic;nostalgique=nostalgic;émouvant=moving|touching;touchant=touching;sensuel=sensual;intime=intimate;paisible=peaceful;serein=serene;apaisant=soothing|calming;relaxant=relaxing;reposant=restful;rassurant=reassuring;chaleureux=warm|cozy;cosy=cozy;feutré=muted|hushed;discret=discreet|quiet;silencieux=silent|quiet;tranquille=quiet|peaceful;bruyant=noisy|loud;assourdissant=deafening;tonitruant=thunderous;éclatant=bright|resounding;grandiose=grandiose|grand;majestueux=majestic;solennel=solemn;sacré=sacred;mystique=mystic;spirituel=spiritual;religieux=religious;rituel=ritual;exotique=exotic;celtique=celtic;début=start|beginning;milieu=middle;avant=before;après=after;pendant=during;toujours=always;jamais=never;souvent=often;parfois=sometimes;encore=again|still;maintenant=now;bientôt=soon;tôt=early;tard=late;semaine=week;mois=month;année=year;heure=hour;seconde=second;temps=time;éternité=eternity;oui=yes;non=no;peut-être=maybe;bonjour=hello|good morning;salut=hi|hello;bonsoir=good evening;bonne nuit=good night;au revoir=goodbye;merci=thank you|thanks;désolé=sorry;s\'il vous plaît=please;bravo=bravo|well done;félicitations=congratulations;bienvenue=welcome;attention=warning|attention|careful;prêt=ready;partez=go;perdu=lost;gagné=won;niveau=level;pièces=coins;trésor=treasure;récompense=reward;coup critique=critical hit;téléportation=teleport;téléporter=teleport;énergie=energy;bouclier d\'énergie=energy shield;pouvoir=power;superpouvoir=superpower;apparition=appearance;disparition=disappearance;réveil en sursaut=jump scare;sursaut=startle|jump;frisson=chill|shiver;frissons=chills;sueur=sweat;blessure=wound|injury;douleur=pain;coup de poing=punch;coup de pied=kick;gifle=slap;claque=slap;bagarre de rue=street fight;lutte=wrestling|struggle;étranglement=choke;noyade=drowning;pendaison=hanging;cri de douleur=scream of pain;agonie=agony;dernier souffle=last breath;allemagne=germany;espagne=spain;italie=italy;angleterre=england;royaume-uni=united kingdom|uk;irlande=ireland;écosse=scotland;pays de galles=wales;suisse=switzerland;belgique=belgium;pays-bas=netherlands|holland;suède=sweden;norvège=norway;danemark=denmark;finlande=finland;islande=iceland;pologne=poland;russie=russia;grèce=greece;turquie=turkey;égypte=egypt;maroc=morocco;algérie=algeria;tunisie=tunisia;afrique=africa;asie=asia;amérique=america;états-unis=united states|usa;mexique=mexico;brésil=brazil;argentine=argentina;chili=chile;pérou=peru;jamaïque=jamaica;caraïbes=caribbean;chine=china;japon=japan;corée=korea;inde=india;thaïlande=thailand;indonésie=indonesia;australie=australia;nouvelle-zélande=new zealand;arabie=arabia;parisien=parisian;londres=london;far west=wild west;séries=series;série=series;épisode=episode;bande-annonce=trailer;documentaire=documentary;comédie=comedy;drame=drama;aventure=adventure;fantastique=fantasy;science fiction=sci-fi;jeu vidéo=video game;rétro-gaming=retro gaming;8 bits=8-bit;héros=hero;méchant=villain;personnage=character;narrateur=narrator;rideau=curtain;coulisses=backstage;répétition=rehearsal;mise en scène=staging;générique de fin=end credits;montée=rise|riser;impact cinématique=cinematic hit';
         const searchFrEn = new Map();
         const searchEnFr = new Map();
