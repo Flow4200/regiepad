@@ -4177,6 +4177,16 @@
         #daRapide.acc .hb-section[open]::details-content { height: auto; }
         @media (hover: hover) { #daRapide.acc .hb-section > summary:hover { color: color-mix(in srgb, var(--da-1) 60%, #fff); filter: none; } }
         @media (prefers-reduced-motion: reduce) { #daRapide.acc .hb-section::details-content { transition: none; } }
+
+        /* le menu est collé au header : l'onglet qui entoure le logo et le nom, et la liste qui descend, forment une seule pièce */
+        html { --mn-bord: color-mix(in srgb, var(--da-1) 42%, #27325a); }
+        html #daRapide.acc { border: 1px solid var(--mn-bord); border-top: 0; border-radius: 0 0 14px 14px; padding-top: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7); animation: menuTombe 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+            background: linear-gradient(var(--mn-bord), var(--mn-bord)) var(--mn-l, 160px) 0 / 100% 1px no-repeat, var(--panel-color); }
+        @keyframes menuTombe { from { clip-path: inset(0 -50px 100% -50px); } to { clip-path: inset(0 -50px -70px -50px); } }
+        html.da-colle .header-title-clean { position: relative; z-index: 2; isolation: isolate; }
+        html.da-colle .header-title-clean::before { content: ""; position: absolute; z-index: -1; left: var(--mn-x); top: var(--mn-y); width: var(--mn-l); height: var(--mn-h); box-sizing: border-box; background: var(--panel-color); border: 1px solid var(--mn-bord); border-bottom: 0; border-radius: 10px 10px 0 0; }
+        html.da-colle:not(.phone-device)[data-entete] :is(.hamburger-icon-btn, .header-title-clean h1:not(:hover)) { background: transparent; }
+        .hb-version { text-align: center; font: 500 0.74rem system-ui, sans-serif; color: #8498b8; padding: 2px 0; }
     </style>
     <script id="rp-menus">
         /* Style « page start » des fenêtres : à côté de chaque emoji de bouton ou de titre, une icône au trait. Le CSS montre l'un ou l'autre selon le réglage « Style des menus ». */
@@ -4301,7 +4311,7 @@
                 annuler: () => performUndo(), retablir: () => performRedo(), sorties: () => openAudioSettingsModal(), scan: () => quickScanHeaderTrigger(), reglages: () => openHamburgerMenu()
             };
             // PC : les blocs des réglages vont dans le menu flottant tant qu'il est ouvert, puis retournent dans la fenêtre Réglages
-            const flottant = () => !phone() && entete() === 'rapide' && st.menus !== 'ancien';
+            const flottant = () => !phone() && entete() !== 'ancien' && st.menus !== 'ancien';
             const sansBarre = () => { const o = $('osTrack'); if (o) o.classList.remove('on'); };
             let fixe = false, dernier = null, etats = null;
             function fermerRapide() {
@@ -4310,7 +4320,7 @@
                     const f = $('hamburgerModal').querySelector('.modal-close-btn');
                     etats.forEach(([d, o]) => { d.removeEventListener('toggle', unSeul); f.before(d); d.open = o; }); etats = null;
                 }
-                m.remove(); root.classList.remove('da-mr');
+                m.remove(); root.classList.remove('da-mr', 'da-colle');
             }
             // accordéon : ouvrir un bloc ferme les autres
             function unSeul(e) { const d = e.target; sansBarre(); if (!d.open) { if (dernier === d) dernier = null; return; } dernier = d; if (etats) etats.forEach(([x]) => { if (x !== d) x.open = false; }); }
@@ -4335,6 +4345,14 @@
                     etats.forEach(([d]) => { d.open = fixe && d === dernier; m.appendChild(d); d.addEventListener('toggle', unSeul); });
                     m.addEventListener('pointerdown', () => { fixe = true; }); // on s'en sert : il reste ouvert jusqu'au clic à côté
                 }
+                if (acc) {
+                    // l'onglet entoure le logo et le nom, du haut jusqu'au bord bas du header ; la liste part de ce bord
+                    const h = document.querySelector('header').getBoundingClientRect(), z = document.querySelector('.header-title-clean').getBoundingClientRect(), x = r.left - 7, y = h.top + 3, v = (k, n) => root.style.setProperty('--mn-' + k, n + 'px');
+                    v('x', x - z.left); v('y', y - z.top); v('l', Math.round($('appTitle').getBoundingClientRect().right + 7 - x)); v('h', h.bottom - y);
+                    m.style.left = x + 'px'; m.style.top = h.bottom + 'px'; m.style.maxHeight = `calc(100dvh - ${Math.ceil(h.bottom) + 12}px)`;
+                    m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
+                    root.classList.add('da-colle');
+                }
                 document.body.appendChild(m); root.classList.add('da-mr');
             }
             document.addEventListener('pointerdown', e => { if ($('daRapide') && !e.target.closest('#daRapide, #osTrack, #logoBtn, #appTitle')) fermerRapide(); }, true);
@@ -4355,9 +4373,9 @@
             document.addEventListener('pointerdown', e => { pointeur = e.pointerType; }, true);
             document.addEventListener('keydown', () => { pointeur = ''; }, true);
             document.addEventListener('pointerover', e => {
-                if (e.pointerType !== 'mouse' || phone() || entete() !== 'rapide' || !e.target.closest) return;
+                if (e.pointerType !== 'mouse' || phone() || !(flottant() || entete() === 'rapide') || !e.target.closest) return;
                 const logo = e.target.closest('#logoBtn'), ouvert = $('daRapide');
-                if (logo || e.target.closest('#daRapide, #osTrack')) {
+                if (logo || e.target.closest('#daRapide, #osTrack') || (ouvert && e.target.closest('#appTitle'))) {
                     clearTimeout(tFerme); tFerme = 0;
                     if (logo && !ouvert && !tOuvre) tOuvre = setTimeout(() => { tOuvre = 0; if (!$('daRapide')) { if (flottant()) openHamburgerMenu(true); else menu(); } }, 90);
                 } else {
@@ -6789,6 +6807,8 @@ recevoir(H.recu());appliquer();badger();
             </details>
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
+            <!-- à changer à chaque version : numéro, date et heure de Paris -->
+            <div class="hb-version" id="hbVersion">Version V39 · 23 décembre 2026, 22 h 32</div>
         </div>
     </div>
 
