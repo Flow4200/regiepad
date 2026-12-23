@@ -3657,7 +3657,29 @@
         .rq:focus-visible, .rq-cad:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
         .header-mid .rapide-bar { position: absolute; inset: 9px 14px; margin: 0 auto; max-width: 860px; pointer-events: auto; z-index: 2; }
         .header-mid:has(.rapide-bar.on) .header-bars { opacity: 0.35; }
-        body > .rapide-bar { flex: none; height: 46px; margin-top: 6px; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
+        /* En bas (téléphone, écran étroit) : barre flottante, par-dessus la page */
+        body > .rapide-bar { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); height: 56px; padding: 5px; right: 8px; box-sizing: border-box; z-index: 40; border-radius: 12px; background: color-mix(in srgb, var(--panel-color) 88%, transparent); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65); }
+        .rq-cache { flex: none; width: 28px; border: 0; border-radius: 6px; display: none; place-items: center; cursor: pointer; background: none; color: #b4bfd0; -webkit-tap-highlight-color: transparent; }
+        .rq-cache svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        body > .rapide-bar .rq-cache { display: grid; }
+        /* Masquée : il reste une petite languette */
+        body > .rapide-bar.masque:not(.glisse) { left: auto; right: 8px; height: 36px; padding: 3px; }
+        body > .rapide-bar.masque:not(.glisse) > :not(.rq-cache) { display: none; }
+        body > .rapide-bar.masque:not(.glisse) .rq-cache { width: auto; padding: 0 10px; display: flex; align-items: center; gap: 6px; color: #eef4fb; font: 700 0.8rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        body > .rapide-bar:not(.masque) .rq-cache span, body > .rapide-bar.glisse .rq-cache span { display: none; }
+        /* Les pages qui défilent laissent voir leur fin au-dessus de la barre */
+        html.rapide-bas .pads-page, html.rapide-bas #rapideSection, html.rapide-bas .search-results-section, html.rapide-bas #view-library, html.rapide-bas #view-web { padding-bottom: 76px; }
+        /* Pendant qu'on glisse un pad : les 6 places se montrent */
+        .rapide-bar.glisse .rq { outline: 1px dashed color-mix(in srgb, var(--da-1) 70%, transparent); outline-offset: -1px; opacity: 1; }
+        .rapide-bar.glisse .rq.vise { outline: 2px solid #fff; outline-offset: -2px; background: color-mix(in srgb, var(--da-1) 45%, var(--panel-color)); color: #fff; }
+        .rapide-bar.glisse .rq-cad, body > .rapide-bar.glisse .rq-cache { display: none; }
+        .rq.pose { animation: rqPose 0.6s ease-out; } @keyframes rqPose { 0% { box-shadow: inset 0 0 0 3px #fff; } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+        html.rapide-bas .undo-toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
+        .pad.pad-drag-ghost.sur-rapide { transform: translateY(var(--rq-dy, 0)) scale(0.42) !important; opacity: 0.8; box-shadow: 0 0 0 3px #fff !important; }
+        @media (prefers-reduced-motion: reduce) { .rq.pose { animation: none; } }
+        /* Page Mix : la barre garde sa propre place, pour ne cacher aucun bouton */
+        html.rapide-mix body > .rapide-bar { position: static; flex: none; margin-top: 6px; padding: 0; background: none; box-shadow: none; }
+        html.rapide-mix body > .rapide-bar.masque:not(.glisse) { position: static; align-self: flex-end; height: 26px; }
         .phone-device body > .rapide-bar .rq { flex-direction: column; justify-content: center; gap: 2px; padding: 3px 3px 5px; font-size: 0.64rem; }
         .phone-device body > .rapide-bar .rq span { max-width: 100%; }
         .phone-device body > .rapide-bar .rq b { height: 19px; }
@@ -3668,7 +3690,8 @@
         html.rapide-plie body > .rapide-bar .rq b { background: none; color: inherit; }
         /* Platines en grand : la barre passe au-dessus de la table, qui lui laisse sa place */
         html.mix-max.rapide-bas { --rapide-h: 30px; }
-        html.mix-max.rapide-bas body > .rapide-bar { position: fixed; left: 8px; right: 8px; bottom: 2px; z-index: 60; }
+        html.mix-max.rapide-bas body > .rapide-bar { position: fixed; left: 8px; right: 8px; bottom: 2px; z-index: 60; margin: 0; }
+        html.mix-max.rapide-bas body > .rapide-bar.masque { left: auto; }
         /* Catégorie « Rapide » */
         .cat-rapide { gap: 6px; } .cat-rapide svg { width: 14px; height: 14px; fill: currentColor; }
         .cat-rapide.active { box-shadow: inset 0 -3px var(--da-1); background: color-mix(in srgb, var(--da-1) 16%, transparent); }
@@ -6808,7 +6831,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V39 · 23 décembre 2026, 22 h 32</div>
+            <div class="hb-version" id="hbVersion">Version V40 · 23 décembre 2026, 22 h 36</div>
         </div>
     </div>
 
@@ -14254,6 +14277,7 @@ recevoir(H.recu());appliquer();badger();
                 st.raf = requestAnimationFrame(loop);
             };
             st.raf = requestAnimationFrame(loop);
+            RAPIDE.glisse(true);
             padDragUpdate(st);
         }
 
@@ -14266,7 +14290,8 @@ recevoir(H.recu());appliquer();badger();
             if (!document.body.contains(st.pad)) { padDragFinish(st, true); return; }
             const gl = st.x - st.ox, gt = st.y - st.oy - (st.touch ? 44 : 0);
             st.ghost.style.left = gl + 'px'; st.ghost.style.top = gt + 'px';
-            const pr = st.page.getBoundingClientRect(), p = padDragPoint(st);
+            if (RAPIDE.survol(st)) { st.valid = true; st.dir = 0; st.target = null; st.ghost.classList.remove('is-bad'); padDragHideHints(); return; }
+            const pr = RAPIDE.zone(st.page.getBoundingClientRect()), p = padDragPoint(st);
             st.valid = p.x > pr.left - 24 && p.x < pr.right + 24 && p.y > pr.top - 48 && p.y < pr.bottom + 48;
             st.ghost.classList.toggle('is-bad', !st.valid);
             const zone = st.touch ? 72 : 56;
@@ -14327,6 +14352,7 @@ recevoir(H.recu());appliquer();badger();
             const target = st.target, after = st.after, scrollTop = st.page.scrollTop, catIdx = st.page.dataset.catIndex;
             const ok = !cancel && st.valid && target && document.body.contains(target) && document.body.contains(st.pad);
             padDragHideHints();
+            if (RAPIDE.depot(st, cancel)) return;
             if (!ok) {
                 if (document.body.contains(st.pad)) {
                     const h = st.pad.getBoundingClientRect();
@@ -20326,15 +20352,18 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 const ou = haut ? $('headerMid') : document.body;
                 if (barre.parentNode !== ou || (!haut && document.body.lastElementChild !== barre && !barre.isConnected)) ou.appendChild(barre);
                 html.classList.toggle('rapide-bas', !haut && barre.classList.contains('on'));
+                html.classList.toggle('rapide-mix', !haut && $('view-mix').classList.contains('active'));
                 const plat = $('mixHost').shadowRoot.getElementById('ap');
                 html.classList.toggle('rapide-plie', tel && $('view-mix').classList.contains('active') && !!plat && plat.classList.contains('plat'));
             }
-            let html0 = '';
+            let html0 = '', glisse = false;
             function dessinerBarre() {
                 const L = places(), tel = html.classList.contains('phone-device');
-                barre.classList.toggle('on', L.some(Boolean));
+                barre.classList.toggle('on', glisse || L.some(Boolean));
+                barre.classList.toggle('masque', !!R.opts.masque);
+                barre.classList.toggle('glisse', glisse);
                 barre.classList.toggle('verrou', R.opts.verrou);
-                const t = L.map((p, i) => p || !tel ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button>`;
+                const t = L.map((p, i) => p || !tel || glisse ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button><button type="button" class="rq-cache" aria-label="${R.opts.masque ? 'Afficher' : 'Masquer'} la barre de lancement rapide"><svg viewBox="0 0 24 24"><path d="${R.opts.masque ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span>Rapide</span></button>`;
                 if (t !== html0) { barre.innerHTML = t; html0 = t; }
                 placer();
             }
@@ -20357,8 +20386,38 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             barre.addEventListener('click', e => {
                 const b = e.target.closest('.rq');
                 if (b) { if (e.detail === 0) { R.appui(+b.dataset.n, 'rq'); R.relacher('rq', true); } return; } // Entrée au clavier
+                if (e.target.closest('.rq-cache')) { R.opts.masque = !R.opts.masque; garder(); dessinerBarre(); return; }
                 if (e.target.closest('.rq-cad')) { R.opts.verrou = !R.opts.verrou; garder(); dessinerBarre(); showAppNotice(R.opts.verrou ? 'Lancement rapide verrouillé : la barre et le pavé numérique ne lancent plus rien.' : 'Lancement rapide prêt.', 'info'); }
             });
+
+            // --- Glisser un pad sur un numéro (appelé par le déplacement des pads). La barre se montre pendant le geste, même vide ou masquée. ---
+            const sous = st => { const e = document.elementFromPoint(st.x, st.y), b = e && e.closest('#rapideBar .rq'); return b ? +b.dataset.n : 0; };
+            const viser = n => barre.querySelectorAll('.rq').forEach(b => b.classList.toggle('vise', +b.dataset.n === n));
+            R.glisse = on => { if (glisse !== on) { glisse = on; dessinerBarre(); } };
+            // Vrai si le doigt ou la souris est sur la barre : le pad ne vise alors plus une place dans la grille
+            R.survol = st => {
+                const r = barre.getBoundingClientRect(), dedans = st.x >= r.left && st.x <= r.right && st.y >= r.top && st.y <= r.bottom;
+                const n = dedans ? sous(st) : 0;
+                if (n && n !== st.rapide && navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+                st.rapide = n; viser(n);
+                // Le pad rétréci se range à côté du numéro visé, sans le cacher
+                st.ghost.style.transformOrigin = st.ox + 'px ' + st.oy + 'px';
+                st.ghost.style.setProperty('--rq-dy', st.touch ? '0px' : html.classList.contains('rapide-bas') ? -(st.h - st.oy) * 0.42 - 24 + 'px' : st.oy * 0.42 + 24 + 'px');
+                st.ghost.classList.toggle('sur-rapide', dedans);
+                return dedans;
+            };
+            // La grille ne défile qu'au-dessus de la barre flottante
+            R.zone = r => html.classList.contains('rapide-bas') ? { left: r.left, right: r.right, top: r.top, bottom: Math.min(r.bottom, barre.getBoundingClientRect().top) } : r;
+            R.depot = (st, annule) => {
+                const n = annule ? 0 : st.rapide;
+                if (!n) { R.glisse(false); return false; }
+                st.ghost.remove(); st.pad.classList.remove('pad-drag-src');
+                if (soundBoardPads[st.id] && soundBoardPads[st.id].rapide !== n) R.ranger(st.id, n);
+                R.glisse(false);
+                const b = barre.querySelector(`.rq[data-n="${n}"]`);
+                if (b) { b.classList.add('pose'); setTimeout(() => b.classList.remove('pose'), 700); }
+                return true;
+            };
 
             // --- Suivi : avancement, et baisse des autres sons ---
             let horloge = 0;
@@ -20402,7 +20461,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                         grille.appendChild(v);
                     }
                 });
-                section.insertAdjacentHTML('beforeend', `<div class="rapide-opt"><label>Niveau minimum <input type="range" min="0.2" max="1" step="0.05" value="${R.opts.mini}"><b>${Math.round(R.opts.mini * 100)} %</b></label><p>Un son rapide joue au moins à ce niveau dans la salle, même si le master est baissé ou coupé. ${html.classList.contains('phone-device') ? 'Il se lance ici ou dans la barre du bas, depuis toutes les pages.' : 'Il se lance ici, dans la barre, avec le pavé numérique 1 à 6, ou avec Alt + 1 à 6.'} STOP l’arrête toujours.</p></div>`);
+                section.insertAdjacentHTML('beforeend', `<div class="rapide-opt"><label>Niveau minimum <input type="range" min="0.2" max="1" step="0.05" value="${R.opts.mini}"><b>${Math.round(R.opts.mini * 100)} %</b></label><p>Un son rapide joue au moins à ce niveau dans la salle, même si le master est baissé ou coupé. ${html.classList.contains('phone-device') ? 'Il se lance ici ou dans la barre du bas, depuis toutes les pages.' : 'Il se lance ici, dans la barre, avec le pavé numérique 1 à 6, ou avec Alt + 1 à 6.'} STOP l’arrête toujours. Pour ranger un pad, tu peux aussi le glisser sur un numéro de la barre${html.classList.contains('phone-device') ? ' (appui long, puis glisse)' : ''}.</p></div>`);
                 section.querySelector('.rapide-opt input').oninput = e => { R.opts.mini = +e.target.value; e.target.parentNode.querySelector('b').textContent = Math.round(R.opts.mini * 100) + ' %'; garder(); applyMasterVolumeToAll(); };
                 numeroter();
             }
