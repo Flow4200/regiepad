@@ -2,9 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V91, enregistrée le 25 décembre 2026, 20 h 15 (heure de Paris)
+  CE FICHIER : V92, enregistrée le 25 décembre 2026, 22 h 09 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V92  25 décembre 2026, 22 h 09
+       Lecteur : « Mix intelligent » annoncé (grisé), journal retiré du menu, précédent et suivant
+       éclairés sur toute leur forme. Glisser de côté change d'onglet quand les bandeaux sont visibles,
+       de liste quand ils sont cachés.
   V91  25 décembre 2026, 20 h 15
        Lecteur : un titre long fait des allers-retours, plus vite.
   V90  25 décembre 2026, 20 h 12
@@ -3595,7 +3599,7 @@
         #view-library[data-pl-mode] { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #view-library > * { flex-shrink: 0; }
         .lp, .lp-reg, #lpPage { width: 100%; max-width: 860px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
-        .lp { position: relative; overflow: hidden; margin-top: 8px; margin-bottom: 8px; padding: 21px 8px 7px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: linear-gradient(110deg, color-mix(in srgb, var(--da-1) 15%, var(--panel-color)), color-mix(in srgb, var(--da-2) 22%, var(--panel-color))); }
+        .lp { position: relative; overflow: hidden; margin-top: 8px; margin-bottom: 8px; padding: 23px 8px 7px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: linear-gradient(110deg, color-mix(in srgb, var(--da-1) 15%, var(--panel-color)), color-mix(in srgb, var(--da-2) 22%, var(--panel-color))); }
         .lp > * { position: relative; z-index: 1; } .lp > .lp-vague { position: absolute; z-index: 0; left: 0; bottom: 0; width: 100%; height: 58px; pointer-events: none; }
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -3628,7 +3632,7 @@
         #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
         #lpPage .lp-poi { touch-action: none; width: 36px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         .lp-dodo { position: relative; flex: none; }
-        #lpBulle { position: absolute; width: 42px !important; height: 33px !important; left: 50%; margin-left: -21px; top: -21.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
+        #lpBulle { position: absolute; width: 42px !important; height: 34px !important; left: 50%; margin-left: -21px; top: -22.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
         #lpBulle text { fill: var(--da-1); stroke: none; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
         .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
         .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: lpAllerRetour var(--t) linear infinite alternate; }
@@ -3642,6 +3646,7 @@
         .lp-reg small { display: block; font-size: 0.78rem; color: #c3d0e2; margin-bottom: 4px; }
         .lp-seg { display: flex; gap: 4px; margin-bottom: 8px; } .lp-seg:last-child { margin-bottom: 0; }
         .lp-seg button { flex: 1; min-height: 36px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 22%, transparent); background: none; color: #b9c8dc; font-size: 0.8rem; }
+        .lp-seg button:disabled { opacity: 0.4; border-style: dashed; cursor: default; }
         .lp-seg button.on { border-color: var(--da-1); color: var(--da-1); background: color-mix(in srgb, var(--da-1) 12%, transparent); }
         .lp-ong { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
         .lp-ong button { flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 12px; border-radius: 10px 10px 0 0; border: 1px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-bottom: 0; background: var(--panel-color); color: #dbe5f1; font-size: 0.8rem; font-weight: 700; }
@@ -3683,8 +3688,11 @@
         .lp-groupe { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; padding-left: 8px; border-left: 4px solid var(--c); color: var(--c); }
         #lpPadsPage .lp-groupe button { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--c); background: none; color: var(--c); }
         #lpPadsPage .lp-de { padding-left: 10px; }
-        .lp-pil .lp-o { border-radius: 24px; transition: background 0.2s ease, box-shadow 0.2s ease; } .lp-pil .lp-o.touche, .lp-pil .lp-o:active:not(:disabled) { background: color-mix(in srgb, var(--da-1) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--da-1) 60%, transparent); }
-        @media (hover: hover) { .lp-pil .lp-o:hover:not(:disabled) { background: color-mix(in srgb, var(--da-1) 16%, transparent); } }
+        .lp-pil { position: relative; z-index: 0; } .lp-pil .lp-gros { position: relative; z-index: 1; } .lp-pil .lp-o { position: relative; }
+        .lp-pil .lp-o::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; right: -29px; border-radius: 30px 0 0 30px; pointer-events: none; transition: background 0.2s ease, box-shadow 0.2s ease; }
+        .lp-pil .lp-o:last-child::before { left: -29px; right: 0; border-radius: 0 30px 30px 0; }
+        .lp-pil .lp-o.touche::before, .lp-pil .lp-o:active:not(:disabled)::before { background: color-mix(in srgb, var(--da-1) 20%, transparent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--da-1) 40%, transparent); }
+        @media (hover: hover) { .lp-pil .lp-o:hover:not(:disabled)::before { background: color-mix(in srgb, var(--da-1) 12%, transparent); } }
         #lpHaut { display: none; position: absolute; right: 16px; bottom: 16px; z-index: 8; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--da-1); background: #101728; color: var(--da-1); cursor: pointer; } #lpHaut.on { display: block; }
         #view-library:not(.dash-ouvert) #plDashboard { display: none !important; }
     /* ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord ===== */
@@ -7813,7 +7821,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V91 · 25 décembre 2026, 20 h 15</div>
+            <div class="hb-version" id="hbVersion">Version V92 · 25 décembre 2026, 22 h 09</div>
         </div>
     </div>
 
@@ -23336,7 +23344,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(R[k]) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un autre son, la liste</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}<div class="lp-seg"><button type="button" data-e="journal">Journal audio</button></div>` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']]).replace('</div>', '<button type="button" disabled title="Bientôt">Mix intelligent</button></div>')}` : '');
         reg.style.display = ouvert ? '' : 'none';
         afficherDodo();
     }
@@ -23720,7 +23728,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     let cote = null;
     const zl = $('lpZone');
     zl.addEventListener('touchstart', e => {
-        cote = e.touches.length === 1 && vue() === 'import' && !e.target.closest('.lp-poi, .lp-ong, input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        cote = e.touches.length === 1 && vue() === 'import' && (!tel() || html.classList.contains('lp-plein')) && !e.target.closest('.lp-poi, .lp-ong, input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     }, { passive: true });
     zl.addEventListener('touchend', e => {
         if (!cote || tire || tireO) return;
@@ -23731,6 +23739,30 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0;
         const t = $('lpOnglets').querySelector('.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, { passive: true });
+    // Bandeaux visibles : glisser sur le côté change d'onglet (Pads, Playlist, Web, Mix). Sur les Pads, le geste reste aux catégories.
+    let onglet = null;
+    document.addEventListener('touchstart', e => {
+        onglet = null;
+        if (!tel() || e.touches.length !== 1 || html.classList.contains('lp-plein') || html.classList.contains('mix-max')) return;
+        const chemin = e.composedPath(), v = chemin.find(x => x.classList && x.classList.contains('view-section'));
+        if (!v || v.id === 'view-pads') return;
+        for (const x of chemin) {   // un curseur, une courbe ou une rangée qui défile de côté gardent leur geste
+            if (x === v) break;
+            if (!(x instanceof Element)) continue;
+            if (x.matches('input, textarea, select, canvas, .lp-bar, .lp-poi, .lp-ong, .pl-chips')) return;
+            const st = getComputedStyle(x);
+            if (st.touchAction === 'none' || st.touchAction === 'pan-y' || (x.scrollWidth > x.clientWidth + 4 && /auto|scroll/.test(st.overflowX))) return;
+        }
+        onglet = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp };
+    }, { capture: true, passive: true });
+    document.addEventListener('touchend', e => {
+        const g = onglet; onglet = null;
+        if (!g || tire || tireO || e.timeStamp - g.t > 800) return;
+        const dx = e.changedTouches[0].clientX - g.x, dy = e.changedTouches[0].clientY - g.y;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+        const l = [...document.querySelectorAll('.nav-tabs-row .nav-btn')], b = l[l.findIndex(x => x.classList.contains('active')) + (dx < 0 ? 1 : -1)];
+        if (b) b.click();
+    }, { capture: true, passive: true });
     // Ordinateur : arrivé en bas d'une longue page, un petit triangle ramène en haut
     const haut = document.createElement('button'); haut.type = 'button'; haut.id = 'lpHaut'; haut.title = 'Revenir en haut'; haut.setAttribute('aria-label', 'Revenir en haut'); haut.textContent = '▲';
     zone.appendChild(haut);
