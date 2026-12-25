@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V78, enregistrée le 25 décembre 2026, 16 h 05 (heure de Paris)
+  CE FICHIER : V79, enregistrée le 25 décembre 2026, 17 h 29 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V79  25 décembre 2026, 17 h 29
+       Page Playlist refaite : « Lecture » et « Mes pads », un seul lecteur avec vague et minuteur d'arrêt, listes enregistrées (pads et sons mêlés), tri « Ajoutés récemment », réimportation sans doublons.
   V78  25 décembre 2026, 16 h 05
        Sons importés : lecteur sur l'écran verrouillé et dans les notifications (précédent, lecture, suivant), enchaînement écran éteint, titre long qui défile.
   V77  25 décembre 2026, 14 h 45
@@ -3522,6 +3524,68 @@
         html.rapide-bas:not(.rapide-mix) #enchMini { margin-bottom: 62px; } html.rapide-deux:not(.rapide-mix) #enchMini { margin-bottom: 110px; } html.rapide-bas:not(.rapide-mix):has(.rapide-bar.masque) #enchMini { margin-bottom: 42px; }
         html.ench-actif.rapide-bas :is(.pads-page, #rapideSection, .search-results-section, #view-library, #view-web) { padding-bottom: 8px; }
         html.pv-home #enchMini, html.pv-start #enchMini, html.intro-run #enchMini, html.kb-open #enchMini, html.mix-max #enchMini { display: none; }
+    /* ===== Page Playlist : lecteur, onglets des listes et lignes ===== */
+        #plImportTools, #libraryList, #playlistImportStatus, #view-library .lib-import-status { display: none !important; }
+        #view-library[data-pl-mode] { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #view-library > * { flex-shrink: 0; }
+        .lp, .lp-reg, #lpPage { width: 100%; max-width: 860px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+        .lp { position: relative; overflow: hidden; margin-top: 8px; margin-bottom: 8px; padding: 21px 8px 7px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: linear-gradient(110deg, color-mix(in srgb, var(--da-1) 15%, var(--panel-color)), color-mix(in srgb, var(--da-2) 22%, var(--panel-color))); }
+        .lp > * { position: relative; z-index: 1; } .lp > .lp-vague { position: absolute; z-index: 0; left: 0; bottom: 0; width: 100%; height: 58px; pointer-events: none; }
+        .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
+        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 9px; max-width: 460px; }
+        .lp-o { width: 34px; height: 38px; padding: 0; border: 0; background: none; color: #c3d0e2; display: grid; place-items: center; flex: none; }
+        .lp .lp-o svg { width: 23px; height: 23px; } .lp-o.on { color: var(--da-1); filter: drop-shadow(0 0 5px var(--da-1)); } .lp-o:disabled { opacity: 0.35; cursor: default; }
+        .lp-pil { display: flex; align-items: center; height: 46px; border-radius: 30px; background: rgba(5, 14, 24, 0.55); border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); }
+        .lp-pil .lp-o { width: 50px; height: 44px; color: #fff; } .lp .lp-pil .lp-o svg { width: 27px; height: 27px; }
+        .lp-gros { width: 64px; height: 64px; margin: 0 -3px; padding: 0; border: 0; border-radius: 50%; background: #00ff66; color: #03210f; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 4px rgba(6, 22, 30, 0.75), 0 0 18px rgba(0, 255, 102, 0.33); }
+        .lp .lp-gros svg { width: 31px; height: 31px; } .lp-gros:disabled { opacity: 0.45; cursor: default; }
+        .lp-dodo { position: relative; flex: none; }
+        #lpBulle { position: absolute; width: 42px !important; height: 29px !important; left: 50%; margin-left: -21px; top: -17.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
+        #lpBulle text { fill: var(--da-1); stroke: none; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
+        .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: enchDefile var(--t) linear infinite; }
+        .lp-bar { margin: 0 6px; }
+        /* le dégradé couvre toute la barre : l'avancée du son le découvre (cyan au début, violet à la fin) */
+        .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
+        .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
+        .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
+        .lp-reg { margin-bottom: 8px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--da-2) 45%, transparent); background: var(--panel-color); }
+        .lp-reg small { display: block; font-size: 0.78rem; color: #c3d0e2; margin-bottom: 4px; }
+        .lp-seg { display: flex; gap: 4px; margin-bottom: 8px; } .lp-seg:last-child { margin-bottom: 0; }
+        .lp-seg button { flex: 1; min-height: 36px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 22%, transparent); background: none; color: #b9c8dc; font-size: 0.8rem; }
+        .lp-seg button.on { border-color: var(--da-1); color: var(--da-1); background: color-mix(in srgb, var(--da-1) 12%, transparent); }
+        .lp-ong { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
+        .lp-ong button { flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 12px; border-radius: 10px 10px 0 0; border: 1px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-bottom: 0; background: var(--panel-color); color: #dbe5f1; font-size: 0.8rem; font-weight: 700; }
+        .lp-ong button.on { border-color: var(--da-1); color: #fff; background: linear-gradient(120deg, color-mix(in srgb, var(--da-1) 28%, var(--panel-color)), color-mix(in srgb, var(--da-2) 38%, var(--panel-color))); }
+        .lp-outils { display: flex; gap: 6px; margin-bottom: 8px; }
+        .lp-outils button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--da-1) 22%, transparent); background: var(--panel-color); color: #dbe5f1; font-size: 0.72rem; }
+        .lp-outils button.main { border-color: var(--da-1); color: var(--da-1); } .lp-outils button.rouge { color: #ff5c7a; border-color: rgba(255, 92, 122, 0.35); }
+        .lp-aide { display: flex; align-items: center; gap: 8px; border: 1px dashed #ffa502; border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.85rem; color: #fff; }
+        .lp-aide > span { flex: 1; line-height: 1.8; } .lp-aide i.lp-plus { display: inline-grid; vertical-align: middle; width: 24px; height: 24px; } .lp-aide > button { border: 0; background: none; color: #c3d0e2; font-size: 1rem; min-width: 34px; min-height: 34px; }
+        .lp-li { position: relative; overflow: hidden; height: 50px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--da-1) 18%, transparent); border-left: 4px solid var(--c); background: var(--panel-color); }
+        .lp-li .lp-poi { width: 30px; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgba(255, 255, 255, 0.04); color: #8ba0b8; cursor: grab; touch-action: none; }
+        .lp-de { flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: none; color: inherit; text-align: left; }
+        .lp-de b, .lp-de small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-de b { color: #fff; font-size: 0.86rem; } .lp-de small { color: #a9b7cb; font-size: 0.72rem; margin-top: 2px; }
+        .lp-de em { font-style: normal; border: 1px solid var(--c); color: var(--c); border-radius: 8px; padding: 0 6px; font-size: 0.66rem; margin-left: 4px; } .lp-de em.f { border-style: dashed; color: #9db0c4; } .lp-de strong { color: #ff7b9c; margin-left: 4px; }
+        .lp-li.abs b { opacity: 0.55; }
+        .lp-plus { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #ffa502; color: #140d00; flex: none; } .lp-plus svg { stroke-width: 3 !important; }
+        .lp-pts { width: 32px; height: 100%; padding: 0; border: 0; background: none; color: #9db0c4; display: grid; place-items: center; flex: none; }
+        .lp-li.cur { border-color: rgba(0, 255, 102, 0.65); border-left-color: var(--c); background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 255, 102, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(0, 255, 102, 0.2); }
+        .lp-av { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #00ff66; pointer-events: none; }
+        .lp-li.tire { border-color: var(--da-2); box-shadow: 0 8px 18px #000c; opacity: 0.85; }
+        .lp-info2 { font-size: 0.8rem; color: #ff9db6; padding: 2px 4px 8px; }
+        #lpFeuille { display: none; position: fixed; inset: 0; z-index: 12000; background: rgba(0, 0, 0, 0.65); align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+        #lpFeuille.on { display: flex; }
+        .lp-boite { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 12px; border-radius: 16px; border: 1px solid var(--da-1); background: var(--bg-color, #101728); background-color: #101728; }
+        .lp-boite > b { display: block; color: #fff; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-boite input { width: 100%; box-sizing: border-box; height: 42px; margin-bottom: 8px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: #060b14; color: #fff; font-size: 1rem; }
+        .lp-boite button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin-top: 6px; padding: 0 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--da-1) 20%, transparent); background: none; color: #e9f0fa; font-size: 0.95rem; text-align: left; }
+        .lp-boite button.on { border-color: var(--da-1); color: var(--da-1); background: color-mix(in srgb, var(--da-1) 12%, transparent); } .lp-boite button.rouge { color: #ff5c7a; }
+        .lp-dash { display: block; width: 100%; max-width: 860px; margin: 0 auto 8px; min-height: 38px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--da-1) 25%, transparent); background: var(--panel-color); color: #dbe5f1; font-weight: 700; }
+        .lp-dash::after { content: " ▸"; } .lp-dash.ouvert::after { content: " ▾"; }
+        #view-library:not(.dash-ouvert) #plDashboard { display: none !important; }
     /* ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord ===== */
         .pl-tabs { display: flex; gap: 6px;  flex-shrink: 0; }
         .pl-tab {
@@ -7196,9 +7260,9 @@ recevoir(H.recu());appliquer();badger();
     <!-- VUE PLAYLIST -->
     <div id="view-library" class="view-section" data-pl-mode="home">
         <div class="pl-tabs">
-            <button type="button" class="pl-tab" id="plTabImport" onclick="setPlaylistMode('import')"><svg class="pl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="pl-e">📥 </span><span class="pl-tx">Importer<small>Ajouter des sons</small></span></button>
-            <button type="button" class="pl-tab" id="plTabCurrent" onclick="setPlaylistMode('current')"><svg class="pl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="pl-e">📊 </span><span class="pl-tx">Liste actuelle<small>Voir tous mes pads</small></span> <span class="pl-tab-count" id="plTabCount">0</span></button>
-            <button type="button" class="pl-tab" id="plTabSuite" onclick="setPlaylistMode('suite')"><svg class="pl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h8M4 18h7M15 13l6 4-6 4z"/></svg><span class="pl-e">▶ </span><span class="pl-tx">À la suite<small>Enchaîner des pads</small></span> <span class="pl-tab-count" id="plSuiteCount" style="display:none">0</span></button>
+            <button type="button" class="pl-tab" id="plTabImport" onclick="setPlaylistMode('import')"><svg class="pl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z"/></svg><span class="pl-e">▶ </span><span class="pl-tx">Lecture<small>Mes listes</small></span></button>
+            <button type="button" class="pl-tab" id="plTabCurrent" onclick="setPlaylistMode('current')"><svg class="pl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="pl-e">📊 </span><span class="pl-tx">Mes pads<small>Voir et gérer</small></span> <span class="pl-tab-count" id="plTabCount">0</span></button>
+            
         </div>
 
         <!-- Outils d'import : visibles seulement après un clic sur "Importer" -->
@@ -7648,7 +7712,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V78 · 25 décembre 2026, 16 h 05</div>
+            <div class="hb-version" id="hbVersion">Version V79 · 25 décembre 2026, 17 h 29</div>
         </div>
     </div>
 
@@ -7913,6 +7977,8 @@ recevoir(H.recu());appliquer();badger();
             <div class="modal-title">➕ Nouveau pad</div>
 
             <input type="text" class="quick-add-name-input" id="quickAddNameInput" placeholder="Nom du pad..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+            <button type="button" class="quick-add-file-btn" style="width:100%;margin-bottom:8px;" onclick="const i=quickAddTargetCategory;closeQuickAddPadModal();ENCH.choisirPour(i)">Choisir dans la Playlist (dossier ou liste)</button>
 
             <div class="quick-add-sources-row">
                 <button type="button" class="quick-add-file-btn" onclick="triggerQuickAddLocalFile()">📁 Fichier audio</button>
@@ -8819,7 +8885,7 @@ recevoir(H.recu());appliquer();badger();
         RAPIDE.est = id => RAPIDE.vifs.has(id);
         // ===== Lecteur de playlist et suites de pads : le cœur (l'affichage et la lecture sont à la fin du fichier) =====
         var ENCH = {
-            listes: [],          // [{ id, nom, sons: [{ u, id, b }] }] : u = la ligne, id = le pad, b = en boucle. Enregistrées avec la régie (clé « suites »)
+            listes: [],          // [{ id, nom, tri, sons: [{ u, id, b } ou { u, f: { n, s } }] }] : pad, ou son importé (nom et taille). Enregistrées avec la régie (clé « suites »)
             id: null,            // pad que le lecteur joue en ce moment
             boucle: null,        // sa boucle dans la suite, prioritaire sur celle du pad
             mel: new Map(),      // sons lancés par le GO du Mélangeur : leur boucle dans la suite
@@ -8829,11 +8895,13 @@ recevoir(H.recu());appliquer();badger();
             lib: false,          // vrai quand le lecteur joue un son importé
             montee: 1,           // fondu d'entrée d'un son importé
             depart: false,       // vrai pendant que le lecteur lance un son
-            imp: []              // sons importés affichés, dans l'ordre du tri
+            vivants: new Set()   // sons importés depuis l'ouverture de la page : les autres sont à relier
         };
         ENCH.nettoyer = l => (Array.isArray(l) ? l : []).filter(s => s && typeof s === 'object' && Array.isArray(s.sons)).map((s, i) => ({
             id: String(s.id || 's' + i), nom: String(s.nom || 'Sans nom').slice(0, 40),
-            sons: s.sons.filter(x => x && typeof x.id === 'string').map((x, k) => ({ u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }))
+            tri: ['manuel', 'ajout', 'modif', 'nom'].includes(s.tri) ? s.tri : 'manuel', ...(s.dossier ? { dossier: String(s.dossier) } : {}),
+            sons: s.sons.map((x, k) => x && typeof x.id === 'string' ? { u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }
+                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0 } } : null).filter(Boolean)
         }));
         try { ENCH.listes = ENCH.nettoyer(JSON.parse(localStorage.getItem('suitesPads') || '[]')); } catch (e) {}
         // Une configuration vient de remplacer les pads. Sans suites dedans (ancienne version), celles d'ici restent si c'est la même régie.
@@ -17095,94 +17163,7 @@ recevoir(H.recu());appliquer();badger();
             return false;
         }
 
-        function renderLibrary() {
-            const list = document.getElementById('libraryList');
-            const searchInput = document.getElementById('libSearch');
-            if (!list) return;
-
-            list.style.display = 'flex';
-            list.style.visibility = 'visible';
-
-            const q = searchInput ? (searchInput.value || "").toLowerCase() : '';
-            list.innerHTML = '';
-
-            let filtered = (libraryFiles || []).filter(f => {
-                if (!f) return false;
-                const displayName = String(f.name || f.title || "Sans nom");
-                return displayName.toLowerCase().includes(q);
-            });
-
-            try {
-                const sel = document.getElementById('libSort');
-                let mode = (sel && sel.value) || 'import';
-                if (sel && !sel._init) { sel._init = true; const sv = localStorage.getItem('libSortMode'); if (sv) { sel.value = sv; mode = sel.value || 'import'; } }
-                const nm = f => String(f.name || f.title || '');
-                if (mode === 'name') filtered.sort((a, b) => nm(a).localeCompare(nm(b), 'fr', {sensitivity:'base', numeric:true}));
-                else if (mode === 'namez') filtered.sort((a, b) => nm(b).localeCompare(nm(a), 'fr', {sensitivity:'base', numeric:true}));
-                else if (mode === 'dur') filtered.sort((a, b) => (a.duration || 0) - (b.duration || 0));
-                else if (mode === 'durd') filtered.sort((a, b) => (b.duration || 0) - (a.duration || 0));
-                else if (mode === 'recent') filtered.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
-                ENCH.imp = filtered.map(f => f.id);
-                const ci = document.getElementById('libCountInfo');
-                if (ci) {
-                    const all = (libraryFiles || []).filter(Boolean);
-                    const done = all.filter(f => isLibraryItemAssigned(f)).length;
-                    ci.innerHTML = `Total : ${all.length} fichier${all.length > 1 ? 's' : ''} · <span class="lib-count-done">déjà importés : ${done}</span>`;
-                    const bx = ensurePlaylistImportBox(), mm = bx && bx.querySelector('#plImportMsg');
-                    if (bx) { if (!all.length && mm && !/^Erreur/.test(mm.textContent)) mm.textContent = ''; bx.dataset.empty = (!all.length && !(mm && mm.textContent)) ? '1' : ''; }
-                }
-            } catch (e) {}
-
-            if (filtered.length === 0) {
-                list.innerHTML = `<div style="text-align:center; color:#556; padding:30px;">[ PLAYLIST VIDE ]</div>`;
-                return;
-            }
-
-            filtered.forEach(file => {
-                if (!file) return;
-                const safeName = String(file.name || file.title || "Sans nom");
-                const safeUrl = String(file.url || "");
-                const escapedName = safeName.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                const escapedUrl = safeUrl.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-
-                let isAssigned = isLibraryItemAssigned(file);
-                let isPlaying = activeLibAudioId === file.id;
-                let isCue = file.cue !== false;
-                let durationStr = formatTime(file.duration);
-
-                const div = document.createElement('div');
-                div.className = `lib-item ${isAssigned ? 'is-assigned' : ''}`;
-                div.id = `lib-item-${file.id}`;
-                div.draggable = true;
-
-                div.ondragstart = (e) => {
-                    e.dataTransfer.setData('text/plain', file.id);
-                    e.dataTransfer.effectAllowed = 'copy';
-                };
-
-                div.innerHTML = `
-                    <div class="lib-top-row">
-                        <div class="lib-name" title="${safeName.replace(/"/g, '&quot;')}">${safeName}</div>
-                        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
-                            <button type="button" class="fs-action-btn fs-btn-cue hide-on-phone ${isCue ? 'active' : ''}" id="lib-cue-${file.id}" data-cue="${isCue}" aria-pressed="${isCue}" onclick="toggleLibraryCue('${file.id}', this)" title="${isCue ? 'Casque activé — cliquer pour désactiver' : 'Casque désactivé — cliquer pour activer'}">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
-                            </button>
-                            <button class="fs-action-btn fs-btn-play" id="lib-play-${file.id}" onclick="toggleLibPlay('${file.id}', '${escapedUrl}', '${escapedName}', ${file.duration || 0})" title="${isPlaying ? 'Stop' : 'Écouter'}">${isPlaying ? '⏹' : '▶'}</button>
-                            <button class="fs-action-btn fs-btn-add" onclick="openMultiAssignModal('${escapedName}', '${escapedUrl}', false, ${file.duration || 0}, ${isCue})" title="Ajouter aux pads">➕</button>
-                            <button class="fs-action-btn fs-btn-stop" onclick="removeFromLibrary('${file.id}')" title="Supprimer">${trashIconSvg()}</button>
-                        </div>
-                    </div>
-                    <div class="lib-bottom-row">
-                        <span class="lib-time-display" id="lib-time-${file.id}">${durationStr}</span>
-                        <div class="lib-progress-track" onclick="seekLibrary(event, '${file.id}', '${escapedUrl}')">
-                            <div class="lib-progress-fill" id="lib-progress-${file.id}"></div>
-                        </div>
-                    </div>
-                `;
-                list.appendChild(div);
-            });
-        }
-
+        function renderLibrary() {}   // la page Playlist se dessine à la fin du fichier (ENCH.dessiner)
 
         function updateLibraryItemView(fileId, isPlaying) {
             let playBtn = document.getElementById(`lib-play-${fileId}`);
@@ -17333,59 +17314,39 @@ recevoir(H.recu());appliquer();badger();
 
         function importLibraryFiles(event) {
             const input = event && event.target ? event.target : null;
-            const files = input && input.files ? Array.from(input.files) : [];
-            showPlaylistDebugStatus("Fichiers reçus : " + files.length);
-            if (!files.length) return;
-
-            const searchInput = document.getElementById('libSearch');
-            if (searchInput) searchInput.value = '';
-
-            let added = 0;
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                if (!file) continue;
-                try {
-                    const rawName = file.name || ('Fichier ' + (i + 1));
-                    const cleanName = rawName.replace(/\.[^/.]+$/, '').trim() || rawName;
-                    const url = URL.createObjectURL(file);
-                    const id = 'lib_' + Math.random().toString(36).substr(2, 9) + '_' + i;
-
-                    const entry = {
-                        id: id,
-                        name: cleanName,
-                        url: url,
-                        duration: 0,
-                        lastModified: file.lastModified || 0,
-                        cue: true
-                    };
-                    libraryFiles.push(entry);
-                    added++;
-
-                    const probe = new Audio();
-                    probe.preload = 'metadata';
-                    probe.src = url;
-                    probe.onloadedmetadata = () => {
-                        if (probe.duration && isFinite(probe.duration)) {
-                            entry.duration = probe.duration;
-                            saveData();
-                            if (document.getElementById('view-library') && document.getElementById('view-library').classList.contains('active')) {
-                                renderLibrary();
-                            }
-                        }
-                    };
-                } catch (err) {
-                    showPlaylistDebugStatus("Erreur ajout : " + (err && err.message ? err.message : err));
+            const files = (input && input.files ? Array.from(input.files) : []).filter(f => f && (/^audio\//.test(f.type) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|aif|aiff|webm)$/i.test(f.name)));
+            if (!files.length) { if (input) input.value = ''; return showAppNotice('Aucun fichier audio trouvé.', 'warning'); }
+            const maintenant = Date.now(), entrees = [], pris = new Set();
+            let racine = '';
+            files.forEach((file, i) => {
+                const rel = file.webkitRelativePath || '', nom = file.name.replace(/\.[^/.]+$/, '').trim() || file.name, url = URL.createObjectURL(file);
+                if (rel) racine = rel.split('/')[0];
+                // déjà connu (même nom, même taille) : on le relie, il garde sa date d'ajout
+                let e = libraryFiles.find(x => x && !pris.has(x) && x.name === nom && (x.size ? x.size === file.size : !x.lastModified || x.lastModified === (file.lastModified || 0)));
+                if (e) {
+                    if (String(e.url || '').startsWith('blob:') && activeLibAudioId !== e.id) try { URL.revokeObjectURL(e.url); } catch (x) {}
+                } else {
+                    e = { id: 'lib_' + Math.random().toString(36).slice(2, 11) + '_' + i, name: nom, duration: 0, added: maintenant, cue: true };
+                    libraryFiles.push(e);
                 }
-            }
-
-            try {
-                saveData();
-                renderLibrary();
-                showPlaylistDebugStatus("Importé : " + added + " / " + files.length + " (total playlist : " + libraryFiles.length + ")");
-            } catch (err) {
-                showPlaylistDebugStatus("Erreur affichage : " + (err && err.message ? err.message : err));
-            }
-
+                Object.assign(e, { url, size: file.size, lastModified: file.lastModified || 0 });
+                if (rel) e.dossier = rel.split('/').slice(0, -1).join('/');
+                pris.add(e); entrees.push(e); ENCH.vivants.add(e.id);
+            });
+            // les durées se lisent une par une, pour ne pas bloquer le téléphone avec un gros dossier
+            const aMesurer = entrees.filter(e => !e.duration);
+            (async () => {
+                for (let i = 0; i < aMesurer.length; i++) {
+                    const e = aMesurer[i];
+                    await new Promise(ok => {
+                        const probe = new Audio(), fin = () => { probe.onloadedmetadata = probe.onerror = null; probe.removeAttribute('src'); ok(); };
+                        probe.preload = 'metadata'; probe.onerror = fin; probe.onloadedmetadata = () => { if (isFinite(probe.duration)) e.duration = probe.duration; fin(); };
+                        setTimeout(fin, 4000); probe.src = e.url;
+                    });
+                    if (i % 25 === 24 || i === aMesurer.length - 1) { saveData(); ENCH.dessiner(); }
+                }
+            })();
+            ENCH.importes(entrees, racine);
             if (input) input.value = '';
         }
 
@@ -18845,11 +18806,12 @@ recevoir(H.recu());appliquer();badger();
 
         // Ce qui n'est ni un pad ni une catégorie, retenu pour annuler « Nouveau », « Ouvrir » ou un retour à une sauvegarde
         function projectState() {
-            return { suites: cfgClone(ENCH.listes), rapideListes: cfgClone(RAPIDE.listes), ytFavs: cfgClone(ytFavs), libraryFiles: libraryFiles.slice(), unassigned: Array.from(unassignedLocalFilesSet), compressor: globalCompressorEnabled, name: projectName(), detached: isProjectDetached(), sync: cloudSyncEnabled };
+            return { suites: cfgClone(ENCH.listes), listeActuelle: cfgClone(ENCH.act || null), rapideListes: cfgClone(RAPIDE.listes), ytFavs: cfgClone(ytFavs), libraryFiles: libraryFiles.slice(), unassigned: Array.from(unassignedLocalFilesSet), compressor: globalCompressorEnabled, name: projectName(), detached: isProjectDetached(), sync: cloudSyncEnabled };
         }
         function restoreProjectState(state) {
             ytFavs = cfgClone(state.ytFavs);
             if (state.suites) ENCH.listes = ENCH.nettoyer(state.suites);
+            if (state.listeActuelle && ENCH.act) { Object.assign(ENCH.act, ENCH.nettoyer([state.listeActuelle])[0], { id: 'act' }); try { localStorage.setItem('listeActuelle', JSON.stringify(ENCH.act)); } catch (e) {} }
             if (state.rapideListes) RAPIDE.listes = cfgClone(state.rapideListes);
             libraryFiles = state.libraryFiles.slice();
             unassignedLocalFilesSet = new Set(state.unassigned);
@@ -19000,7 +18962,7 @@ recevoir(H.recu());appliquer();badger();
         setTimeout(() => { checkFirstStartupAlert(); }, 250);
         if (cloudSyncEnabled || cloudStartupLoadPending) setTimeout(resumeCloudSync, 0);
         // ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord =====
-        const PL = { mode: 'home', cat: 'all', type: 'all', sort: 'cat', q: '' };
+        const PL = { mode: 'import', cat: 'all', type: 'all', sort: 'cat', q: '' };
         let plAudio = null, plAudioId = null, plSaveTimer = null, plRefreshTimer = null;
 
         function plEsc(s) {
@@ -19030,7 +18992,7 @@ recevoir(H.recu());appliquer();badger();
             });
         }
         function setPlaylistMode(mode) {
-            PL.mode = (PL.mode === mode) ? 'home' : mode;   // re-cliquer l'onglet actif revient à l'accueil
+            PL.mode = mode === 'current' ? 'current' : 'import';
             plRefresh();
             plScrollToList();
         }
@@ -22605,9 +22567,9 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         })();
     </script>
 <script>
-/* ---------- Lecteur de playlist : sons importés et suites de pads qui s'enchaînent (cœur : objet ENCH) ---------- */
+/* ---------- Page Playlist : lecteur, listes (sons importés et pads mêlés), minuteur et vague (cœur : objet ENCH) ---------- */
 (() => {
-    const $ = id => document.getElementById(id), html = document.documentElement, E = ENCH;
+    const E = ENCH, $ = id => document.getElementById(id), html = document.documentElement;
     const esc = plEsc, tel = () => html.classList.contains('phone-device');
     const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const IC = {
@@ -22617,34 +22579,76 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         has: svg('<path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M14 9.5C15 8 16 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
         rep: svg('<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/>'),
         rep1: svg('<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3M11 10.500l1.500-1V15"/>'),
-        un: svg('<path class="p" d="M4 6l9 6-9 6z"/><path d="M17 8l2-1.500V18"/>'),
         reg: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+        dodo: svg('<path d="M12 4a8.500 8.500 0 1 1-8 5.600M12 4V1.500M8.500 9l3.500 3.500"/>'),
+        imp: svg('<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>'), save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'),
+        tri: svg('<path d="M7 4v16M4 17l3 3 3-3M14 7h7M14 12h5M14 17h3"/>'), corb: svg('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'),
+        fich: svg('<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>'), doss: svg('<path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/>'),
         plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
+        pts: svg('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>'), haut: svg('<path d="M6 14l6-6 6 6"/>'), bas: svg('<path d="M6 10l6 6 6-6"/>'),
         cas: '<svg class="cas" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>'
     };
 
     // Réglages du lecteur, propres à l'appareil
-    const R = { has: false, rep: 0, un: false, autres: 'baisse', entre: 0, sel: '' };
+    const R = { has: false, rep: 0, autres: 'baisse', entre: 0, sel: 'act' };
     try { Object.assign(R, JSON.parse(localStorage.getItem('enchReglages') || '{}')); } catch (e) {}
     const garder = () => { try { localStorage.setItem('enchReglages', JSON.stringify(R)); } catch (e) {} };
+    const cle = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-    // --- Les listes ---
+    // --- Les listes : « Liste actuelle » (sur l'appareil) et les listes enregistrées (avec la régie) ---
     const nomPad = p => String(p.customName || p.fileName || 'Sans nom');
     const absent = p => { const web = hasWebUrl(p) && (p.playbackMode || 'web') === 'web'; return (!web && !p.isRemote && unassignedLocalFilesSet.has(p.instanceId)) || !getEffectiveSourceUrlForPad(p); };
     const dureePad = p => { const f = p.trimEnd > 0 ? p.trimEnd : p.duration || 0; return Math.max(0, f - (p.trimStart || 0)) / (p.pitch > 0.01 ? p.pitch : 1); };
-    const suite = id => E.listes.find(s => s.id === id);
-    const courante = () => suite(R.sel) || E.listes[0] || null;
     const fichier = id => libraryFiles.find(f => f && f.id === id);
-    const ligneImp = f => f && { u: f.id, nom: String(f.name || 'Sans nom'), d: f.duration || 0, b: false, abs: false };
-    const lignePad = x => { const p = soundBoardPads[x.id]; return p ? { u: x.u, id: x.id, nom: nomPad(p), d: dureePad(p), b: x.b, abs: absent(p) } : null; };
-    // Les lignes d'une source : « imp » ou l'identifiant d'une suite
-    const lignes = src => src === 'imp' ? E.imp.map(id => ligneImp(fichier(id))).filter(Boolean) : ((suite(src) || {}).sons || []).map(lignePad).filter(Boolean);
-    const trouver = (src, u) => src === 'imp' ? ligneImp(fichier(u)) : lignes(src).find(x => x.u === u) || null;
+    let index = new Map(), indexDe = null, indexN = -1;
+    function fichierDe(r) {   // un son importé se reconnaît à son nom et à sa taille, même après réimportation
+        if (indexDe !== libraryFiles || indexN !== libraryFiles.length) {
+            index = new Map(); indexDe = libraryFiles; indexN = libraryFiles.length;
+            libraryFiles.forEach(f => { if (!f) return; const l = index.get(f.name); l ? l.push(f) : index.set(f.name, [f]); });
+        }
+        return (index.get(r.n) || []).find(f => !r.s || !f.size || f.size === r.s);
+    }
+    const mort = f => !f || (String(f.url || '').startsWith('blob:') && !E.vivants.has(f.id)) || !f.url;
+    const refDe = f => ({ u: cle('l'), f: { n: String(f.name || 'Sans nom'), s: f.size || 0 } });
+    const memeSon = (x, f) => x.f && x.f.n === f.name && (!x.f.s || !f.size || x.f.s === f.size);
+    const act = E.act = { id: 'act', nom: 'Liste actuelle', sons: [], tri: 'manuel' };
+    (() => {
+        let a = null;
+        try { a = JSON.parse(localStorage.getItem('listeActuelle') || 'null'); } catch (e) {}
+        if (a) { const n = E.nettoyer([a])[0]; if (n) Object.assign(act, { sons: n.sons, tri: n.tri }); return; }
+        const vus = new Set();   // première fois : les sons déjà importés, sans les doublons
+        libraryFiles.forEach(f => { if (!f) return; const k = f.name + '|' + (f.lastModified || 0); if (!vus.has(k)) { vus.add(k); act.sons.push(refDe(f)); } });
+        try { localStorage.setItem('listeActuelle', JSON.stringify(act)); } catch (e) {}
+    })();
+    const garderListes = () => { try { localStorage.setItem('listeActuelle', JSON.stringify(E.act)); } catch (e) {} saveData(); };
+    const suite = id => id === 'act' ? E.act : E.listes.find(s => s.id === id);
+    const courante = () => suite(R.sel) || E.act;
 
-    // --- Ce qui est en lecture : etat = '', 'joue', 'pause' ou 'pret' (attend qu'on appuie) ---
+    function ligne(x) {
+        if (x.id) {
+            const p = soundBoardPads[x.id]; if (!p) return null;
+            return { u: x.u, id: x.id, nom: nomPad(p), d: dureePad(p), b: x.b, abs: absent(p), pad: p, ajout: 0, modif: 0, dos: '' };
+        }
+        const f = fichierDe(x.f);
+        return { u: x.u, id: null, lib: f ? f.id : null, nom: x.f.n, d: f ? f.duration || 0 : 0, b: false, abs: mort(f), f, ajout: f ? f.added || 0 : 0, modif: f ? f.lastModified || 0 : 0, dos: f ? f.dossier || '' : '' };
+    }
+    const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
+    function lignes(src) {
+        const s = suite(src); if (!s) return [];
+        const l = s.sons.map(ligne).filter(Boolean);
+        if (s.tri === 'nom') l.sort(parNom);
+        else if (s.tri === 'modif') l.sort((a, b) => b.modif - a.modif || parNom(a, b));
+        else if (s.tri === 'ajout') {   // les derniers arrivés d'abord ; arrivés ensemble : dossier par dossier, puis le plus récemment modifié
+            const g = new Map(); l.forEach(x => { const k = x.ajout + '|' + x.dos; g.set(k, Math.max(g.get(k) || 0, x.modif)); });
+            l.sort((a, b) => b.ajout - a.ajout || g.get(b.ajout + '|' + b.dos) - g.get(a.ajout + '|' + a.dos) || a.dos.localeCompare(b.dos) || b.modif - a.modif || parNom(a, b));
+        }
+        return l;
+    }
+    const trouver = (src, u) => { const s = suite(src), x = s && s.sons.find(y => y.u === u); return x ? ligne(x) : null; };
+
+    // --- Ce qui est en lecture : etat = '', 'joue' ou 'pause' ---
     const L = { src: null, cur: null, etat: '', el: null, auto: false, tir: [], fini: false, rates: 0, montee: null, fonds: new Set(), ignore: new Set(), horloge: 0 };
     E.etat = () => ({ src: L.src, cur: L.cur, etat: L.etat, auto: L.auto });
-    const nomEnCours = () => { const x = L.cur && trouver(L.src, L.cur); return x ? x.nom : ''; };
 
     function ordre() {
         const l = lignes(L.src).filter(x => !x.abs).map(x => x.u);
@@ -22667,10 +22671,9 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     // --- Arrêter ce qui joue, avec ou sans fondu ---
     function couper(ms, garde) {
         if (E.lib && activeLibAudio && activeLibAudio === L.el) {
-            const a = activeLibAudio, id = activeLibAudioId, v0 = a.volume, t0 = performance.now();
+            const a = activeLibAudio, v0 = a.volume, t0 = performance.now();
             a.ontimeupdate = a.onended = a.onloadedmetadata = null;
             activeLibAudio = null; activeLibAudioId = null;
-            updateLibraryItemView(id, false);
             if (ms > 60 && !a.paused) {
                 const f = { a, t: setInterval(() => {
                     const k = Math.min(1, (performance.now() - t0) / ms);
@@ -22693,52 +22696,51 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     function jouer(u, fondu) {
         const x = trouver(L.src, u);
         if (!x) return E.arreter(300);
-        const id = L.src === 'imp' ? null : x.id;
-        couper(fondu ? fondu * 1000 : 60, id);
+        couper(fondu ? fondu * 1000 : 60, x.id);
         L.cur = u; L.auto = false; L.fini = false; L.montee = null; E.montee = 1;
         E.depart = true;
         try {
-            if (L.src === 'imp') {
+            if (!x.id) {
                 E.id = null; E.boucle = null; E.lib = true;
                 if (fondu) { E.montee = 0; L.montee = { t0: performance.now(), d: fondu * 1000 }; }
-                if (activeLibAudio) toggleLibPlay(activeLibAudioId, '', '', 0);   // une écoute lancée à la main s'arrête
-                toggleLibPlay(u, fichier(u).url, x.nom, x.d);
-                L.el = activeLibAudio;
-                const el = L.el;
+                if (activeLibAudio) toggleLibPlay(activeLibAudioId, '', '', 0);
+                toggleLibPlay(x.lib, x.f.url, x.nom, x.d);
+                const el = L.el = activeLibAudio;
                 el.onended = () => { if (E.lib && L.el === el && L.etat === 'joue') fin(); };
             } else {
-                E.lib = false; E.id = id; E.boucle = x.b; E.siens.add(id);
-                triggerPad(id, soundBoardPads[id].sourceUrl, false, null, fondu || 0);
-                L.el = activeAudioElements[id] || null;
+                E.lib = false; E.id = x.id; E.boucle = x.b; E.siens.add(x.id);
+                triggerPad(x.id, soundBoardPads[x.id].sourceUrl, false, null, fondu || 0);
+                L.el = activeAudioElements[x.id] || null;
             }
         } finally { E.depart = false; }
         L.etat = 'joue';
         prechauffer();
         if (!L.horloge) L.horloge = setInterval(tic, 50);
         dessiner();
+        const el = $('lpLignes').querySelector('.lp-li.cur');
+        if (el && !tire && surPage()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     // Le son suivant venu du Web commence à se charger, pour partir sans attendre
     let chaud = null;
     function prechauffer() {
-        const u = apres(), x = u && u !== L.cur && L.src !== 'imp' && trouver(L.src, u), url = x && getEffectiveSourceUrlForPad(soundBoardPads[x.id]);
+        const u = apres(), x = u && u !== L.cur && trouver(L.src, u), url = x && x.id && getEffectiveSourceUrlForPad(soundBoardPads[x.id]);
         if (!url || !/^https?:/.test(url) || ytIdDe(url)) return;
         chaud = new Audio(); chaud.crossOrigin = 'anonymous'; chaud.preload = 'auto'; chaud.src = url;
     }
     E.depuis = (src, u) => {
         const x = u && trouver(src, u);
-        if (x && x.abs) return showAppNotice('« ' + x.nom + ' » n’a pas de son associé.', 'warning');
+        if (x && x.abs) return showAppNotice('« ' + x.nom + ' » est à relier : touche « Importer » et rechoisis son fichier ou son dossier.', 'warning');
         if (L.src !== src) { couper(300); L.src = src; L.cur = null; L.tir = []; }
         L.rates = 0;
         if (u) L.cur = u;
         if (R.has) melanger();
         if (!u) u = ordre()[0];
-        if (!u) { vider(); return showAppNotice(lignes(src).length ? 'Aucun son de cette liste n’est relié à son fichier.' : 'La liste est vide.', 'warning'); }
+        if (!u) { vider(); return showAppNotice(lignes(src).length ? 'Les sons de cette liste sont à relier : touche « Importer ».' : 'La liste est vide.', 'warning'); }
         ignorerActuels();
         jouer(u);
     };
-    function lirePause(src) {
-        if (L.src !== src || !L.cur || !trouver(src, L.cur)) return E.depuis(src);
-        if (L.etat === 'pret') { ignorerActuels(); return jouer(L.cur); }
+    function lireOuPause() {
+        if (!L.src || !trouver(L.src, L.cur)) return E.depuis(courante().id);
         L.etat === 'joue' ? pauser() : reprendre();
         L.auto = false; dessiner();
     }
@@ -22766,6 +22768,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         L.etat = 'joue'; volumes();
     }
     function suivant() {
+        if (!L.src) return;
         const o = ordre(), i = o.indexOf(L.cur);
         let n = o[i + 1] || (R.rep ? o[0] : null);
         if (!n) return showAppNotice('C’est le dernier son de la liste.', 'info');
@@ -22790,22 +22793,21 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         let n = apres();
         if (!n) { couper(40); vider(); return showAppNotice('La liste est finie.', 'info'); }
         if (R.rep !== 2) n = retour(n, ordre());
-        if (R.un) { couper(40); E.id = null; E.boucle = null; E.lib = false; L.cur = n; L.etat = 'pret'; return dessiner(); }
         jouer(n, fondu);
     }
     function rate() {
-        const nom = nomEnCours();
-        showAppNotice('« ' + nom + ' » ne peut pas être lu' + (L.src === 'imp' ? ' : importe-le de nouveau.' : '.'), 'warning');
-        const total = lignes(L.src).filter(x => !x.abs).length + 1, boucle = R.rep === 2;
-        if (++L.rates >= total || boucle || R.un) return E.arreter(1);
+        const x = trouver(L.src, L.cur);
+        showAppNotice('« ' + (x ? x.nom : '') + ' » ne peut pas être lu' + (E.lib ? ' : importe-le de nouveau.' : '.'), 'warning');
+        const total = lignes(L.src).filter(y => !y.abs).length + 1;
+        if (++L.rates >= total || R.rep === 2) return E.arreter(1);
         fin();
     }
 
     // --- Position du son en cours ---
     function temps() {
         const a = L.el, p = E.id && soundBoardPads[E.id];
-        if (!a || !L.src) return { p: 0, d: 0, k: 1 };
-        const deb = p ? p.trimStart || 0 : 0, f = p && p.trimEnd > 0 ? p.trimEnd : Number.isFinite(a.duration) && a.duration || (p ? p.duration : (fichier(L.cur) || {}).duration) || 0, k = a.playbackRate || 1;
+        if (!a || !L.src) return { p: 0, d: 0, k: 1, deb: 0 };
+        const deb = p ? p.trimStart || 0 : 0, f = p && p.trimEnd > 0 ? p.trimEnd : Number.isFinite(a.duration) && a.duration || (p ? p.duration : (fichier(activeLibAudioId) || {}).duration) || 0, k = a.playbackRate || 1;
         return { p: Math.max(0, (a.currentTime || 0) - deb) / k, d: Math.max(0, f - deb) / k, k, deb };
     }
 
@@ -22835,7 +22837,17 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (E.lib && activeLibAudio) activeLibAudio.volume = libVolume();
     }
 
+    // Un micro, un appel, une autre appli : le téléphone peut couper le son sans le dire. Si le son n'avance plus, on affiche « pause » :
+    // un seul appui sur lecture le relance. (On ne relance pas tout seul : cela couperait le micro de l'autre appli.)
+    const fige = { t: -1, depuis: 0 };
+    function verifierFige() {
+        const a = L.el;
+        if (!E.lib || L.etat !== 'joue' || !a || a.paused || a.seeking || a.readyState < 3 || a.currentTime !== fige.t) { fige.t = a ? a.currentTime : -1; fige.depuis = Date.now(); return; }
+        if (Date.now() - fige.depuis > 3000) { pauser(); L.auto = false; fige.t = -1; dessiner(); }
+    }
     function tic() {
+        verifierFige();
+        verifierDodo();
         E.siens.forEach(id => { if (id !== E.id && !activeAudioElements[id] && !pausedAudioElements[id]) E.siens.delete(id); });
         // baisse, pause ou arrêt quand un autre son part
         const A = autres();
@@ -22847,11 +22859,10 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (R.autres === 'pause' && courts && joue) { pauser(); L.auto = true; dessiner(); }
         else if (L.auto && L.etat === 'pause' && !(R.autres === 'pause' && courts)) { reprendre(true); L.auto = false; dessiner(); }
         const but = A.size && (R.autres === 'baisse' || R.autres === 'pause') ? 0.25 : 1;
-        const bouge = E.part !== but;
-        if (bouge) E.part = Math.abs(but - E.part) <= 0.12 ? but : E.part + Math.sign(but - E.part) * 0.12;
+        if (E.part !== but) E.part = Math.abs(but - E.part) <= 0.12 ? but : E.part + Math.sign(but - E.part) * 0.12;
         if (L.montee) { E.montee = Math.min(1, (performance.now() - L.montee.t0) / L.montee.d); if (E.montee >= 1) L.montee = null; }
         volumes();
-        if (!L.src || L.etat === 'pret' || !L.etat) {
+        if (!L.src || !L.etat) {
             if (!E.siens.size && !A.size) { clearInterval(L.horloge); L.horloge = 0; E.part = 1; }
             return;
         }
@@ -22860,11 +22871,11 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     }
     function suivre() {
         if (E.lib) {
-            if (activeLibAudio !== L.el || !L.el) { if (L.el && L.el.ended) return fin(); return vider(); }   // arrêté ou remplacé à la main
+            if (activeLibAudio !== L.el || !L.el) { if (L.el && L.el.ended) return fin(); return vider(); }
             if (L.el.error) return rate();
             if (L.el.ended) return fin();
         } else {
-            const act = activeAudioElements[E.id], pau = pausedAudioElements[E.id], a = act || pau;
+            const acte = activeAudioElements[E.id], pau = pausedAudioElements[E.id], a = acte || pau;
             if (!a) {   // fini, supprimé, ou arrêté à la main
                 const etait = L.el;
                 if (!etait || etait.dataset.stopping === '1' || !soundBoardPads[E.id]) return vider();
@@ -22874,203 +22885,372 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             L.el = a;
             if (a.error) return rate();
             if (a.dataset.stopping === '1') return;
-            const e = act ? 'joue' : 'pause';
-            if (e !== L.etat) { L.etat = e; if (act) L.auto = false; dessiner(); }
+            const e = acte ? 'joue' : 'pause';
+            if (e !== L.etat) { L.etat = e; if (acte) L.auto = false; dessiner(); }
         }
         if (L.etat !== 'joue') return;
         const t = temps(), x = trouver(L.src, L.cur), reste = t.d - t.p;
         if (!t.d || t.p < 0.05) return;
         if (t.p > 0.5) L.rates = 0;
         if (!E.lib && padBoucle(soundBoardPads[E.id])) return;
-        const f = +R.entre && t.d > 3 * R.entre ? +R.entre : 0, n = f && !R.un && apres();
+        const f = +R.entre && t.d > 3 * R.entre ? +R.entre : 0, n = f && apres();
         if (f && n && x && !(E.id && (trouver(L.src, n) || {}).id === E.id) && n !== L.cur) { if (reste <= f) fin(Math.max(0.2, reste)); }
         else if (reste <= 0.06) fin();
     }
 
-    // --- Affichage du lecteur ---
-    const cueTous = () => { const l = E.imp.map(fichier).filter(Boolean); return l.length > 0 && l.every(f => f.cue !== false); };
-    let ouvert = false;
-    function lecteur(src) {
-        const l = src === null ? [] : lignes(src), moi = src !== null && L.src === src && trouver(src, L.cur), joue = moi && L.etat === 'joue', n = moi ? apres() : null, nx = n && trouver(src, n);
-        const total = l.reduce((a, x) => a + x.d, 0);
-        const info = moi ? (L.auto ? 'En pause pendant l’autre son, puis elle reprend' : L.etat === 'pret' ? 'Prêt : touche lecture' : moi.b ? 'En boucle : touche « suivant » pour continuer' : R.un ? 'S’arrête à la fin de ce son' : R.rep === 2 ? 'Ce son se répète' : nx ? 'Ensuite : ' + nx.nom : 'Dernier son de la liste')
-            : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
-        const o = (a, i, t, on, ti, plus = '') => `<button type="button" data-e="${a}" class="${on ? 'on' : ''} ${plus}" aria-pressed="${!!on}" title="${ti}">${i}<span>${t}</span></button>`;
-        const seg = (k, c) => `<span class="ench-seg">${c.map(([v, t]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(R[k]) === String(v)}">${t}</button>`).join('')}</span>`;
-        const tr = (a, i, t, off) => `<button type="button" class="ench-b" data-e="${a}" title="${t}" ${off ? 'disabled' : ''}>${i}</button>`;
-        return `<div class="ench-tr">${tr('prec', IC.prec, 'Son précédent', !moi)}<button type="button" class="ench-gros" data-e="lire" title="${joue ? 'Pause' : 'Lire la liste'}" ${l.length ? '' : 'disabled'}>${joue ? IC.pause : IC.play}</button>${tr('suiv', IC.suiv, 'Son suivant', !moi)}${tr('stop', IC.stop, 'Arrêter la playlist', !moi)}</div>
-            <div class="ench-inf"><div class="ench-l1"><b><span>${esc(moi ? moi.nom : src === 'imp' && aLaMain() ? aLaMain().name : l.length ? 'Lire toute la liste' : 'La liste est vide')}</span></b><span class="ench-t"></span></div><div class="ench-bar" data-e="bar"><i></i></div><div class="ench-ens">${esc(info)}</div></div>
-            <div class="ench-op">${o('has', IC.has, 'Hasard', R.has, 'Hasard')}${o('rep', R.rep === 2 ? IC.rep1 : IC.rep, R.rep === 2 ? 'Ce son' : R.rep ? 'La liste' : 'Répéter', R.rep, 'Répéter')}${o('un', IC.un, 'Un seul', R.un, 'Un seul')}${src === 'imp' ? o('casque', IC.cas, 'Casque', cueTous(), 'Casque pour la liste', 'cue hide-on-phone') : ''}${o('reg', IC.reg, 'Réglages', ouvert, 'Réglages du lecteur')}</div>
-            ${ouvert ? `<div class="ench-reg"><div><span>Quand je lance un autre son, la playlist</span>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}</div><div><span>D’un son au suivant</span>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}</div></div>` : ''}`;
+    // --- Minuteur d'arrêt (« sleep timer ») ---
+    const DODO = { fin: 0, t: 0 };
+    function reglerDodo(min) {
+        clearInterval(DODO.t); DODO.fin = min ? Date.now() + min * 60000 : 0;
+        DODO.t = min ? setInterval(() => { verifierDodo(); afficherDodo(); }, 1000) : 0;
+        dessiner();
+    }
+    function verifierDodo() {
+        if (!DODO.fin || Date.now() < DODO.fin) return;
+        clearInterval(DODO.t); DODO.fin = 0; DODO.t = 0;
+        if (L.etat !== 'joue') return dessiner();
+        if (!E.lib) { E.arreter(3000); }
+        else {   // le son baisse en 3 secondes puis se met en pause : on peut reprendre ensuite
+            const a = L.el, t0 = Date.now();
+            const f = setInterval(() => {
+                if (L.el !== a) return clearInterval(f);
+                E.montee = Math.max(0, 1 - (Date.now() - t0) / 3000); volumes();
+                if (E.montee <= 0) { clearInterval(f); pauser(); E.montee = 1; dessiner(); }
+            }, 100);
+        }
+        showAppNotice('Minuteur : le son s’arrête.', 'info');
+        dessiner();
+    }
+    function afficherDodo() {
+        const b = $('lpBulle'); if (!b) return;
+        const s = Math.max(0, Math.ceil((DODO.fin - Date.now()) / 1000)), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        b.style.display = DODO.fin ? '' : 'none';
+        const x = b.querySelector('text'); x.textContent = t; x.style.fontSize = t.length > 5 ? '9.5px' : '11px';
     }
 
-    // --- Page « À la suite » et barres ---
-    const page = document.createElement('div'); page.id = 'plSuite'; page.className = 'pl-suite'; page.style.display = 'none';
-    $('plCurrent').after(page);
-    const lecImp = document.createElement('div'); lecImp.id = 'enchImp'; lecImp.className = 'ench'; $('plImportTools').querySelector('.search-bar').after(lecImp);
-    const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
-    document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div>');
-    page.innerHTML = '<div class="pl-chips" id="enchPuces"></div><div class="ench" id="enchLec"></div><div class="ench-deux"><div class="ench-col"><div class="ench-tete"></div><div class="ench-l" id="enchLignes"></div></div><div class="ench-col ench-droite"><h3>Ajouter des pads</h3><div class="ench-choix"></div></div></div>';
-    let cat = 'all', q = '';
-
-    const met = (el, t) => { if (el.__t !== t) { const f = el.contains(document.activeElement) && document.activeElement, cle = f && [f.dataset.e, f.dataset.v, f.dataset.k, (f.closest('[data-u]') || { dataset: {} }).dataset.u].join('|'); el.innerHTML = el.__t = t; if (f) { const g = [...el.querySelectorAll('button,.ench-poi')].find(b => [b.dataset.e, b.dataset.v, b.dataset.k, (b.closest('[data-u]') || { dataset: {} }).dataset.u].join('|') === cle); if (g) g.focus({ preventScroll: true }); } } };
+    // --- La page ---
     const vue = () => plViewActive() ? PL.mode : '';
+    const surPage = () => vue() === 'import';
+    const lec = document.createElement('div'); lec.id = 'lpLec'; lec.className = 'lp';
+    const bt = (e, i, ti, plus = '') => `<button type="button" class="lp-o ${plus}" data-e="${e}" title="${ti}" aria-label="${ti}">${i}</button>`;
+    lec.innerHTML = `<canvas class="lp-vague" aria-hidden="true"></canvas><div class="lp-ctl">
+        <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 29" aria-hidden="true" style="display:none"><path d="M10 1H32A10.5 10.5 0 0 1 32 22H26Q22 24 21 28.5Q20 24 16 22H10A10.5 10.5 0 0 1 10 1Z"/><text x="21" y="15.4"></text></svg></span>
+        ${bt('has', IC.has, 'Au hasard')}
+        <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
+        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
+        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i></div>
+        <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
+    const reg = document.createElement('div'); reg.className = 'lp-reg';
+    const page = document.createElement('div'); page.id = 'lpPage';
+    page.innerHTML = '<div class="lp-ong" id="lpOnglets"></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>';
+    const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash'; dash.textContent = 'Tableau de bord';
+    dash.onclick = () => dash.classList.toggle('ouvert', $('view-library').classList.toggle('dash-ouvert'));
+    $('plDashboard').before(lec, reg, page, dash);
+    const entree = dossier => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*'; i.hidden = true; if (dossier) i.webkitdirectory = true; i.onchange = importLibraryFiles; document.body.appendChild(i); return i; };
+    const inFichiers = entree(false), inDossier = entree(true);
+    const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
+    document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div><div id="lpFeuille"></div>');
+    const feuilleEl = $('lpFeuille');
+    let cat = 'all', q = '', ouvert = false, tire = null;
 
-    function dessiner() {
-        const v = vue();
-        document.querySelectorAll('#libraryList .lib-item').forEach(e => e.classList.toggle('ench-on', L.src === 'imp' && e.id === 'lib-item-' + L.cur));
-        if (v === 'import') { lecImp.style.display = libraryFiles.length ? '' : 'none'; met(lecImp, lecteur('imp')); }
-        if (v === 'suite') dessinerSuite();
-        if (v === 'import') defiler();
-        annoncer();
-        const x = L.cur && trouver(L.src, L.cur), ici = v === 'import' && L.src === 'imp' || v === 'suite' && courante() && L.src === courante().id;
-        mini.classList.toggle('on', !!x && !ici);
-        html.classList.toggle('ench-actif', !!x && !ici);
-        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small>${L.auto ? 'En pause pendant l’autre son' : L.src === 'imp' ? 'Sons importés' : esc(suite(L.src).nom)}</small></button><span class="ench-t"></span><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
-        const n = $('plSuiteCount'); if (n) { n.textContent = E.listes.length; n.style.display = E.listes.length ? '' : 'none'; }
-        afficherTemps();
+    // Petit menu par-dessus la page : [icône, texte, action, classe]
+    let actions = [];
+    function feuille(titre, choix, saisie) {
+        actions = choix;
+        feuilleEl.innerHTML = `<div class="lp-boite" role="dialog" aria-label="${esc(titre)}"><b>${esc(titre)}</b>${saisie !== undefined ? `<input type="text" maxlength="40" aria-label="Nom" autocomplete="off" value="${esc(saisie)}">` : ''}${choix.map((c, i) => `<button type="button" data-i="${i}" class="${c[3] || ''}">${c[0]}<span>${esc(c[1])}</span></button>`).join('')}</div>`;
+        feuilleEl.classList.add('on');
+        const i = feuilleEl.querySelector('input'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') feuilleEl.querySelector('button').click(); }; }
     }
-    E.dessiner = dessiner;
+    feuilleEl.addEventListener('click', e => {
+        const b = e.target.closest('button'), i = feuilleEl.querySelector('input'), v = i ? i.value.trim() : '';
+        if (!b && e.target !== feuilleEl) return;
+        feuilleEl.classList.remove('on');
+        if (b) actions[+b.dataset.i][2](v);
+    });
 
-    // --- Titre trop long : il défile dans le lecteur de la page ---
+    // Titre trop long : il défile
     function defiler() {
-        const b = lecImp.querySelector('.ench-l1 b'), t = b && b.firstElementChild; if (!t) return;
+        const b = lec.querySelector('.lp-titre'), t = b.firstElementChild;
         const d = Math.ceil(t.offsetWidth - b.clientWidth);
         b.classList.toggle('defile', d > 1);
         if (d > 1) { b.style.setProperty('--d', -d + 'px'); b.style.setProperty('--t', Math.max(6, d / 20 + 4) + 's'); }
     }
-    addEventListener('resize', () => { if (vue() === 'import') defiler(); });
+    addEventListener('resize', () => { if (vue()) defiler(); });
 
-    // --- Lecteur du téléphone : écran verrouillé et barre de notifications (sons importés) ---
+    // --- Lecteur du téléphone : écran verrouillé et barre de notifications ---
     const ms = navigator.mediaSession;
-    // Son importé lancé à la main dans la liste, hors playlist
-    const aLaMain = () => !E.lib && activeLibAudio ? fichier(activeLibAudioId) : null;
     let annonce = '';
-    function voisin(sens) {
-        const f = aLaMain();
-        if (!f) return sens > 0 ? suivant() : precedent();
-        const l = lignes('imp').filter(x => !x.abs).map(x => x.u), u = l[l.indexOf(f.id) + sens];
-        if (u) E.depuis('imp', u); else if (sens < 0) activeLibAudio.currentTime = 0;
-    }
     function annoncer() {
         if (!ms || !window.MediaMetadata) return;
-        const main = aLaMain(), x = main ? { nom: String(main.name || 'Sans nom') } : L.src === 'imp' && L.cur ? trouver('imp', L.cur) : null;
-        const actions = {
-            play: () => { if (activeLibAudio) activeLibAudio.play().catch(() => {}); else if (L.src === 'imp') lirePause('imp'); dessiner(); },
-            pause: () => { if (aLaMain()) activeLibAudio.pause(); else if (L.etat === 'joue') { pauser(); L.auto = false; } dessiner(); },
-            previoustrack: () => { voisin(-1); dessiner(); },
-            nexttrack: () => { voisin(1); dessiner(); }
+        const x = L.src && L.cur ? trouver(L.src, L.cur) : null;
+        const gestes = {
+            play: () => { if (L.etat === 'pause') reprendre(); else if (L.el) L.el.play().catch(() => {}); dessiner(); },
+            pause: () => { if (L.etat === 'joue') { pauser(); L.auto = false; } dessiner(); },
+            previoustrack: () => { precedent(); dessiner(); },
+            nexttrack: () => { suivant(); dessiner(); }
         };
-        const cle = x ? x.nom : '';
-        if (cle !== annonce) {
-            annonce = cle;
+        const k = x ? x.nom : '';
+        if (k !== annonce) {
+            annonce = k;
             ms.metadata = x ? new MediaMetadata({ title: x.nom, artist: 'Régie Pad', artwork: [{ src: 'icone_regiepad-512.png', sizes: '512x512', type: 'image/png' }] }) : null;
-            Object.keys(actions).forEach(k => { try { ms.setActionHandler(k, x ? actions[k] : null); } catch (e) {} });
+            Object.keys(gestes).forEach(g => { try { ms.setActionHandler(g, x ? gestes[g] : null); } catch (e) {} });
         }
-        ms.playbackState = !x ? 'none' : activeLibAudio && !activeLibAudio.paused ? 'playing' : 'paused';
+        ms.playbackState = !x ? 'none' : L.etat === 'joue' ? 'playing' : 'paused';
     }
     E.brancher = a => {
-        // écran éteint, la minuterie est ralentie : la position du son prend le relais (fondu entre deux sons)
-        a.addEventListener('timeupdate', () => { if (document.hidden && L.src === 'imp' && L.el === a) tic(); });
+        // écran éteint, la minuterie est ralentie : la position du son prend le relais (fondu entre deux sons, minuteur)
+        a.addEventListener('timeupdate', () => { if (document.hidden && L.el === a) tic(); });
         // coupé de l'extérieur (appel, casque débranché) ou relancé
         a.addEventListener('pause', () => { if (a.paused && !a.ended && L.el === a && L.etat === 'joue') { L.etat = 'pause'; dessiner(); } else annoncer(); });
         a.addEventListener('play', () => { if (L.el === a && L.etat === 'pause') { L.etat = 'joue'; L.auto = false; dessiner(); } else annoncer(); });
     };
 
-    let tire = null;
-    function dessinerSuite() {
-        const s = courante(), l = s ? lignes(s.id) : [];
-        if (tire) return;
-        met($('enchPuces'), E.listes.map(x => `<button type="button" class="pl-chip ${x === s ? 'active' : ''}" style="--c:var(--da-2)" data-e="sel" data-v="${esc(x.id)}">${L.src === x.id && L.etat === 'joue' ? '▶ ' : ''}${esc(x.nom)}<em>${x.sons.filter(y => soundBoardPads[y.id]).length}</em></button>`).join('') + `<button type="button" class="pl-chip ench-neuf" data-e="neuve">${IC.plus}Nouvelle suite</button>`);
-        met($('enchLec'), lecteur(s ? s.id : null));
-        const tete = page.querySelector('.ench-tete');
-        if (tete.dataset.s !== (s ? s.id : '-')) {
-            tete.dataset.s = s ? s.id : '-';
-            tete.innerHTML = (s ? `<input type="text" id="enchNom" maxlength="40" aria-label="Nom de la suite" autocomplete="off">` : '<span></span>') + `<button type="button" class="ench-ajout" data-e="choix">${IC.plus}Pads</button>` + (s ? `<button type="button" class="fs-action-btn fs-btn-stop" data-e="oterSuite" title="Supprimer cette suite">${trashIconSvg()}</button>` : '');
-        }
-        const nom = $('enchNom'); if (nom && document.activeElement !== nom) nom.value = s.nom;
-        met($('enchLignes'), l.map((x, i) => {
-            const p = soundBoardPads[x.id], on = L.src === s.id && L.cur === x.u;
-            return `<div class="lib-item ench-li ${on ? 'ench-on' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${plCatColor(p.category)}"><div class="ench-poi" tabindex="0" role="button" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}, flèches haut et bas">${IC.poi}</div><button type="button" class="ench-de" data-e="de" title="Lire à partir d’ici"><span class="ench-no">${i + 1}</span><span class="ench-tx"><b>${esc(x.nom)}</b><small>${x.abs ? 'Fichier à relier' : esc(plCatName(p.category))}</small></span></button><span class="ench-d">${formatTime(x.d)}</span><button type="button" class="ench-bou ${x.b ? 'on' : ''}" data-e="bou" aria-pressed="${x.b}" title="Une fois ou en boucle">${x.b ? 'En boucle' : '1 fois'}</button><button type="button" class="fs-action-btn fs-btn-cue hide-on-phone ${p.cue ? 'active' : ''}" data-e="cue" aria-pressed="${!!p.cue}" title="Casque de ce pad">${IC.cas}</button><button type="button" class="fs-action-btn fs-btn-stop" data-e="oter" title="Retirer de la suite">${trashIconSvg()}</button><i class="ench-av"></i></div>`;
-        }).join('') || `<div class="pl-empty">${s ? 'Ajoute les pads que tu veux enchaîner.' : 'Une suite joue tes pads l’un après l’autre : musique d’attente, interlude, final… Ajoute un pad pour créer la première.'}</div>`);
-        dessinerChoix();
+    // --- La vague : elle suit le niveau du morceau, sans toucher au chemin du son ---
+    const toile = lec.querySelector('canvas'), niveaux = new Map();
+    let anime = 0, force = .25, dernier = 0;
+    async function mesurer(url) {
+        if (niveaux.has(url)) return;
+        niveaux.set(url, null);
+        if (niveaux.size > 8) niveaux.delete(niveaux.keys().next().value);
+        try {
+            const data = await (await fetch(url)).arrayBuffer();
+            const b = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(data), c = b.getChannelData(0), pas = Math.round(b.sampleRate / 10), n = [];
+            for (let i = 0; i < c.length; i += pas) { let s = 0, k = 0; for (let j = i; j < i + pas && j < c.length; j += 8, k++) s += c[j] * c[j]; n.push(Math.sqrt(s / k)); }
+            const max = Math.max(.01, ...n.slice(0, 20000));
+            niveaux.set(url, n.map(v => v / max));
+        } catch (e) {}
     }
-    function dessinerChoix() {
-        const box = $('enchChoix').style.display === 'flex' ? $('enchChoix').querySelector('.ench-choix') : page.querySelector('.ench-choix');
-        if (!box.querySelector('input')) box.innerHTML = '<div class="search-bar"><input type="text" placeholder="Chercher un pad" aria-label="Chercher un pad" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="pl-chips"></div><div class="ench-l"></div>';
-        const ch = box.querySelector('input'); if (ch.value !== q) ch.value = q;
-        const tous = plItems(), norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-        const vus = tous.filter(x => (cat === 'all' || x.cat === cat) && (!q || norm(x.name).includes(norm(q)))).sort((a, b) => (a.cat < 0 ? 999 : a.cat) - (b.cat < 0 ? 999 : b.cat) || (a.pad.order ?? 0) - (b.pad.order ?? 0));
-        const puce = (k, t, c) => `<button type="button" class="pl-chip ${cat === k ? 'active' : ''}" style="--c:${c}" data-e="cat" data-v="${k}">${esc(t)}</button>`;
-        met(box.querySelector('.pl-chips'), puce('all', 'Toutes', 'var(--da-1)') + categories.map((n, i) => puce(i, n, plCatColor(i))).join(''));
-        const s = courante(), nb = id => s ? s.sons.filter(x => x.id === id).length : 0;
-        met(box.querySelector('.ench-l'), vus.map(x => `<div class="lib-item ench-li" style="--c:${plCatColor(x.cat)}"><button type="button" class="ench-de" data-e="aj" data-k="${esc(x.id)}" title="Ajouter à la suite"><span class="ench-tx"><b>${esc(x.name)}</b><small>${absent(x.pad) ? 'Fichier à relier' : esc(plCatName(x.cat))}${nb(x.id) ? ' · déjà ' + nb(x.id) + ' fois' : ''}</small></span><span class="ench-d">${formatTime(dureePad(x.pad))}</span><span class="fs-action-btn fs-btn-add">${IC.plus}</span></button></div>`).join('') || `<div class="pl-empty">${tous.length ? 'Aucun pad trouvé.' : 'Tu n’as pas encore de pad.'}</div>`);
+    function niveau() {
+        if (L.etat !== 'joue' || !L.el) return .18;
+        const url = E.lib && L.el.src, n = url && niveaux.get(url);
+        if (url && url.startsWith('blob:') && !niveaux.has(url) && L.el.duration < 900) mesurer(url);
+        const t = performance.now() / 1000;
+        return n ? Math.min(1, .15 + .85 * (n[Math.floor(L.el.currentTime * 10)] || 0)) : .5 + .2 * Math.sin(t * 3.1) * Math.sin(t * 1.3);
     }
+    function dessinerVague(t) {
+        const w = toile.clientWidth, h = toile.clientHeight; if (!w || !h) return;
+        if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; }
+        const g = toile.getContext('2d'), cs = getComputedStyle(html);
+        g.clearRect(0, 0, w, h);
+        [[cs.getPropertyValue('--da-2'), .34, 0, 1, 1], [cs.getPropertyValue('--da-1'), .2, 1.9, .8, 1.5], [cs.getPropertyValue('--da-3'), .1, 3.6, .55, 2.3]].forEach(([col, a, ph, amp, f]) => {
+            g.beginPath(); g.moveTo(0, h);
+            for (let x = 0; x <= w + 6; x += 6) {
+                const u = x / w, env = .35 + .65 * Math.abs(Math.sin(u * 6.9 + ph + t * .00035 * f));
+                g.lineTo(x, h - (h * .18 + h * .78 * force * amp * env * (.6 + .4 * Math.sin(u * 12.5 * f + ph + t * .0018 * f))));
+            }
+            g.lineTo(w, h); g.closePath(); g.globalAlpha = a; g.fillStyle = col.trim() || '#00f3ff'; g.fill();
+        });
+        g.globalAlpha = 1;
+    }
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    function bouger(t) {
+        anime = 0;
+        const actif = !document.hidden && !!vue() && L.etat === 'joue' && !calme.matches;
+        if (t - dernier > 33) { dernier = t; force += (niveau() - force) * .25; dessinerVague(t); }
+        if (actif) anime = requestAnimationFrame(bouger);
+    }
+    const reveiller = () => { if (!anime && vue()) { dernier = 0; anime = requestAnimationFrame(bouger); } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { reveiller(); dessiner(); } });
+
+    // --- Affichage ---
+    const met = (el, t) => { if (el.__t !== t) { el.__t = t; el.innerHTML = t; } };
+    const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z']];
+    function lecteur() {
+        const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = courante(), joue = !!x && L.etat === 'joue';
+        const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
+        const t = lec.querySelector('.lp-titre span'); if (t.textContent !== titre) t.textContent = titre;
+        const gros = lec.querySelector('.lp-gros'); met(gros, joue ? IC.pause : IC.play); gros.disabled = !x && !l.length;
+        const b = e => lec.querySelector(`[data-e="${e}"]`);
+        b('prec').disabled = b('suiv').disabled = !x;
+        b('has').classList.toggle('on', R.has); b('rep').classList.toggle('on', !!R.rep); met(b('rep'), R.rep === 2 ? IC.rep1 : IC.rep);
+        b('reg').classList.toggle('on', ouvert); b('dodo').classList.toggle('on', !!DODO.fin);
+        const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
+        lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
+        const seg = (k, c) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(R[k]) === String(v)}">${n}</button>`).join('')}</div>`;
+        met(reg, ouvert ? `<small>Quand je lance un autre son, la liste</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}` : '');
+        reg.style.display = ouvert ? '' : 'none';
+        afficherDodo();
+    }
+    function laPage() {
+        const s = courante(), l = lignes(s.id);
+        met($('lpOnglets'), [E.act, ...E.listes].map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
+        const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
+        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, s === E.act ? 'Enregistrer' : 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, s === E.act ? 'Vider' : 'Supprimer', 'rouge'));
+        const cible = E.cible !== undefined && categories[E.cible] !== undefined;
+        met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
+        $('lpAide').style.display = cible ? '' : 'none';
+        if (!tire) met($('lpLignes'), l.map(x => {
+            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : 'color-mix(in srgb, var(--da-1) 30%, #44546a)';
+            const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
+            return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
+                <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
+                <button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
+                <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
+        }).join('') || `<div class="pl-empty">${s === E.act ? 'Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.' : 'Cette liste est vide.'}</div>`);
+        const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
+        $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : touche « Importer » et rechoisis le fichier ou le dossier.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
+    }
+    function dessiner() {
+        const v = vue();
+        if (v) { lecteur(); defiler(); }
+        if (v === 'import') laPage();
+        annoncer();
+        const x = L.cur && trouver(L.src, L.cur), ici = !!v;
+        mini.classList.toggle('on', !!x && !ici);
+        html.classList.toggle('ench-actif', !!x && !ici);
+        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small>${L.auto ? 'En pause pendant l’autre son' : esc(suite(L.src).nom)}</small></button><span class="ench-t"></span><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
+        if ($('enchChoix').style.display === 'flex') dessinerChoix();
+        afficherTemps();
+        reveiller();
+    }
+    E.dessiner = dessiner;
     function afficherTemps() {
-        const v = vue(), t = temps(), part = t.d ? Math.min(100, t.p / t.d * 100) : 0, txt = L.src && L.etat !== 'pret' && t.d ? '−' + formatTime(Math.ceil(t.d - t.p)) : '';
-        const barre = (box, moi) => { const i = box.querySelector('.ench-bar i'), s = box.querySelector('.ench-t'); if (i) i.style.width = (moi ? part : 0) + '%'; if (s) s.textContent = moi ? txt : ''; };
-        if (v === 'import') barre(lecImp, L.src === 'imp');
-        if (v === 'suite') {
-            const s = courante(); barre($('enchLec'), !!s && L.src === s.id);
-            const av = $('enchLignes').querySelector('.ench-on .ench-av'); if (av) av.style.width = part + '%';
+        const v = vue(), t = temps(), part = t.d ? Math.min(100, t.p / t.d * 100) : 0, reste = L.src && t.d ? '−' + formatTime(Math.ceil(t.d - t.p)) : '';
+        if (v) {
+            lec.querySelector('.lp-bar i').style.clipPath = 'inset(0 ' + (100 - part) + '% 0 0 round 3px)';
+            lec.querySelector('.lp-t1').textContent = L.src && t.d ? formatTime(Math.floor(t.p)) : '';
+            lec.querySelector('.lp-t2').textContent = reste;
+            const av = $('lpLignes').querySelector('.cur .lp-av'); if (av) av.style.width = part + '%';
         }
-        if (mini.classList.contains('on')) { mini.querySelector('.ench-t').textContent = txt; mini.querySelector(':scope > i').style.width = part + '%'; }
+        if (mini.classList.contains('on')) { mini.querySelector('.ench-t').textContent = reste; mini.querySelector(':scope > i').style.width = part + '%'; }
     }
 
-    // --- Modifier les suites ---
-    const cle = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const change = () => { saveData(); dessiner(); };
-    function neuve() {
-        recordUndoSnapshot('Nouvelle suite');
-        let n = E.listes.length + 1; while (E.listes.some(s => s.nom === 'Suite ' + n)) n++;
-        const s = { id: cle('s'), nom: 'Suite ' + n, sons: [] };
-        E.listes.push(s); R.sel = s.id; garder(); return s;
+    // --- Modifier les listes ---
+    const change = () => { garderListes(); dessiner(); };
+    function nettoyerFichiers() {   // un son importé qui n'est plus dans aucune liste est oublié
+        const l = [E.act, ...E.listes].flatMap(s => s.sons).filter(x => x.f);
+        libraryFiles = libraryFiles.filter(f => {
+            if (!f || l.some(x => memeSon(x, f))) return !!f;
+            if (activeLibAudioId !== f.id && String(f.url || '').startsWith('blob:')) try { URL.revokeObjectURL(f.url); } catch (e) {}
+            return false;
+        });
     }
     function ajouter(id) {
         const p = soundBoardPads[id]; if (!p) return;
-        const s = courante() || neuve();
-        recordUndoSnapshot('Ajout à la suite « ' + s.nom + ' »');
+        const s = courante();
+        recordUndoSnapshot('Ajout à la liste « ' + s.nom + ' »');
+        ranger(s);
         s.sons.push({ u: cle('l'), id, b: !!p.loop });
-        change(); showUndoToast(nomPad(p) + ' : numéro ' + lignes(s.id).length + ' de « ' + s.nom + ' »');
+        change(); showUndoToast(nomPad(p) + ' : ajouté à « ' + s.nom + ' »');
+    }
+    // L'ordre affiché devient « mon ordre » avant de le modifier
+    function ranger(s) {
+        if (s.tri === 'manuel') return;
+        const par = new Map(s.sons.map(x => [x.u, x])), vus = lignes(s.id).map(x => par.get(x.u));
+        s.sons = [...vus, ...s.sons.filter(x => !vus.includes(x))]; s.tri = 'manuel';
     }
     function oter(s, u) {
         const x = trouver(s.id, u), enCours = L.src === s.id && L.cur === u, n = enCours && R.rep !== 2 ? apres() : null, jouait = L.etat;
-        recordUndoSnapshot('Retrait de la suite « ' + s.nom + ' »');
+        recordUndoSnapshot('Retrait de la liste « ' + s.nom + ' »');
         s.sons = s.sons.filter(y => y.u !== u);
         if (enCours) { if (n && n !== u && jouait === 'joue') jouer(n); else E.arreter(300); }
-        change(); if (x) showUndoToast(x.nom + ' retiré de la suite');
+        nettoyerFichiers(); change(); if (x) showUndoToast(x.nom + ' retiré de la liste');
     }
     function deplacer(s, u, avantU) {   // avantU : la ligne devant laquelle se placer, ou null pour la fin
-        const i = s.sons.findIndex(y => y.u === u); if (i < 0) return;
-        const ordreAvant = s.sons.map(y => y.u).join();
-        const copie = s.sons.slice(), [x] = copie.splice(i, 1), j = avantU ? copie.findIndex(y => y.u === avantU) : copie.length;
-        copie.splice(j < 0 ? copie.length : j, 0, x);
-        if (copie.map(y => y.u).join() === ordreAvant) return dessiner();
-        recordUndoSnapshot('Ordre de la suite « ' + s.nom + ' »');
-        s.sons = copie; change();
+        const vus = lignes(s.id).map(x => x.u), i = vus.indexOf(u);
+        if (i < 0 || (vus[i + 1] || null) === avantU || u === avantU) return dessiner();
+        recordUndoSnapshot('Ordre de la liste « ' + s.nom + ' »');
+        ranger(s);
+        const k = s.sons.findIndex(y => y.u === u), [x] = s.sons.splice(k, 1), j = avantU ? s.sons.findIndex(y => y.u === avantU) : -1;
+        s.sons.splice(j < 0 ? s.sons.length : j, 0, x);
+        change();
+    }
+    // Sons qui viennent d'être importés : des fichiers s'ajoutent à la liste affichée, un dossier a son propre onglet
+    E.importes = (entrees, dossier) => {
+        let s = courante();
+        if (dossier) {
+            s = E.listes.find(y => y.dossier === dossier);
+            if (!s) { s = { id: cle('s'), nom: dossier.slice(0, 40), dossier: dossier.slice(0, 80), tri: 'ajout', sons: [] }; E.listes.push(s); }
+            else s.tri = 'ajout';
+        }
+        const neufs = entrees.filter(f => !s.sons.some(x => memeSon(x, f)));
+        neufs.forEach(f => s.sons.push(refDe(f)));
+        indexDe = null; R.sel = s.id; garder(); PL.mode = 'import'; change(); plRefresh();
+        showAppNotice(neufs.length ? neufs.length + ' son' + (neufs.length > 1 ? 's' : '') + ' ajouté' + (neufs.length > 1 ? 's' : '') + ' à « ' + s.nom + ' ».' : 'Aucun nouveau son : « ' + s.nom + ' » est reliée.', 'success');
+    };
+
+    function menu(u) {
+        const s = courante(), l = lignes(s.id), i = l.findIndex(x => x.u === u), x = l[i]; if (!x) return;
+        const c = x.f ? x.f.cue !== false : x.pad.cue, ch = [];
+        if (i > 0) ch.push([IC.haut, 'Monter', () => deplacer(s, u, l[i - 1].u)]);
+        if (i < l.length - 1) ch.push([IC.bas, 'Descendre', () => deplacer(s, u, l[i + 2] ? l[i + 2].u : null)]);
+        if (x.id) ch.push([IC.rep1, s.sons.find(y => y.u === u).b ? 'Ne plus jouer en boucle' : 'Jouer en boucle', () => { const y = s.sons.find(z => z.u === u); recordUndoSnapshot('Boucle dans la liste'); y.b = !y.b; if (L.src === s.id && L.cur === u && E.id) E.boucle = y.b; change(); }]);
+        if (!tel() && (x.id || x.f)) ch.push([IC.cas, c ? 'Envoyer dans la salle' : 'Écouter au casque', () => {
+            if (x.id) return toggleItemCue(x.id);
+            x.f.cue = !c;
+            if (activeLibAudio && activeLibAudioId === x.f.id) { activeLibAudio.dataset.cue = String(x.f.cue); applyAudioSink(activeLibAudio, getAudioDeviceForCueState(x.f.cue)); }
+            saveData(); dessiner();
+        }]);
+        ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
+        feuille(x.nom, ch);
+    }
+    function dessinerChoix() {
+        const box = $('enchChoix').querySelector('.ench-choix');
+        if (!box.querySelector('input')) box.innerHTML = '<div class="search-bar"><input type="text" placeholder="Chercher un pad" aria-label="Chercher un pad" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="pl-chips"></div><div class="ench-l"></div>';
+        const ch = box.querySelector('input'); if (ch.value !== q) ch.value = q;
+        const tous = plItems(), norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const vus = tous.filter(x => (cat === 'all' || x.cat === cat) && (!q || norm(x.name).includes(norm(q)))).sort((a, b) => (a.cat < 0 ? 999 : a.cat) - (b.cat < 0 ? 999 : b.cat) || (a.pad.order ?? 0) - (b.pad.order ?? 0));
+        const puce = (k, t, c) => `<button type="button" class="pl-chip ${cat === k ? 'active' : ''}" style="--c:${c}" data-e="cat" data-v="${k}">${esc(t)}</button>`;
+        met(box.querySelector('.pl-chips'), puce('all', 'Toutes', 'var(--da-1)') + categories.map((n, i) => puce(i, n, plCatColor(i))).join(''));
+        const s = courante(), nb = id => s.sons.filter(x => x.id === id).length;
+        met(box.querySelector('.ench-l'), vus.map(x => `<div class="lib-item ench-li" style="--c:${plCatColor(x.cat)}"><button type="button" class="ench-de" data-e="aj" data-k="${esc(x.id)}" title="Ajouter à la liste"><span class="ench-tx"><b>${esc(x.name)}</b><small>${esc(plCatName(x.cat))}${nb(x.id) ? ' · déjà ' + nb(x.id) + ' fois' : ''}</small></span><span class="ench-d">${formatTime(dureePad(x.pad))}</span></button></div>`).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
 
     // --- Clics ---
-    const srcDe = b => b.closest('#enchImp') ? 'imp' : b.closest('#enchLec') ? (courante() || {}).id : L.src;
+    const uDe = b => b.closest('[data-u]').dataset.u;
     const ACT = {
-        lire: b => lirePause(srcDe(b)), mlire: () => lirePause(L.src), prec: precedent, suiv: suivant, stop: () => E.arreter(1000),
-        has: () => { R.has = !R.has; if (R.has && L.src) melanger(); }, rep: () => { R.rep = (R.rep + 1) % 3; }, un: () => { R.un = !R.un; }, reg: () => { ouvert = !ouvert; },
+        lire: lireOuPause, mlire: lireOuPause, prec: precedent, suiv: suivant, stop: () => E.arreter(1000),
+        has: () => { R.has = !R.has; if (R.has && L.src) melanger(); }, rep: () => { R.rep = (R.rep + 1) % 3; }, reg: () => { ouvert = !ouvert; },
         regle: b => { R[b.dataset.k] = b.dataset.k === 'entre' ? +b.dataset.v : b.dataset.v; },
-        casque: () => {
-            const v = !cueTous();
-            E.imp.map(fichier).filter(Boolean).forEach(f => { f.cue = v; });
-            if (activeLibAudio) { activeLibAudio.dataset.cue = String(v); applyAudioSink(activeLibAudio, getAudioDeviceForCueState(v)); }
-            saveData(); renderLibrary();
+        bar: (b, e) => { if (!L.el) return; const r = b.getBoundingClientRect(), t = temps(); if (t.d) L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * t.d * t.k; },
+        dodo: () => feuille('Arrêter le son dans…', [0, 15, 30, 60, 90, 120, 180].map(m => [IC.dodo, m ? m + ' minutes' : 'Jamais', () => reglerDodo(m), !m && !DODO.fin ? 'on' : ''])),
+        voir: () => { R.sel = L.src; PL.mode = 'import'; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); },
+        sel: b => { R.sel = b.dataset.v; },
+        de: (b, e) => {
+            const s = courante(), u = uDe(b);
+            if (L.src === s.id && L.cur === u && L.el) {   // plus loin sur le son qui joue : la musique avance
+                const r = b.closest('.lp-li').getBoundingClientRect(), t = temps();
+                if (L.etat === 'pause') reprendre(); else if (t.d && e.detail) L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * t.d * t.k;
+                return;
+            }
+            E.depuis(s.id, u);
         },
-        bar: (b, e) => { if (L.src !== srcDe(b) || !L.el) return; const r = b.getBoundingClientRect(), t = temps(); if (t.d) L.el.currentTime = (t.deb || 0) + Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * t.d * t.k; },
-        voir: () => { const m = L.src === 'imp' ? 'import' : 'suite'; if (m === 'suite') { R.sel = L.src; } PL.mode = m; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); },
-        sel: b => { R.sel = b.dataset.v; }, neuve: () => { neuve(); saveData(); },
-        de: b => { const s = courante(); if (s) E.depuis(s.id, b.closest('[data-u]').dataset.u); },
-        bou: b => { const s = courante(), x = s.sons.find(y => y.u === b.closest('[data-u]').dataset.u); recordUndoSnapshot('Boucle dans la suite'); x.b = !x.b; if (L.src === s.id && L.cur === x.u && E.id) { E.boucle = x.b; scheduleLoopFadeCheck(E.id, L.el, soundBoardPads[E.id]); } saveData(); },
-        cue: b => { const s = courante(), x = s.sons.find(y => y.u === b.closest('[data-u]').dataset.u); toggleItemCue(x.id); },
-        oter: b => oter(courante(), b.closest('[data-u]').dataset.u),
-        oterSuite: () => { const s = courante(); recordUndoSnapshot('Suppression de la suite « ' + s.nom + ' »'); if (L.src === s.id) E.arreter(600); E.listes = E.listes.filter(x => x !== s); R.sel = ''; saveData(); showUndoToast('Suite « ' + s.nom + ' » supprimée. Annuler : la flèche en haut.'); },
-        choix: () => { $('enchChoix').style.display = 'flex'; }, fermer: () => { $('enchChoix').style.display = 'none'; },
+        pad: b => {
+            const x = trouver(courante().id, uDe(b)); if (!x || !x.f) return;
+            openMultiAssignModal(x.nom, x.f.url, false, x.d, x.f.cue !== false);
+            if (E.cible !== undefined && categories[E.cible] !== undefined) { selectedCategoryIndices = [E.cible]; renderModalCategories(); refreshAssignSingleCatDropdown(); }
+        },
+        menu: b => menu(uDe(b)),
+        fini: () => { delete E.cible; },
+        importer: () => feuille('Importer dans « ' + courante().nom + ' »', [
+            [IC.fich, 'Des fichiers (ajoutés à la liste)', () => inFichiers.click()],
+            [IC.doss, 'Un dossier entier (son propre onglet)', () => inDossier.click()],
+            [IC.plus, 'Des pads de la régie', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }]]),
+        enreg: () => {
+            const s = courante();
+            if (s !== E.act) return feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); change(); }]], s.nom);
+            if (!s.sons.length) return showAppNotice('La liste est vide.', 'info');
+            let n = 1; while (E.listes.some(y => y.nom === 'Liste ' + n)) n++;
+            feuille('Enregistrer la liste sous le nom…', [[IC.save, 'Enregistrer', v => {
+                recordUndoSnapshot('Nouvelle liste');
+                const par = new Map(s.sons.map(x => [x.u, x]));
+                const y = { id: cle('s'), nom: (v || 'Liste ' + n).slice(0, 40), tri: 'manuel', sons: lignes('act').map(x => ({ ...par.get(x.u), u: cle('l') })) };
+                E.listes.push(y); R.sel = y.id; garder(); change();
+            }]], 'Liste ' + n);
+        },
+        trier: () => { const s = courante(); feuille('Trier « ' + s.nom + ' »', TRIS.map(([k, t]) => [IC.tri, t, () => { s.tri = k; change(); }, s.tri === k ? 'on' : ''])); },
+        vider: () => {
+            const s = courante();
+            feuille(s === E.act ? 'Vider la liste actuelle ?' : 'Supprimer « ' + s.nom + ' » ?', [[IC.corb, s === E.act ? 'Vider' : 'Supprimer la liste', () => {
+                recordUndoSnapshot(s === E.act ? 'Liste actuelle vidée' : 'Suppression de la liste « ' + s.nom + ' »');
+                if (L.src === s.id) E.arreter(600);
+                if (s === E.act) s.sons = []; else { E.listes = E.listes.filter(y => y !== s); R.sel = 'act'; garder(); }
+                nettoyerFichiers(); change(); showUndoToast(s === E.act ? 'Liste vidée' : 'Liste supprimée');
+            }, 'rouge'], [IC.prec, 'Annuler', () => {}]]);
+        },
+        fermer: () => { $('enchChoix').style.display = 'none'; },
         cat: b => { cat = b.dataset.v === 'all' ? 'all' : +b.dataset.v; }, aj: b => ajouter(b.dataset.k)
     };
     const clic = e => {
@@ -23078,25 +23258,20 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const b = e.target.closest('[data-e]'); if (!b || b.disabled) return;
         ACT[b.dataset.e](b, e); garder(); dessiner();
     };
-    [page, lecImp, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
-    $('libraryList').addEventListener('click', e => { const n = e.target.closest('.lib-name'); if (n) E.depuis('imp', n.closest('.lib-item').id.slice(9)); });
-    const saisie = e => {
-        if (e.target.id === 'enchNom') { const s = courante(); recordUndoGesture('suite:' + s.id, 'Nom de la suite'); s.nom = e.target.value.trim() || 'Sans nom'; saveData(); dessiner(); }
-        else if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); }
-    };
-    [page, $('enchChoix')].forEach(x => x.addEventListener('input', saisie));
+    [page, lec, reg, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
+    $('enchChoix').addEventListener('input', e => { if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); } });
 
     // --- Ranger : poignée au doigt ou à la souris, flèches au clavier ---
-    const bords = y => { const z = tel() || innerWidth < 1000 ? $('view-library') : $('enchLignes'), r = z.getBoundingClientRect(); if (y > r.bottom - 50) z.scrollTop += 9; else if (y < r.top + 70) z.scrollTop -= 9; };
+    const bords = y => { const z = $('view-library'), r = z.getBoundingClientRect(); if (y > r.bottom - 50) z.scrollTop += 9; else if (y < r.top + 70) z.scrollTop -= 9; };
     page.addEventListener('pointerdown', e => {
-        const p = e.target.closest('.ench-poi'); if (!p || e.button) return;
+        const p = e.target.closest('.lp-poi'); if (!p || e.button) return;
         e.preventDefault(); p.focus({ preventScroll: true });
-        tire = { li: p.closest('.ench-li'), y: e.clientY, id: e.pointerId, h: 0 };
+        tire = { li: p.closest('.lp-li'), y: e.clientY, id: e.pointerId, h: 0 };
         tire.h = setInterval(() => { bords(tire.y); placerTire(); }, 40);
         tire.li.classList.add('tire'); try { p.setPointerCapture(e.pointerId); } catch (x) {}
     });
     function placerTire() {
-        const c = $('enchLignes'), av = [...c.children].filter(x => x !== tire.li).find(x => { const r = x.getBoundingClientRect(); return tire.y < r.top + r.height / 2; }) || null;
+        const c = $('lpLignes'), av = [...c.children].filter(x => x !== tire.li).find(x => { const r = x.getBoundingClientRect(); return tire.y < r.top + r.height / 2; }) || null;
         if (tire.li.nextElementSibling !== av) c.insertBefore(tire.li, av);
     }
     addEventListener('pointermove', e => { if (tire && e.pointerId === tire.id) { tire.y = e.clientY; placerTire(); } });
@@ -23104,35 +23279,36 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (!tire || e.pointerId !== tire.id) return;
         clearInterval(tire.h);
         const u = tire.li.dataset.u, n = tire.li.nextElementSibling; tire.li.classList.remove('tire'); tire = null;
-        $('enchLignes').__t = null;
+        $('lpLignes').__t = null;
         deplacer(courante(), u, n && n.dataset.u || null);
     };
     addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
     page.addEventListener('keydown', e => {
-        const p = e.target.closest('.ench-poi'), d = { ArrowUp: -1, ArrowDown: 1 }[e.key];
-        if (e.target.id === 'enchNom' && e.key === 'Enter') return e.target.blur();
+        const p = e.target.closest('.lp-poi'), d = { ArrowUp: -1, ArrowDown: 1 }[e.key];
         if (!p || !d) return;
         e.preventDefault(); e.stopPropagation();
-        const s = courante(), l = lignes(s.id).map(x => x.u), i = l.indexOf(p.closest('.ench-li').dataset.u);
-        if (l[i + d]) deplacer(s, l[i], d < 0 ? l[i - 1] : l[i + 2] || null);
+        const s = courante(), l = lignes(s.id).map(x => x.u), u = p.closest('.lp-li').dataset.u, i = l.indexOf(u);
+        if (!l[i + d]) return;
+        deplacer(s, u, d < 0 ? l[i - 1] : l[i + 2] || null);
+        const n = [...$('lpLignes').children].find(x => x.dataset.u === u); if (n) n.querySelector('.lp-poi').focus();
     });
 
     // --- Branchements dans l'application ---
+    E.choisirPour = i => { E.cible = i; R.sel = courante().id; PL.mode = 'import'; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); };
     const stopAvant = stopAllWithFade;
     stopAllWithFade = function () { const r = stopAvant.apply(this, arguments); E.stopNet(); dessiner(); return r; };
     const refreshAvant = plRefresh;
     plRefresh = function () {
-        const r = refreshAvant.apply(this, arguments), s = PL.mode === 'suite';
-        page.style.display = s ? '' : 'none';
-        $('plTabSuite').classList.toggle('active', s);
-        if (s) $('plDashboard').style.display = 'none';
+        const r = refreshAvant.apply(this, arguments);
+        const v = PL.mode === 'import';
+        page.style.display = v ? '' : 'none'; dash.style.display = v ? 'none' : '';
         dessiner(); return r;
     };
     const renduAvant = renderLibrary;
     renderLibrary = function () { const r = renduAvant.apply(this, arguments); dessiner(); return r; };
     const vueAvant = switchView;
     switchView = function () { const r = vueAvant.apply(this, arguments); dessiner(); return r; };
-    dessiner();
+    plRefresh();
 })();
 </script>
 <style id="rpBulleStyle">#rpBulle{position:fixed;left:0;top:0;z-index:2147483000;max-width:270px;background:#e8eef6;color:#0b0e18;font-size:12.5px;font-weight:500;line-height:1.35;text-align:left;white-space:pre-line;padding:8px 10px;border-radius:7px;box-shadow:0 6px 22px #000;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}#rpBulle.on{opacity:1;visibility:visible}#rpBulle b{display:block;font-size:13px;font-weight:700}</style>
