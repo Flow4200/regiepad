@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V88, enregistrée le 25 décembre 2026, 19 h 40 (heure de Paris)
+  CE FICHIER : V89, enregistrée le 25 décembre 2026, 19 h 43 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V89  25 décembre 2026, 19 h 43
+       Barre de notification : on peut avancer et reculer dans le morceau.
   V88  25 décembre 2026, 19 h 40
        Mes listes : le son déplacé est entouré de lumière, défilement plus rapide près des bords,
        dépôt tout en bas sur le lancement rapide avec choix de la place.
@@ -7798,7 +7800,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V88 · 25 décembre 2026, 19 h 40</div>
+            <div class="hb-version" id="hbVersion">Version V89 · 25 décembre 2026, 19 h 43</div>
         </div>
     </div>
 
@@ -23138,7 +23140,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             play: () => { if (L.etat === 'pause') reprendre(); else if (L.el) L.el.play().catch(() => {}); dessiner(); },
             pause: () => { if (L.etat === 'joue') { pauser(); L.auto = false; } dessiner(); },
             previoustrack: () => { precedent(); dessiner(); },
-            nexttrack: () => { suivant(); dessiner(); }
+            nexttrack: () => { suivant(); dessiner(); },
+            seekto: d => { const t = temps(); if (L.el && t.d && d && d.seekTime >= 0) L.el.currentTime = t.deb + Math.min(d.seekTime, Math.max(0, t.d - 0.5)) * t.k; situer(); }
         };
         const k = x ? x.nom : '';
         if (k !== annonce) {
@@ -23147,6 +23150,13 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             Object.keys(gestes).forEach(g => { try { ms.setActionHandler(g, x ? gestes[g] : null); } catch (e) {} });
         }
         ms.playbackState = !x ? 'none' : L.etat === 'joue' ? 'playing' : 'paused';
+        situer();
+    }
+    // Où en est le morceau, pour la barre de la notification
+    function situer() {
+        if (!ms || !ms.setPositionState) return;
+        const t = temps();
+        try { if (t.d && Number.isFinite(t.d)) ms.setPositionState({ duration: t.d, position: Math.min(t.p, t.d), playbackRate: 1 }); else ms.setPositionState(); } catch (e) {}
     }
     // --- Journal audio : ce que fait le téléphone autour d'une coupure (gardé sur cet appareil, 150 dernières lignes) ---
     let journal = [];
@@ -23185,6 +23195,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         // écran éteint, la minuterie est ralentie : la position du son prend le relais (fondu entre deux sons, minuteur)
         a.addEventListener('timeupdate', () => { if (document.hidden && L.el === a) tic(); });
         // coupé de l'extérieur (appel, casque débranché) ou relancé
+        ['playing', 'seeked', 'durationchange'].forEach(n => a.addEventListener(n, () => { if (L.el === a) situer(); }));
         a.addEventListener('pause', () => { if (a.paused && !a.ended && L.el === a && L.etat === 'joue') { L.etat = 'pause'; dessiner(); } else annoncer(); });
         a.addEventListener('play', () => { if (L.el === a && L.etat === 'pause') { L.etat = 'joue'; L.auto = false; dessiner(); } else annoncer(); });
     };
