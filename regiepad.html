@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V90, enregistrée le 25 décembre 2026, 20 h 12 (heure de Paris)
+  CE FICHIER : V91, enregistrée le 25 décembre 2026, 20 h 15 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V91  25 décembre 2026, 20 h 15
+       Lecteur : un titre long fait des allers-retours, plus vite.
   V90  25 décembre 2026, 20 h 12
        Téléphone : un défilement vers le haut cache ou remet les bandeaux (listes et pads), sens du
        changement de liste inversé, mini-lecteur à côté du bouton Rapide, scan avec compteur et sans
@@ -3629,7 +3631,8 @@
         #lpBulle { position: absolute; width: 42px !important; height: 33px !important; left: 50%; margin-left: -21px; top: -21.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
         #lpBulle text { fill: var(--da-1); stroke: none; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
         .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
-        .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: enchDefile var(--t) linear infinite; }
+        .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: lpAllerRetour var(--t) linear infinite alternate; }
+        @keyframes lpAllerRetour { 0%, 8% { transform: translateX(0); } 92%, 100% { transform: translateX(var(--d)); } }
         .lp-bar { margin: 0 6px; }
         /* le dégradé couvre toute la barre : l'avancée du son le découvre (cyan au début, violet à la fin) */
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
@@ -7810,7 +7813,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V90 · 25 décembre 2026, 20 h 12</div>
+            <div class="hb-version" id="hbVersion">Version V91 · 25 décembre 2026, 20 h 15</div>
         </div>
     </div>
 
@@ -23129,7 +23132,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const b = lec.querySelector('.lp-titre'), t = b.firstElementChild;
         const d = Math.ceil(t.offsetWidth - b.clientWidth);
         b.classList.toggle('defile', d > 1);
-        if (d > 1) { b.style.setProperty('--d', -d + 'px'); b.style.setProperty('--t', Math.max(6, d / 20 + 4) + 's'); }
+        if (d > 1) { b.style.setProperty('--d', -d + 'px'); b.style.setProperty('--t', Math.max(3, d / 65 + 1.6) + 's'); }
     }
     addEventListener('resize', () => { if (vue()) defiler(); });
 
