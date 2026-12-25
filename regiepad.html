@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V77, enregistrée le 25 décembre 2026, 14 h 45 (heure de Paris)
+  CE FICHIER : V78, enregistrée le 25 décembre 2026, 16 h 05 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V78  25 décembre 2026, 16 h 05
+       Sons importés : lecteur sur l'écran verrouillé et dans les notifications (précédent, lecture, suivant), enchaînement écran éteint, titre long qui défile.
   V77  25 décembre 2026, 14 h 45
        PC : les sous-menus du hamburger s'ouvrent au survol sans devoir arrêter la souris.
   V76  25 décembre 2026, 4 h 10
@@ -3462,6 +3464,9 @@
         .ench-gros svg { width: 26px; height: 26px; } .ench-gros:disabled { opacity: 0.35; cursor: default; }
         .ench-inf { min-width: 0; }
         .ench-l1 { display: flex; align-items: baseline; gap: 10px; } .ench-l1 b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 0.95rem; }
+        #enchImp .ench-l1 b span { display: inline-block; }
+        #enchImp .ench-l1 b.defile { text-overflow: clip; } #enchImp .ench-l1 b.defile span { animation: enchDefile var(--t) linear infinite; }
+        @keyframes enchDefile { 0%, 15% { transform: none; } 80%, 100% { transform: translateX(var(--d)); } }
         .ench-t, .ench-d { font-size: 0.8rem; color: #ffa502; font-variant-numeric: tabular-nums; flex: none; }
         .ench-bar { height: 18px; display: flex; align-items: center; cursor: pointer; position: relative; }
         .ench-bar::before { content: ""; position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
@@ -7643,7 +7648,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V77 · 25 décembre 2026, 14 h 45</div>
+            <div class="hb-version" id="hbVersion">Version V78 · 25 décembre 2026, 16 h 05</div>
         </div>
     </div>
 
@@ -17208,6 +17213,18 @@ recevoir(H.recu());appliquer();badger();
             saveData();
         }
 
+        // Sons importés : on réutilise le même lecteur d'un morceau à l'autre, sinon le téléphone coupe écran éteint.
+        // Un second ne sert que pendant un fondu, quand le premier joue encore.
+        const lecteursImportes = [];
+        function lecteurImporte(url) {
+            let a = lecteursImportes.find(x => x.paused || x.ended);
+            if (!a && lecteursImportes.length < 2) { a = new Audio(); lecteursImportes.push(a); if (ENCH.brancher) ENCH.brancher(a); }
+            if (!a) a = lecteursImportes[0];
+            a.onended = a.ontimeupdate = a.onloadedmetadata = null;
+            a.src = url;
+            return a;
+        }
+
         function toggleLibPlay(fileId, url, name, knownDur) {
             if (!ENCH.depart) { ENCH.lib = false; ENCH.montee = 1; }   // écoute lancée à la main : le lecteur s'arrête
             if (activeLibAudio && activeLibAudioId === fileId) {
@@ -17215,6 +17232,7 @@ recevoir(H.recu());appliquer();badger();
                 updateLibraryItemView(fileId, false);
                 activeLibAudio = null;
                 activeLibAudioId = null;
+                if (!ENCH.depart && ENCH.dessiner) ENCH.dessiner();
                 return;
             }
 
@@ -17225,7 +17243,7 @@ recevoir(H.recu());appliquer();badger();
                 activeLibAudioId = null;
             }
 
-            activeLibAudio = new Audio(url);
+            activeLibAudio = lecteurImporte(url);
             activeLibAudioId = fileId;
             activeLibAudio.volume = libVolume();
             const file = libraryFiles.find(item => item.id === fileId);
@@ -17263,7 +17281,9 @@ recevoir(H.recu());appliquer();badger();
                 updateLibraryItemView(fileId, false);
                 activeLibAudio = null;
                 activeLibAudioId = null;
+                if (ENCH.dessiner) ENCH.dessiner();
             };
+            if (!ENCH.depart && ENCH.dessiner) ENCH.dessiner();   // titre du son lancé à la main
         }
 
         function seekLibrary(event, fileId, url) {
@@ -22684,7 +22704,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 if (activeLibAudio) toggleLibPlay(activeLibAudioId, '', '', 0);   // une écoute lancée à la main s'arrête
                 toggleLibPlay(u, fichier(u).url, x.nom, x.d);
                 L.el = activeLibAudio;
-                L.el.onended = null;
+                const el = L.el;
+                el.onended = () => { if (E.lib && L.el === el && L.etat === 'joue') fin(); };
             } else {
                 E.lib = false; E.id = id; E.boucle = x.b; E.siens.add(id);
                 triggerPad(id, soundBoardPads[id].sourceUrl, false, null, fondu || 0);
@@ -22878,7 +22899,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const seg = (k, c) => `<span class="ench-seg">${c.map(([v, t]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(R[k]) === String(v)}">${t}</button>`).join('')}</span>`;
         const tr = (a, i, t, off) => `<button type="button" class="ench-b" data-e="${a}" title="${t}" ${off ? 'disabled' : ''}>${i}</button>`;
         return `<div class="ench-tr">${tr('prec', IC.prec, 'Son précédent', !moi)}<button type="button" class="ench-gros" data-e="lire" title="${joue ? 'Pause' : 'Lire la liste'}" ${l.length ? '' : 'disabled'}>${joue ? IC.pause : IC.play}</button>${tr('suiv', IC.suiv, 'Son suivant', !moi)}${tr('stop', IC.stop, 'Arrêter la playlist', !moi)}</div>
-            <div class="ench-inf"><div class="ench-l1"><b>${esc(moi ? moi.nom : l.length ? 'Lire toute la liste' : 'La liste est vide')}</b><span class="ench-t"></span></div><div class="ench-bar" data-e="bar"><i></i></div><div class="ench-ens">${esc(info)}</div></div>
+            <div class="ench-inf"><div class="ench-l1"><b><span>${esc(moi ? moi.nom : src === 'imp' && aLaMain() ? aLaMain().name : l.length ? 'Lire toute la liste' : 'La liste est vide')}</span></b><span class="ench-t"></span></div><div class="ench-bar" data-e="bar"><i></i></div><div class="ench-ens">${esc(info)}</div></div>
             <div class="ench-op">${o('has', IC.has, 'Hasard', R.has, 'Hasard')}${o('rep', R.rep === 2 ? IC.rep1 : IC.rep, R.rep === 2 ? 'Ce son' : R.rep ? 'La liste' : 'Répéter', R.rep, 'Répéter')}${o('un', IC.un, 'Un seul', R.un, 'Un seul')}${src === 'imp' ? o('casque', IC.cas, 'Casque', cueTous(), 'Casque pour la liste', 'cue hide-on-phone') : ''}${o('reg', IC.reg, 'Réglages', ouvert, 'Réglages du lecteur')}</div>
             ${ouvert ? `<div class="ench-reg"><div><span>Quand je lance un autre son, la playlist</span>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}</div><div><span>D’un son au suivant</span>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}</div></div>` : ''}`;
     }
@@ -22900,6 +22921,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         document.querySelectorAll('#libraryList .lib-item').forEach(e => e.classList.toggle('ench-on', L.src === 'imp' && e.id === 'lib-item-' + L.cur));
         if (v === 'import') { lecImp.style.display = libraryFiles.length ? '' : 'none'; met(lecImp, lecteur('imp')); }
         if (v === 'suite') dessinerSuite();
+        if (v === 'import') defiler();
+        annoncer();
         const x = L.cur && trouver(L.src, L.cur), ici = v === 'import' && L.src === 'imp' || v === 'suite' && courante() && L.src === courante().id;
         mini.classList.toggle('on', !!x && !ici);
         html.classList.toggle('ench-actif', !!x && !ici);
@@ -22908,6 +22931,51 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         afficherTemps();
     }
     E.dessiner = dessiner;
+
+    // --- Titre trop long : il défile dans le lecteur de la page ---
+    function defiler() {
+        const b = lecImp.querySelector('.ench-l1 b'), t = b && b.firstElementChild; if (!t) return;
+        const d = Math.ceil(t.offsetWidth - b.clientWidth);
+        b.classList.toggle('defile', d > 1);
+        if (d > 1) { b.style.setProperty('--d', -d + 'px'); b.style.setProperty('--t', Math.max(6, d / 20 + 4) + 's'); }
+    }
+    addEventListener('resize', () => { if (vue() === 'import') defiler(); });
+
+    // --- Lecteur du téléphone : écran verrouillé et barre de notifications (sons importés) ---
+    const ms = navigator.mediaSession;
+    // Son importé lancé à la main dans la liste, hors playlist
+    const aLaMain = () => !E.lib && activeLibAudio ? fichier(activeLibAudioId) : null;
+    let annonce = '';
+    function voisin(sens) {
+        const f = aLaMain();
+        if (!f) return sens > 0 ? suivant() : precedent();
+        const l = lignes('imp').filter(x => !x.abs).map(x => x.u), u = l[l.indexOf(f.id) + sens];
+        if (u) E.depuis('imp', u); else if (sens < 0) activeLibAudio.currentTime = 0;
+    }
+    function annoncer() {
+        if (!ms || !window.MediaMetadata) return;
+        const main = aLaMain(), x = main ? { nom: String(main.name || 'Sans nom') } : L.src === 'imp' && L.cur ? trouver('imp', L.cur) : null;
+        const actions = {
+            play: () => { if (activeLibAudio) activeLibAudio.play().catch(() => {}); else if (L.src === 'imp') lirePause('imp'); dessiner(); },
+            pause: () => { if (aLaMain()) activeLibAudio.pause(); else if (L.etat === 'joue') { pauser(); L.auto = false; } dessiner(); },
+            previoustrack: () => { voisin(-1); dessiner(); },
+            nexttrack: () => { voisin(1); dessiner(); }
+        };
+        const cle = x ? x.nom : '';
+        if (cle !== annonce) {
+            annonce = cle;
+            ms.metadata = x ? new MediaMetadata({ title: x.nom, artist: 'Régie Pad', artwork: [{ src: 'icone_regiepad-512.png', sizes: '512x512', type: 'image/png' }] }) : null;
+            Object.keys(actions).forEach(k => { try { ms.setActionHandler(k, x ? actions[k] : null); } catch (e) {} });
+        }
+        ms.playbackState = !x ? 'none' : activeLibAudio && !activeLibAudio.paused ? 'playing' : 'paused';
+    }
+    E.brancher = a => {
+        // écran éteint, la minuterie est ralentie : la position du son prend le relais (fondu entre deux sons)
+        a.addEventListener('timeupdate', () => { if (document.hidden && L.src === 'imp' && L.el === a) tic(); });
+        // coupé de l'extérieur (appel, casque débranché) ou relancé
+        a.addEventListener('pause', () => { if (a.paused && !a.ended && L.el === a && L.etat === 'joue') { L.etat = 'pause'; dessiner(); } else annoncer(); });
+        a.addEventListener('play', () => { if (L.el === a && L.etat === 'pause') { L.etat = 'joue'; L.auto = false; dessiner(); } else annoncer(); });
+    };
 
     let tire = null;
     function dessinerSuite() {
@@ -23051,7 +23119,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
 
     // --- Branchements dans l'application ---
     const stopAvant = stopAllWithFade;
-    stopAllWithFade = function () { const r = stopAvant.apply(this, arguments); E.stopNet(); return r; };
+    stopAllWithFade = function () { const r = stopAvant.apply(this, arguments); E.stopNet(); dessiner(); return r; };
     const refreshAvant = plRefresh;
     plRefresh = function () {
         const r = refreshAvant.apply(this, arguments), s = PL.mode === 'suite';
