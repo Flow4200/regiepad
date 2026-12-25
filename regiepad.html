@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V82, enregistrée le 25 décembre 2026, 18 h 43 (heure de Paris)
+  CE FICHIER : V83, enregistrée le 25 décembre 2026, 18 h 46 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V83  25 décembre 2026, 18 h 46
+       Réassignation des pads et des fichiers des listes, fenêtre au style du menu de départ, listes dans la sauvegarde,
+       pulsation du bouton plus marquée quand le son est fort.
   V82  25 décembre 2026, 18 h 43
        « Mes listes » et « Mes pads » : lecteur fixe, bandeaux repliables en douceur, import dans la liste affichée,
        pads par catégorie au nouveau design, vagues et battement au tempo.
@@ -3532,6 +3535,20 @@
         html.rapide-bas:not(.rapide-mix) #enchMini { margin-bottom: 62px; } html.rapide-deux:not(.rapide-mix) #enchMini { margin-bottom: 110px; } html.rapide-bas:not(.rapide-mix):has(.rapide-bar.masque) #enchMini { margin-bottom: 42px; }
         html.ench-actif.rapide-bas :is(.pads-page, #rapideSection, .search-results-section, #view-library, #view-web) { padding-bottom: 8px; }
         html.pv-home #enchMini, html.pv-start #enchMini, html.intro-run #enchMini, html.kb-open #enchMini, html.mix-max #enchMini { display: none; }
+    /* ===== Réassignation : même direction artistique que le menu Start ===== */
+        .ra-quoi { display: flex; justify-content: center; gap: 18px; padding: 4px 0; color: #9fb0c8; font-size: 0.78rem; }
+        .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
+        .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px; color: #fff; font-size: 0.82rem; } .ra-fo.off { color: #7f8ea6; }
+        .ra-fo > span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .ra-fo svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .ra-fo svg.ra-ck { stroke: #00ff66; stroke-width: 2.6; stroke-linecap: round; }
+        .ra-fo button { flex: none; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #8d9bb2; cursor: pointer; } .ra-fo .ra-up svg { fill: currentColor; stroke: none; }
+        #autoScanModal .modal-content .modal-title, #quickScanModal .modal-content .modal-title { color: #fff !important; }
+        #autoScanModal .modal-content button.mb-pri, #quickScanModal .modal-content button.mb-pri, #autoScanModal .modal-content button[onclick="addFolderToScanList()"] { background: linear-gradient(135deg, color-mix(in srgb, var(--da-1) 22%, transparent), color-mix(in srgb, var(--da-2) 22%, transparent)) !important; border: 1.5px solid var(--da-1) !important; border-radius: 8px !important; color: #fff !important; }
+        #autoScanModal div:has(> #scanProgressBar), #quickScanModal div:has(> #quickScanProgressBar) { background: rgba(255, 255, 255, 0.08) !important; }
+        #scanProgressBar, #quickScanProgressBar { background: linear-gradient(90deg, var(--da-1), var(--da-2)) !important; box-shadow: 0 0 8px color-mix(in srgb, var(--da-1) 50%, transparent); }
+        #scanProgressSection, #quickScanModal .m-bloc { color: #9fb0c8; }
+        #scanProgressSection > div:first-child, #quickScanModal .m-bloc > div:first-child, #scanCountText, #quickScanCountText { color: #9fb0c8 !important; }
+
     /* ===== Page Playlist : lecteur, onglets des listes et lignes ===== */
         #plImportTools, #libraryList, #playlistImportStatus, #view-library .lib-import-status { display: none !important; }
         #view-library[data-pl-mode] { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -7747,7 +7764,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V82 · 25 décembre 2026, 18 h 43</div>
+            <div class="hb-version" id="hbVersion">Version V83 · 25 décembre 2026, 18 h 46</div>
         </div>
     </div>
 
@@ -7923,6 +7940,8 @@ recevoir(H.recu());appliquer();badger();
             </label>
 
             <button class="modal-cat-btn" style="background: color-mix(in srgb, var(--da-1) 20%, transparent); border-color: var(--da-1); color: var(--da-1); width:100%; justify-content:center; margin-top: 4px;" onclick="addFolderToScanList()">📂 + Ajouter un dossier</button>
+
+            <div id="raChoix"></div>
 
             <div id="selectedFoldersContainer" style="display:flex; flex-direction:column; gap:4px; max-height: 140px; overflow-y:auto; margin-top: 4px;">
             </div>
@@ -8936,13 +8955,19 @@ recevoir(H.recu());appliquer();badger();
             id: String(s.id || 's' + i), nom: String(s.nom || 'Sans nom').slice(0, 40),
             tri: ['manuel', 'ajout', 'modif', 'nom'].includes(s.tri) ? s.tri : 'manuel', ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
             sons: s.sons.map((x, k) => x && typeof x.id === 'string' ? { u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }
-                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0 } } : null).filter(Boolean)
+                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}) } } : null).filter(Boolean)
         }));
         try { ENCH.listes = ENCH.nettoyer(JSON.parse(localStorage.getItem('suitesPads') || '[]')); } catch (e) {}
         // Une configuration vient de remplacer les pads. Sans suites dedans (ancienne version), celles d'ici restent si c'est la même régie.
         ENCH.reprendre = (avant, data) => {
             if (Array.isArray(data.suites)) ENCH.listes = ENCH.nettoyer(data.suites);
             else if (!Object.keys(avant).some(id => avant[id] && soundBoardPads[id])) ENCH.listes = [];
+            const n = data.listeActuelle && ENCH.nettoyer([data.listeActuelle])[0];
+            if (n) {
+                n.id = 'act';
+                if (ENCH.act) { delete ENCH.act.auto; delete ENCH.act.dossier; Object.assign(ENCH.act, n); }
+                try { localStorage.setItem('listeActuelle', JSON.stringify(n)); } catch (e) {}
+            }
         };
         // À la place de pad.loop pour tout ce qui décide si un pad en lecture recommence
         function padBoucle(pad) { return !!pad && (ENCH.mel.has(pad.instanceId) ? ENCH.mel.get(pad.instanceId) : ENCH.boucle !== null && pad.instanceId === ENCH.id ? ENCH.boucle : !!pad.loop); }
@@ -10951,7 +10976,7 @@ recevoir(H.recu());appliquer();badger();
 
             const pctStr = `${bgScanState.percent}%`;
             const cntStr = `${bgScanState.foundCount} audios`;
-            const reStr = `${bgScanState.reassignedCount} / ${bgScanState.totalLocalPads}`;
+            const reStr = reassocComptes();
 
             const sBar = document.getElementById('scanProgressBar');
             const sCnt = document.getElementById('scanCountText');
@@ -12191,6 +12216,7 @@ recevoir(H.recu());appliquer();badger();
         }
 
         function openAutoScanModal() {
+            document.getElementById('raChoix').innerHTML = reassocChoixHtml();
             renderSelectedFolders();
             syncScanModalsWithBackgroundState();
             const autoOpenCheckbox = document.getElementById('autoOpenReassignStartupCheckbox');
@@ -12387,45 +12413,34 @@ recevoir(H.recu());appliquer();badger();
                 container.appendChild(div);
             }
 
-            savedFolderHandles.forEach((handle, idx) => {
-                let div = document.createElement('div');
-                div.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(0,255,102,0.1); border:1px solid rgba(0,255,102,0.3); padding:6px 10px; border-radius:4px; font-size:0.8rem;";
-                div.innerHTML = `
-                    <span style="color:#00ff66; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;" title="Connecté">✅ 📁 ${handle.name}</span>
-                    <button class="btn-sci" style="background:rgba(255,0,85,0.2); border-color:#ff0055; color:#ff0055; width:auto; padding:2px 6px; margin-left:6px;" onclick="removeFolderFromScanList(${idx})">✕</button>
-                `;
-                container.appendChild(div);
-            });
-
-            selectedFolderFiles.forEach((selection, name) => {
+            const ligne = (nom, etat, boutons) => {
                 const div = document.createElement('div');
-                div.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(0,255,102,0.1); border:1px solid rgba(0,255,102,0.3); padding:6px 10px; border-radius:4px; font-size:0.8rem;";
-
-                const label = document.createElement('span');
-                label.style.cssText = "color:#00ff66; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;";
-                label.textContent = `✅ 📁 ${name} (${selection.files.length} fichiers)`;
-
-                const removeButton = document.createElement('button');
-                removeButton.type = 'button';
-                removeButton.className = 'btn-sci';
-                removeButton.style.cssText = "background:rgba(255,0,85,0.2); border-color:#ff0055; color:#ff0055; width:auto; padding:2px 6px; margin-left:6px;";
-                removeButton.textContent = '✕';
-                removeButton.onclick = () => removeSelectedFolderFiles(name);
-
-                div.appendChild(label);
-                div.appendChild(removeButton);
+                div.className = 'ra-fo' + (etat ? '' : ' off');
+                const t = document.createElement('span');
+                t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+                t.appendChild(document.createTextNode(nom));
+                div.appendChild(t);
+                if (etat) div.insertAdjacentHTML('beforeend', '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+                boutons.forEach(([classe, titre, dessin, action]) => {
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.className = classe; b.title = titre; b.setAttribute('aria-label', titre + ' : ' + nom);
+                    b.innerHTML = dessin; b.onclick = action; div.appendChild(b);
+                });
                 container.appendChild(div);
-            });
+            };
+            const croix = action => ['ra-x', 'Retirer ce dossier', '✕', action];
+            savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [croix(() => removeFolderFromScanList(idx))]));
+            selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [croix(() => removeSelectedFolderFiles(name))]));
+            disconnectedNames.forEach(name => ligne(name + ' · à rechoisir', false, [
+                ['ra-up', 'Rechoisir ce dossier', '<svg viewBox="0 0 24 24"><path d="M12 3.5 4.5 12h4.6v8h5.8v-8h4.6z"/></svg>', () => reconnectFolder(name)],
+                croix(() => oublierDossier(name))]));
+        }
 
-            disconnectedNames.forEach(name => {
-                let div = document.createElement('div');
-                div.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:color-mix(in srgb, var(--da-1) 8%, transparent); border:1px solid color-mix(in srgb, var(--da-1) 30%, transparent); padding:6px 10px; border-radius:4px; font-size:0.8rem;";
-                div.innerHTML = `
-                    <span style="color:#c7d5e0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">📁 ${name}</span>
-                    <button class="btn-sci" style="background:color-mix(in srgb, var(--da-1) 20%, transparent); border-color:var(--da-1); color:var(--da-1); width:auto; padding:3px 8px; margin-left:6px;" onclick="reconnectFolder('${name.replace(/'/g, "\\'")}')">🔌 Reconnecter</button>
-                `;
-                container.appendChild(div);
-            });
+        async function oublierDossier(name) {
+            rememberedFolderNames = rememberedFolderNames.filter(n => n !== name);
+            saveData();
+            await removeFolderHandleFromIDB(name);
+            renderSelectedFolders();
         }
 
         function removeSelectedFolderFiles(folderName) {
@@ -12449,13 +12464,36 @@ recevoir(H.recu());appliquer();badger();
             });
         }
 
+        // Ce que la réassignation va chercher : les pads, les fichiers des listes, ou les deux (coché par défaut)
+        function reassocQuoi() {
+            try { return { pads: true, fichiers: true, ...JSON.parse(localStorage.getItem('reassocQuoi') || '{}') }; } catch (e) { return { pads: true, fichiers: true }; }
+        }
+        function reassocChoixHtml() {
+            const q = reassocQuoi();
+            return '<div class="ra-quoi">' + [['pads', 'Pads'], ['fichiers', 'Fichiers des listes']].map(([k, t]) => '<label><input type="checkbox" data-quoi="' + k + '"' + (q[k] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>';
+        }
+        document.addEventListener('change', e => {
+            const k = e.target && e.target.dataset && e.target.dataset.quoi; if (!k) return;
+            const q = reassocQuoi(); q[k] = e.target.checked;
+            if (!q.pads && !q.fichiers) q[k === 'pads' ? 'fichiers' : 'pads'] = true;
+            try { localStorage.setItem('reassocQuoi', JSON.stringify(q)); } catch (x) {}
+            document.querySelectorAll('[data-quoi]').forEach(c => { c.checked = q[c.dataset.quoi]; });
+        });
+        function relierListes() {
+            const tous = bgScanState.fileObjectsMap.tous;
+            if (!reassocQuoi().fichiers || !tous || !ENCH.relier) return;
+            const r = ENCH.relier(tous.splice(0));
+            bgScanState.fichiersOk = r.ok; bgScanState.fichiersTotal = r.total;
+        }
+        const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' fichiers' : ''].filter(Boolean).join(' · ');
+
         function applyReassignmentFromMap(fileObjectsMap, options = { isFinal: false, allowMarkMissing: false }) {
             let remappedCount = 0;
             let newlyRemappedInPass = 0;
             let unassignedLocalList = [];
             let totalLocalPadsCount = 0;
 
-            for (let pId in soundBoardPads) {
+            for (let pId in (reassocQuoi().pads ? soundBoardPads : {})) {
                 let pad = soundBoardPads[pId];
                 if (!pad || !isLocalPad(pad)) continue;
 
@@ -12522,6 +12560,7 @@ recevoir(H.recu());appliquer();badger();
 
             async function processAudioFile(file) {
                 if (!file || scanStopRequested) return;
+                if (fileObjectsMap.tous) fileObjectsMap.tous.push(file);
                 if ((file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)) {
                     const cleanDiskName = normalizeMatchKey(file.name);
                     if (cleanDiskName && !fileObjectsMap.has(cleanDiskName)) {
@@ -12633,7 +12672,7 @@ recevoir(H.recu());appliquer();badger();
             bgScanState.statusText = "Scan en cours...";
             bgScanState.summaryHtml = "";
             bgScanState.unassignedList = [];
-            bgScanState.fileObjectsMap = new Map();
+            bgScanState.fileObjectsMap = new Map(); bgScanState.fileObjectsMap.tous = []; bgScanState.fichiersOk = bgScanState.fichiersTotal = 0;
 
             scanStopRequested = false;
             visualProgressBoost = 0;
@@ -12655,6 +12694,7 @@ recevoir(H.recu());appliquer();badger();
                         const batchStats = applyReassignmentFromMap(bgScanState.fileObjectsMap, { isFinal: false, allowMarkMissing: false });
                         bgScanState.reassignedCount = batchStats.remappedCount;
                         bgScanState.totalLocalPads = batchStats.totalLocalPadsCount;
+                        relierListes();
                     }
                     bgScanState.percent = computeVisualProgressPercent(foundCount, bgScanState.reassignedCount, initialCounts.total);
                     syncScanModalsWithBackgroundState();
@@ -12665,6 +12705,7 @@ recevoir(H.recu());appliquer();badger();
                 bgScanState.reassignedCount = stats.remappedCount;
                 bgScanState.totalLocalPads = stats.totalLocalPadsCount;
                 bgScanState.unassignedList = stats.unassignedLocalList;
+                relierListes();
                 safeRefreshAfterScan();
             } finally {
                 bgScanState.running = false;
@@ -12672,7 +12713,7 @@ recevoir(H.recu());appliquer();badger();
                 bgScanState.percent = 100;
                 bgScanState.statusText = scanResult.stoppedByUser ? "Scan arrêté" : "Scan terminé";
                 const stopNote = scanResult.stoppedByUser ? "<br>• <i>Arrêté sur les fichiers déjà scannés</i>" : "";
-                bgScanState.summaryHtml = `⚡ <b>${stats.remappedCount} / ${stats.totalLocalPadsCount}</b> pads réassignés (${scanResult.foundCount} audios).${stopNote}`;
+                bgScanState.summaryHtml = `⚡ <b>${reassocComptes()}</b> réassignés (${scanResult.foundCount} audios).${stopNote}`;
                 setScanStopButtonsVisible(false);
                 syncScanModalsWithBackgroundState();
             }
@@ -17381,6 +17422,11 @@ recevoir(H.recu());appliquer();badger();
                     if (i % 25 === 24 || i === aMesurer.length - 1) { saveData(); ENCH.dessiner(); }
                 }
             })();
+            if (racine) {
+                selectedFolderFiles.set(racine, { files });
+                if (!rememberedFolderNames.includes(racine)) rememberedFolderNames.push(racine);
+                saveData();
+            }
             ENCH.importes(entrees, racine);
             if (input) input.value = '';
         }
@@ -17627,6 +17673,7 @@ recevoir(H.recu());appliquer();badger();
                 pads: RAPIDE.sans(pads),
                 rapideListes: cfgClone(RAPIDE.listes),
                 suites: cfgClone(ENCH.listes),
+                listeActuelle: ENCH.act ? cfgClone(ENCH.act) : JSON.parse(localStorage.getItem('listeActuelle') || 'null'),
                 libraryFiles: libraryFiles
                     .filter(file => !file.url || !file.url.startsWith('blob:'))
                     .map(file => ({ ...file })),
@@ -20134,7 +20181,7 @@ recevoir(H.recu());appliquer();badger();
                 if (hm.prep) return 'Lecture du dossier…';
                 if (!bgScanState.running) return bgScanState.summaryHtml || '';
                 const n = bgScanState.foundCount || 0;
-                return '<b>' + n + '</b> fichier' + (n > 1 ? 's' : '') + ' · <b>' + (bgScanState.reassignedCount || 0) + ' / ' + (bgScanState.totalLocalPads || 0) + '</b> pads';
+                return '<b>' + n + '</b> audio' + (n > 1 ? 's' : '') + ' · <b>' + reassocComptes() + '</b>';
             }
             function hmProgHtml() {
                 return '<div class="hm-pg"><i id="hmBar" style="width:' + (bgScanState.percent || 0) + '%"></i></div><div class="hm-pt" id="hmPt">' + hmProgText() + '</div>';
@@ -20150,7 +20197,7 @@ recevoir(H.recu());appliquer();badger();
                 h += off.map(n => '<div class="hm-fo off"><span>' + FLD + ' ' + esc(n) + ' · à rechoisir</span><button type="button" class="hm-up" data-rc="' + esc(n) + '" title="Rechoisir ce dossier">' + ARW + '</button></div>').join('');
                 if (hm.wait.length) h += '<div class="hm-pt">Ton navigateur demande ton accord pour relire ' + (hm.wait.length > 1 ? 'ces dossiers' : 'ce dossier') + '.</div><div class="hm-row"><button type="button" class="hm-sm pri" data-ask="1">Autoriser et lancer</button></div>';
                 else if (f.conn.length) h += '<div class="hm-row"><button type="button" class="hm-sm pri" data-run="1">Lancer la réassociation</button></div>';
-                return h + '</div>';
+                return h + reassocChoixHtml() + '</div>';
             }
             function hmTick() {
                 const bar = $('hmBar'), pt = $('hmPt');
@@ -20183,7 +20230,7 @@ recevoir(H.recu());appliquer();badger();
             // Après la connexion : la version en ligne d'abord (elle remplace les pads), le scan ensuite
             async function hmAfterLogin() {
                 for (let i = 0; i < 200 && cloudStartupLoadPending && !cloudConflict && cloudAlertKind !== 'load' && !isProjectDetached(); i++) await new Promise(r => setTimeout(r, 100));
-                if (getLocalPadCounts().total) await hmReassoc();
+                if (getLocalPadCounts().total || (ENCH.aRelier && ENCH.aRelier())) await hmReassoc();
             }
             // Chargement auto décoché : on compare avec la version en ligne, et on propose de la charger si elle est différente
             const autoLoadOff = () => localStorage.getItem(CLOUD_LOAD_AT_STARTUP_KEY) === 'false';
@@ -20270,7 +20317,7 @@ recevoir(H.recu());appliquer();badger();
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
                 m.innerHTML = (s
-                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>' + (hm.scan ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '')
+                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.scan ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">✨ Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">🔑 Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>')
                     + '<div class="hm-hint">Touche un onglet en haut pour commencer.</div>';
                 clearInterval(hmTm); hmTm = 0;
@@ -22645,7 +22692,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         return (index.get(r.n) || []).find(f => !r.s || !f.size || f.size === r.s);
     }
     const mort = f => !f || (String(f.url || '').startsWith('blob:') && !E.vivants.has(f.id)) || !f.url;
-    const refDe = f => ({ u: cle('l'), f: { n: String(f.name || 'Sans nom'), s: f.size || 0 } });
+    const refDe = f => ({ u: cle('l'), f: { n: String(f.name || 'Sans nom'), s: f.size || 0, ...(f.duration ? { d: f.duration } : {}), ...(f.added ? { a: f.added } : {}), ...(f.dossier ? { o: f.dossier } : {}) } });
     const memeSon = (x, f) => x.f && x.f.n === f.name && (!x.f.s || !f.size || x.f.s === f.size);
     const act = E.act = { id: 'act', nom: 'Nouvelle liste', sons: [], tri: 'manuel' };
     (() => {
@@ -22688,7 +22735,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             return { u: x.u, id: x.id, nom: nomPad(p), d: dureePad(p), b: x.b, abs: absent(p), pad: p, ajout: 0, modif: 0, dos: '' };
         }
         const f = fichierDe(x.f);
-        return { u: x.u, id: null, lib: f ? f.id : null, nom: x.f.n, d: f ? f.duration || 0 : 0, b: false, abs: mort(f), f, ajout: f ? f.added || 0 : 0, modif: f ? f.lastModified || 0 : 0, dos: f ? f.dossier || '' : '' };
+        if (f && f.duration && !x.f.d) x.f.d = f.duration;
+        return { u: x.u, id: null, lib: f ? f.id : null, nom: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
     }
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     function lignes(src) {
@@ -23107,7 +23155,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 const i = Math.round(t / dt);
                 if (temps2.length && t - temps2[temps2.length - 1] < .6 * P) continue;
                 if (Math.max(...tout.slice(Math.max(0, i - 8), i + 9)) < .06 * max) continue;
-                temps2.push(t); force.push(Math.min(1, Math.max(0, ...grave.slice(Math.max(0, i - 3), i + 4)) / hg));
+                const vol = Math.max(0, ...tout.slice(Math.max(0, i - 8), i + 9)) / max, kick = Math.max(0, ...grave.slice(Math.max(0, i - 3), i + 4)) / hg;
+                temps2.push(t); force.push(Math.min(1, Math.max(vol, .7 * kick)));
             }
         }
         return { t: temps2, f: force, bpm: Math.round(60 / P) };
@@ -23146,7 +23195,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         ampli += (cible - ampli) * (1 - Math.exp(-dts / (cible > ampli ? .12 : .9)));
         const c1 = cs.getPropertyValue('--da-1').trim() || '#00f3ff', c2 = cs.getPropertyValue('--da-2').trim() || '#8f5cff';
         g.clearRect(0, 0, w, h);
-        const TP = Math.PI * 2, fq = 1 / 5.5 + (1 / 3.6 - 1 / 5.5) * ampli;
+        const TP = Math.PI * 2, fq = 1 / 4.5;
         [[18, 1, c1, c2, .55], [13, -1, c2, c1, .5], [9, 1, c1, c2, .4]].forEach(([A, sens, a1, a2, al], j) => {
             phases[j] += dts * TP * fq * [1, 1.3, 1.6][j] * (j === 2 ? 1.6 : 1.25);
             const ph = phases[j], k1 = TP * [1, 1.3, 1.6][j] / (w * 1.25), amp = A * (h / 58) * (.35 + 1.15 * ampli), base = h * [.55, .66, .77][j];
@@ -23214,7 +23263,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
-        $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : touche « Importer » et rechoisis le fichier ou le dossier.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
+        $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
     function dessiner() {
         const v = vue();
@@ -23242,6 +23291,31 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         }
         if (mini.classList.contains('on')) { mini.querySelector('.ench-t').textContent = reste; mini.querySelector(':scope > i').style.width = part + '%'; }
     }
+
+    // --- Retrouver les fichiers des listes dans les dossiers analysés (même nom, même taille) ---
+    const refs = () => [E.act, ...E.listes].flatMap(y => y.sons).filter(x => x.f);
+    const cleRef = r => r.n + '|' + (r.s || 0);
+    E.aRelier = () => refs().filter(x => mort(fichierDe(x.f))).length;
+    E.relier = fichiers => {
+        const voulus = new Map();
+        refs().forEach(x => { const l = voulus.get(x.f.n); l ? l.push(x.f) : voulus.set(x.f.n, [x.f]); });
+        const total = new Set(refs().map(x => cleRef(x.f))).size;
+        let neuf = 0;
+        fichiers.forEach(file => {
+            const nom = file.name.replace(/\.[^/.]+$/, '').trim() || file.name;
+            (voulus.get(nom) || []).forEach(r => {
+                if ((r.s && r.s !== file.size) || !mort(fichierDe(r))) return;
+                let e = libraryFiles.find(y => y && y.name === nom && (!y.size || !r.s || y.size === r.s));
+                const rel = file.webkitRelativePath || '';
+                if (!e) { e = { id: 'lib_' + Math.random().toString(36).slice(2, 11), name: nom, duration: r.d || 0, added: r.a || Date.now(), dossier: rel ? rel.split('/').slice(0, -1).join('/') : r.o || '', cue: true }; libraryFiles.push(e); }
+                Object.assign(e, { url: URL.createObjectURL(file), size: file.size, lastModified: file.lastModified || 0 });
+                E.vivants.add(e.id); indexDe = null; neuf++;
+            });
+        });
+        const ok = new Set(refs().filter(x => !mort(fichierDe(x.f))).map(x => cleRef(x.f))).size;
+        if (neuf) dessiner();
+        return { ok, total };
+    };
 
     // --- « Mes pads » : les pads par catégorie, avec les mêmes lignes que les listes ---
     const TRIS_P = [['cat', 'Par catégorie'], ['name', 'Nom A → Z'], ['plays', 'Les plus joués'], ['recent', 'Dernière lecture']];
