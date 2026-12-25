@@ -2,9 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V89, enregistrée le 25 décembre 2026, 19 h 43 (heure de Paris)
+  CE FICHIER : V90, enregistrée le 25 décembre 2026, 20 h 12 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V90  25 décembre 2026, 20 h 12
+       Téléphone : un défilement vers le haut cache ou remet les bandeaux (listes et pads), sens du
+       changement de liste inversé, mini-lecteur à côté du bouton Rapide, scan avec compteur et sans
+       bouton carré.
   V89  25 décembre 2026, 19 h 43
        Barre de notification : on peut avancer et reculer dans le morceau.
   V88  25 décembre 2026, 19 h 40
@@ -3545,6 +3549,11 @@
         #enchMini { display: none; order: 1; flex: none; height: 52px; box-sizing: border-box; margin-top: 6px; align-items: center; gap: 2px; padding: 0 6px 0 4px; position: relative; overflow: hidden; }
         #enchMini.on { display: flex; } body > .rapide-bar { order: 2; }
         .ench-nom { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: #fff; text-align: left; padding: 0 8px; } .ench-nom b, .ench-nom small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ench-nom b { font-size: 0.88rem; } .ench-nom small { color: #b6c4d8; font-size: 0.74rem; }
+        #enchMini .ench-b { width: 36px; } #enchMini small { display: flex; gap: 8px; } #enchMini small > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #enchMini small .ench-t { font-size: inherit; }
+        /* Barre rapide repliée : un bouton presque carré à droite, le petit lecteur à sa gauche, même hauteur */
+        html.ench-actif.rapide-bas:not(.rapide-mix) body > .rapide-bar.masque:not(.glisse) { height: 52px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+        html.ench-actif.rapide-bas:not(.rapide-mix) body > .rapide-bar.masque:not(.glisse) .rq-cache { width: 58px; height: 100%; padding: 0; flex-direction: column; justify-content: center; gap: 1px; font-size: 0.72rem; }
+        html.ench-actif.rapide-bas:not(.rapide-mix):has(.rapide-bar.masque:not(.glisse)) #enchMini.on { margin-bottom: 0; margin-right: 72px; }
         #enchMini > i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); }
         html.rapide-bas:not(.rapide-mix) #enchMini { margin-bottom: 62px; } html.rapide-deux:not(.rapide-mix) #enchMini { margin-bottom: 110px; } html.rapide-bas:not(.rapide-mix):has(.rapide-bar.masque) #enchMini { margin-bottom: 42px; }
         html.ench-actif.rapide-bas :is(.pads-page, #rapideSection, .search-results-section, #view-library, #view-web) { padding-bottom: 8px; }
@@ -3559,7 +3568,8 @@
         #selectedFoldersContainer { max-height: 210px !important; }
         /* suivi du scan : comme au menu de départ, une barre et une ligne de texte, sans boîte */
         #scanProgressSection, #quickScanModal .modal-content .m-bloc { background: none !important; border: 0 !important; padding: 2px 6px !important; }
-        #scanStatusText, #scanCountText, #quickScanStatusText, #quickScanCountText { display: none; }
+        #scanStatusText, #quickScanStatusText { display: none; } #scanProgressSection > div:has(> #scanCountText), #quickScanModal .m-bloc > div:has(> #quickScanCountText) { order: 0; justify-content: center !important; }
+        #quickScanCloseBtn { display: flex !important; }
         #scanProgressSection > div:has(> #scanProgressBar), #quickScanModal div:has(> #quickScanProgressBar) { order: -1; }
         #scanProgressSection .scan-live-reassigned-line, #quickScanModal .scan-live-reassigned-line { justify-content: center; gap: 6px; color: #fff; font-size: 0.78rem; font-weight: 600; text-align: center; }
         #scanProgressSection > div:has(> .scan-stop-square-btn), #quickScanModal .m-bloc > div:has(> .scan-stop-square-btn) { order: 5; justify-content: center !important; }
@@ -3609,7 +3619,7 @@
         #lpFeuille .lp-journal { max-height: 55vh; overflow: auto; margin: 10px 0 0; padding: 8px; border-radius: 8px; background: #060b14; color: #cfe3f5; font-size: 0.66rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
         #view-library > .lp-reg { flex: none; margin-top: 0; }
         .lp-anime { overflow: hidden !important; transition: max-height 0.28s ease, margin 0.28s ease, padding 0.28s ease, opacity 0.22s ease; }
-        html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
+        html.pads-plein header, html.pads-plein .main-nav, html.pads-plein #categoriesWrapper, html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
         .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
         #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
@@ -7800,7 +7810,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V89 · 25 décembre 2026, 19 h 43</div>
+            <div class="hb-version" id="hbVersion">Version V90 · 25 décembre 2026, 20 h 12</div>
         </div>
     </div>
 
@@ -7986,9 +7996,6 @@ recevoir(H.recu());appliquer();badger();
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.8rem; color:var(--da-1);">
                     <span id="scanStatusText" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Scan en cours...</span>
                     <span id="scanCountText" style="white-space:nowrap;">0 audios</span>
-                    <button type="button" class="scan-stop-square-btn" id="scanStopBtn" onclick="requestStopActiveScan()" title="Arrêter le scan">
-                        <span class="stop-glyph"></span>
-                    </button>
                 </div>
                 <div class="scan-live-reassigned-line">
                     <span>Réassignés :</span>
@@ -8023,9 +8030,6 @@ recevoir(H.recu());appliquer();badger();
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.8rem; color:#00a8ff;">
                     <span id="quickScanStatusText" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Scan en cours...</span>
                     <span id="quickScanCountText" style="white-space:nowrap;">0 audios</span>
-                    <button type="button" class="scan-stop-square-btn" id="quickScanStopBtn" onclick="requestStopActiveScan()" title="Arrêter le scan">
-                        <span class="stop-glyph"></span>
-                    </button>
                 </div>
                 <div class="scan-live-reassigned-line">
                     <span>Réassignés :</span>
@@ -11011,7 +11015,9 @@ recevoir(H.recu());appliquer();badger();
             majTemoins();
 
             const pctStr = `${bgScanState.percent}%`;
-            const cntStr = `${bgScanState.foundCount} audios`;
+            let aVoir = 0;   // total connu seulement quand le téléphone a donné la liste des fichiers
+            if (!savedFolderHandles.length) for (const sel of selectedFolderFiles.values()) for (const f of sel.files) if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name)) aVoir++;
+            const cntStr = bgScanState.running ? `${bgScanState.foundCount}${aVoir ? ' / ' + aVoir : ''} fichiers analysés` : '';
             const reStr = reassocComptes();
 
             const sBar = document.getElementById('scanProgressBar');
@@ -12263,16 +12269,12 @@ recevoir(H.recu());appliquer();badger();
         }
 
         function onScanModalBackdropClick(kind) {
-            if (bgScanState.running) {
-                if (kind === 'auto') document.getElementById('autoScanModal').style.display = 'none';
-                if (kind === 'quick') document.getElementById('quickScanModal').style.display = 'none';
-                return;
-            }
             if (kind === 'auto') closeAutoScanModal();
             if (kind === 'quick') closeQuickScanModal();
         }
 
         function closeAutoScanModal() {
+            if (bgScanState.running) requestStopActiveScan();   // fermer annule le scan
             document.getElementById('autoScanModal').style.display = 'none';
         }
 
@@ -12765,6 +12767,7 @@ recevoir(H.recu());appliquer();badger();
         }
 
         function closeQuickScanModal() {
+            if (bgScanState.running) requestStopActiveScan();
             document.getElementById('quickScanModal').style.display = 'none';
         }
 
@@ -23364,7 +23367,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const x = L.cur && trouver(L.src, L.cur), ici = !!v;
         mini.classList.toggle('on', !!x && !ici);
         html.classList.toggle('ench-actif', !!x && !ici);
-        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small>${L.auto ? 'En pause pendant l’autre son' : esc(suite(L.src).nom)}</small></button><span class="ench-t"></span><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
+        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small><span>${L.auto ? 'En pause pendant l’autre son' : esc(suite(L.src).nom)}</span><span class="ench-t"></span></small></button><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
         if ($('enchChoix').style.display === 'flex') dessinerChoix();
         afficherTemps();
         reveiller();
@@ -23674,17 +23677,43 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     new MutationObserver(majPlein).observe(zone, { attributes: true, attributeFilter: ['class', 'data-pl-mode'] });
     // Glisser vers le bas de la liste cache les bandeaux ; tout en haut, un nouveau geste vers le haut les montre aussitôt
     let geste = null;
-    zone.addEventListener('touchstart', e => {
-        geste = e.touches.length === 1 && !e.target.closest('.lp-poi, .lp-ong, .lp-bar, .pl-chips') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, haut: $('lpZone').scrollTop <= 2 } : null;
-    }, { passive: true });
+    // Rien n'est descendu sous le doigt : on est tout en haut
+    const enHaut = (el, racine) => { for (; el && el !== racine; el = el.parentElement) if (el.scrollTop > 2) return false; return true; };
+    const departGeste = (e, racine) => e.touches.length === 1 && !e.target.closest('.lp-poi, .lp-ong, .lp-bar, .pl-chips, input, select, textarea') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, haut: enHaut(e.target, racine) } : null;
+    zone.addEventListener('touchstart', e => { geste = departGeste(e, zone); }, { passive: true });
     zone.addEventListener('touchmove', e => {
-        if (!geste || tire || tireO || !vue() || !tel()) return;
-        const dx = e.touches[0].clientX - geste.x, dy = e.touches[0].clientY - geste.y;
-        if (Math.abs(dy) < Math.abs(dx)) return;
+        if (tire || tireO || !vue() || !tel()) return;
+        const dx = e.touches[0].clientX - (geste || {}).x, dy = e.touches[0].clientY - (geste || {}).y;
+        if (!geste || Math.abs(dy) < Math.abs(dx)) return;
+        if (geste.haut && dy > 0 && e.cancelable) e.preventDefault();   // pas de rechargement de la page par le navigateur
         if (dy < -30 && !plein) { plein = true; majPlein(); geste = null; }
-        else if (dy > 18 && plein && geste.haut) { plein = false; majPlein(); geste = null; }
-    }, { passive: true });
-    // « Mes listes » : glisser de gauche à droite passe à la liste suivante, de droite à gauche à la précédente
+        else if (dy > 36 && geste.haut) { plein = !plein; majPlein(); geste = null; }
+    }, { passive: false });
+    // « Mes pads » (page des pads) : le même geste cache ou remet les trois bandeaux
+    const vp = $('view-pads');
+    let padsPlein = false, gesteP = null, finP = 0;
+    function majPads(on) {
+        if (on === padsPlein) return;
+        padsPlein = on;
+        const l = [document.querySelector('header'), document.querySelector('.main-nav'), $('categoriesWrapper')].filter(Boolean);
+        html.classList.remove('pads-plein');
+        l.forEach(x => { x.classList.add('lp-anime'); x.style.maxHeight = ''; });
+        const h = l.map(x => x.offsetHeight);
+        if (on) { l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; }); void vp.offsetHeight; html.classList.add('pads-plein'); }
+        else { l.forEach(x => { x.style.maxHeight = '0px'; }); void vp.offsetHeight; l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; }); }
+        clearTimeout(finP);
+        finP = setTimeout(() => l.forEach(x => { x.classList.remove('lp-anime'); x.style.maxHeight = ''; }), 320);
+    }
+    vp.addEventListener('touchstart', e => { gesteP = departGeste(e, vp); }, { passive: true });
+    vp.addEventListener('touchmove', e => {
+        if (!gesteP || !tel() || (typeof padDragState !== 'undefined' && padDragState && padDragState.active)) return;
+        const dx = e.touches[0].clientX - gesteP.x, dy = e.touches[0].clientY - gesteP.y;
+        if (!gesteP.haut || dy <= 0 || dy < 1.4 * Math.abs(dx)) return;
+        if (e.cancelable) e.preventDefault();
+        if (dy > 45) { majPads(!padsPlein); gesteP = null; }
+    }, { passive: false });
+    new MutationObserver(() => { if (!vp.classList.contains('active')) majPads(false); }).observe(vp, { attributes: true, attributeFilter: ['class'] });
+    // « Mes listes » : glisser de droite à gauche passe à la liste suivante (comme les catégories)
     let cote = null;
     const zl = $('lpZone');
     zl.addEventListener('touchstart', e => {
@@ -23694,7 +23723,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (!cote || tire || tireO) return;
         const dx = e.changedTouches[0].clientX - cote.x, dy = e.changedTouches[0].clientY - cote.y; cote = null;
         if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
-        const l = onglets(), s2 = l[l.indexOf(courante()) + (dx > 0 ? 1 : -1)];
+        const l = onglets(), s2 = l[l.indexOf(courante()) + (dx < 0 ? 1 : -1)];
         if (!s2) return;
         R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0;
         const t = $('lpOnglets').querySelector('.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
