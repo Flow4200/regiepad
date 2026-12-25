@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V94, enregistrée le 25 décembre 2026, 22 h 36 (heure de Paris)
+  CE FICHIER : V96, enregistrée le 25 décembre 2026, 23 h 42 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V96  25 décembre 2026, 23 h 42
+       dossiers : choix ouvert tout seul, favori, cases dessous, fermeture automatique ; barres de temps à glisser
+
   V94  25 décembre 2026, 22 h 36
        Changement d'onglet beaucoup plus rapide avec de grandes listes, glissement de côté prioritaire,
        spectre des Platines figé quand aucun son n'est chargé.
@@ -3573,6 +3576,7 @@
         .ra-quoi { display: flex; justify-content: center; gap: 18px; padding: 4px 0; color: #9fb0c8; font-size: 0.78rem; }
         .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
         .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: none; padding: 0 6px; color: #fff; font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.07); } .ra-fo.off { color: #cfd9e8; }
+        .ra-fo .ra-fav.on { color: #ffc533; } .ra-fo .ra-fav.on svg { fill: #ffc533; }
         .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1.9; fill: rgba(255, 165, 2, 0.14); }
         .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
         .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -4px; }
@@ -3644,7 +3648,10 @@
         .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
         .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: lpAllerRetour var(--t) linear infinite alternate; }
         @keyframes lpAllerRetour { 0%, 8% { transform: translateX(0); } 92%, 100% { transform: translateX(var(--d)); } }
-        .lp-bar { margin: 0 6px; }
+        .lp-bar { margin: 0 6px; position: relative; touch-action: none; }
+        .lp-bar::after { content: ""; position: absolute; left: -8px; right: -8px; top: -7px; bottom: -7px; }
+        .lp-bar u { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; pointer-events: none; --c: color-mix(in srgb, var(--da-2) var(--p, 0%), var(--da-1)); background: var(--c); box-shadow: 0 0 7px var(--c); }
+        #enchMini { touch-action: none; }
         /* le dégradé couvre toute la barre : l'avancée du son le découvre (cyan au début, violet à la fin) */
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
@@ -7828,7 +7835,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V94 · 25 décembre 2026, 22 h 36</div>
+            <div class="hb-version" id="hbVersion">Version V96 · 25 décembre 2026, 23 h 42</div>
         </div>
     </div>
 
@@ -8005,10 +8012,9 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-cat-btn" style="background: color-mix(in srgb, var(--da-1) 20%, transparent); border-color: var(--da-1); color: var(--da-1); width:100%; justify-content:center; margin-top: 4px;" onclick="addFolderToScanList()">📂 + Ajouter un dossier</button>
 
-            <div id="raChoix"></div>
-
             <div id="selectedFoldersContainer" style="display:flex; flex-direction:column; gap:4px; max-height: 140px; overflow-y:auto; margin-top: 4px;">
             </div>
+            <div id="raChoix"></div>
 
             <div id="scanProgressSection" class="m-bloc" style="display:none; flex-direction:column; gap:6px; background:rgba(0,0,0,0.4); padding:10px; border-radius:6px; border:1px solid color-mix(in srgb, var(--da-1) 30%, transparent); margin-top:6px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.8rem; color:var(--da-1);">
@@ -12284,6 +12290,21 @@ recevoir(H.recu());appliquer();badger();
                 autoOpenCheckbox.checked = localStorage.getItem(AUTO_OPEN_REASSIGN_STARTUP_KEY) !== 'false';
             }
             document.getElementById('autoScanModal').style.display = 'flex';
+            ouvrirDossierPrefere();
+        }
+
+        // Un seul dossier mémorisé, ou un favori : son choix s'ouvre tout seul (seulement juste après un appui, le navigateur l'exige)
+        const DOSSIER_FAVORI_KEY = 'dossierFavori';
+        function dossierFavori() { try { return localStorage.getItem(DOSSIER_FAVORI_KEY) || ''; } catch (e) { return ''; } }
+        function basculerFavori(nom) {
+            try { localStorage.setItem(DOSSIER_FAVORI_KEY, dossierFavori() === nom ? '' : nom); } catch (e) {}
+            renderSelectedFolders();
+        }
+        function ouvrirDossierPrefere() {
+            if (bgScanState.running || !(navigator.userActivation && navigator.userActivation.isActive)) return;
+            const libre = n => !selectedFolderFiles.has(n) && !savedFolderHandles.some(h => h.name === n);
+            const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
+            if (nom && rememberedFolderNames.includes(nom) && libre(nom)) reconnectFolder(nom);
         }
 
         function onScanModalBackdropClick(kind) {
@@ -12469,10 +12490,12 @@ recevoir(H.recu());appliquer();badger();
                 container.appendChild(div);
             };
             const croix = action => ['ra-x', 'Retirer ce dossier', '✕', action];
+            const etoile = nom => rememberedFolderNames.length > 1 ? [['ra-fav' + (dossierFavori() === nom ? ' on' : ''), 'Favori : s\'ouvre tout seul', '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>', () => basculerFavori(nom)]] : [];
             if (folderPickerPendingName) ligne(folderPickerPendingName, 'attente', []);
-            savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [croix(() => removeFolderFromScanList(idx))]));
-            selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [croix(() => removeSelectedFolderFiles(name))]));
+            savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [...etoile(handle.name), croix(() => removeFolderFromScanList(idx))]));
+            selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [...etoile(name), croix(() => removeSelectedFolderFiles(name))]));
             disconnectedNames.forEach(name => ligne(name + ' · à rechoisir', false, [
+                ...etoile(name),
                 ['ra-up', 'Rechoisir ce dossier', '<svg viewBox="0 0 24 24"><path d="M12 3.5 4.5 12h4.6v8h5.8v-8h4.6z"/></svg>', () => reconnectFolder(name)],
                 croix(() => oublierDossier(name))]));
         }
@@ -12767,7 +12790,20 @@ recevoir(H.recu());appliquer();badger();
                 syncScanModalsWithBackgroundState();
                 renderSelectedFolders();
                 if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
+                else if (!scanResult.stoppedByUser && targetModalId) fermerSiToutRetrouve(targetModalId);
             }
+        }
+
+        // Tout ce qui était demandé est réassigné : la fenêtre se ferme seule
+        function fermerSiToutRetrouve(id) {
+            const q = reassocQuoi(), pads = q.pads ? bgScanState.totalLocalPads || 0 : 0, fich = q.fichiers ? bgScanState.fichiersTotal || 0 : 0;
+            if (!(pads + fich) || (pads && bgScanState.reassignedCount < pads) || (fich && (bgScanState.fichiersOk || 0) < fich)) return;
+            const comptes = reassocComptes();
+            setTimeout(() => {
+                if (bgScanState.running || document.getElementById(id).style.display !== 'flex') return;
+                if (id === 'autoScanModal') closeAutoScanModalAndRefresh(); else closeQuickScanModalAndRefresh();
+                showAppNotice('✅ Réassignés : ' + comptes, 'info');
+            }, 1200);
         }
 
         async function executeFullScanProcess() {
@@ -22296,6 +22332,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 if (!p || R.opts.verrou) { R.appui(n, 'rq' + e.pointerId); return; }
                 if (appuis.has(e.pointerId)) finAppui(e, true);
                 const a = { n, id: p.instanceId, x: e.clientX, y: e.clientY, r: b.getBoundingClientRect(), fantome: null, vers: 0, dehors: false, fini: false, minuteur: 0 };
+                a.trait = joue(p.instanceId) && e.clientY >= a.r.bottom - 15; // appui sur le trait d'avancement
                 // Appui long sur un son qui joue : arrêt en fondu
                 if (joue(p.instanceId)) a.minuteur = setTimeout(() => { a.fini = true; stopPadWithFade(p.instanceId); }, 450);
                 appuis.set(e.pointerId, a);
@@ -22307,6 +22344,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 const a = appuis.get(e.pointerId);
                 if (!a || a.fini) return;
                 const x = e.clientX, y = e.clientY;
+                if (a.trait && !a.fantome && (a.tire || (Math.abs(x - a.x) > 6 && Math.abs(y - a.y) < 24))) { a.tire = true; clearTimeout(a.minuteur); avancer(a, x); return; }
                 if (!a.fantome) {
                     if (glisse || (x > a.r.left - SEUIL && x < a.r.right + SEUIL && y > a.r.top - SEUIL && y < a.r.bottom + SEUIL)) return;
                     clearTimeout(a.minuteur);
@@ -22328,11 +22366,17 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 a.fantome.style.left = Math.max(4, Math.min(innerWidth - f.width - 4, x - f.width / 2)) + 'px';
                 a.fantome.style.top = Math.max(4, Math.min(innerHeight - f.height - 4, enBas || e.pointerType === 'touch' && y > 90 ? y - f.height - 26 : y + 22)) + 'px';
             });
+            function avancer(a, x) {
+                const p = soundBoardPads[a.id], son = activeAudioElements[a.id];
+                if (!p || !son) return;
+                const d = p.trimStart || 0, f = p.trimEnd > 0 ? p.trimEnd : (Number.isFinite(son.duration) && son.duration) || p.duration || 0;
+                if (f > d) son.currentTime = d + Math.max(0, Math.min(0.99, (x - a.r.left) / a.r.width)) * (f - d);
+            }
             function finAppui(e, annule) {
                 const a = appuis.get(e.pointerId);
                 if (!a) return;
                 appuis.delete(e.pointerId); clearTimeout(a.minuteur);
-                if (!a.fantome) { if (!annule && !a.fini) R.lancer(a.n); return; }
+                if (!a.fantome) { if (!annule && !a.fini && !a.tire) { if (a.trait && joue(a.id)) avancer(a, e.clientX); else R.lancer(a.n); } return; }
                 a.fantome.remove(); document.body.classList.remove('pad-dragging');
                 const p = places()[a.n - 1];
                 if (!annule && p && p.instanceId === a.id) {
@@ -23103,7 +23147,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
         ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
-        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i></div>
+        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
@@ -23402,6 +23446,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const v = vue(), t = temps(), part = t.d ? Math.min(100, t.p / t.d * 100) : 0, reste = L.src && t.d ? '−' + formatTime(Math.ceil(t.d - t.p)) : '';
         if (v) {
             lec.querySelector('.lp-bar i').style.clipPath = 'inset(0 ' + (100 - part) + '% 0 0 round 3px)';
+            const boule = lec.querySelector('.lp-bar u'); boule.style.left = part + '%'; boule.style.setProperty('--p', Math.round(part) + '%'); boule.hidden = !(L.src && t.d);
             lec.querySelector('.lp-t1').textContent = L.src && t.d ? formatTime(Math.floor(t.p)) : '';
             lec.querySelector('.lp-t2').textContent = reste;
             const av = $('lpLignes').querySelector('.cur .lp-av'); if (av) av.style.width = part + '%';
@@ -23644,6 +23689,34 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const b = e.target.closest('[data-e]'); if (!b || b.disabled) return;
         ACT[b.dataset.e](b, e); garder(); dessiner();
     };
+    // --- Faire glisser l'avancée du morceau : sur le lecteur (en partant de la boule) et sur la barre du mini-lecteur ---
+    const allerA = r => { const t = temps(); if (L.el && t.d) { L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, r)) * t.d * t.k; afficherTemps(); } };
+    let fil = null, avaleClic = 0;
+    const suivreFil = (zone, prise) => {
+        zone.addEventListener('pointerdown', e => {
+            if (e.button || !L.el) return;
+            const b = prise(e); if (b) fil = { b, x: e.clientX, id: e.pointerId, tire: false };
+        });
+    };
+    suivreFil(lec, e => {
+        const b = e.target.closest('.lp-bar'); if (!b) return null;
+        const r = b.getBoundingClientRect(), t = temps();
+        return t.d && Math.abs(e.clientX - (r.left + r.width * Math.min(1, t.p / t.d))) <= 30 ? b : null;
+    });
+    suivreFil(mini, e => !e.target.closest('.ench-b') && e.clientY >= mini.getBoundingClientRect().bottom - 15 ? mini : null);
+    const posFil = e => { const r = fil.b.getBoundingClientRect(); allerA((e.clientX - r.left) / r.width); };
+    window.addEventListener('pointermove', e => {
+        if (!fil || e.pointerId !== fil.id || (!fil.tire && Math.abs(e.clientX - fil.x) < 6)) return;
+        fil.tire = true; posFil(e);
+    });
+    const finFil = e => {
+        if (!fil || e.pointerId !== fil.id) return;
+        // Un simple appui sur la barre du mini-lecteur avance le morceau, sans ouvrir le grand lecteur
+        if (e.type === 'pointerup' && (fil.tire || fil.b === mini)) { if (!fil.tire) posFil(e); avaleClic = Date.now() + 400; }
+        fil = null;
+    };
+    window.addEventListener('pointerup', finFil); window.addEventListener('pointercancel', finFil);
+    [lec, mini].forEach(z => z.addEventListener('click', e => { if (Date.now() < avaleClic) { avaleClic = 0; e.stopPropagation(); e.preventDefault(); } }, true));
     [page, pads, lec, reg, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
     $('enchChoix').addEventListener('input', e => { if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); } });
 
