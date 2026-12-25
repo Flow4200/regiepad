@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V75, enregistrée le 24 décembre 2026, 22 h 06 (heure de Paris)
+  CE FICHIER : V76, enregistrée le 25 décembre 2026, 4 h 10 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V76  25 décembre 2026, 4 h 10
+       PC : le menu hamburger prolonge le bandeau du haut, sous-menus reliés par un petit passage. Trois traits cyan, blanc, violet, animés au survol.
   V75  24 décembre 2026, 22 h 06
        Platines sur téléphone : toucher A ou B quand le desk est vide ouvre tes fichiers, et on peut déposer un morceau sur la lettre.
   V74  24 décembre 2026, 14 h 34
@@ -4298,7 +4300,12 @@
         /* ===== Un seul logo : le nouveau dessin en grand, et trois traits pour ouvrir le menu (html[data-logo="vive"] = avant) ===== */
         html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-new { display: none; }
         html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old { display: block; width: 25px; height: 25px; stroke: var(--da-3); stroke-width: 2.2; transition: stroke 0.14s ease; }
-        @media (hover: hover) { html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn:hover .lg-old { stroke: var(--da-1); } }
+        /* les trois traits : cyan, blanc, violet. Au survol, les couleurs défilent et reviennent au départ */
+        html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old path:nth-child(1) { --t1: var(--da-1); --t2: var(--da-2); --t3: #fff; stroke: var(--t1); }
+        html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old path:nth-child(2) { --t1: #fff; --t2: var(--da-1); --t3: var(--da-2); stroke: var(--t1); }
+        html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old path:nth-child(3) { --t1: var(--da-2); --t2: #fff; --t3: var(--da-1); stroke: var(--t1); }
+        @media (hover: hover) { html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn:hover .lg-old path { animation: lgTraits 0.75s ease-in-out; } }
+        @keyframes lgTraits { 33% { stroke: var(--t2); } 66% { stroke: var(--t3); } }
         html[data-logo="nouveau"] :is(#iPadTint, #iRing) { display: none; } /* ces reflets et ce cadre sont dessinés pour l'icône aux 4 couleurs */
         html[data-logo="nouveau"] .welcome-logo { border-radius: 0; }
     </style>
@@ -4433,20 +4440,24 @@
         #daRapide .mnv > .hb-section.vu { display: block; }
         #daRapide .mnv > .hb-section > summary { display: none; }
         #daRapide .mnv > .hb-section > summary + * { margin-top: 0; }
-        /* le volet part de la ligne choisie et prend la hauteur de son contenu ; la ligne le rejoint, sans bord entre les deux */
-        #daRapide.vol .mnl button.on { width: calc(100% + 11px); padding-right: 23px; border-radius: 9px 0 0 9px; position: relative; z-index: 1; }
-        #daRapide .mnv.haut { border-top: 0; border-radius: 0 0 14px 14px; }
-        #daRapide.bas { border-bottom-right-radius: 0; }
-        #daRapide .mnv.pile { border-bottom-left-radius: 0; }
+        /* la ligne choisie va jusqu'au bord droit de la liste */
+        #daRapide.vol .mnl button.on { width: calc(100% + 10px); padding-right: 22px; border-radius: 9px 0 0 9px; position: relative; z-index: 1; }
         #daRapide .hb-version { margin-top: 8px; text-wrap: balance; }
 
-        /* le menu est collé au header : l'onglet qui entoure le logo et le nom, et la liste qui descend, forment une seule pièce */
+        /* le menu prolonge le header : un seul trait (#daCadre) descend du header, fait le tour de la liste et y remonte */
         html { --mn-bord: color-mix(in srgb, var(--da-1) 42%, #27325a); }
-        html #daRapide.acc { border: 1px solid var(--mn-bord); border-top: 0; border-radius: 0 0 14px 14px; padding-top: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7); animation: menuTombe 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-            background: linear-gradient(var(--mn-bord), var(--mn-bord)) var(--mn-l, 160px) 0 / 100% 1px no-repeat, var(--panel-color); }
+        html #daRapide.acc { border: 0; border-radius: 0; padding-top: 14px; background: none; box-shadow: none; animation: menuTombe 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
         @keyframes menuTombe { from { clip-path: inset(0 -50px 100% -50px); } to { clip-path: inset(0 -440px -70px -50px); } }
+        #daCadre { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 899; pointer-events: none; overflow: visible; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6)); animation: cadreTombe 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+        @keyframes cadreTombe { from { clip-path: inset(0 0 calc(100% - var(--mn-haut, 60px)) 0); } to { clip-path: inset(0 0 0 0); } }
+        #daCadre .fond { fill: var(--panel-color); }
+        #daCadre .trait { fill: none; stroke: var(--mn-bord); stroke-width: 1; }
+        /* le sous-menu : une boîte à part, à 3 px, reliée à sa ligne par un petit passage */
+        html #daRapide.acc .mnv { left: calc(100% + 3px); border: 1px solid var(--mn-bord); border-radius: 14px; }
+        #daPont { position: absolute; display: none; box-sizing: border-box; height: 28px; z-index: 2; background: var(--panel-color); border-top: 1px solid var(--mn-bord); border-bottom: 1px solid var(--mn-bord); }
+        html.da-colle header { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        html.da-colle header::after { display: none; }
         html.da-colle .header-title-clean { position: relative; z-index: 2; isolation: isolate; }
-        html.da-colle .header-title-clean::before { content: ""; position: absolute; z-index: -1; left: var(--mn-x); top: var(--mn-y); width: var(--mn-l); height: var(--mn-h); box-sizing: border-box; background: var(--panel-color); border: 1px solid var(--mn-bord); border-bottom: 0; border-radius: 10px 10px 0 0; }
         html.da-colle:not(.phone-device)[data-entete] :is(.hamburger-icon-btn, .header-title-clean h1) { background: transparent; }
         /* interrupteurs : le dégradé va jusqu'au bord, sinon il se répète dans la bordure (violet à gauche, bleu à droite) */
         html:not([data-menus="ancien"]) .compressor-state-btn:not(.is-off), html:not([data-menus="ancien"]) .modal-content input[type="checkbox"]:checked { background-origin: border-box !important; background-repeat: no-repeat !important; }
@@ -4680,7 +4691,7 @@
                     const f = $('hamburgerModal').querySelector('.modal-close-btn');
                     etats.forEach(([d, o]) => { if (suivre) suivre.unobserve(d); d.classList.remove('vu'); f.before(d); d.open = o; }); etats = null;
                 }
-                m.remove(); root.classList.remove('da-mr', 'da-colle');
+                m.remove(); if ($('daCadre')) $('daCadre').remove(); root.classList.remove('da-mr', 'da-colle');
             }
             // la partie choisie s'ouvre à droite de la liste
             function montrer(n) {
@@ -4690,17 +4701,25 @@
                 m.querySelectorAll('.mnl button').forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-expanded', k === n); });
                 v.classList.add('on'); m.classList.add('vol'); v.scrollTop = 0; placer();
             }
-            // hauteur du volet : à côté de sa ligne ; s'il est trop long pour l'écran, il remonte juste ce qu'il faut
+            // hauteur du volet : centré sur sa ligne ; il ne monte jamais plus haut que 3 px sous le header, puis s'étire vers le bas
             function placer() {
-                const m = $('daRapide'), v = m && m.querySelector('.mnv.on'), b = m && m.querySelector('.mnl .on'); if (!v || !b) return;
-                v.style.minHeight = '';
-                const c = m.getBoundingClientRect(), h = v.offsetHeight, bas = m.offsetHeight - 1;
-                let y = Math.max(0, Math.min(b.getBoundingClientRect().top - c.top, window.innerHeight - 12 - c.top - h));
-                if (y < 6) y = 0;
-                const fin = y + h, pile = fin > bas - 18 && fin <= bas + 18; // presque la même fin que la liste : on aligne les deux bords
-                if (pile) v.style.minHeight = Math.max(h, bas + 1 - y) + 'px';
-                v.style.top = y + 'px';
-                v.classList.toggle('haut', y === 0); v.classList.toggle('pile', pile); m.classList.toggle('bas', pile || fin > bas);
+                const m = $('daRapide'), v = m && m.querySelector('.mnv.on'), b = m && m.querySelector('.mnl .on'), p = $('daPont'); if (!v || !b || !p) return;
+                const c = m.getBoundingClientRect(), l = b.getBoundingClientRect(), haut = document.querySelector('header').getBoundingClientRect().bottom + 3;
+                v.style.maxHeight = (window.innerHeight - 12 - haut) + 'px';
+                const h = v.offsetHeight, milieu = l.top + l.height / 2;
+                const y = Math.max(haut, Math.min(milieu - h / 2, window.innerHeight - 12 - h));
+                v.style.top = (y - c.top) + 'px';
+                Object.assign(p.style, { display: 'block', left: (c.width - 1) + 'px', width: '5px', top: (milieu - 14 - c.top) + 'px' });
+            }
+            // le trait du header qui descend autour de la liste
+            function encadrer(m) {
+                const H = document.querySelector('header').getBoundingClientRect(), c = m.getBoundingClientRect();
+                const y = H.bottom - 0.5, g = c.left + 0.5, d = c.right - 0.5, bas = H.bottom + m.offsetHeight - 0.5, r = 14, a = 6, e = 12;
+                const tour = `M${Math.max(0, H.left - 8)} ${y}H${g - a}Q${g} ${y} ${g} ${y + a}V${bas - r}Q${g} ${bas} ${g + r} ${bas}H${d - r}Q${d} ${bas} ${d} ${bas - r}V${y + e}Q${d} ${y} ${d + e} ${y}`;
+                const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                s.id = 'daCadre'; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--mn-haut', H.bottom + 'px');
+                s.innerHTML = `<path class="fond" d="${tour}Z"/><path class="trait" d="${tour}H${H.right}"/>`;
+                document.body.appendChild(s);
             }
             const suivre = window.ResizeObserver && new ResizeObserver(() => placer());
             function menu() {
@@ -4709,7 +4728,7 @@
                 const vide = id => !$(id).classList.contains('has-history'), m = document.createElement('div');
                 acc = flottant();
                 m.id = 'daRapide'; m.setAttribute('role', acc ? 'dialog' : 'menu'); m.setAttribute('aria-label', acc ? 'Réglages' : 'Menu'); if (acc) m.className = 'acc modal-content';
-                m.innerHTML = acc ? '<div class="mnl"></div><div class="mnv modal-content"></div>' : '<div class="gr">' + b('start', 'Page start', '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>', 0, !(window.__rpStartOk && window.__rpStartOk()))
+                m.innerHTML = acc ? '<div class="mnl"></div><div class="mnv modal-content"></div><div id="daPont"></div>' : '<div class="gr">' + b('start', 'Page start', '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>', 0, !(window.__rpStartOk && window.__rpStartOk()))
                     + b('plein', document.fullscreenElement ? 'Fenêtre' : 'Plein écran', '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>')
                     + b('casque', 'Casque', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="7" rx="1.600"/><rect x="16.500" y="14" width="4.500" height="7" rx="1.600"/>', $('globalCueBtn').classList.contains('active'))
                     + b('annuler', 'Annuler', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>', 0, vide('undoHeaderBtn'))
@@ -4740,14 +4759,14 @@
                     m.addEventListener('pointerdown', () => { fixe = true; }); // on s'en sert : il reste ouvert jusqu'au clic à côté
                 }
                 if (acc) {
-                    // l'onglet entoure le logo et le nom, du haut jusqu'au bord bas du header ; la liste part de ce bord
-                    const h = document.querySelector('header').getBoundingClientRect(), z = document.querySelector('.header-title-clean').getBoundingClientRect(), x = r.left - 7, y = h.top + 3, v = (k, n) => root.style.setProperty('--mn-' + k, n + 'px');
-                    v('x', x - z.left); v('y', y - z.top); v('l', Math.round(r.right + 5 - x)); v('h', h.bottom - y);
-                    m.style.left = x + 'px'; m.style.top = h.bottom + 'px'; m.style.setProperty('--mn-max', `calc(100dvh - ${Math.ceil(h.bottom) + 12}px)`);
+                    // la liste part du bord bas du header, un peu à gauche du hamburger
+                    const h = document.querySelector('header').getBoundingClientRect();
+                    m.style.left = (h.left + 1) + 'px'; m.style.top = h.bottom + 'px';
                     m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
                     root.classList.add('da-colle');
                 }
                 document.body.appendChild(m); root.classList.add('da-mr');
+                if (acc) encadrer(m);
                 if (acc && fixe && dernier) montrer(etats.findIndex(([d]) => d === dernier));
             }
             document.addEventListener('pointerdown', e => { if ($('daRapide') && !e.target.closest('#daRapide, #osTrack, #logoBtn, #appTitle')) fermerRapide(); }, true);
@@ -5030,7 +5049,7 @@
     <header>
         <div class="header-title-clean">
             <button type="button" class="hamburger-icon-btn" id="logoBtn" onclick="DA.logo()" title="Menu" aria-label="Menu">
-                <svg class="lg-old" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                <svg class="lg-old" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
                 <svg class="lg-new" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--da-1)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--da-1) 45%, var(--da-bleu))"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--da-bleu) 80%, #7fb4ff)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--da-bleu) 45%, #3f63ff)"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--da-2-clair)"/><stop offset="1" style="stop-color:var(--da-2)"/></linearGradient></defs><rect x="2.5" y="2.5" width="12.500" height="12.500" rx="2.300" fill="url(#lgA)"/><rect x="17" y="2.500" width="11.700" height="12.500" rx="2.300" fill="url(#lgB)"/><rect x="2.500" y="17" width="12.500" height="12.500" rx="2.300" fill="url(#lgC)"/><path d="M18.700 18.200v10.100l10.400-5.050z" style="fill:var(--da-3);stroke:var(--da-3)" stroke-width="2.400" stroke-linejoin="round"/></svg>
             </button>
             <h1 id="appTitle" onclick="toggleFullscreenTitle()" title="Plein écran">RÉGIE PAD</h1>
@@ -7616,7 +7635,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V75 · 24 décembre 2026, 22 h 06</div>
+            <div class="hb-version" id="hbVersion">Version V76 · 25 décembre 2026, 4 h 10</div>
         </div>
     </div>
 
