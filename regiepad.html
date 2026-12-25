@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V79, enregistrée le 25 décembre 2026, 17 h 29 (heure de Paris)
+  CE FICHIER : V80, enregistrée le 25 décembre 2026, 17 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V80  25 décembre 2026, 17 h 40
+       Après un micro ou un appel, le lecteur ne gêne plus la relance automatique du son par Chrome.
   V79  25 décembre 2026, 17 h 29
        Page Playlist refaite : « Lecture » et « Mes pads », un seul lecteur avec vague et minuteur d'arrêt, listes enregistrées (pads et sons mêlés), tri « Ajoutés récemment », réimportation sans doublons.
   V78  25 décembre 2026, 16 h 05
@@ -7712,7 +7714,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V79 · 25 décembre 2026, 17 h 29</div>
+            <div class="hb-version" id="hbVersion">Version V80 · 25 décembre 2026, 17 h 40</div>
         </div>
     </div>
 
@@ -22837,16 +22839,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (E.lib && activeLibAudio) activeLibAudio.volume = libVolume();
     }
 
-    // Un micro, un appel, une autre appli : le téléphone peut couper le son sans le dire. Si le son n'avance plus, on affiche « pause » :
-    // un seul appui sur lecture le relance. (On ne relance pas tout seul : cela couperait le micro de l'autre appli.)
-    const fige = { t: -1, depuis: 0 };
-    function verifierFige() {
-        const a = L.el;
-        if (!E.lib || L.etat !== 'joue' || !a || a.paused || a.seeking || a.readyState < 3 || a.currentTime !== fige.t) { fige.t = a ? a.currentTime : -1; fige.depuis = Date.now(); return; }
-        if (Date.now() - fige.depuis > 3000) { pauser(); L.auto = false; fige.t = -1; dessiner(); }
-    }
     function tic() {
-        verifierFige();
         verifierDodo();
         E.siens.forEach(id => { if (id !== E.id && !activeAudioElements[id] && !pausedAudioElements[id]) E.siens.delete(id); });
         // baisse, pause ou arrêt quand un autre son part
