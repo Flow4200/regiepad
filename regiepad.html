@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V85, enregistrée le 25 décembre 2026, 19 h 14 (heure de Paris)
+  CE FICHIER : V86, enregistrée le 25 décembre 2026, 19 h 27 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V86  25 décembre 2026, 19 h 27
+       Mes listes : glisser sur le côté change de liste ; les réglages du lecteur s'affichent sous le lecteur.
   V85  25 décembre 2026, 19 h 14
        Journal audio (réglages du lecteur) pour comprendre les coupures.
   V84  25 décembre 2026, 19 h 02
@@ -3582,6 +3584,7 @@
         html #view-library.active[data-pl-mode] { padding-bottom: 8px !important; }
         html.rapide-bas #lpZone { padding-bottom: 68px; } html.rapide-deux #lpZone { padding-bottom: 116px; }
         #lpFeuille .lp-journal { max-height: 55vh; overflow: auto; margin: 10px 0 0; padding: 8px; border-radius: 8px; background: #060b14; color: #cfe3f5; font-size: 0.66rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
+        #view-library > .lp-reg { flex: none; margin-top: 0; }
         .lp-anime { overflow: hidden !important; transition: max-height 0.28s ease, margin 0.28s ease, padding 0.28s ease, opacity 0.22s ease; }
         html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
@@ -7772,7 +7775,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V85 · 25 décembre 2026, 19 h 14</div>
+            <div class="hb-version" id="hbVersion">Version V86 · 25 décembre 2026, 19 h 27</div>
         </div>
     </div>
 
@@ -23056,8 +23059,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     pads.innerHTML = `<button type="button" id="lpTout" class="lp-tout" data-e="ptout"></button><div class="pl-chips" id="lpPuces"></div>
         <div class="lp-cherche"><input type="text" id="lpCherche" placeholder="Chercher un pad" aria-label="Chercher un pad" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" data-e="ptri" title="Trier et filtrer" aria-label="Trier et filtrer"></button></div><div id="lpPads"></div>`;
     const defil = document.createElement('div'); defil.id = 'lpZone';
-    $('plDashboard').before(lec, defil);
-    defil.append(reg, page, dash, $('plDashboard'), pads);
+    $('plDashboard').before(lec, reg, defil);   // les réglages restent sous le lecteur, hors de la zone qui défile
+    defil.append(page, dash, $('plDashboard'), pads);
     const entree = dossier => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*'; i.hidden = true; if (dossier) i.webkitdirectory = true; i.onchange = importLibraryFiles; document.body.appendChild(i); return i; };
     const inFichiers = entree(false), inDossier = entree(true);
     pads.querySelector('[data-e="ptri"]').innerHTML = IC.tri;
@@ -23635,6 +23638,21 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (Math.abs(dy) < Math.abs(dx)) return;
         if (dy < -30 && !plein) { plein = true; majPlein(); geste = null; }
         else if (dy > 18 && plein && geste.haut) { plein = false; majPlein(); geste = null; }
+    }, { passive: true });
+    // « Mes listes » : glisser de gauche à droite passe à la liste suivante, de droite à gauche à la précédente
+    let cote = null;
+    const zl = $('lpZone');
+    zl.addEventListener('touchstart', e => {
+        cote = e.touches.length === 1 && vue() === 'import' && !e.target.closest('.lp-poi, .lp-ong, input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    zl.addEventListener('touchend', e => {
+        if (!cote || tire || tireO) return;
+        const dx = e.changedTouches[0].clientX - cote.x, dy = e.changedTouches[0].clientY - cote.y; cote = null;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+        const l = onglets(), s2 = l[l.indexOf(courante()) + (dx > 0 ? 1 : -1)];
+        if (!s2) return;
+        R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0;
+        const t = $('lpOnglets').querySelector('.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, { passive: true });
     // Ordinateur : arrivé en bas d'une longue page, un petit triangle ramène en haut
     const haut = document.createElement('button'); haut.type = 'button'; haut.id = 'lpHaut'; haut.title = 'Revenir en haut'; haut.setAttribute('aria-label', 'Revenir en haut'); haut.textContent = '▲';
