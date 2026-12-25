@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V87, enregistrée le 25 décembre 2026, 19 h 33 (heure de Paris)
+  CE FICHIER : V88, enregistrée le 25 décembre 2026, 19 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V88  25 décembre 2026, 19 h 40
+       Mes listes : le son déplacé est entouré de lumière, défilement plus rapide près des bords,
+       dépôt tout en bas sur le lancement rapide avec choix de la place.
   V87  25 décembre 2026, 19 h 33
        Réassignation : dossiers plus lisibles avec icône orange, scan automatique après le choix
        d'un dossier, chargement sur la ligne du dossier, suivi du scan sans boîte à l'ancien style.
@@ -3643,7 +3646,9 @@
         .lp-pts { width: 32px; height: 100%; padding: 0; border: 0; background: none; color: #9db0c4; display: grid; place-items: center; flex: none; }
         .lp-li.cur { border-color: rgba(0, 255, 102, 0.65); border-left-color: var(--c); background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 255, 102, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(0, 255, 102, 0.2); }
         .lp-av { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #00ff66; pointer-events: none; }
-        .lp-li.tire { border-color: var(--da-2); box-shadow: 0 8px 18px #000c; opacity: 0.85; }
+        .lp-li.tire { border-color: #00f3ff !important; z-index: 5; transform: scale(1.02); box-shadow: 0 0 0 2px #00f3ff, 0 0 20px 3px rgba(0, 243, 255, 0.75), inset 0 0 16px rgba(0, 243, 255, 0.35); }
+        #lpVersRapide { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom)); height: 46px; z-index: 41; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #00f3ff; background: #0b1626; color: #fff; font-weight: 700; font-size: 0.9rem; pointer-events: none; }
+        #lpVersRapide.on { display: flex; }
         .lp-info2 { font-size: 0.8rem; color: #ff9db6; padding: 2px 4px 8px; }
         #lpFeuille { display: none; position: fixed; inset: 0; z-index: 12000; background: rgba(0, 0, 0, 0.65); align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
         #lpFeuille.on { display: flex; }
@@ -7793,7 +7798,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V87 · 25 décembre 2026, 19 h 33</div>
+            <div class="hb-version" id="hbVersion">Version V88 · 25 décembre 2026, 19 h 40</div>
         </div>
     </div>
 
@@ -22179,6 +22184,22 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
 
 
             // En deux temps : la corbeille de la barre met tout en attente, « Vider le lancement rapide » vide aussi la page. Les deux s'annulent.
+            // Un son glissé depuis « Mes listes » : un pad prend la place, un fichier devient un son temporaire
+            R.viserSous = (x, y) => { const n = sous({ x, y }); viser(n); return n; };
+            R.poserSon = (n, son) => {
+                if (R.opts.verrou) { showAppNotice('Le lancement rapide est verrouillé (cadenas).', 'info'); return; }
+                let id = son.id || Object.keys(soundBoardPads).find(i => soundBoardPads[i] && soundBoardPads[i].temporaire && soundBoardPads[i].sourceUrl === son.url);
+                if (id) { R.ranger(id, n); return; }
+                recordUndoSnapshot('Lancement rapide');
+                id = 'tmp_' + Math.random().toString(36).slice(2, 11);
+                soundBoardPads[id] = { instanceId: id, temporaire: true, sourceUrl: son.url, webSourceUrl: null, playbackMode: 'local', fileName: son.nom, filePath: son.fichier || son.nom, customName: son.nom, category: null, volume: 1, gainDb: 0, gain: 1, loop: false, loopCrossfade: false, cue: false, duration: son.d || 0, trimStart: 0, trimEnd: 0, fadeIn: false, fadeOut: false, fadeInDuration: 2, fadeOutDuration: 2, bgColor: DEFAULT_PAD_COLOR, effect: null, effects: [], pitch: 1.0, pitchSliderPos: 50, isRemote: false, isBruitage: false, order: 0 };
+                if (!son.d) fetchAndStoreDuration(id, son.url);
+                const q = places()[n - 1];
+                if (q) attendre(q);
+                placerEn(soundBoardPads[id], n);
+                saveData(); dessiner();
+                showUndoToast('Son temporaire à la place ' + n + ' : ' + son.nom);
+            };
             R.viderBarre = () => {
                 const L = places().filter(Boolean);
                 if (!L.length) return;
@@ -23674,26 +23695,66 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     $('lpZone').addEventListener('scroll', () => { const z = $('lpZone'); haut.classList.toggle('on', !tel() && z.scrollTop > 200 && z.scrollHeight - z.scrollTop - z.clientHeight < 80); }, { passive: true });
 
     // --- Ranger : poignée au doigt ou à la souris, flèches au clavier ---
-    const bords = y => { const z = $('lpZone'), r = z.getBoundingClientRect(); if (y > r.bottom - 50) z.scrollTop += 9; else if (y < r.top + 40) z.scrollTop -= 9; };
+    // Défilement pendant qu'on déplace un son : de plus en plus vite près d'un bord, et encore plus si on y reste
+    const versRapide = document.createElement('div'); versRapide.id = 'lpVersRapide'; versRapide.textContent = '▼ Lancement rapide'; document.body.appendChild(versRapide);
+    function bords() {
+        const zl = $('lpZone'), r = zl.getBoundingClientRect(), y = tire.y, marge = 120;
+        const bas = Math.min(r.bottom, innerHeight - 52);
+        const force = y > bas - marge ? Math.min(1, (y - (bas - marge)) / marge) : y < r.top + marge ? -Math.min(1, (r.top + marge - y) / marge) : 0;
+        if (!force) { tire.tenu = 0; return; }
+        tire.tenu += 1;
+        zl.scrollTop += Math.sign(force) * (4 + 44 * force * force) * (1 + Math.min(1.5, tire.tenu / 25));
+    }
+    // Tout en bas : le lancement rapide s'ouvre et on choisit la place
+    function surLancement(x, y) {
+        const b = document.getElementById('rapideBar'), r = b && b.getBoundingClientRect();
+        const dedans = !!(r && r.height && x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 14);
+        const ouvrir = tire.bouge && (y > innerHeight - 52 || (tire.rapide ? dedans : false) || (!!b && b.parentNode !== document.body && dedans));
+        if (ouvrir !== tire.rapide) {
+            tire.rapide = ouvrir; RAPIDE.glisse(ouvrir);
+            if (ouvrir && navigator.vibrate) { try { navigator.vibrate(12); } catch (z) {} }
+        }
+        versRapide.classList.toggle('on', tire.bouge && !ouvrir);
+        if (ouvrir) RAPIDE.viserSous(x, y);
+        return ouvrir;
+    }
     page.addEventListener('touchstart', e => { if (e.target.closest('.lp-poi')) e.preventDefault(); }, { passive: false });
     page.addEventListener('pointerdown', e => {
         const p = e.target.closest('.lp-poi'); if (!p || e.button) return;
         e.preventDefault(); p.focus({ preventScroll: true });
-        tire = { li: p.closest('.lp-li'), y: e.clientY, id: e.pointerId, h: 0 };
-        tire.h = setInterval(() => { bords(tire.y); placerTire(); }, 40);
+        tire = { li: p.closest('.lp-li'), x: e.clientX, y: e.clientY, y0: e.clientY, id: e.pointerId, h: 0, tenu: 0, bouge: false, rapide: false };
+        tire.h = setInterval(() => { if (tire.bouge && !surLancement(tire.x, tire.y)) { bords(); placerTire(); } }, 40);
         tire.li.classList.add('tire'); try { p.setPointerCapture(e.pointerId); } catch (x) {}
     });
     function placerTire() {
         const c = $('lpLignes'), av = [...c.children].filter(x => x !== tire.li).find(x => { const r = x.getBoundingClientRect(); return tire.y < r.top + r.height / 2; }) || null;
-        if (tire.li.nextElementSibling !== av) c.insertBefore(tire.li, av);
+        if (tire.li.nextElementSibling === av) return;
+        const avant = new Map([...c.children].map(x => [x, x.offsetTop]));
+        c.insertBefore(tire.li, av);
+        // les autres sons glissent à leur nouvelle place
+        avant.forEach((t, x) => { const d = t - x.offsetTop; if (d && x !== tire.li && x.animate) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' }); });
     }
-    addEventListener('pointermove', e => { if (tire && e.pointerId === tire.id) { tire.y = e.clientY; placerTire(); } });
+    addEventListener('pointermove', e => {
+        if (!tire || e.pointerId !== tire.id) return;
+        tire.x = e.clientX; tire.y = e.clientY;
+        if (Math.abs(tire.y - tire.y0) > 12) tire.bouge = true;
+        if (tire.bouge && !surLancement(tire.x, tire.y)) placerTire();
+    });
     const lacher = e => {
         if (!tire || e.pointerId !== tire.id) return;
         clearInterval(tire.h);
-        const u = tire.li.dataset.u, n = tire.li.nextElementSibling; tire.li.classList.remove('tire'); tire = null;
+        const u = tire.li.dataset.u, n = tire.li.nextElementSibling, rapide = tire.rapide;
+        const place = rapide && e.type === 'pointerup' ? RAPIDE.viserSous(e.clientX, e.clientY) : 0;
+        tire.li.classList.remove('tire'); tire = null; versRapide.classList.remove('on');
         $('lpLignes').__t = null;
-        deplacer(courante(), u, n && n.dataset.u || null);
+        if (!rapide) { deplacer(courante(), u, n && n.dataset.u || null); return; }
+        // posé sur le lancement rapide : la liste reprend son ordre
+        RAPIDE.glisse(false);
+        const x = trouver(courante().id, u);
+        dessiner();
+        if (!place || !x) return;
+        if (x.abs) { showAppNotice('Ce son est à relier avant de pouvoir le lancer.', 'warning'); return; }
+        RAPIDE.poserSon(place, x.id ? { id: x.id } : { nom: x.nom, url: x.f.url, fichier: x.f.name, d: x.d });
     };
     addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
     page.addEventListener('keydown', e => {
