@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V80, enregistrée le 25 décembre 2026, 17 h 40 (heure de Paris)
+  CE FICHIER : V81, enregistrée le 25 décembre 2026, 18 h 10 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V81  25 décembre 2026, 18 h 10
+       Playlist sur téléphone : plein écran, « Nouvelle liste » et bouton +, onglets déplaçables, déplacement des sons réparé,
+       bouton lecture qui bat sur la grosse caisse.
   V80  25 décembre 2026, 17 h 40
        Après un micro ou un appel, le lecteur ne gêne plus la relance automatique du son par Chrome.
   V79  25 décembre 2026, 17 h 29
@@ -3536,15 +3539,25 @@
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
-        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 9px; max-width: 460px; }
+        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 19px; max-width: 460px; }
         .lp-o { width: 34px; height: 38px; padding: 0; border: 0; background: none; color: #c3d0e2; display: grid; place-items: center; flex: none; }
         .lp .lp-o svg { width: 23px; height: 23px; } .lp-o.on { color: var(--da-1); filter: drop-shadow(0 0 5px var(--da-1)); } .lp-o:disabled { opacity: 0.35; cursor: default; }
         .lp-pil { display: flex; align-items: center; height: 46px; border-radius: 30px; background: rgba(5, 14, 24, 0.55); border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); }
         .lp-pil .lp-o { width: 50px; height: 44px; color: #fff; } .lp .lp-pil .lp-o svg { width: 27px; height: 27px; }
         .lp-gros { width: 64px; height: 64px; margin: 0 -3px; padding: 0; border: 0; border-radius: 50%; background: #00ff66; color: #03210f; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 4px rgba(6, 22, 30, 0.75), 0 0 18px rgba(0, 255, 102, 0.33); }
-        .lp .lp-gros svg { width: 31px; height: 31px; } .lp-gros:disabled { opacity: 0.45; cursor: default; }
+        .lp .lp-gros svg { width: 31px; height: 31px; } .lp-gros:disabled { background: #00c853; box-shadow: 0 0 0 4px #06161e; cursor: default; }
+        .lp-gros.joue { background: #3dff90; box-shadow: 0 0 0 4px rgba(6, 22, 30, 0.75), 0 0 calc(24px + 16px * var(--k, 0)) rgba(0, 255, 102, 0.75); }
+        .lp > .lp-plein-b { position: absolute; z-index: 2; top: 3px; right: 4px; width: 30px; height: 28px; padding: 0; border: 0; background: none; color: #c3d0e2; display: none; place-items: center; }
+        html.phone-device .lp > .lp-plein-b { display: grid; } .lp .lp-plein-b svg { width: 18px; height: 18px; }
+        html.phone-device #view-library[data-pl-mode="import"] > #lpLec { position: sticky; top: 0; z-index: 6; background-color: #101728; }
+        html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { display: none !important; }
+        .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
+        .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
+        #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
+        #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
+        #lpPage .lp-poi { touch-action: none; width: 36px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         .lp-dodo { position: relative; flex: none; }
-        #lpBulle { position: absolute; width: 42px !important; height: 29px !important; left: 50%; margin-left: -21px; top: -17.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
+        #lpBulle { position: absolute; width: 42px !important; height: 33px !important; left: 50%; margin-left: -21px; top: -21.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
         #lpBulle text { fill: var(--da-1); stroke: none; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
         .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
         .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: enchDefile var(--t) linear infinite; }
@@ -4542,7 +4555,7 @@
         @media (hover: hover) { html[data-entete] :is(.quick-scan-header-btn.is-lie:not(.scanning), .header-audio-settings-btn.is-regle):hover { color: #ffd27a; } }
         /* Playlist sur téléphone : deux boutons compacts, sans sous-titre */
         html.phone-device[data-pl="cartes"] .pl-tx small { display: none; }
-        html.phone-device[data-pl="cartes"] .pl-tab, html.phone-device[data-pl="cartes"] .pl-tab:hover { height: 46px; }
+        html.phone-device[data-pl="cartes"] .pl-tab, html.phone-device[data-pl="cartes"] .pl-tab:hover { height: 38px; }
         html.phone-device[data-pl="cartes"] .pl-i { width: 21px; height: 21px; }
         .hb-version { text-align: center; font: 500 0.74rem system-ui, sans-serif; color: #8498b8; padding: 2px 0; }
     </style>
@@ -7714,7 +7727,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V80 · 25 décembre 2026, 17 h 40</div>
+            <div class="hb-version" id="hbVersion">Version V81 · 25 décembre 2026, 18 h 10</div>
         </div>
     </div>
 
@@ -22588,11 +22601,12 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         fich: svg('<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>'), doss: svg('<path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/>'),
         plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
         pts: svg('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>'), haut: svg('<path d="M6 14l6-6 6 6"/>'), bas: svg('<path d="M6 10l6 6 6-6"/>'),
+        agrandir: svg('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), reduire: svg('<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'),
         cas: '<svg class="cas" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>'
     };
 
     // Réglages du lecteur, propres à l'appareil
-    const R = { has: false, rep: 0, autres: 'baisse', entre: 0, sel: 'act' };
+    const R = { has: false, rep: 0, autres: 'baisse', entre: 0, sel: 'act', pos: 0 };
     try { Object.assign(R, JSON.parse(localStorage.getItem('enchReglages') || '{}')); } catch (e) {}
     const garder = () => { try { localStorage.setItem('enchReglages', JSON.stringify(R)); } catch (e) {} };
     const cle = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -22613,18 +22627,30 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     const mort = f => !f || (String(f.url || '').startsWith('blob:') && !E.vivants.has(f.id)) || !f.url;
     const refDe = f => ({ u: cle('l'), f: { n: String(f.name || 'Sans nom'), s: f.size || 0 } });
     const memeSon = (x, f) => x.f && x.f.n === f.name && (!x.f.s || !f.size || x.f.s === f.size);
-    const act = E.act = { id: 'act', nom: 'Liste actuelle', sons: [], tri: 'manuel' };
+    const act = E.act = { id: 'act', nom: 'Nouvelle liste', sons: [], tri: 'manuel' };
     (() => {
         let a = null;
         try { a = JSON.parse(localStorage.getItem('listeActuelle') || 'null'); } catch (e) {}
-        if (a) { const n = E.nettoyer([a])[0]; if (n) Object.assign(act, { sons: n.sons, tri: n.tri }); return; }
+        if (a) { const n = E.nettoyer([a])[0]; if (n) Object.assign(act, n, { id: 'act', nom: n.nom === 'Liste actuelle' ? 'Nouvelle liste' : n.nom }); return; }
         const vus = new Set();   // première fois : les sons déjà importés, sans les doublons
         libraryFiles.forEach(f => { if (!f) return; const k = f.name + '|' + (f.lastModified || 0); if (!vus.has(k)) { vus.add(k); act.sons.push(refDe(f)); } });
         try { localStorage.setItem('listeActuelle', JSON.stringify(act)); } catch (e) {}
     })();
     const garderListes = () => { try { localStorage.setItem('listeActuelle', JSON.stringify(E.act)); } catch (e) {} saveData(); };
     const suite = id => id === 'act' ? E.act : E.listes.find(s => s.id === id);
-    const courante = () => suite(R.sel) || E.act;
+    const courante = () => suite(R.sel) || onglets()[0] || E.act;
+    // Les onglets, dans l'ordre choisi. La toute première liste (E.act) ne s'affiche pas si elle est vide, sans nom et qu'il y en a d'autres.
+    const vierge = s => !s.sons.length && /^Nouvelle liste( \d+)?$/.test(s.nom);
+    function onglets() {
+        const l = [...E.listes];
+        if (!l.length || !vierge(E.act) || R.sel === 'act') l.splice(Math.min(R.pos || 0, l.length), 0, E.act);
+        return l;
+    }
+    function ajouterListe(nom) {   // tout à gauche, à côté du bouton +
+        const s = { id: cle('s'), nom, tri: 'manuel', sons: [] };
+        E.listes.unshift(s); R.pos = (R.pos || 0) + 1;
+        return s;
+    }
 
     function ligne(x) {
         if (x.id) {
@@ -22926,8 +22952,8 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     const surPage = () => vue() === 'import';
     const lec = document.createElement('div'); lec.id = 'lpLec'; lec.className = 'lp';
     const bt = (e, i, ti, plus = '') => `<button type="button" class="lp-o ${plus}" data-e="${e}" title="${ti}" aria-label="${ti}">${i}</button>`;
-    lec.innerHTML = `<canvas class="lp-vague" aria-hidden="true"></canvas><div class="lp-ctl">
-        <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 29" aria-hidden="true" style="display:none"><path d="M10 1H32A10.5 10.5 0 0 1 32 22H26Q22 24 21 28.5Q20 24 16 22H10A10.5 10.5 0 0 1 10 1Z"/><text x="21" y="15.4"></text></svg></span>
+    lec.innerHTML = `<canvas class="lp-vague" aria-hidden="true"></canvas><button type="button" class="lp-plein-b" data-e="plein"></button><div class="lp-ctl">
+        <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 33" aria-hidden="true" style="display:none"><path d="M13.5 1H28.5A12.5 12.5 0 0 1 28.5 26H26Q22 28 21 32.5Q20 28 16 26H13.5A12.5 12.5 0 0 1 13.5 1Z"/><text x="21" y="17.5"></text></svg></span>
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
         ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
@@ -22935,7 +22961,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = '<div class="lp-ong" id="lpOnglets"></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>';
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash'; dash.textContent = 'Tableau de bord';
     dash.onclick = () => dash.classList.toggle('ouvert', $('view-library').classList.toggle('dash-ouvert'));
     $('plDashboard').before(lec, reg, page, dash);
@@ -22944,7 +22970,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
     document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div><div id="lpFeuille"></div>');
     const feuilleEl = $('lpFeuille');
-    let cat = 'all', q = '', ouvert = false, tire = null;
+    let cat = 'all', q = '', ouvert = false, tire = null, tireO = null, plein = false;
 
     // Petit menu par-dessus la page : [icône, texte, action, classe]
     let actions = [];
@@ -23010,15 +23036,46 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             const b = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(data), c = b.getChannelData(0), pas = Math.round(b.sampleRate / 10), n = [];
             for (let i = 0; i < c.length; i += pas) { let s = 0, k = 0; for (let j = i; j < i + pas && j < c.length; j += 8, k++) s += c[j] * c[j]; n.push(Math.sqrt(s / k)); }
             const max = Math.max(.01, ...n.slice(0, 20000));
-            niveaux.set(url, n.map(v => v / max));
+            niveaux.set(url, { n: n.map(v => v / max), k: await reperer(b) });
         } catch (e) {}
+    }
+    // Les coups de grosse caisse : on ne garde que les graves, puis on note les montées brusques
+    async function reperer(b) {
+        const o = new OfflineAudioContext(1, b.length, b.sampleRate), src = o.createBufferSource(), f = o.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.value = 140; src.buffer = b; src.connect(f); f.connect(o.destination); src.start();
+        const g = (await o.startRendering()).getChannelData(0), h = Math.round(b.sampleRate * .02), dt = h / b.sampleRate, e = [];
+        for (let i = 0; i + h <= g.length; i += h) { let s = 0; for (let j = i; j < i + h; j += 2) s += g[j] * g[j]; e.push(Math.sqrt(s * 2 / h)); }
+        const d = e.map((v, i) => i ? Math.max(0, v - e[i - 1]) : 0), cumul = [0];
+        d.forEach(v => cumul.push(cumul[cumul.length - 1] + v));
+        const fort = [...d].sort((x, y) => x - y)[Math.floor(d.length * .97)] || 0, k = [];
+        for (let i = 1; i < d.length - 1; i++) {
+            const a = Math.max(0, i - 50), z = Math.min(d.length, i + 50);
+            if (d[i] > .003 && d[i] >= fort * .6 && d[i] > 2 * (cumul[z] - cumul[a]) / (z - a) && d[i] >= d[i - 1] && d[i] > d[i + 1] && (!k.length || i * dt - k[k.length - 1] > .27)) k.push(i * dt);
+        }
+        return k;
+    }
+    function mesure() {
+        const url = L.el && L.el.src;
+        if (!url || !/^(blob:|data:|https?:)/.test(url)) return null;
+        if (!niveaux.has(url) && L.el.duration < 900) mesurer(url);
+        return niveaux.get(url);
     }
     function niveau() {
         if (L.etat !== 'joue' || !L.el) return .18;
-        const url = E.lib && L.el.src, n = url && niveaux.get(url);
-        if (url && url.startsWith('blob:') && !niveaux.has(url) && L.el.duration < 900) mesurer(url);
-        const t = performance.now() / 1000;
-        return n ? Math.min(1, .15 + .85 * (n[Math.floor(L.el.currentTime * 10)] || 0)) : .5 + .2 * Math.sin(t * 3.1) * Math.sin(t * 1.3);
+        const m = mesure(), t = performance.now() / 1000;
+        return m ? Math.min(1, .15 + .85 * (m.n[Math.floor(L.el.currentTime * 10)] || 0)) : .5 + .2 * Math.sin(t * 3.1) * Math.sin(t * 1.3);
+    }
+    function battre(actif) {
+        const gros = lec.querySelector('.lp-gros'), m = actif && mesure();
+        let v = 0;
+        if (m && m.k.length) {
+            const t = L.el.currentTime + .02; let a = 0, z = m.k.length;
+            while (a < z) { const mi = (a + z) >> 1; if (m.k[mi] <= t) a = mi + 1; else z = mi; }
+            const age = a ? t - m.k[a - 1] : 9;
+            if (age < .3) v = Math.exp(-age / .09);
+        }
+        gros.style.transform = v > .03 ? 'scale(' + (1 + .12 * v).toFixed(3) + ')' : '';
+        gros.style.setProperty('--k', v.toFixed(2));
     }
     function dessinerVague(t) {
         const w = toile.clientWidth, h = toile.clientHeight; if (!w || !h) return;
@@ -23039,6 +23096,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     function bouger(t) {
         anime = 0;
         const actif = !document.hidden && !!vue() && L.etat === 'joue' && !calme.matches;
+        battre(actif);
         if (t - dernier > 33) { dernier = t; force += (niveau() - force) * .25; dessinerVague(t); }
         if (actif) anime = requestAnimationFrame(bouger);
     }
@@ -23053,7 +23111,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = courante(), joue = !!x && L.etat === 'joue';
         const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
         const t = lec.querySelector('.lp-titre span'); if (t.textContent !== titre) t.textContent = titre;
-        const gros = lec.querySelector('.lp-gros'); met(gros, joue ? IC.pause : IC.play); gros.disabled = !x && !l.length;
+        const gros = lec.querySelector('.lp-gros'); met(gros, joue ? IC.pause : IC.play); gros.classList.toggle('joue', joue); if (!joue) { gros.style.transform = ''; gros.style.removeProperty('--k'); } gros.disabled = !x && !l.length;
         const b = e => lec.querySelector(`[data-e="${e}"]`);
         b('prec').disabled = b('suiv').disabled = !x;
         b('has').classList.toggle('on', R.has); b('rep').classList.toggle('on', !!R.rep); met(b('rep'), R.rep === 2 ? IC.rep1 : IC.rep);
@@ -23067,9 +23125,9 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     }
     function laPage() {
         const s = courante(), l = lignes(s.id);
-        met($('lpOnglets'), [E.act, ...E.listes].map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
+        if (!tireO) met($('lpOnglets'), onglets().map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
-        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, s === E.act ? 'Enregistrer' : 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, s === E.act ? 'Vider' : 'Supprimer', 'rouge'));
+        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
@@ -23081,12 +23139,13 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 <button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
-        }).join('') || `<div class="pl-empty">${s === E.act ? 'Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.' : 'Cette liste est vide.'}</div>`);
+        }).join('') || '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : touche « Importer » et rechoisis le fichier ou le dossier.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
     function dessiner() {
         const v = vue();
+        majPlein();
         if (v) { lecteur(); defiler(); }
         if (v === 'import') laPage();
         annoncer();
@@ -23150,19 +23209,42 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         s.sons.splice(j < 0 ? s.sons.length : j, 0, x);
         change();
     }
-    // Sons qui viennent d'être importés : des fichiers s'ajoutent à la liste affichée, un dossier a son propre onglet
+    // Sons qui viennent d'être importés : ils vont dans la liste affichée ; un dossier donne son nom à une liste encore vide
     E.importes = (entrees, dossier) => {
         let s = courante();
         if (dossier) {
-            s = E.listes.find(y => y.dossier === dossier);
-            if (!s) { s = { id: cle('s'), nom: dossier.slice(0, 40), dossier: dossier.slice(0, 80), tri: 'ajout', sons: [] }; E.listes.push(s); }
-            else s.tri = 'ajout';
+            const deja = onglets().find(y => y.dossier === dossier);
+            if (deja) { s = deja; s.tri = 'ajout'; }
+            else {
+                if (s.sons.length) s = ajouterListe(dossier.slice(0, 40));
+                else if (vierge(s)) s.nom = dossier.slice(0, 40);
+                s.dossier = dossier.slice(0, 80); s.tri = 'ajout';
+            }
         }
         const neufs = entrees.filter(f => !s.sons.some(x => memeSon(x, f)));
         neufs.forEach(f => s.sons.push(refDe(f)));
         indexDe = null; R.sel = s.id; garder(); PL.mode = 'import'; change(); plRefresh();
         showAppNotice(neufs.length ? neufs.length + ' son' + (neufs.length > 1 ? 's' : '') + ' ajouté' + (neufs.length > 1 ? 's' : '') + ' à « ' + s.nom + ' ».' : 'Aucun nouveau son : « ' + s.nom + ' » est reliée.', 'success');
     };
+    function nouvelleListe() {
+        let s = onglets().find(vierge);
+        if (!s) {
+            recordUndoSnapshot('Nouvelle liste');
+            let n = 1, nom = 'Nouvelle liste';
+            while (onglets().some(y => y.nom === nom)) nom = 'Nouvelle liste ' + (++n);
+            s = ajouterListe(nom);
+        }
+        R.sel = s.id; garder(); change();
+        const t = $('lpOnglets').querySelector('.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function deplacerOnglet(id, avantId) {
+        const t = onglets().map(y => y.id).filter(i => i !== id), j = avantId ? t.indexOf(avantId) : -1;
+        t.splice(j < 0 ? t.length : j, 0, id);
+        recordUndoSnapshot('Ordre des listes');
+        if (t.includes('act')) R.pos = t.indexOf('act');
+        E.listes = [...t.filter(i => i !== 'act').map(suite), ...E.listes.filter(y => !t.includes(y.id))];
+        garder(); change();
+    }
 
     function menu(u) {
         const s = courante(), l = lignes(s.id), i = l.findIndex(x => x.u === u), x = l[i]; if (!x) return;
@@ -23199,7 +23281,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         regle: b => { R[b.dataset.k] = b.dataset.k === 'entre' ? +b.dataset.v : b.dataset.v; },
         bar: (b, e) => { if (!L.el) return; const r = b.getBoundingClientRect(), t = temps(); if (t.d) L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * t.d * t.k; },
         dodo: () => feuille('Arrêter le son dans…', [0, 15, 30, 60, 90, 120, 180].map(m => [IC.dodo, m ? m + ' minutes' : 'Jamais', () => reglerDodo(m), !m && !DODO.fin ? 'on' : ''])),
-        voir: () => { R.sel = L.src; PL.mode = 'import'; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); },
+        voir: () => { R.sel = L.src; PL.mode = 'import'; plein = true; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); },
         sel: b => { R.sel = b.dataset.v; },
         de: (b, e) => {
             const s = courante(), u = uDe(b);
@@ -23219,28 +23301,26 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         fini: () => { delete E.cible; },
         importer: () => feuille('Importer dans « ' + courante().nom + ' »', [
             [IC.fich, 'Des fichiers (ajoutés à la liste)', () => inFichiers.click()],
-            [IC.doss, 'Un dossier entier (son propre onglet)', () => inDossier.click()],
+            [IC.doss, 'Un dossier entier (la liste prend son nom)', () => inDossier.click()],
             [IC.plus, 'Des pads de la régie', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }]]),
         enreg: () => {
             const s = courante();
-            if (s !== E.act) return feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); change(); }]], s.nom);
-            if (!s.sons.length) return showAppNotice('La liste est vide.', 'info');
-            let n = 1; while (E.listes.some(y => y.nom === 'Liste ' + n)) n++;
-            feuille('Enregistrer la liste sous le nom…', [[IC.save, 'Enregistrer', v => {
-                recordUndoSnapshot('Nouvelle liste');
-                const par = new Map(s.sons.map(x => [x.u, x]));
-                const y = { id: cle('s'), nom: (v || 'Liste ' + n).slice(0, 40), tri: 'manuel', sons: lignes('act').map(x => ({ ...par.get(x.u), u: cle('l') })) };
-                E.listes.push(y); R.sel = y.id; garder(); change();
-            }]], 'Liste ' + n);
+            feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); change(); }]], s.nom);
         },
+        neuve: nouvelleListe,
+        plein: () => { plein = !plein; },
         trier: () => { const s = courante(); feuille('Trier « ' + s.nom + ' »', TRIS.map(([k, t]) => [IC.tri, t, () => { s.tri = k; change(); }, s.tri === k ? 'on' : ''])); },
         vider: () => {
             const s = courante();
-            feuille(s === E.act ? 'Vider la liste actuelle ?' : 'Supprimer « ' + s.nom + ' » ?', [[IC.corb, s === E.act ? 'Vider' : 'Supprimer la liste', () => {
-                recordUndoSnapshot(s === E.act ? 'Liste actuelle vidée' : 'Suppression de la liste « ' + s.nom + ' »');
+            if (s === E.act && !E.listes.length && vierge(s)) return showAppNotice('La liste est déjà vide.', 'info');
+            feuille('Supprimer « ' + s.nom + ' » ?', [[IC.corb, 'Supprimer la liste', () => {
+                recordUndoSnapshot('Suppression de la liste « ' + s.nom + ' »');
                 if (L.src === s.id) E.arreter(600);
-                if (s === E.act) s.sons = []; else { E.listes = E.listes.filter(y => y !== s); R.sel = 'act'; garder(); }
-                nettoyerFichiers(); change(); showUndoToast(s === E.act ? 'Liste vidée' : 'Liste supprimée');
+                const i = onglets().indexOf(s);
+                if (s === E.act) { s.sons = []; s.nom = 'Nouvelle liste'; s.tri = 'manuel'; delete s.dossier; }
+                else { E.listes = E.listes.filter(y => y !== s); if (i < R.pos) R.pos--; }
+                R.sel = ''; R.sel = (onglets()[0] || E.act).id; garder();
+                nettoyerFichiers(); change(); showUndoToast('Liste supprimée');
             }, 'rouge'], [IC.prec, 'Annuler', () => {}]]);
         },
         fermer: () => { $('enchChoix').style.display = 'none'; },
@@ -23254,8 +23334,61 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     [page, lec, reg, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
     $('enchChoix').addEventListener('input', e => { if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); } });
 
+    // --- Onglets : rester appuyé un instant, puis glisser ---
+    const barre = $('lpOnglets');
+    let attente = 0, depart = null, avale = false;
+    const oublier = () => { clearTimeout(attente); attente = 0; depart = null; };
+    barre.addEventListener('pointerdown', e => {
+        const b = e.target.closest('button'); if (!b || e.button) return;
+        oublier(); depart = { x: e.clientX, y: e.clientY };
+        attente = setTimeout(() => { tireO = { b, id: e.pointerId, bouge: false, x: e.clientX }; b.classList.add('tire'); if (navigator.vibrate) navigator.vibrate(15); }, 220);
+    });
+    barre.addEventListener('touchmove', e => { if (tireO) e.preventDefault(); }, { passive: false });
+    barre.addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('pointermove', e => {
+        if (!tireO) { if (depart && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 8) oublier(); return; }
+        if (e.pointerId !== tireO.id) return;
+        if (Math.abs(e.clientX - tireO.x) > 6) tireO.bouge = true;
+        const r = barre.getBoundingClientRect(); if (e.clientX > r.right - 30) barre.scrollLeft += 8; else if (e.clientX < r.left + 30) barre.scrollLeft -= 8;
+        const av = [...barre.children].filter(x => x !== tireO.b).find(x => { const q2 = x.getBoundingClientRect(); return e.clientX < q2.left + q2.width / 2; }) || null;
+        if (tireO.b.nextElementSibling !== av) barre.insertBefore(tireO.b, av);
+    });
+    const poser = () => {
+        oublier(); if (!tireO) return;
+        const { b, bouge } = tireO, n = b.nextElementSibling; b.classList.remove('tire'); tireO = null; barre.__t = null;
+        avale = bouge; setTimeout(() => { avale = false; }, 60);
+        if (bouge) deplacerOnglet(b.dataset.v, n && n.dataset.v || null); else dessiner();
+    };
+    addEventListener('pointerup', poser); addEventListener('pointercancel', poser);
+    barre.addEventListener('click', e => { if (avale) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+    // --- Plein écran (téléphone) : le lecteur prend la place des bandeaux du haut. L'écran du navigateur n'est pas touché. ---
+    const zone = $('view-library');
+    const majPlein = () => {
+        const on = plein && tel() && vue() === 'import';
+        html.classList.toggle('lp-plein', on);
+        const b = lec.querySelector('.lp-plein-b'), t = on ? 'Sortir du plein écran' : 'Plein écran';
+        if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); b.innerHTML = on ? IC.reduire : IC.agrandir; }
+    };
+    $('plTabImport').addEventListener('click', () => { plein = true; dessiner(); });
+    $('plTabCurrent').addEventListener('click', () => { plein = false; majPlein(); });
+    new MutationObserver(majPlein).observe(zone, { attributes: true, attributeFilter: ['class', 'data-pl-mode'] });
+    // Glisser vers le bas de la liste cache les bandeaux ; glisser encore vers le haut, une fois tout en haut, les montre
+    let geste = null;
+    zone.addEventListener('touchstart', e => {
+        geste = e.touches.length === 1 && !e.target.closest('.lp-poi, .lp-ong, .lp-bar') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, haut: zone.scrollTop <= 1 } : null;
+    }, { passive: true });
+    zone.addEventListener('touchmove', e => {
+        if (!geste || tire || tireO || vue() !== 'import' || !tel()) return;
+        const dx = e.touches[0].clientX - geste.x, dy = e.touches[0].clientY - geste.y;
+        if (Math.abs(dy) < Math.abs(dx)) return;
+        if (dy < -30 && !plein) { plein = true; majPlein(); geste = null; }
+        else if (dy > 70 && plein && geste.haut) { plein = false; majPlein(); geste = null; }
+    }, { passive: true });
+
     // --- Ranger : poignée au doigt ou à la souris, flèches au clavier ---
-    const bords = y => { const z = $('view-library'), r = z.getBoundingClientRect(); if (y > r.bottom - 50) z.scrollTop += 9; else if (y < r.top + 70) z.scrollTop -= 9; };
+    const bords = y => { const z = $('view-library'), r = z.getBoundingClientRect(), h = Math.max(r.top, tel() ? lec.getBoundingClientRect().bottom : 0); if (y > r.bottom - 50) z.scrollTop += 9; else if (y < h + 40) z.scrollTop -= 9; };
+    page.addEventListener('touchstart', e => { if (e.target.closest('.lp-poi')) e.preventDefault(); }, { passive: false });
     page.addEventListener('pointerdown', e => {
         const p = e.target.closest('.lp-poi'); if (!p || e.button) return;
         e.preventDefault(); p.focus({ preventScroll: true });
