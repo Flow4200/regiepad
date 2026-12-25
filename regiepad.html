@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V83, enregistrée le 25 décembre 2026, 18 h 46 (heure de Paris)
+  CE FICHIER : V84, enregistrée le 25 décembre 2026, 19 h 02 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V84  25 décembre 2026, 19 h 02
+       Playlist : la liste descend jusqu'en bas de l'écran.
   V83  25 décembre 2026, 18 h 46
        Réassignation des pads et des fichiers des listes, fenêtre au style du menu de départ, listes dans la sauvegarde,
        pulsation du bouton plus marquée quand le son est fort.
@@ -3574,6 +3576,9 @@
         #view-library > #lpLec { flex: none; margin-top: 0; }
         #lpZone { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #view-library[data-pl-mode="current"] .pl-current { display: none !important; }
+        /* La liste descend jusqu'en bas ; la place du lancement rapide (barre flottante) n'est réservée qu'à la fin du défilement */
+        html #view-library.active[data-pl-mode] { padding-bottom: 8px !important; }
+        html.rapide-bas #lpZone { padding-bottom: 68px; } html.rapide-deux #lpZone { padding-bottom: 116px; }
         .lp-anime { overflow: hidden !important; transition: max-height 0.28s ease, margin 0.28s ease, padding 0.28s ease, opacity 0.22s ease; }
         html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
@@ -7764,7 +7769,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V83 · 25 décembre 2026, 18 h 46</div>
+            <div class="hb-version" id="hbVersion">Version V84 · 25 décembre 2026, 19 h 02</div>
         </div>
     </div>
 
