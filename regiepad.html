@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V84, enregistrée le 25 décembre 2026, 19 h 02 (heure de Paris)
+  CE FICHIER : V85, enregistrée le 25 décembre 2026, 19 h 14 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V85  25 décembre 2026, 19 h 14
+       Journal audio (réglages du lecteur) pour comprendre les coupures.
   V84  25 décembre 2026, 19 h 02
        Playlist : la liste descend jusqu'en bas de l'écran.
   V83  25 décembre 2026, 18 h 46
@@ -3579,6 +3581,7 @@
         /* La liste descend jusqu'en bas ; la place du lancement rapide (barre flottante) n'est réservée qu'à la fin du défilement */
         html #view-library.active[data-pl-mode] { padding-bottom: 8px !important; }
         html.rapide-bas #lpZone { padding-bottom: 68px; } html.rapide-deux #lpZone { padding-bottom: 116px; }
+        #lpFeuille .lp-journal { max-height: 55vh; overflow: auto; margin: 10px 0 0; padding: 8px; border-radius: 8px; background: #060b14; color: #cfe3f5; font-size: 0.66rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
         .lp-anime { overflow: hidden !important; transition: max-height 0.28s ease, margin 0.28s ease, padding 0.28s ease, opacity 0.22s ease; }
         html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
@@ -7769,7 +7772,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V84 · 25 décembre 2026, 19 h 02</div>
+            <div class="hb-version" id="hbVersion">Version V85 · 25 décembre 2026, 19 h 14</div>
         </div>
     </div>
 
@@ -23108,7 +23111,40 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         }
         ms.playbackState = !x ? 'none' : L.etat === 'joue' ? 'playing' : 'paused';
     }
+    // --- Journal audio : ce que fait le téléphone autour d'une coupure (gardé sur cet appareil, 150 dernières lignes) ---
+    let journal = [];
+    try { journal = JSON.parse(localStorage.getItem('journalAudio') || '[]'); } catch (e) {}
+    const etatSon = a => {
+        a = a || L.el;
+        const ctx = typeof sharedAudioCtx !== 'undefined' && sharedAudioCtx ? sharedAudioCtx.state : '-';
+        return (a ? 't=' + a.currentTime.toFixed(1) + ' pause=' + (a.paused ? 'oui' : 'non') + ' vol=' + a.volume.toFixed(2) + (a.muted ? ' MUET' : '') + ' pret=' + a.readyState : 'aucun son') + ' liste=' + (L.etat || '-') + ' ctx=' + ctx + (document.hidden ? ' caché' : ' visible');
+    };
+    function noter(quoi, a) {
+        const d = new Date(), h = d.toLocaleTimeString('fr-FR') + '.' + Math.floor(d.getMilliseconds() / 100);
+        journal.push(h + ' ' + quoi + ' | ' + etatSon(a));
+        if (journal.length > 150) journal.splice(0, journal.length - 150);
+        try { localStorage.setItem('journalAudio', JSON.stringify(journal)); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (L.src) noter(document.hidden ? 'appli quittée' : 'retour sur l’appli'); });
+    addEventListener('blur', () => { if (L.src) noter('fenêtre quittée'); });
+    addEventListener('focus', () => { if (L.src) noter('fenêtre revenue'); });
+    function voirJournal() {
+        noter('journal ouvert');
+        const texte = journal.slice().reverse().join('\n');
+        feuille('Journal audio (le plus récent en haut)', [
+            [IC.save, 'Copier le journal', () => { if (navigator.clipboard) navigator.clipboard.writeText(texte).then(() => showAppNotice('Journal copié.', 'success'), () => showAppNotice('Copie impossible : fais une capture d’écran.', 'warning')); }],
+            [IC.corb, 'Effacer', () => { journal = []; try { localStorage.removeItem('journalAudio'); } catch (e) {} }, 'rouge']]);
+        const pre = document.createElement('pre'); pre.className = 'lp-journal'; pre.textContent = texte;
+        feuilleEl.querySelector('.lp-boite').appendChild(pre);
+    }
     E.brancher = a => {
+        ['play', 'playing', 'pause', 'waiting', 'stalled', 'ended', 'error', 'emptied', 'volumechange'].forEach(t => {
+            let dernier = 0;
+            a.addEventListener(t, () => {
+                if (t === 'volumechange' && Date.now() - dernier < 1000) return;   // un fondu en ferait des dizaines
+                dernier = Date.now(); noter(t, a);
+            });
+        });
         // écran éteint, la minuterie est ralentie : la position du son prend le relais (fondu entre deux sons, minuteur)
         a.addEventListener('timeupdate', () => { if (document.hidden && L.el === a) tic(); });
         // coupé de l'extérieur (appel, casque débranché) ou relancé
@@ -23246,7 +23282,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(R[k]) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un autre son, la liste</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un autre son, la liste</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu de 2 s']])}<div class="lp-seg"><button type="button" data-e="journal">Journal audio</button></div>` : '');
         reg.style.display = ouvert ? '' : 'none';
         afficherDodo();
     }
@@ -23519,6 +23555,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 nettoyerFichiers(); change(); showUndoToast('Liste supprimée');
             }, 'rouge'], [IC.prec, 'Annuler', () => {}]]);
         },
+        journal: voirJournal,
         fermer: () => { $('enchChoix').style.display = 'none'; },
         cat: b => { cat = b.dataset.v === 'all' ? 'all' : +b.dataset.v; }, aj: b => ajouter(b.dataset.k)
     };
