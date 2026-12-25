@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V76, enregistrée le 25 décembre 2026, 4 h 10 (heure de Paris)
+  CE FICHIER : V77, enregistrée le 25 décembre 2026, 14 h 45 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V77  25 décembre 2026, 14 h 45
+       PC : les sous-menus du hamburger s'ouvrent au survol sans devoir arrêter la souris.
   V76  25 décembre 2026, 4 h 10
        PC : le menu hamburger prolonge le bandeau du haut, sous-menus reliés par un petit passage. Trois traits cyan, blanc, violet, animés au survol (au toucher sur téléphone).
   V75  24 décembre 2026, 22 h 06
@@ -4754,7 +4756,7 @@
                         const t = e.target.closest('button'); if (e.pointerType !== 'mouse' || !t) return;
                         const n = +t.dataset.s; if (etats && etats[n] && etats[n][0].classList.contains('vu')) { clearTimeout(att); vise = -1; return; }
                         const file = m.classList.contains('vol') && e.movementX > Math.abs(e.movementY) * 0.4 && e.movementX > 0;
-                        if (n !== vise || file) viser(n, file ? 220 : m.classList.contains('vol') ? 70 : 20);
+                        if (n !== vise) viser(n, file ? 100 : m.classList.contains('vol') ? 70 : 20);
                     });
                     liste.addEventListener('pointerleave', () => { clearTimeout(att); vise = -1; });
                     m.addEventListener('pointerdown', () => { fixe = true; }); // on s'en sert : il reste ouvert jusqu'au clic à côté
@@ -7641,7 +7643,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V76 · 25 décembre 2026, 4 h 10</div>
+            <div class="hb-version" id="hbVersion">Version V77 · 25 décembre 2026, 14 h 45</div>
         </div>
     </div>
 
