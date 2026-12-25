@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V86, enregistrée le 25 décembre 2026, 19 h 27 (heure de Paris)
+  CE FICHIER : V87, enregistrée le 25 décembre 2026, 19 h 33 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V87  25 décembre 2026, 19 h 33
+       Réassignation : dossiers plus lisibles avec icône orange, scan automatique après le choix
+       d'un dossier, chargement sur la ligne du dossier, suivi du scan sans boîte à l'ancien style.
   V86  25 décembre 2026, 19 h 27
        Mes listes : glisser sur le côté change de liste ; les réglages du lecteur s'affichent sous le lecteur.
   V85  25 décembre 2026, 19 h 14
@@ -3544,7 +3547,22 @@
     /* ===== Réassignation : même direction artistique que le menu Start ===== */
         .ra-quoi { display: flex; justify-content: center; gap: 18px; padding: 4px 0; color: #9fb0c8; font-size: 0.78rem; }
         .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
-        .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px; color: #fff; font-size: 0.82rem; } .ra-fo.off { color: #7f8ea6; }
+        .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: none; padding: 0 6px; color: #fff; font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.07); } .ra-fo.off { color: #cfd9e8; }
+        .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1.9; fill: rgba(255, 165, 2, 0.14); }
+        .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
+        .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -4px; }
+        #selectedFoldersContainer { max-height: 210px !important; }
+        /* suivi du scan : comme au menu de départ, une barre et une ligne de texte, sans boîte */
+        #scanProgressSection, #quickScanModal .modal-content .m-bloc { background: none !important; border: 0 !important; padding: 2px 6px !important; }
+        #scanStatusText, #scanCountText, #quickScanStatusText, #quickScanCountText { display: none; }
+        #scanProgressSection > div:has(> #scanProgressBar), #quickScanModal div:has(> #quickScanProgressBar) { order: -1; }
+        #scanProgressSection .scan-live-reassigned-line, #quickScanModal .scan-live-reassigned-line { justify-content: center; gap: 6px; color: #fff; font-size: 0.78rem; font-weight: 600; text-align: center; }
+        #scanProgressSection > div:has(> .scan-stop-square-btn), #quickScanModal .m-bloc > div:has(> .scan-stop-square-btn) { order: 5; justify-content: center !important; }
+        #scanProgressSection:has(#scanResultSummary[style*="block"]) .scan-live-reassigned-line, #quickScanModal .m-bloc:has(#quickScanResultSummary[style*="block"]) .scan-live-reassigned-line { display: none; }
+        #scanResultSummary, #quickScanResultSummary { text-align: center; color: #9fb0c8 !important; font-size: 0.78rem !important; }
+        #autoScanModal .scan-stop-square-btn, #quickScanModal .scan-stop-square-btn { border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 45%, transparent) !important; background: transparent !important; box-shadow: none !important; }
+        #autoScanModal #unassignedContainer button, #quickScanModal #quickUnassignedContainer button { background: transparent !important; border: 1px solid rgba(255, 92, 138, 0.4) !important; border-radius: 8px !important; color: #ff8fab !important; min-height: 36px; box-shadow: none !important; }
+        #unassignedListContent, #quickUnassignedListContent { font-family: inherit !important; background: none !important; font-size: 0.78rem !important; line-height: 1.8; }
         .ra-fo > span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         .ra-fo svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .ra-fo svg.ra-ck { stroke: #00ff66; stroke-width: 2.6; stroke-linecap: round; }
         .ra-fo button { flex: none; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #8d9bb2; cursor: pointer; } .ra-fo .ra-up svg { fill: currentColor; stroke: none; }
@@ -7775,7 +7793,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V86 · 25 décembre 2026, 19 h 27</div>
+            <div class="hb-version" id="hbVersion">Version V87 · 25 décembre 2026, 19 h 33</div>
         </div>
     </div>
 
@@ -7942,7 +7960,7 @@ recevoir(H.recu());appliquer();badger();
         <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 460px;">
             <div class="modal-title">⚡ Retrouver les fichiers locaux</div>
             <div style="font-size: 0.85rem; color: #8b9bb4; line-height: 1.4;">
-                Reconnectez chaque dossier mémorisé, puis cliquez sur SCANNER.
+                Reconnectez chaque dossier mémorisé : le scan démarre tout seul.
             </div>
 
             <label style="display:flex; align-items:center; gap:8px; margin-top:4px; color:#c7d5e0; font-size:0.78rem; cursor:pointer;">
@@ -12311,6 +12329,7 @@ recevoir(H.recu());appliquer();badger();
                     showAppNotice("Le navigateur n'a pas transmis le nom du dossier. Les fichiers sélectionnés restent utilisables pour cette session.", 'warning');
                 }
                 renderSelectedFolders();
+                scanAuto();
             };
             const clearPendingSelection = () => {
                 afterFolderPicker();
@@ -12340,6 +12359,7 @@ recevoir(H.recu());appliquer();badger();
                     saveData();
                 }
                 await saveFolderHandleToIDB(dirHandle);
+                scanAuto();
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);
             } finally {
@@ -12370,6 +12390,7 @@ recevoir(H.recu());appliquer();badger();
                 }
                 saveData();
                 await saveFolderHandleToIDB(dirHandle);
+                scanAuto();
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);
             } finally {
@@ -12405,33 +12426,14 @@ recevoir(H.recu());appliquer();badger();
                 return;
             }
 
-            if (folderPickerPendingName) {
-                const div = document.createElement('div');
-                div.style.cssText = "display:flex; align-items:center; gap:8px; background:color-mix(in srgb, var(--da-1) 8%, transparent); border:1px solid color-mix(in srgb, var(--da-1) 30%, transparent); padding:6px 10px; border-radius:4px; font-size:0.8rem;";
-                div.setAttribute('role', 'status');
-                div.setAttribute('aria-live', 'polite');
-
-                const label = document.createElement('span');
-                label.style.cssText = "color:#c7d5e0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;";
-                label.textContent = `📁 ${folderPickerPendingName}`;
-
-                const spinner = document.createElement('span');
-                spinner.className = 'folder-picker-spinner';
-                spinner.setAttribute('aria-hidden', 'true');
-
-                div.appendChild(label);
-                div.appendChild(spinner);
-                container.appendChild(div);
-            }
-
             const ligne = (nom, etat, boutons) => {
                 const div = document.createElement('div');
                 div.className = 'ra-fo' + (etat ? '' : ' off');
                 const t = document.createElement('span');
-                t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+                t.innerHTML = '<svg class="ra-dos" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
                 t.appendChild(document.createTextNode(nom));
                 div.appendChild(t);
-                if (etat) div.insertAdjacentHTML('beforeend', '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+                if (etat) div.insertAdjacentHTML('beforeend', etat === 'attente' || bgScanState.running ? '<i class="ra-spin" role="status" aria-label="Chargement"></i>' : '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
                 boutons.forEach(([classe, titre, dessin, action]) => {
                     const b = document.createElement('button');
                     b.type = 'button'; b.className = classe; b.title = titre; b.setAttribute('aria-label', titre + ' : ' + nom);
@@ -12440,11 +12442,19 @@ recevoir(H.recu());appliquer();badger();
                 container.appendChild(div);
             };
             const croix = action => ['ra-x', 'Retirer ce dossier', '✕', action];
+            if (folderPickerPendingName) ligne(folderPickerPendingName, 'attente', []);
             savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [croix(() => removeFolderFromScanList(idx))]));
             selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [croix(() => removeSelectedFolderFiles(name))]));
             disconnectedNames.forEach(name => ligne(name + ' · à rechoisir', false, [
                 ['ra-up', 'Rechoisir ce dossier', '<svg viewBox="0 0 24 24"><path d="M12 3.5 4.5 12h4.6v8h5.8v-8h4.6z"/></svg>', () => reconnectFolder(name)],
                 croix(() => oublierDossier(name))]));
+        }
+
+        // Un dossier vient d'être ajouté ou rechoisi dans la fenêtre : le scan part tout seul
+        function scanAuto() {
+            if (document.getElementById('autoScanModal').style.display !== 'flex') return;
+            if (bgScanState.running) { bgScanState.encore = true; return; }
+            if (savedFolderHandles.length || selectedFolderFiles.size) runBackgroundScanTask('autoScanModal').catch(e => console.error(e));
         }
 
         async function oublierDossier(name) {
@@ -12688,6 +12698,7 @@ recevoir(H.recu());appliquer();badger();
             scanStopRequested = false;
             visualProgressBoost = 0;
             setScanStopButtonsVisible(true);
+            renderSelectedFolders();   // les dossiers passent en « spinner »
 
             if (targetModalId === 'autoScanModal') {
                 document.getElementById('scanProgressSection').style.display = 'flex';
@@ -12727,6 +12738,8 @@ recevoir(H.recu());appliquer();badger();
                 bgScanState.summaryHtml = `⚡ <b>${reassocComptes()}</b> réassignés (${scanResult.foundCount} audios).${stopNote}`;
                 setScanStopButtonsVisible(false);
                 syncScanModalsWithBackgroundState();
+                renderSelectedFolders();
+                if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
             }
         }
 
