@@ -6,7 +6,7 @@
 
   NOUVEAUTÉS, la plus récente en premier
   V76  25 décembre 2026, 4 h 10
-       PC : le menu hamburger prolonge le bandeau du haut, sous-menus reliés par un petit passage. Trois traits cyan, blanc, violet, animés au survol.
+       PC : le menu hamburger prolonge le bandeau du haut, sous-menus reliés par un petit passage. Trois traits cyan, blanc, violet, animés au survol (au toucher sur téléphone).
   V75  24 décembre 2026, 22 h 06
        Platines sur téléphone : toucher A ou B quand le desk est vide ouvre tes fichiers, et on peut déposer un morceau sur la lettre.
   V74  24 décembre 2026, 14 h 34
@@ -4305,6 +4305,7 @@
         html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old path:nth-child(2) { --t1: #fff; --t2: var(--da-1); --t3: var(--da-2); stroke: var(--t1); }
         html[data-logo="nouveau"]:not([data-entete="ancien"]) .lg-old path:nth-child(3) { --t1: var(--da-2); --t2: #fff; --t3: var(--da-1); stroke: var(--t1); }
         @media (hover: hover) { html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn:hover .lg-old path { animation: lgTraits 0.75s ease-in-out; } }
+        html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn.anime .lg-old path { animation: lgTraits 0.75s ease-in-out; }
         @keyframes lgTraits { 33% { stroke: var(--t2); } 66% { stroke: var(--t3); } }
         html[data-logo="nouveau"] :is(#iPadTint, #iRing) { display: none; } /* ces reflets et ce cadre sont dessinés pour l'icône aux 4 couleurs */
         html[data-logo="nouveau"] .welcome-logo { border-radius: 0; }
@@ -4791,6 +4792,11 @@
             let pointeur = '', tOuvre = 0, tFerme = 0;
             document.addEventListener('pointerdown', e => { pointeur = e.pointerType; }, true);
             document.addEventListener('keydown', () => { pointeur = ''; }, true);
+            // au doigt, pas de survol : les couleurs du hamburger défilent au toucher
+            document.addEventListener('pointerdown', e => {
+                const l = e.pointerType !== 'mouse' && e.target.closest && e.target.closest('#logoBtn'); if (!l) return;
+                l.classList.remove('anime'); void l.offsetWidth; l.classList.add('anime'); clearTimeout(l._anime); l._anime = setTimeout(() => l.classList.remove('anime'), 800);
+            }, true);
             document.addEventListener('pointerover', e => {
                 if (e.pointerType !== 'mouse' || phone() || !(flottant() || entete() === 'rapide') || !e.target.closest) return;
                 const logo = e.target.closest('#logoBtn'), ouvert = $('daRapide');
