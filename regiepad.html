@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V92, enregistrée le 25 décembre 2026, 22 h 09 (heure de Paris)
+  CE FICHIER : V93, enregistrée le 25 décembre 2026, 22 h 21 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V93  25 décembre 2026, 22 h 21
+       Platines : glisser de côté change aussi d'onglet, même sur le spectre quand aucun son n'est chargé.
   V92  25 décembre 2026, 22 h 09
        Lecteur : « Mix intelligent » annoncé (grisé), journal retiré du menu, précédent et suivant
        éclairés sur toute leur forme. Glisser de côté change d'onglet quand les bandeaux sont visibles,
@@ -7360,7 +7362,7 @@ function synchro(){
 setInterval(synchro,250);synchro();
 /* BPM des pads branchés sur un fichier de l'appareil : cherchés un par un, en arrière-plan, puis retenus avec le pad */
 const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));if(!H.vu()||document.hidden||pads.some(p=>p.charge_))continue;const p=pads.find(p=>p.id&&p.vide&&!ratesB.has(p.id)&&H.aEtudier(p.id));if(!p)continue;ratesB.add(p.id);try{const i=await etude(await H.charger(p.id,true));if(p.vide){p.inf={bpm:i.bpm,off:i.off};H.noter(p.id,i.bpm||-1,i.off);if(i.bpm){sigA='';synchro()}}}catch(e){}}})();
-window.LIEN={vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
+window.LIEN={aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
 
 <@/script></body></html>
@@ -7821,7 +7823,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V92 · 25 décembre 2026, 22 h 09</div>
+            <div class="hb-version" id="hbVersion">Version V93 · 25 décembre 2026, 22 h 21</div>
         </div>
     </div>
 
@@ -21782,7 +21784,7 @@ addEventListener('pagehide',ecrireVite);addEventListener('visibilitychange',()=>
 function reassocier(){plein(false);openAutoScanModal()}
 function choisirFichier(id){plein(false);handleUnassignedPadClick(id)}
 function plein(on){if(on==platMax)return;platMax=on;$('ap').classList.toggle('max',on);document.documentElement.classList.toggle('mix-max',on)}
-function ouvrirPlatines(){if(!platLu){platLu=true;plat.srcdoc=document.getElementById('platSource').textContent.replaceAll('<@','<');plat.onload=()=>plat.contentWindow.focus();return}try{plat.contentWindow.LIEN.taille();plat.contentWindow.focus()}catch(e){}}
+function ouvrirPlatines(){if(!platLu){platLu=true;plat.srcdoc=document.getElementById('platSource').textContent.replaceAll('<@','<');plat.onload=()=>{plat.contentWindow.focus();if(window.GLISSE_PLATINES)GLISSE_PLATINES(plat.contentWindow)};return}try{plat.contentWindow.LIEN.taille();plat.contentWindow.focus()}catch(e){}}
 const stopPlatines=()=>{try{if(platLu)plat.contentWindow.LIEN.stop()}catch(e){}};
 
 
@@ -23760,9 +23762,31 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         if (!g || tire || tireO || e.timeStamp - g.t > 800) return;
         const dx = e.changedTouches[0].clientX - g.x, dy = e.changedTouches[0].clientY - g.y;
         if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+        changerOnglet(dx);
+    }, { capture: true, passive: true });
+    function changerOnglet(dx) {
         const l = [...document.querySelectorAll('.nav-tabs-row .nav-btn')], b = l[l.findIndex(x => x.classList.contains('active')) + (dx < 0 ? 1 : -1)];
         if (b) b.click();
-    }, { capture: true, passive: true });
+    }
+    // Les Platines sont une page à part : on y écoute aussi. Sans son chargé, tout glisse, même le spectre.
+    window.GLISSE_PLATINES = w => {
+        let g = null;
+        const prise = e => {
+            const vide = w.LIEN && w.LIEN.aucunSon && w.LIEN.aucunSon();
+            for (let x = e.target; x && x.nodeType === 1; x = x.parentElement) {
+                if (x.matches('button, input, select, textarea, [role=slider]')) return true;
+                if (!vide && (x.id === 'wave' || x.tagName === 'CANVAS' || !/^(auto|default|text)$/.test(w.getComputedStyle(x).cursor))) return true;
+            }
+            return false;
+        };
+        w.addEventListener('touchstart', e => { g = tel() && e.touches.length === 1 && !html.classList.contains('mix-max') && !prise(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null; }, { capture: true, passive: true });
+        w.addEventListener('touchend', e => {
+            const d = g; g = null;
+            if (!d || e.timeStamp - d.t > 800) return;
+            const dx = e.changedTouches[0].clientX - d.x, dy = e.changedTouches[0].clientY - d.y;
+            if (Math.abs(dx) >= 70 && Math.abs(dx) >= 1.8 * Math.abs(dy)) changerOnglet(dx);
+        }, { capture: true, passive: true });
+    };
     // Ordinateur : arrivé en bas d'une longue page, un petit triangle ramène en haut
     const haut = document.createElement('button'); haut.type = 'button'; haut.id = 'lpHaut'; haut.title = 'Revenir en haut'; haut.setAttribute('aria-label', 'Revenir en haut'); haut.textContent = '▲';
     zone.appendChild(haut);
