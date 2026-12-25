@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V93, enregistrée le 25 décembre 2026, 22 h 21 (heure de Paris)
+  CE FICHIER : V94, enregistrée le 25 décembre 2026, 22 h 36 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V94  25 décembre 2026, 22 h 36
+       Changement d'onglet beaucoup plus rapide avec de grandes listes, glissement de côté prioritaire,
+       spectre des Platines figé quand aucun son n'est chargé.
   V93  25 décembre 2026, 22 h 21
        Platines : glisser de côté change aussi d'onglet, même sur le spectre quand aucun son n'est chargé.
   V92  25 décembre 2026, 22 h 09
@@ -3632,6 +3635,8 @@
         .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
         #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
         #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
+        /* grandes listes : seules les lignes à l'écran sont mises en page, le changement d'onglet reste immédiat */
+        .lp-li { content-visibility: auto; contain-intrinsic-size: auto 50px; } .lp-li.tire { content-visibility: visible; }
         #lpPage .lp-poi { touch-action: none; width: 36px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         .lp-dodo { position: relative; flex: none; }
         #lpBulle { position: absolute; width: 42px !important; height: 34px !important; left: 50%; margin-left: -21px; top: -22.5px; overflow: visible; fill: rgba(7, 19, 28, 0.6) !important; stroke: var(--da-1) !important; stroke-width: 1.73 !important; pointer-events: none; filter: drop-shadow(0 0 4px var(--da-1)); }
@@ -7823,7 +7828,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V93 · 25 décembre 2026, 22 h 21</div>
+            <div class="hb-version" id="hbVersion">Version V94 · 25 décembre 2026, 22 h 36</div>
         </div>
     </div>
 
@@ -14689,7 +14694,7 @@ recevoir(H.recu());appliquer();badger();
             } else if (name === 'library') {
                 document.getElementById('view-library').classList.add('active');
                 if (btn) btn.classList.add('active');
-                renderLibrary();
+                requestAnimationFrame(() => setTimeout(renderLibrary, 0));   // la page s'affiche d'abord, la liste se met à jour juste après
             } else if (name === 'web') {
                 document.getElementById('view-web').classList.add('active');
                 WEB_RECHERCHES.ajuster();
@@ -23350,6 +23355,13 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         reg.style.display = ouvert ? '' : 'none';
         afficherDodo();
     }
+    // Comme met(), mais ligne par ligne : une durée qui arrive ne fait pas refaire les 1500 autres
+    function metLignes(el, r, rien) {
+        if (el.__t && el.__r && el.__r.length === r.length && el.children.length === r.length && r.length) {
+            r.forEach((h, i) => { if (h !== el.__r[i]) { el.children[i].outerHTML = h; } });
+        } else { const t = r.join('') || rien; if (el.__t !== t) el.innerHTML = t; }
+        el.__t = r.join('') || rien; el.__r = r;
+    }
     function laPage() {
         const s = courante(), l = lignes(s.id);
         if (!tireO) met($('lpOnglets'), onglets().map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
@@ -23358,7 +23370,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
-        if (!tire) met($('lpLignes'), l.map(x => {
+        if (!tire) metLignes($('lpLignes'), l.map(x => {
             const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : 'color-mix(in srgb, var(--da-1) 30%, #44546a)';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
@@ -23366,7 +23378,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 <button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
-        }).join('') || '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
+        }), '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
@@ -23735,7 +23747,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     zl.addEventListener('touchend', e => {
         if (!cote || tire || tireO) return;
         const dx = e.changedTouches[0].clientX - cote.x, dy = e.changedTouches[0].clientY - cote.y; cote = null;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < 1.3 * Math.abs(dy)) return;
         const l = onglets(), s2 = l[l.indexOf(courante()) + (dx < 0 ? 1 : -1)];
         if (!s2) return;
         R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0;
@@ -23761,7 +23773,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const g = onglet; onglet = null;
         if (!g || tire || tireO || e.timeStamp - g.t > 800) return;
         const dx = e.changedTouches[0].clientX - g.x, dy = e.changedTouches[0].clientY - g.y;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < 1.3 * Math.abs(dy)) return;
         changerOnglet(dx);
     }, { capture: true, passive: true });
     function changerOnglet(dx) {
@@ -23779,12 +23791,29 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             }
             return false;
         };
+        let tenu = null;
+        w.addEventListener('pointerdown', e => {
+            const x = e.target.closest ? e.target : null; tenu = null;
+            if (!x || !tel() || x.closest('button, input, select, textarea')) return;
+            const vide = w.LIEN && w.LIEN.aucunSon && w.LIEN.aucunSon();
+            if (vide && x.closest('#wave, .poi, #exg')) { e.stopImmediatePropagation(); return; }
+            if (w.getComputedStyle(x).cursor === 'ns-resize') tenu = { x: e.clientX, y: e.clientY, id: e.pointerId, cote: null };
+        }, true);
+        w.addEventListener('pointermove', e => {
+            if (!tenu || e.pointerId !== tenu.id) return;
+            if (tenu.cote === null) {
+                const dx = Math.abs(e.clientX - tenu.x), dy = Math.abs(e.clientY - tenu.y);
+                if (Math.max(dx, dy) < 10) { e.stopImmediatePropagation(); return; }   // on attend de savoir dans quel sens part le doigt
+                tenu.cote = dx > dy;
+            }
+            if (tenu.cote) e.stopImmediatePropagation();
+        }, true);
         w.addEventListener('touchstart', e => { g = tel() && e.touches.length === 1 && !html.classList.contains('mix-max') && !prise(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null; }, { capture: true, passive: true });
         w.addEventListener('touchend', e => {
             const d = g; g = null;
             if (!d || e.timeStamp - d.t > 800) return;
             const dx = e.changedTouches[0].clientX - d.x, dy = e.changedTouches[0].clientY - d.y;
-            if (Math.abs(dx) >= 70 && Math.abs(dx) >= 1.8 * Math.abs(dy)) changerOnglet(dx);
+            if (Math.abs(dx) >= 55 && Math.abs(dx) >= 1.3 * Math.abs(dy)) changerOnglet(dx);
         }, { capture: true, passive: true });
     };
     // Ordinateur : arrivé en bas d'une longue page, un petit triangle ramène en haut
@@ -23880,7 +23909,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     const renduAvant = renderLibrary;
     renderLibrary = function () { const r = renduAvant.apply(this, arguments); dessiner(); return r; };
     const vueAvant = switchView;
-    switchView = function () { const r = vueAvant.apply(this, arguments); dessiner(); return r; };
+    switchView = function (nom) { const r = vueAvant.apply(this, arguments); if (nom !== 'library') dessiner(); return r; };   // la Playlist se dessine avec renderLibrary, juste après
     plRefresh();
 })();
 </script>
