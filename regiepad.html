@@ -3807,7 +3807,7 @@
         .scan-fond-choix { display: none; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; }
         .scan-fond-choix input { width: 18px; height: 18px; margin: 0; accent-color: var(--da-1); }
         #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 13000; pointer-events: none; }
-        #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); box-shadow: 0 0 6px 1px var(--da-1), 0 0 10px 1px color-mix(in srgb, var(--da-2) 70%, transparent); filter: blur(0.4px) saturate(1.4); transition: width 0.3s linear; }
+        #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); transition: width 0.3s linear; }
         html:is(.scan-fond, .bpm-fond) #scanFond { display: block; }
         html.hm-replie #scanFond { z-index: 100001; }
         html:is(.scan-fond, .bpm-fond) body { padding-bottom: 12px; }
