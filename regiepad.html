@@ -2,9 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V108, enregistrée le 26 décembre 2026, 7 h 18 (heure de Paris)
+  CE FICHIER : V109, enregistrée le 26 décembre 2026, 7 h 30 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V109 26 décembre 2026, 7 h 30
+       Mix automatique : la tonalité (key) de chaque morceau ne bouge plus quand la vitesse change.
+       Platines : un morceau de dossier garde le BPM et le temps 1 réglés à la main ou venus de Virtual DJ.
+
   V108 26 décembre 2026, 7 h 18
        Mix automatique des listes (réglages du lecteur) : « Mix simple » (fondu en rythme) et « Mix égaliseur » (aigus, puis basses, puis médiums), sur 8, 16 ou 32 temps. Cliquer un autre morceau propose de l’enchaîner en rythme.
        Temps 1 posé sur les drops ; grille de Virtual DJ corrigée du petit silence de début des MP3 (environ 50 ms).
@@ -7011,7 +7015,7 @@ function chargerVide(d){if(!tel()||d.sons.length)return false;cible=d;placeP=nul
 function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassigner</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}$('pick').classList.add('on')}
 const fermer=()=>$('pick').classList.remove('on');$('px').onclick=fermer;$('pick').onclick=e=>{if(e.target==$('pick'))fermer()};$('pf').onclick=()=>$('file').click();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!saisie)fermer()});
-$('file').onchange=async e=>{const fs=[...e.target.files],d=cible;let vise=placeP;placeP=null;e.target.value='';fermer();for(const f of fs){toast('Analyse de '+f.name+'…',60000);try{const c=audio(),oct=await f.arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),k=cleF(f.name,f.size),c0=cale(k,connu(k,f.name,b.duration),deb),nom=f.name.replace(/\.[^.]+$/,'');i.bpm=H.tempo(f.name,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;faits[k]=c0}const p=new Pad(nom,'Mes sons','#c77dff',b,i,true);p.exp={k,nom};if(!i.main){faits[k]=[+(i.bpm||0).toFixed(3),+b.duration.toFixed(1),nom,+(i.off||0).toFixed(4),0,ANA];retenir()}H.noterFichier(k,faits[k]);const libre=d||[desks.A,desks.B].find(x=>!x.sons.length);if(libre){const i=vise?libre.sons.indexOf(vise):-1;vise=null;await deposer(p,libre,i)}else recents=[p,...recents].slice(0,3);toast(p.nom+' : '+(p.inf.bpm?p.inf.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(x){toast('Impossible de lire '+f.name)}rendre()}};
+$('file').onchange=async e=>{const fs=[...e.target.files],d=cible;let vise=placeP;placeP=null;e.target.value='';fermer();for(const f of fs){toast('Analyse de '+f.name+'…',60000);try{const c=audio(),oct=await f.arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),k=cleF(f.name,f.size),c0=cale(k,grilleSue(k,f.name,b.duration),deb),nom=f.name.replace(/\.[^.]+$/,'');i.bpm=H.tempo(f.name,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;faits[k]=c0}const p=new Pad(nom,'Mes sons','#c77dff',b,i,true);p.exp={k,nom};if(!i.main){faits[k]=[+(i.bpm||0).toFixed(3),+b.duration.toFixed(1),nom,+(i.off||0).toFixed(4),0,ANA];retenir()}H.noterFichier(k,faits[k]);const libre=d||[desks.A,desks.B].find(x=>!x.sons.length);if(libre){const i=vise?libre.sons.indexOf(vise):-1;vise=null;await deposer(p,libre,i)}else recents=[p,...recents].slice(0,3);toast(p.nom+' : '+(p.inf.bpm?p.inf.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(x){toast('Impossible de lire '+f.name)}rendre()}};
 const NOBPM='<s aria-label="Pas de BPM">BPM</s>';
 /* Ce qu'on vise en glissant : un son en place (i = son rang) pour le remplacer, ou le desk (i = -1) pour ajouter */
 function cible2(x,y){const e=document.elementFromPoint(x,y);if(!e)return null;const c=e.closest('#depot [data-i]');if(c)return{d:desks[c.dataset.d],i:+c.dataset.i,e:c};const L=tel()&&e.closest('.tb,.bd');if(L)return{d:desks[L.closest('[data-d]').dataset.d],i:-1,e:L};const k=e.closest('.desk');if(!k)return null;const d=desks[k.dataset.d],s=e.closest('.son'),t=e.closest('.dh');if(s)return{d,i:+s.dataset.i,e:s};if(t&&d.sons.length)return{d,i:0,e:t};return{d,i:-1,e:k.querySelector('.add'),k}}
@@ -7232,7 +7236,7 @@ image();
    Ailleurs, il faut le choisir de nouveau. Les BPM déjà trouvés sont retenus, par nom et par taille de fichier. */
 const SONS=/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i,DOS=[];let cherche='',trie='nom',autoBpm=true,occupe=false,faits={};const ANA=4,vieux=c=>c[4]===0&&c[5]!==ANA;
 /* Ce qu'on sait déjà d'un morceau : réglé à la main d'abord, puis la base Virtual DJ (3 en dernière place), puis l'ancienne analyse */
-function connu(k,nom,dur){const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
+function grilleSue(k,nom,dur){const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
 function cale(k,c,oct){return c&&c[5]===3?H.caler(k,c,oct):c}
 try{faits=JSON.parse(localStorage.getItem('platines-bpm2')||'{}')}catch(e){}
 /* faits : [BPM, durée, nom, place du 1, corrigé à la main, version de l'analyse]. Une analyse d'une version plus ancienne est refaite quand le dossier est ouvert. Ceux mis dans un desk ou corrigés suivent aussi le compte. */
@@ -7265,7 +7269,7 @@ const ouvertes=()=>{const L=[],va=n=>{if(!n.ouvert||n.attente)return;L.push(...n
 async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
 function noter(p,b,i){p.bpm=i.bpm||0;p.dur=b.duration;p.vu=true;if(p.k){faits[p.k]=[+(p.bpm).toFixed(3),+p.dur.toFixed(1),p.nom,+(i.off||0).toFixed(4),0,ANA];retenir();if(H.fichiers()[p.k])H.noterFichier(p.k,faits[p.k])}}
 /* Mettre un morceau dans un desk. Bouton A ou B : il remplace ce qui est à l'arrêt. Glissé : il s'ajoute. */
-async function charger(p,d,ajoute){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,connu(p.k,p.nom,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
+async function charger(p,d,ajoute){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,grilleSue(p.k,p.nom,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
   if(!ajoute&&!d.sons.some(x=>x.joue))d.sons.slice().forEach(x=>x!=q&&poser(x,null));await poser(q,d);toast(titre(q.nom).t+' est dans le desk '+d.id+(d.sons.length>1?', en place '+(d.sons.indexOf(q)+1):'')+(q.inf.bpm?', '+(+q.inf.bpm.toFixed(1)).toLocaleString('fr')+' BPM.':'.'));
   /* Libérer la mémoire des morceaux de dossiers qui ne servent plus */
   for(const x of pads.slice())if(x.exp&&!x.desk&&!x.joue&&x!=q&&!recents.includes(x)){x.rendreCle();pads.splice(pads.indexOf(x),1);x.exp.pad=null;try{x.out&&x.out.disconnect()}catch(e){}}drawExp();return q}
@@ -7491,7 +7495,7 @@ const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));
 window.LIEN={async bpm(c){try{const a=audio();let p,d;
   if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
-  if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const b=await a.decodeAudioData(await c.blob.arrayBuffer()),i=await etude(b),c0=connu(c.k,c.nom,b.duration);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
+  if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const oct=await c.blob.arrayBuffer(),deb=H.silence(oct),b=await a.decodeAudioData(oct),i=await etude(b),c0=cale(c.k,grilleSue(c.k,c.nom,b.duration),deb);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
   if(p.desk!=d){if(!d.joue())d.sons.slice().forEach(x=>poser(x,null));await deposer(p,d)}
   if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
@@ -7954,7 +7958,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V108 · 26 décembre 2026, 7 h 18</div>
+            <div class="hb-version" id="hbVersion">Version V109 · 26 décembre 2026, 7 h 30</div>
         </div>
     </div>
 
@@ -23206,8 +23210,8 @@ return{besoin,sortie,parler,stopPlatines,
         if (!horlogeMix) { horlogeMix = new Worker(URL.createObjectURL(new Blob(['let t=0;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),20)}'], { type: 'text/javascript' }))); horlogeMix.onmessage = tacMix; }
         horlogeMix.postMessage(1);
     }
-    // La vitesse change comme sur un vinyle : l'étirement du navigateur décalerait les kicks de 20 à 40 ms
-    function tourner(a, v) { if (a.preservesPitch !== false) a.preservesPitch = false; a.playbackRate = v; }
+    // La vitesse change, la tonalité (key) reste celle du morceau
+    function tourner(a, v) { if (a.preservesPitch === false) a.preservesPitch = true; a.playbackRate = v; }
     function tacMix() {
         if (!L.src || !L.etat || !E.lib || !mixte() && !X.T && !X.retour) { horlogeMix.postMessage(0); if (X.dit) { X.dit = ''; dessiner(); } return; }
         const a = L.el, now = performance.now(); if (!a) return;
