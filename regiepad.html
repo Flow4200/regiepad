@@ -2,9 +2,14 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V106, enregistrée le 26 décembre 2026, 5 h 20 (heure de Paris)
+  CE FICHIER : V107, enregistrée le 26 décembre 2026, 6 h 12 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V107 26 décembre 2026, 6 h 12
+       Virtual DJ : toute la base est importée (BPM et temps 1), retrouvée par le nom du fichier ; les réglages faits à la main ici passent avant. Tempo divisé par 2 à partir de 155 au lieu de 150, sauf styles rapides.
+       Listes : styles lus au début du nom seulement, écritures regroupées, clic droit pour en supprimer un, flèche pour voir la suite ; sur PC, largeur des colonnes réglable.
+       Fichier JSON enregistré : explications en tête, pads avant les listes.
+
   V106 26 décembre 2026, 5 h 20
        Grandes icônes et aperçu du lien : triangle un peu réduit (l’icône de l’onglet ne change pas)
 
@@ -3709,9 +3714,15 @@
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
         .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
-        #lpStyles { margin-bottom: 6px; } #lpStyles:empty, #lpColonnes:empty { display: none; }
-        #lpColonnes, .lp-li .lp-de.lp-cols { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.8fr) 46px 46px; gap: 8px; align-items: center; }
-        #lpColonnes { padding: 0 71px 0 42px; margin-bottom: 4px; }
+        #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
+        html #lpStyles .pl-chip::before { display: none !important; }
+        .lp-suite { flex: none; border: 0; background: none; color: var(--da-1); font-size: 0.8rem; padding: 6px 8px; cursor: pointer; } .lp-rendre { opacity: 0.75; }
+        .lp-col { position: relative; min-width: 0; } .lp-col button { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .lp-sep { position: absolute; top: 0; bottom: 0; right: -10px; width: 12px; cursor: col-resize; touch-action: none; } .lp-sep::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--da-1) 40%, transparent); } .lp-sep:hover::before { background: var(--da-1); }
+        html.lp-tire-col, html.lp-tire-col * { cursor: col-resize !important; user-select: none; }
+        #lpStyles:empty, #lpColonnes:empty { display: none; }
+        #lpColonnes, .lp-li .lp-de.lp-cols { display: grid; grid-template-columns: var(--lpc, minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.8fr) 54px 46px); gap: 8px; align-items: center; }
+        #lpColonnes { padding: 0 75px 0 48px; margin-bottom: 4px; }
         #lpColonnes button { padding: 4px 0; border: 0; background: none; color: #9db0c4; font: 600 0.74rem inherit; text-align: left; white-space: nowrap; cursor: pointer; } #lpColonnes button.on, #lpColonnes button:hover { color: var(--da-1); }
         .lp-cols span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: #a9b7cb; } .lp-cols .c-ti b { display: inline; color: #fff; }
         .lp-cols .c-bpm { color: var(--da-1); font-weight: 700; font-size: 0.86rem; } .lp-vide { width: 30px; flex: none; }
@@ -6507,7 +6518,7 @@ function analyse(x, sr) {
     let sz = 0; for (let i = zd; i < zf; i++) sz += o[i];
     conf = Math.max(four(o, bpm / 60, zd, zf)[0], four(o, bpm / 30, zd, zf)[0]) / (sz || 1);
   }
-  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 150 ? bpm / 2 : bpm) : 0, off, conf, zone };
+  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm) : 0, off, conf, zone };
 }
 'use strict';
 /* Platines de Régie Pad. Cette page vit dans l'appli : H est le lien vers ses pads, son moteur audio et ses réglages. */
@@ -6987,7 +6998,7 @@ function chargerVide(d){if(!tel()||d.sons.length)return false;cible=d;placeP=nul
 function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassigner</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}$('pick').classList.add('on')}
 const fermer=()=>$('pick').classList.remove('on');$('px').onclick=fermer;$('pick').onclick=e=>{if(e.target==$('pick'))fermer()};$('pf').onclick=()=>$('file').click();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!saisie)fermer()});
-$('file').onchange=async e=>{const fs=[...e.target.files],d=cible;let vise=placeP;placeP=null;e.target.value='';fermer();for(const f of fs){toast('Analyse de '+f.name+'…',60000);try{const c=audio(),b=await c.decodeAudioData(await f.arrayBuffer()),i=await etude(b),k=cleF(f.name,f.size),c0=faits[k],nom=f.name.replace(/\.[^.]+$/,'');i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true}const p=new Pad(nom,'Mes sons','#c77dff',b,i,true);p.exp={k,nom};if(!i.main){faits[k]=[+(i.bpm||0).toFixed(3),+b.duration.toFixed(1),nom,+(i.off||0).toFixed(4),0,ANA];retenir()}H.noterFichier(k,faits[k]);const libre=d||[desks.A,desks.B].find(x=>!x.sons.length);if(libre){const i=vise?libre.sons.indexOf(vise):-1;vise=null;await deposer(p,libre,i)}else recents=[p,...recents].slice(0,3);toast(p.nom+' : '+(p.inf.bpm?p.inf.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(x){toast('Impossible de lire '+f.name)}rendre()}};
+$('file').onchange=async e=>{const fs=[...e.target.files],d=cible;let vise=placeP;placeP=null;e.target.value='';fermer();for(const f of fs){toast('Analyse de '+f.name+'…',60000);try{const c=audio(),b=await c.decodeAudioData(await f.arrayBuffer()),i=await etude(b),k=cleF(f.name,f.size),c0=connu(k,f.name,b.duration),nom=f.name.replace(/\.[^.]+$/,'');i.bpm=H.tempo(f.name,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true}const p=new Pad(nom,'Mes sons','#c77dff',b,i,true);p.exp={k,nom};if(!i.main){faits[k]=[+(i.bpm||0).toFixed(3),+b.duration.toFixed(1),nom,+(i.off||0).toFixed(4),0,ANA];retenir()}H.noterFichier(k,faits[k]);const libre=d||[desks.A,desks.B].find(x=>!x.sons.length);if(libre){const i=vise?libre.sons.indexOf(vise):-1;vise=null;await deposer(p,libre,i)}else recents=[p,...recents].slice(0,3);toast(p.nom+' : '+(p.inf.bpm?p.inf.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(x){toast('Impossible de lire '+f.name)}rendre()}};
 const NOBPM='<s aria-label="Pas de BPM">BPM</s>';
 /* Ce qu'on vise en glissant : un son en place (i = son rang) pour le remplacer, ou le desk (i = -1) pour ajouter */
 function cible2(x,y){const e=document.elementFromPoint(x,y);if(!e)return null;const c=e.closest('#depot [data-i]');if(c)return{d:desks[c.dataset.d],i:+c.dataset.i,e:c};const L=tel()&&e.closest('.tb,.bd');if(L)return{d:desks[L.closest('[data-d]').dataset.d],i:-1,e:L};const k=e.closest('.desk');if(!k)return null;const d=desks[k.dataset.d],s=e.closest('.son'),t=e.closest('.dh');if(s)return{d,i:+s.dataset.i,e:s};if(t&&d.sons.length)return{d,i:0,e:t};return{d,i:-1,e:k.querySelector('.add'),k}}
@@ -7207,6 +7218,8 @@ image();
    Le navigateur ne peut lire un dossier qu'avec l'accord de la personne. Chrome et Edge retiennent le dossier : un clic suffit pour le reconnecter.
    Ailleurs, il faut le choisir de nouveau. Les BPM déjà trouvés sont retenus, par nom et par taille de fichier. */
 const SONS=/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i,DOS=[];let cherche='',trie='nom',autoBpm=true,occupe=false,faits={};const ANA=2,vieux=c=>c[4]===0&&c[5]!==ANA;
+/* Ce qu'on sait déjà d'un morceau : réglé à la main d'abord, puis la base Virtual DJ (3 en dernière place), puis l'ancienne analyse */
+function connu(k,nom,dur){const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
 try{faits=JSON.parse(localStorage.getItem('platines-bpm2')||'{}')}catch(e){}
 /* faits : [BPM, durée, nom, place du 1, corrigé à la main, version de l'analyse]. Une analyse d'une version plus ancienne est refaite quand le dossier est ouvert. Ceux mis dans un desk ou corrigés suivent aussi le compte. */
 const reprendre=()=>Object.assign(faits,H.fichiers());reprendre();
@@ -7238,7 +7251,7 @@ const ouvertes=()=>{const L=[],va=n=>{if(!n.ouvert||n.attente)return;L.push(...n
 async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
 function noter(p,b,i){p.bpm=i.bpm||0;p.dur=b.duration;p.vu=true;if(p.k){faits[p.k]=[+(p.bpm).toFixed(3),+p.dur.toFixed(1),p.nom,+(i.off||0).toFixed(4),0,ANA];retenir();if(H.fichiers()[p.k])H.noterFichier(p.k,faits[p.k])}}
 /* Mettre un morceau dans un desk. Bouton A ou B : il remplace ce qui est à l'arrêt. Glissé : il s'ajoute. */
-async function charger(p,d,ajoute){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const b=await c.decodeAudioData(await(await fichier(p)).arrayBuffer()),i=await etude(b),c0=p.k&&faits[p.k];i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
+async function charger(p,d,ajoute){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const b=await c.decodeAudioData(await(await fichier(p)).arrayBuffer()),i=await etude(b),c0=connu(p.k,p.nom,b.duration);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
   if(!ajoute&&!d.sons.some(x=>x.joue))d.sons.slice().forEach(x=>x!=q&&poser(x,null));await poser(q,d);toast(titre(q.nom).t+' est dans le desk '+d.id+(d.sons.length>1?', en place '+(d.sons.indexOf(q)+1):'')+(q.inf.bpm?', '+(+q.inf.bpm.toFixed(1)).toLocaleString('fr')+' BPM.':'.'));
   /* Libérer la mémoire des morceaux de dossiers qui ne servent plus */
   for(const x of pads.slice())if(x.exp&&!x.desk&&!x.joue&&x!=q&&!recents.includes(x)){x.rendreCle();pads.splice(pads.indexOf(x),1);x.exp.pad=null;try{x.out&&x.out.disconnect()}catch(e){}}drawExp();return q}
@@ -7464,7 +7477,7 @@ const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));
 window.LIEN={async bpm(c){try{const a=audio();let p,d;
   if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
-  if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const b=await a.decodeAudioData(await c.blob.arrayBuffer()),i=await etude(b),c0=faits[c.k];i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
+  if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const b=await a.decodeAudioData(await c.blob.arrayBuffer()),i=await etude(b),c0=connu(c.k,c.nom,b.duration);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
   if(p.desk!=d){if(!d.joue())d.sons.slice().forEach(x=>poser(x,null));await deposer(p,d)}
   if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
@@ -7927,7 +7940,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V106 · 26 décembre 2026, 5 h 20</div>
+            <div class="hb-version" id="hbVersion">Version V107 · 26 décembre 2026, 6 h 12</div>
         </div>
     </div>
 
@@ -18104,7 +18117,7 @@ recevoir(H.recu());appliquer();badger();
             lists(A.yt, B.yt, 'yt:', f => f.id, f => f.name || f.title || f.id, 'Favori YouTube');
             lists(A.lib, B.lib, 'lib:', cfgLibId, f => f.name || '', 'Son de la playlist');
             new Set(Object.keys(a).concat(Object.keys(b))).forEach(k => {
-                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
+                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, virtualdj: 0, styles: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
                 if (k === 'suites') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Suites de la Playlist', cfgStable(b[k] || []), 'Suites de la Playlist changées', { noValue: true }); return; }
                 if (k === 'rapideListes') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Listes du lancement rapide', cfgStable(b[k] || []), 'Listes du lancement rapide changées', { noValue: true }); return; }
                 if (CFG_TOP_SKIP.has(k) || a[k] === undefined || b[k] === undefined || cfgStable(sansBpm(a[k])) === cfgStable(sansBpm(b[k]))) return;
@@ -18135,7 +18148,7 @@ recevoir(H.recu());appliquer();badger();
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -19130,7 +19143,17 @@ recevoir(H.recu());appliquer();badger();
 
         // Renvoie true si le fichier a été enregistré
         async function exportConfigAdvanced() {
-            const blob = new Blob([JSON.stringify(buildPortableConfigSnapshot(), null, 2)], { type: 'application/json' });
+            const lisezMoi = {   // en tête du fichier, pour s'y retrouver quand on l'ouvre ; l'import n'en tient pas compte
+                fichier: 'Sauvegarde Sonopad / Régie Pad du ' + new Date().toLocaleString('fr-FR'),
+                categories: 'Noms des catégories, dans l’ordre des onglets',
+                pads: 'Les pads : fileName = fichier son, customName = nom affiché, category = numéro de la catégorie (0 = la première), mixBpm = BPM, mixTemps = position du temps 1 en secondes, mixGrille = 3 réglé à la main, 5 Virtual DJ, 4 analyse',
+                rapideListes: 'Le lancement rapide',
+                suites: 'Mes listes : f.n = nom du fichier, f.d = durée en secondes, f.b = BPM',
+                'mix.virtualdj': 'BPM et temps 1 de Virtual DJ, une ligne par fichier : nom | BPM | temps 1 en secondes. D’abord les pads, puis les listes, puis les autres fichiers',
+                'mix.fichiers': 'BPM des fichiers des listes et des Platines : [BPM, durée, nom, temps 1, 1 = sûr (main ou Virtual DJ) ou 0 = analyse, 3 = Virtual DJ]',
+                'mix.reperes': 'Repères posés dans les Platines'
+            };
+            const blob = new Blob([JSON.stringify({ lisez_moi: lisezMoi, ...buildPortableConfigSnapshot() }, null, 2)], { type: 'application/json' });
             const suggested = projectName() || `regiepad-config-${new Date().toISOString().slice(0,10)}`;
 
             if (typeof window.showSaveFilePicker === 'function') {
@@ -21906,29 +21929,38 @@ window.MIXPLAT={
   ctx:getSharedAudioContext,bus:r=>getGlobalOutputBusNode(r),vol:()=>isMuted?0:masterVolume*RAPIDE.baisse,rapide:(e,t)=>RAPIDE.touche(e,t),rapideFin:e=>RAPIDE.relacher(e.code,true),
   /* Le casque n'est proposé que s'il ne risque pas de sortir dans la salle */
   casque:()=>lrSplitActive?'gd':separateAudioOutputRoutingEnabled&&cueAudioDeviceId!==masterAudioDeviceId?'deux':'',reglages:()=>{plein(false);openAudioSettingsModal()},
-  pads:()=>categories.flatMap((c,i)=>deCat(i).map(s=>({id:s.id,nom:String(s.pad.customName||s.pad.fileName||'Sans nom'),cat:c,c:s.c,absent:s.absent,loop:s.loop,dur:s.dur,v:s.v,bpm:s.pad.mixBpm>0?s.pad.mixBpm:0,off:s.pad.mixTemps||0,main:s.pad.mixGrille===3}))),
+  pads:()=>categories.flatMap((c,i)=>deCat(i).map(s=>({id:s.id,nom:String(s.pad.customName||s.pad.fileName||'Sans nom'),cat:c,c:s.c,absent:s.absent,loop:s.loop,dur:s.dur,v:s.v,bpm:s.pad.mixBpm>0?s.pad.mixBpm:0,off:s.pad.mixTemps||0,main:s.pad.mixGrille===3||s.pad.mixGrille===5}))),
   recents:()=>recents,joue:id=>S1(id).joue,pos:id=>S1(id).pos(),lance:id=>{S1(id).lance()},pause:id=>S1(id).pause(),fade:id=>S1(id).fade(1.5),couper:id=>stopPadWithFade(id,30),
   volume:(id,v)=>{const s=S1(id);s.vol(v);clearTimeout(volT);volT=setTimeout(finGeste,300)},
   reprendre:(id,p)=>{const s=S1(id);if(soundBoardPads[id]&&!s.absent)triggerPad(id,s.pad.sourceUrl,false,s.deb+p)},
-  aEtudier:id=>{const p=soundBoardPads[id];return !!p&&(!p.mixGrille||p.mixGrille===2)&&/^blob:/.test(getEffectiveSourceUrlForPad(p)||'')&&!S1(id).absent&&S1(id).dur>8&&S1(id).dur<900},
+  aEtudier:id=>{const p=soundBoardPads[id];if(p&&p.fileName&&(!p.mixGrille||p.mixGrille===2)&&MIXPLAT.vdjPad(id))return false;return !!p&&(!p.mixGrille||p.mixGrille===2)&&/^blob:/.test(getEffectiveSourceUrlForPad(p)||'')&&!S1(id).absent&&S1(id).dur>8&&S1(id).dur<900},
   async charger(id,seulBpm){const s=S1(id),p=s.pad,url=getEffectiveSourceUrlForPad(p);if(s.absent)throw{dit:'« '+s.nom+' » n’a pas de son associé.'};if(ytIdDe(url))throw{dit:'« '+s.nom+' » est une vidéo YouTube : elle ne peut pas aller sur une platine.'};const f=loadPadFile(url);f.users++;wakePadFileLoads();let data;try{data=await f.promise}finally{f.users--;wakePadFileLoads()}
     const ctx=getSharedAudioContext(),b=await(seulBpm?decodeSound(new OfflineAudioContext(1,1,44100),data):decodePadFile(ctx,data,p.duration||0));
     /* Rognage du pad : on ne garde que la partie utile */
     const a=Math.floor(s.deb*b.sampleRate),z=Math.min(b.length,p.trimEnd>0?Math.ceil(p.trimEnd*b.sampleRate):b.length);if(a<b.sampleRate*.05&&b.length-z<b.sampleRate*.05||z-a<b.sampleRate*.2)return b;
     const n=ctx.createBuffer(b.numberOfChannels,z-a,b.sampleRate);for(let i=0;i<b.numberOfChannels;i++)n.copyToChannel(b.getChannelData(i).subarray(a,z),i);return n},
-  /* BPM (-1 : cherché, pas de tempo) et place du premier temps, gardés avec le pad. mixGrille : 2 = ancienne analyse, à refaire ; 4 = analyse actuelle ; 3 = corrigé à la main (l'analyse n'y touche plus) */
-  noter:(id,bpm,off,main)=>{const gr=main?3:4;const p=soundBoardPads[id];if(!p)return;bpm=bpm>0?+bpm.toFixed(3):-1;off=+(off||0).toFixed(4);if(p.mixBpm===bpm&&p.mixTemps===off&&p.mixGrille===gr)return;p.mixGrille=gr;p.mixBpm=bpm;p.mixTemps=off;bientot()},
+  /* BPM (-1 : cherché, pas de tempo) et place du premier temps, gardés avec le pad. mixGrille : 2 = ancienne analyse, à refaire ; 4 = analyse actuelle ; 3 = corrigé à la main (l'analyse n'y touche plus) ; 5 = vient de Virtual DJ */
+  noter:(id,bpm,off,main)=>{const p=soundBoardPads[id];if(!p)return;let gr=main===5?5:main?3:4;bpm=bpm>0?+bpm.toFixed(3):-1;off=+(off||0).toFixed(4);if(p.mixBpm===bpm&&p.mixTemps===off&&(p.mixGrille===gr||p.mixGrille===5&&gr===3))return;p.mixGrille=gr;p.mixBpm=bpm;p.mixTemps=off;bientot()},
   garder:o=>{Object.assign(reg(),JSON.parse(JSON.stringify(o)));teinter();saveData()},recu:()=>D().reglages||null,
   reassocier:()=>reassocier(),relier:id=>choisirFichier(id),
   /* Morceaux des dossiers de l'appareil : BPM et beatgrid gardés avec le compte (les 1 500 derniers) */
   fichiers:()=>D().fichiers||{},noterFichier:(k,v)=>{const F=D().fichiers||(D().fichiers={});if(!v||JSON.stringify(F[k])===JSON.stringify(v))return;D().v=1;delete F[k];F[k]=v.slice();const L=Object.keys(F);for(let i=0;i<L.length-6000;i++)delete F[L[i]];bientot()},
+  /* Base Virtual DJ importée : mixData.virtualdj.base, une ligne « nom | BPM | temps 1 » par fichier, retrouvée par le nom sans dossier ni extension */
+  cle:n=>String(n||'').split(/[\\/]/).pop().normalize('NFC').toLowerCase().replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/,'').trim(),
+  vdj(nom){const B=(D().virtualdj||{}).base;if(!B)return null;if(vdjLu!==B){vdjLu=B;vdjPar=new Map();for(const l of [...(B.pads||[]),...(B.listes||[]),...(B.autres_fichiers||[])]){const m=/^(.*) \| ([\d.]+) \| (-?[\d.]+)$/.exec(l);if(m)vdjPar.set(MIXPLAT.cle(m[1]),[+m[2],+m[3]])}}return vdjPar.get(MIXPLAT.cle(nom))||null},
+  vdjPad(id){const p=soundBoardPads[id],v=p&&p.fileName&&MIXPLAT.vdj(p.fileName);if(!v)return false;if(p.mixGrille===3&&p.mixBpm>0)return false;
+    const deb=Number(p.trimStart)||0,b=240/v[0];let o=v[1];if(deb>.05)o=((o-deb)%b+b)%b;MIXPLAT.noter(id,v[0],o,5);return true},   // pad rogné : la platine commence au début du rognage
+  poserVdj(b){D().v=1;D().virtualdj={base:b};bientot()},
+  /* Tempo trouvé par l'analyse : divisé par 2 à partir de 155, sauf si le style écrit au début du nom est rapide */
+  tempo(nom,b){if(!(b>0))return 0;if(b>=155)b/=2;const t=(/^\s*\[([^\]]*)\]/.exec(String(nom))||[])[1]||'';return b<=100&&/hard ?tech|hard ?core|speed ?core|french ?core|gabb?er|hard ?style|hard ?trance|psy[ -]?tran[cs]|hi[ -]?tech|drum ?(and|&|n|'n') ?bass|\bdnb\b|jungle|neurofunk/i.test(t)?b*2:b},
+  stylesOtes:()=>Object.keys(D().styles||{}),oterStyle(t){D().v=1;(D().styles||(D().styles={}))[t]=1;bientot()},rendreStyles(){if(D().styles){D().styles={};bientot()}},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
      Pad : pad.mixCues. Fichier d'un dossier : mixData.reperes[clé], les 1 500 derniers. */
   repere:(id,k)=>{const L=id?(soundBoardPads[id]||{}).mixCues:(D().reperes||{})[k],c=Array.isArray(L)&&L.find(x=>x&&x.n===0);return c&&c.t>0?c.t:0},
   noterRepere:(id,k,t)=>{const p=id&&soundBoardPads[id];if(id?!p:!k)return;const R=id?null:D().reperes||(D().reperes={}),A=id?p.mixCues:R[k],L=(Array.isArray(A)?A:[]).filter(x=>x&&x.n!==0);if(t>0)L.unshift({n:0,t:+t.toFixed(3)});
     if(id){if(L.length)p.mixCues=L;else delete p.mixCues}else{D().v=1;delete R[k];if(L.length)R[k]=L;const C=Object.keys(R);for(let i=0;i<C.length-1500;i++)delete R[C[i]]}bientot()},
   max:on=>plein(on),ligne:()=>!tel(),vu:()=>visible()&&cho.page=='plat',actif:on=>{document.getElementById('view-mix').classList.toggle('mix-joue',on);$('ap').classList.toggle('garde',on)}};
-let volT=0,bpmT=0;
+let volT=0,bpmT=0,vdjLu=null,vdjPar=new Map();
 /* BPM, beatgrid et repères : écrits 4 s après le dernier changement, ou tout de suite si la page se ferme ou passe à l'arrière-plan */
 function bientot(){clearTimeout(bpmT);bpmT=setTimeout(()=>{bpmT=0;saveData()},4000)}
 function ecrireVite(){try{if(platLu)plat.contentWindow.LIEN.vite()}catch(e){}if(bpmT){clearTimeout(bpmT);bpmT=0;saveData()}}
@@ -22955,18 +22987,22 @@ return{besoin,sortie,parler,stopPlatines,
     }
 
     // « [Acid Tech] Artiste - Titre.mp3 » : style entre crochets, artiste jusqu'au premier tiret, puis titre
-    const MOTS = { tech: 'Techno', techno: 'Techno', trans: 'Trance', trance: 'Trance', acid: 'Acid', acide: 'Acid', chillhop: 'Chill hop', dnb: 'Drum & bass', hiphop: 'Hip hop' };
+    const MOTS = { tech: 'Techno', techno: 'Techno', trans: 'Trance', trance: 'Trance', acid: 'Acid', acide: 'Acid', chillhop: 'Chill hop', dnb: 'Drum & bass', hiphop: 'Hip hop', triphop: 'Trip hop' };
+    // Un même style écrit de plusieurs façons
+    const COLLES = [[/psy[ _-]*tran(s|ce|se)?\b/g, 'psytrance'], [/chill[ _-]*hop/g, 'chillhop'], [/hip[ _-]*hop/g, 'hiphop'], [/trip[ _-]*hop/g, 'triphop'], [/drum ?(and|&|n|'n') ?bass/g, 'dnb'], [/hard[ _-]*core/g, 'hardcore'], [/french[ _-]*core/g, 'frenchcore'], [/speed[ _-]*core/g, 'speedcore'], [/hard[ _-]*tech(?!no)/g, 'hardtech'], [/hard[ _-]*style/g, 'hardstyle'], [/break[ _-]*beats?/g, 'breakbeat'], [/down[ _-]*tempo/g, 'downtempo'], [/psy[ _-]*chill/g, 'psychill'], [/prog[ _-]*house/g, 'prog house'], [/afro[ _-]*beats?/g, 'afrobeat'], [/afro[ _-]*house/g, 'afro house']];
     const lus = new Map();
     function piste(nom) {
         let r = lus.get(nom); if (r) return r;
         const st = [];
-        const n = nom.replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i, '').replace(/\[([^\]]*)\]/g, (m, t) => { if (t.trim()) st.push(t.trim()); return ' '; }).replace(/\s+/g, ' ').trim();
+        // seuls les crochets du tout début du nom sont un style ; les autres (label, remix…) restent dans le titre
+        const n = nom.replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i, '').replace(/^(\s*\[[^\]]*\])+/, m => { m.replace(/\[([^\]]*)\]/g, (_, t) => { if (t.trim()) st.push(t.trim()); }); return ''; }).replace(/\s+/g, ' ').trim();
         let i = n.indexOf(' - '), l = 3; if (i < 0) { i = n.indexOf('-'); l = 1; }
-        const mots = st.join(' ').toLowerCase().replace(/chill[ _-]?hop/g, 'chillhop').replace(/hip[ _-]?hop/g, 'hiphop').replace(/drum ?(and|&|n|'n') ?bass/g, 'dnb').split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
+        const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), st.join(' ').toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
         r = { st: st.join(' '), tags: [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))], art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
         lus.set(nom, r); return r;
     }
     const filtre = { id: null, set: new Set() };
+    let stylesTous = false;
     function ligne(x) {
         const r = brute(x); return r && Object.assign(r, piste(r.nom));
     }
@@ -23286,7 +23322,7 @@ return{besoin,sortie,parler,stopPlatines,
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div class="pl-chips" id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash';
     const titreDash = () => { dash.innerHTML = svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>') + '<span>' + (dash.classList.contains('ouvert') ? 'Masquer' : 'Afficher') + ' le tableau de bord</span>' + (dash.classList.contains('ouvert') ? IC.haut : IC.bas); };
     titreDash();
@@ -23570,10 +23606,13 @@ return{besoin,sortie,parler,stopPlatines,
         $('lpAide').style.display = cible ? '' : 'none';
         const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set();
         tout.forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
-        const puces = [...compte].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        met($('lpStyles'), puces.length ? `<button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + puces.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}">${esc(t)} <b>${n}</b></button>`).join('') : '');
+        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || forts.length < 3 ? toutes : toutes.filter(([t, n]) => n >= 10 || coches.has(t));
+        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
+        $('lpStyles').classList.toggle('tous', stylesTous);
+        const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || voir.length < toutes.length || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
-        met($('lpColonnes'), pc && tout.length ? COLS.map(([k, t]) => `<button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}">${t}${s.tri === k ? (s.sens === -1 ? ' ▼' : ' ▲') : ''}</button>`).join('') : '');
+        met($('lpColonnes'), pc && tout.length ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}">${t}${s.tri === k ? (s.sens === -1 ? ' ▼' : ' ▲') : ''}</button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : '');
         if (!tire) metLignes($('lpLignes'), l.map(x => {
             const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : 'color-mix(in srgb, var(--da-1) 30%, #44546a)';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
@@ -23644,7 +23683,7 @@ return{besoin,sortie,parler,stopPlatines,
     const cleBpm = f => f.n + '|' + (f.s || 0);
     function bpmFichier(f) {   // une correction faite à la main dans les Platines passe avant
         const c = window.MIXPLAT && MIXPLAT.fichiers()[cleBpm(f)];
-        return c && c[4] && c[0] > 0 ? c[0] : f.b >= 150 ? f.b / 2 : f.b > 0 ? f.b : 0;
+        return c && c[4] && c[0] > 0 ? c[0] : window.MIXPLAT ? MIXPLAT.tempo(f.n, f.b) : Math.max(0, f.b || 0);
     }
     let ouvrierBpm = null, bpmEnCours = false, bpmStop = false;
     const bpmRates = new Set();
@@ -23660,6 +23699,7 @@ return{besoin,sortie,parler,stopPlatines,
         for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
         return analyser(x, b.sampleRate);
     }
+    const vdjFichier = (k, f, v) => { MIXPLAT.noterFichier(k, [v[0], +(f.d || 0).toFixed(1), f.n, v[1], 1, 3]); };
     // Les titres des listes (fichiers et pads) : ce qui reste à analyser, et le total analysable
     function bilanBpm() {
         const sons = [E.act, ...E.listes].flatMap(y => y.sons), fichiers = new Map(), pads = new Set();
@@ -23668,7 +23708,9 @@ return{besoin,sortie,parler,stopPlatines,
         let total = 0, faits = 0;
         const connus = window.MIXPLAT ? MIXPLAT.fichiers() : {};
         fichiers.forEach((refs, k) => {
-            const c = connus[k]; if (c && c[4] && c[0] > 0) refs.forEach(r => { r.b = c[0]; });   // Virtual DJ ou correction à la main
+            let c = connus[k];
+            if (!(c && c[4]) && window.MIXPLAT) { const v = MIXPLAT.vdj(refs[0].n); if (v) { vdjFichier(k, refs[0], v); c = MIXPLAT.fichiers()[k]; } }
+            if (c && c[4] && c[0] > 0) refs.forEach(r => { r.b = c[0]; });   // correction à la main ou Virtual DJ
             if (refs.some(r => r.b)) { total++; faits++; const b = refs.find(r => r.b).b; refs.forEach(r => { r.b = b; }); return; }
             const f = fichierDe(refs[0]); if (mort(f)) return;
             total++; if (bpmRates.has(k)) faits++; else reste.push({ k, refs, f });
@@ -23708,7 +23750,7 @@ return{besoin,sortie,parler,stopPlatines,
                     } else {
                         const blob = await (await fetch(x.f.url)).blob();
                         const r = blob.size > 6e7 ? { bpm: 0 } : await analyserSon(blob);   // très long enregistrement : laissé de côté
-                        const v = r.bpm > 0 ? +r.bpm.toFixed(2) : -1; x.refs.forEach(y => { y.b = v; }); neufs++;
+                        const v = r.bpm > 0 ? +MIXPLAT.tempo(x.refs[0].n, r.bpm).toFixed(2) : -1; x.refs.forEach(y => { y.b = v; }); neufs++;
                     }
                 } catch (e) { bpmRates.add(x.k); }
                 if (x.id) bpmRates.add(x.id);
@@ -23719,33 +23761,50 @@ return{besoin,sortie,parler,stopPlatines,
             bpmEnCours = false; barreBpm(null); garderListes(); if (vue()) dessiner();
         }
     }
-    // BPM et premier temps de Virtual DJ (database.xml) : les morceaux sont reconnus par leur nom de fichier (et leur taille si elle concorde)
-    const nomSeul = p => String(p || '').split(/[\\/]/).pop().toLowerCase().replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/, '');   // l'application garde les noms sans extension
+    // BPM et temps 1 de Virtual DJ (database.xml) : toute la base est gardée avec le compte, et les morceaux sont reconnus par leur nom de fichier.
+    // Un réglage fait à la main dans l'application passe toujours avant.
     async function lireVirtualDJ(f) {
-        const doc = new DOMParser().parseFromString(await f.text(), 'text/xml');
-        const base = new Map();
+        const doc = new DOMParser().parseFromString(await f.text(), 'text/xml'), base = new Map();
         for (const m of doc.getElementsByTagName('Song')) {
             const sc = m.getElementsByTagName('Scan')[0], v = sc ? parseFloat(sc.getAttribute('Bpm')) : 0; if (!(v > 0)) continue;
             const g = [...m.getElementsByTagName('Poi')].find(p => p.getAttribute('Type') === 'beatgrid'), off = parseFloat(g ? g.getAttribute('Pos') : sc.getAttribute('Phase'));
-            const k = nomSeul(m.getAttribute('FilePath')), e = { bpm: +(60 / v).toFixed(3), off: Number.isFinite(off) ? +off.toFixed(4) : 0, s: +m.getAttribute('FileSize') || 0 };
-            base.has(k) ? base.get(k).push(e) : base.set(k, [e]);
+            const nom = m.getAttribute('FilePath').split(/[\\/]/).pop(), k = MIXPLAT.cle(nom);
+            // même nom à deux endroits : on garde celui dont le temps 1 est enregistré
+            if (k && (!base.has(k) || g && !base.get(k).g)) base.set(k, { nom, g: !!g, l: nom + ' | ' + +(60 / v).toFixed(3) + ' | ' + (Number.isFinite(off) ? +off.toFixed(4) : 0) });
         }
         if (!base.size) return showAppNotice('Aucun BPM lu : choisis le fichier database.xml de Virtual DJ.', 'warning');
-        const trouve = (n, t) => { const l = base.get(nomSeul(n)); return l && (l.find(e => e.s === t) || l[0]); };
-        const vus = new Set(), tous = new Set();
-        [E.act, ...E.listes].flatMap(y => y.sons).forEach(x => {
-            if (!x.f) return;
-            const k = cleBpm(x.f), e = trouve(x.f.n, x.f.s); tous.add(k);
-            if (!e) return;
-            vus.add(k); x.f.b = e.bpm; MIXPLAT.noterFichier(k, [e.bpm, +(x.f.d || 0).toFixed(1), x.f.n, e.off, 1, 2]);
-        });
-        for (const id in soundBoardPads) {
-            const p = soundBoardPads[id], e = p && p.fileName && trouve(p.fileName, 0);
-            if (e) MIXPLAT.noter(id, e.bpm, e.off, true);
-        }
+        const pris = new Set(), lot = noms => { const l = []; noms.forEach(n => { const k = MIXPLAT.cle(n), e = base.get(k); if (e && !pris.has(k)) { pris.add(k); l.push(e.l); } }); return l; };
+        const sons = [E.act, ...E.listes].flatMap(y => y.sons).filter(x => x.f), ids = Object.keys(soundBoardPads);
+        const pads = lot(ids.map(i => soundBoardPads[i].fileName)), listes = lot(sons.map(x => x.f.n));
+        let autres = [...base].filter(([k]) => !pris.has(k)).map(([, e]) => e.l), place = 2000000 - pads.join().length - listes.join().length;   // 2 Mo au plus : la sauvegarde en ligne en accepte 5
+        const avant = autres.length; autres = autres.filter(l => (place -= l.length + 3) > 0);
+        MIXPLAT.poserVdj({ aide: 'nom du fichier | BPM | position du temps 1 en secondes', date: new Date().toLocaleString('fr-FR'), pads, listes, autres_fichiers: autres });
+        let gardes = 0;
+        ids.forEach(i => { if (!MIXPLAT.vdjPad(i) && soundBoardPads[i].fileName && MIXPLAT.vdj(soundBoardPads[i].fileName)) gardes++; });
+        const C = MIXPLAT.fichiers(), vus = new Set();
+        sons.forEach(x => { const k = cleBpm(x.f), v = MIXPLAT.vdj(x.f.n); if (!v || vus.has(k)) return; vus.add(k); const c = C[k]; if (c && c[4] && c[5] !== 3) { if (c[0] !== v[0] || c[3] !== v[1]) gardes++; } else vdjFichier(k, x.f, v); });
         garderListes(); dessiner();
-        showAppNotice('Virtual DJ : ' + vus.size + ' morceau' + (vus.size > 1 ? 'x' : '') + ' reconnu' + (vus.size > 1 ? 's' : '') + ' sur ' + tous.size + ' dans tes listes.', vus.size ? 'success' : 'warning');
+        const nb = n => n.toLocaleString('fr-FR');
+        showAppNotice('Virtual DJ : ' + nb(base.size) + ' morceaux lus, dont ' + nb(pads.length) + ' dans tes pads et ' + nb(listes.length) + ' dans tes listes. ' + nb(autres.length) + ' autres gardés pour plus tard.' + (gardes ? ' ' + nb(gardes) + (gardes > 1 ? ' réglages faits à la main ici conservés.' : ' réglage fait à la main ici conservé.') : '') + (autres.length < avant ? ' ' + nb(avant - autres.length) + ' laissés de côté, faute de place.' : ''), 'success');
     }
+    // Largeur des colonnes : on glisse le trait entre deux titres, l'une gagne ce que l'autre perd
+    const largeurs = () => { const c = R.cols; if (Array.isArray(c) && c.length === COLS.length && c.every(n => n > 0)) page.style.setProperty('--lpc', c.map((n, i) => `minmax(${i > 2 ? 46 : 30}px, ${n}fr)`).join(' ')); else page.style.removeProperty('--lpc'); };
+    largeurs();
+    $('lpColonnes').addEventListener('pointerdown', e => {
+        const t = e.target.closest('.lp-sep'); if (!t || e.button) return;
+        e.preventDefault();
+        const i = +t.dataset.c, x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], m = i + 1 > 2 ? 48 : 34;
+        const bouge = v => { const d = Math.max((i > 2 ? 48 : 34) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.cols = n; largeurs(); };
+        const fin = () => { removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); document.documentElement.classList.remove('lp-tire-col'); garder(); };
+        document.documentElement.classList.add('lp-tire-col');
+        addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    });
+    $('lpColonnes').addEventListener('dblclick', e => { if (e.target.closest('.lp-sep')) { delete R.cols; largeurs(); garder(); } });
+    $('lpStyles').addEventListener('contextmenu', e => {
+        const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
+        e.preventDefault();
+        feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style des filtres', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
+    });
     const inVdj = document.createElement('input'); inVdj.type = 'file'; inVdj.accept = '.xml,text/xml,application/xml'; inVdj.hidden = true; document.body.appendChild(inVdj);
     inVdj.onchange = () => { const f = inVdj.files[0]; inVdj.value = ''; if (f) lireVirtualDJ(f).catch(() => showAppNotice('Ce fichier n’a pas pu être lu.', 'error')); };
     // « Modifier le BPM » : le titre est mis dans une platine, réglage du BPM et de la grille ouvert
@@ -23949,6 +24008,8 @@ return{besoin,sortie,parler,stopPlatines,
         plein: () => { plein = !plein; },
         col: b => { const s = courante(), k = b.dataset.v; s.sens = s.tri === k && s.sens !== -1 ? -1 : 1; s.tri = k; change(); },
         style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); } if (!v) filtre.set.clear(); else if (!filtre.set.delete(v)) filtre.set.add(v); },
+        stylesplus: () => { stylesTous = !stylesTous; },
+        rendrestyles: () => { MIXPLAT.rendreStyles(); },
         trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpm === false ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
         vider: () => {
             const s = courante();
