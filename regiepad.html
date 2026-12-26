@@ -2511,6 +2511,7 @@
         #iPads .nav-icon { flex: none; transition: transform 0.18s; }
         #iPads .nav-icon svg { width: 100%; height: 100%; }
         #iPads .ic { position: absolute; width: 34px; height: 34px; padding: 7px; margin: 0; border: 0; background: none; color: #8ea0c2; opacity: 0; cursor: pointer; }
+        #iPads .ic[data-c="menu"] { color: #fff; }
         #iPads .ic svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         /* la page start est seule à l'écran : ni en-tête, ni onglets, ni catégories */
         html.pv-start :is(header, .main-nav, #categoriesWrapper) { visibility: hidden !important; }
@@ -20129,14 +20130,14 @@ recevoir(H.recu());appliquer();badger();
                 // ---- les 4 pads de la page start et leurs effets ----
                 const NOMS = ['pads', 'playlist', 'web', 'mix'], fx = doc.createElement('canvas'), pads = doc.createElement('div'); fx.id = 'iPadsFx'; pads.id = 'iPads';
                 pads.innerHTML = NOMS.map(k => '<button type="button" class="ip"><span class="nav-icon" data-ni="' + k + '"></span><span>' + k + '</span></button>').join('')
-                    + '<button type="button" class="ic" data-c="son" title="Son" aria-label="Son"></button><button type="button" class="ic fullscreen-header-btn" data-c="plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><g class="fs-enter"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></g><g class="fs-exit"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></g></svg></button>';
+                    + '<button type="button" class="ic" data-c="son" title="Son" aria-label="Son"></button><button type="button" class="ic fullscreen-header-btn" data-c="plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><g class="fs-enter"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></g><g class="fs-exit"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></g></svg></button><button type="button" class="ic" data-c="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 5.500h14M5 12h14M5 18.500h14"/></svg></button>';
                 doc.body.appendChild(fx); doc.body.appendChild(pads); renderNavIcons();
                 const ip = Array.from(pads.querySelectorAll('.ip')), ic = Array.from(pads.querySelectorAll('.ic')), survol = [0, 0, 0, 0];
                 let passe = null, padsT0 = 0, fxT = 0, fxAt = 0, fxVide = true;
                 ip.forEach((b, i) => b.addEventListener('click', () => api.ouvre(i)));
                 if (!doc.fullscreenEnabled && !doc.webkitFullscreenEnabled) ic[1].style.display = 'none'; // iPhone : pas de plein écran possible
                 const majCoins = () => { ic[0].innerHTML = $('masterBtnLed').innerHTML; ic[1].classList.toggle('is-fullscreen', !!doc.fullscreenElement); };
-                ic[0].addEventListener('click', () => { toggleMasterMute(); majCoins(); }); ic[1].addEventListener('click', () => toggleFullscreen());
+                ic[0].addEventListener('click', () => { toggleMasterMute(); majCoins(); }); ic[1].addEventListener('click', () => toggleFullscreen()); ic[2].addEventListener('click', ev => { ev.stopPropagation(); DA.logo(); });
                 doc.addEventListener('fullscreenchange', majCoins);
                 let G = null, M = null, T = null, inIntro = false;
                 const WAVES = [[.5, 18, .011, .385, .55], [.62, 13, .017, -.85, .5], [.72, 9, .024, 1.68, .4]];
@@ -20346,8 +20347,9 @@ recevoir(H.recu());appliquer();badger();
                         if (q > 0.02) effet(g, i, v[0], v[1] + (1 - q) * 26, v[2], v[3], q * (1 - pr(E, 0, 0.3)), survol[i], P.tel, false);
                     });
                     const co = padsT0 ? kp : kf('menu', t), Y = P.la[0][1] - 4;
+                    ic[1].style.visibility = P.tel ? 'hidden' : ''; ic[2].style.display = P.tel ? '' : 'none'; // téléphone : menu à gauche, son à droite
                     const lr = P.tel ? logo.getBoundingClientRect() : null, yl = lr ? lr.top + lr.height / 2 - 17 : Y, cache = !!lr && yl < M.top; // téléphone : de chaque côté de Sonopad (son à droite)
-                    ic.forEach((b, i) => { b.style.top = yl + 'px'; b.style.left = b.style.right = ''; b.style[(P.tel ? !i : i) ? 'right' : 'left'] = (P.tel ? 16 : Math.max(6, (P.la[0][0] - 34) / 2)) + 'px'; b.style.opacity = cache ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !cache ? 'auto' : 'none'; });
+                    ic.forEach((b, i) => { b.style.top = yl + 'px'; b.style.left = b.style.right = ''; b.style[(P.tel ? i === 0 : i === 1) ? 'right' : 'left'] = (P.tel ? 16 : Math.max(6, (P.la[0][0] - 34) / 2)) + 'px'; b.style.opacity = cache ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !cache ? 'auto' : 'none'; });
                     if (!passe) return;
                     { const z = P.la[passe.i], a = eio(pr(E, 0, 0.62)), c = [0, 0, W, H].map((v, j) => z[j] + (v - z[j]) * a); effet(g, passe.i, c[0], c[1], c[2], c[3], pr(E, 0, 0.18) * (1 - eio(pr(E, 0.62, 1))) * 1.25, 1, P.tel, true); }
                     grp.style.opacity = 1 - eio(pr(E, 0.1, 0.45)); { const m = 1 - eio(pr(E, 0, 0.5)); homeMenu.style.opacity = m; homeMenu.style.transform = 'translateY(' + (1 - m) * 60 + 'px)'; }
