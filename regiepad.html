@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V136, enregistrée le 26 décembre 2026, 19 h 11 (heure de Paris)
+  CE FICHIER : V137, enregistrée le 26 décembre 2026, 19 h 12 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V137 26 décembre 2026, 19 h 12
+       « Partager Sonopad » : une ligne vide entre la phrase et le lien.
   V136 26 décembre 2026, 19 h 11
        « Partager Sonopad » joint une phrase d'invitation, en français ou en anglais selon l'appareil.
   V135 26 décembre 2026, 19 h 05
@@ -8210,7 +8212,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V136 · 26 décembre 2026, 19 h 11</div>
+            <div class="hb-version" id="hbVersion">Version V137 · 26 décembre 2026, 19 h 12</div>
         </div>
     </div>
 
@@ -11585,10 +11587,12 @@ recevoir(H.recu());appliquer();badger();
             const text = /^fr/i.test(navigator.language || '')
                 ? 'Tiens, essaie Sonopad, l’application audio tout-en-un : tes pads, playlists et mix partout !'
                 : 'Hey, try Sonopad, the all-in-one audio app: your pads, playlists and mixes everywhere!';
+            // le lien est dans le texte, après une ligne vide (le navigateur, lui, le collerait à la phrase)
+            const message = text + '\n\n' + url;
             try {
-                if (navigator.share) { await navigator.share({ title: 'Sonopad', text, url }); return; }
+                if (navigator.share) { await navigator.share({ title: 'Sonopad', text: message }); return; }
             } catch (e) { if (e && e.name === 'AbortError') return; console.warn(e); }
-            try { await navigator.clipboard.writeText(text + '\n' + url); showAppNotice('Message et lien copiés : colle-les où tu veux.', 'success'); }
+            try { await navigator.clipboard.writeText(message); showAppNotice('Message et lien copiés : colle-les où tu veux.', 'success'); }
             catch (e) { showAppNotice('Copie impossible. Le lien : ' + url, 'warning'); }
         }
         function closeHamburgerMenu() { DA.fermerRapide(); document.getElementById('hamburgerModal').style.display = 'none'; }
