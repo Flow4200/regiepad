@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V111, enregistrée le 26 décembre 2026, 8 h 47 (heure de Paris)
+  CE FICHIER : V112, enregistrée le 26 décembre 2026, 14 h 25 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V112 26 décembre 2026, 14 h 25
+       Réassignation : coche « Continuer en arrière-plan » (barre fine au dégradé tout en bas), scan plus rapide, BPM calculés après le scan.
+       Téléphone : le BPM est juste après la durée dans les listes, il n'est plus coupé.
   V111 26 décembre 2026, 8 h 47
        Téléphone : « Sonopad » ouvre le menu, maison pour la page start, son en un bouton (appui long : volume).
        Icônes un peu réduites (onglet et téléphone).
@@ -3740,6 +3743,13 @@
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
         .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
+        /* scan en arrière-plan : la coche dans la fenêtre, puis une barre de 2 px tout en bas, qui décale le reste */
+        .scan-fond-choix { display: none; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; }
+        .scan-fond-choix input { width: 18px; height: 18px; margin: 0; accent-color: var(--da-1); }
+        #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 13000; pointer-events: none; }
+        #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); box-shadow: 0 0 6px 1px var(--da-1), 0 0 10px 1px color-mix(in srgb, var(--da-2) 70%, transparent); filter: blur(0.4px) saturate(1.4); transition: width 0.3s linear; }
+        html.scan-fond #scanFond { display: block; }
+        html.scan-fond body { padding-bottom: 12px; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
@@ -8173,6 +8183,7 @@ recevoir(H.recu());appliquer();badger();
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
                     <div id="scanProgressBar" style="height:100%; width:0%; background:var(--active-color); transition: width 0.2s;"></div>
                 </div>
+                <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="scanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="unassignedContainer" style="display:none; margin-top:4px;">
                     <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleUnassignedList()">▼ Voir les fichiers non assignés (<span id="unassignedCountBadge">0</span>)</button>
@@ -8207,6 +8218,7 @@ recevoir(H.recu());appliquer();badger();
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
                     <div id="quickScanProgressBar" style="height:100%; width:0%; background:#00a8ff; transition: width 0.2s;"></div>
                 </div>
+                <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="quickScanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="quickUnassignedContainer" style="display:none; margin-top:4px;">
                     <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleQuickUnassignedList()">▼ Voir les fichiers non assignés (<span id="quickUnassignedCountBadge">0</span>)</button>
@@ -11178,6 +11190,24 @@ recevoir(H.recu());appliquer();badger();
         }
         document.addEventListener('DOMContentLoaded', () => { majTemoins(); setInterval(() => { if (!document.hidden) majTemoins(); }, 1000); });
 
+        // La coche ferme la fenêtre sans arrêter le scan : la barre du bas prend le relais
+        function scanEnFond(c) {
+            if (!c.checked || !bgScanState.running) return;
+            bgScanState.enFond = true;
+            document.getElementById('autoScanModal').style.display = 'none';
+            document.getElementById('quickScanModal').style.display = 'none';
+            syncScanModalsWithBackgroundState();
+        }
+        function majBarreScan(aVoir) {
+            let barre = document.getElementById('scanFond');
+            if (!barre) { barre = document.createElement('div'); barre.id = 'scanFond'; barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-label', 'Scan des fichiers'); barre.innerHTML = '<u></u>'; document.body.appendChild(barre); }
+            const ouverte = ['autoScanModal', 'quickScanModal'].some(id => document.getElementById(id).style.display === 'flex');
+            document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte);
+            // part réelle quand le téléphone a donné la liste des fichiers, estimée sinon
+            barre.firstChild.style.width = (aVoir ? Math.min(100, bgScanState.foundCount / aVoir * 100) : bgScanState.percent) + '%';
+            document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
+        }
+
         function syncScanModalsWithBackgroundState() {
             const hdrBtn = document.getElementById('quickScanHeaderBtn');
             if (hdrBtn) hdrBtn.classList.toggle('scanning', bgScanState.running);
@@ -11188,6 +11218,7 @@ recevoir(H.recu());appliquer();badger();
             if (!savedFolderHandles.length) for (const sel of selectedFolderFiles.values()) for (const f of sel.files) if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name)) aVoir++;
             const cntStr = bgScanState.running ? `${bgScanState.foundCount}${aVoir ? ' / ' + aVoir : ''} fichiers analysés` : '';
             const reStr = reassocComptes();
+            majBarreScan(aVoir);
 
             const sBar = document.getElementById('scanProgressBar');
             const sCnt = document.getElementById('scanCountText');
@@ -12703,6 +12734,7 @@ recevoir(H.recu());appliquer();badger();
         }
         const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' fichiers' : ''].filter(Boolean).join(' · ');
 
+        const liensScan = new WeakMap();
         function applyReassignmentFromMap(fileObjectsMap, options = { isFinal: false, allowMarkMissing: false }) {
             let remappedCount = 0;
             let newlyRemappedInPass = 0;
@@ -12737,7 +12769,8 @@ recevoir(H.recu());appliquer();badger();
 
                 if (matchedFile) {
                     const prevUrl = pad.sourceUrl;
-                    const newBlobUrl = URL.createObjectURL(matchedFile);
+                    let newBlobUrl = liensScan.get(matchedFile);
+                    if (!newBlobUrl) liensScan.set(matchedFile, newBlobUrl = URL.createObjectURL(matchedFile));
                     pad.sourceUrl = newBlobUrl;
                     if (!pad.filePath) pad.filePath = matchedFile.name.replace(/\.[^/.]+$/, "").trim();
                     if (!pad.fileName) pad.fileName = matchedFile.name.replace(/\.[^/.]+$/, "").trim();
@@ -12772,7 +12805,7 @@ recevoir(H.recu());appliquer();badger();
 
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
-            let lastBatchAt = 0;
+            let lastBatchAt = performance.now(), lastShownAt = 0;
 
             async function processAudioFile(file) {
                 if (!file || scanStopRequested) return;
@@ -12784,13 +12817,15 @@ recevoir(H.recu());appliquer();badger();
                     }
                     foundCount++;
 
-                    const shouldRunBatch = (foundCount - lastBatchAt) >= 20;
-                    if (shouldRunBatch) {
-                        lastBatchAt = foundCount;
+                    const now = performance.now();
+                    if (now - lastBatchAt >= 700) {
                         if (onBatchOrProgress) onBatchOrProgress(foundCount, true);
                         await new Promise(r => setTimeout(r, 0));
-                    } else if (onBatchOrProgress) {
-                        onBatchOrProgress(foundCount, false);
+                        lastBatchAt = performance.now();
+                    } else if (now - lastShownAt >= 100) {
+                        lastShownAt = now;
+                        if (onBatchOrProgress) onBatchOrProgress(foundCount, false);
+                        await new Promise(r => setTimeout(r, 0));
                     }
                 }
             }
@@ -12881,6 +12916,7 @@ recevoir(H.recu());appliquer();badger();
             const initialCounts = getLocalPadCounts();
             bgScanState.running = true;
             bgScanState.stoppedByUser = false;
+            bgScanState.enFond = false;
             bgScanState.foundCount = 0;
             bgScanState.reassignedCount = 0;
             bgScanState.totalLocalPads = initialCounts.total;
@@ -12934,6 +12970,9 @@ recevoir(H.recu());appliquer();badger();
                 setScanStopButtonsVisible(false);
                 syncScanModalsWithBackgroundState();
                 renderSelectedFolders();
+                const cache = bgScanState.enFond && (!targetModalId || document.getElementById(targetModalId).style.display !== 'flex');
+                bgScanState.enFond = false;
+                if (cache && !scanResult.stoppedByUser && !bgScanState.encore) showAppNotice('✅ Scan terminé : ' + reassocComptes(), 'info');
                 if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
                 else if (!scanResult.stoppedByUser && targetModalId) fermerSiToutRetrouve(targetModalId);
             }
@@ -23854,7 +23893,7 @@ return{besoin,sortie,parler,stopPlatines,
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${p ? ' <em>Pad</em>' : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.bpm ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${p ? ' <em>Pad</em>' : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }), '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
@@ -23903,11 +23942,11 @@ return{besoin,sortie,parler,stopPlatines,
             const nom = file.name.replace(/\.[^/.]+$/, '').trim() || file.name;
             (voulus.get(nom) || []).forEach(r => {
                 if ((r.s && r.s !== file.size) || !mort(fichierDe(r))) return;
-                let e = libraryFiles.find(y => y && y.name === nom && (!y.size || !r.s || y.size === r.s));
+                let e = fichierDe(r);
                 const rel = file.webkitRelativePath || '';
-                if (!e) { e = { id: 'lib_' + Math.random().toString(36).slice(2, 11), name: nom, duration: r.d || 0, added: r.a || Date.now(), dossier: rel ? rel.split('/').slice(0, -1).join('/') : r.o || '', cue: true }; libraryFiles.push(e); }
+                if (!e) { e = { id: 'lib_' + Math.random().toString(36).slice(2, 11), name: nom, duration: r.d || 0, added: r.a || Date.now(), dossier: rel ? rel.split('/').slice(0, -1).join('/') : r.o || '', cue: true }; libraryFiles.push(e); const m = index.get(nom); m ? m.push(e) : index.set(nom, [e]); indexN++; }
                 Object.assign(e, { url: URL.createObjectURL(file), size: file.size, lastModified: file.lastModified || 0 });
-                E.vivants.add(e.id); indexDe = null; neuf++;
+                E.vivants.add(e.id); neuf++;
             });
         });
         const ok = new Set(refs().filter(x => !mort(fichierDe(x.f))).map(x => cleRef(x.f))).size;
@@ -23980,7 +24019,7 @@ return{besoin,sortie,parler,stopPlatines,
         let neufs = 0, dernier = performance.now();
         try {
             for (;;) {
-                while (document.hidden && !bpmStop) await new Promise(r => setTimeout(r, 1500));
+                while ((document.hidden || bgScanState.running) && !bpmStop) { if (bgScanState.running) barreBpm(null); await new Promise(r => setTimeout(r, 1500)); }
                 const b = bilanBpm(), x = b.reste[0];
                 if (!x || bpmStop) break;
                 barreBpm(b);
@@ -24085,7 +24124,7 @@ return{besoin,sortie,parler,stopPlatines,
             const src = c === 'all' ? 'pads' : 'cat:' + c, on = L.cur === x.id && (L.src === src || L.src === 'pads' || L.src === 'cat:' + x.cat);
             const abs = absent(x.pad), d = dureePad(x.pad);
             return `${tete}<div class="lp-li ${on ? 'cur' : ''} ${abs ? 'abs' : ''}" data-u="${esc(x.id)}" style="--c:${plCatColor(x.cat)}">
-                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''}${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'}${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
