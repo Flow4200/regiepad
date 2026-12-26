@@ -2,11 +2,9 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V128, enregistrée le 26 décembre 2026, 17 h 27 (heure de Paris)
+  CE FICHIER : V127, enregistrée le 26 décembre 2026, 17 h 20 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V128 26 décembre 2026, 17 h 27
-       Appli installée : l'écran « Commencer » est de retour, on clique pour démarrer.
   V127 26 décembre 2026, 17 h 20
        Page start téléphone : pads un peu réduits, boutons aérés, « Réassocier mes sons ». Remonter en haut des listes : petit chapeau blanc.
   V126 26 décembre 2026, 17 h 07
@@ -8082,7 +8080,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V128 · 26 décembre 2026, 17 h 27</div>
+            <div class="hb-version" id="hbVersion">Version V127 · 26 décembre 2026, 17 h 20</div>
         </div>
     </div>
 
@@ -20999,6 +20997,7 @@ recevoir(H.recu());appliquer();badger();
                     buildHomeMenu(); eng.rebuild(); showStart();
                     idleT0 = performance.now(); state = 'idle'; raf = requestAnimationFrame(frame);
                     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', INTRO_SON.preparer, { once: true }); else INTRO_SON.preparer();
+                    if (standalone) setTimeout(startGo, 60);
                 } catch (err) { console.error('ouverture', err); abort(); }
             }).catch(() => abort());
         })();
