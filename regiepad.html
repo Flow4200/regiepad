@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V143, enregistrée le 26 décembre 2026, 20 h 33 (heure de Paris)
+  CE FICHIER : V144, enregistrée le 26 décembre 2026, 20 h 43 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V144 26 décembre 2026, 20 h 43
+       Mix automatique : un morceau qui finit par une longue ambiance est mixé plus tôt, avant que son kick s'arrête.
   V143 26 décembre 2026, 20 h 33
        Mix automatique : les BPM sont toujours calés, même très éloignés (plus de limite à 12 %, plus de fondu de 8 temps). Le lecteur affiche le début, la fin et la durée du mix.
   V142 26 décembre 2026, 20 h 16
@@ -8225,7 +8227,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V143 · 26 décembre 2026, 20 h 33</div>
+            <div class="hb-version" id="hbVersion">Version V144 · 26 décembre 2026, 20 h 43</div>
         </div>
     </div>
 
@@ -23723,6 +23725,9 @@ return{besoin,sortie,parler,stopPlatines,
     // 16 temps, le minimum, seulement si tout tombe pile : un drop ou un vrai break des deux côtés à la fin.
     function choisirMix(i, B, kb, base, bA, g, des, vite, maxi, but, ph) {
         const durees = [base], doux = ph !== undefined; if (doux) { if (base >= 128) durees.push(base * 0.75); } else if (base >= 32) for (let n = vite ? base : but ? 16 : base * 0.75; n <= (vite || but ? maxi : base * 1.5); n += 8) if (n !== base && (B || n > base)) durees.push(n);   // tempos non calés : jamais plus court
+        // Départ visé : vers les 3/4. Si le morceau finit par une longue ambiance sans kick, plus tôt : le mélange se termine quand le kick s'arrête.
+        let dk = i.K.length - 1; while (dk > 3 && !(i.K[dk] && i.K[dk - 1] && i.K[dk - 2])) dk--;
+        const kickFin = dk > 3 ? i.t[dk] + i.per : 0, vers = T => kickFin > 0.35 * i.d ? Math.min(0.72 * i.d, kickFin - T) : 0.72 * i.d;
         let mieux = null; const premier = i.t.findIndex(v => v >= des);
         if (premier < 0) return null;
         for (const N of durees) {
@@ -23733,7 +23738,7 @@ return{besoin,sortie,parler,stopPlatines,
                 if (vite && !doux && N < base && !(surA === 2 && surB === 2)) { if (a - premier >= 4) break; continue; }
                 let note = 1.5 * surB + 1.5 * surA + 0.5 * dropA(i, a) - Math.abs(N - base) / base * 1.5 - (N < base ? 0.5 : 0);
                 if (but && !vite) { const e = Math.abs(i.t[a] - but.vise); note += 0.7 * dropA(i, a + q) - Math.max(0, e - 5) / 10 - (i.t[a] < but.de || i.t[a] > but.a ? 10 : 0); }   // mix rapide : vers une minute
-                else if (!vite) note -= Math.max(0, Math.abs(i.t[a] / i.d - 0.72) - 0.06) * 25;
+                else if (!vite) note -= Math.max(0, Math.abs((i.t[a] - vers(T)) / i.d) - 0.06) * 25;
                 if (doux && (a - ph) % 4 === 0) note += 2;   // chaque palier tombera sur un temps 1 fort
                 if (vite) note -= (a - premier) * 0.15;
                 if (i.K[a] === false) note -= 1;   // le sortant est déjà dans un break : on préfère partir quand il tape
