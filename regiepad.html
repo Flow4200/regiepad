@@ -20683,7 +20683,7 @@ recevoir(H.recu());appliquer();badger();
             }
             // Le spinner tourne pendant les deux attentes : connexion du dossier, puis lecture des fichiers
             const hmBusy = () => !!folderPickerPendingName || hm.prep || (bgScanState.running && !bgScanState.foundCount); // premier fichier reçu : la barre avance, le spinner s'arrête
-            const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : FLD) + '</span>';
+            const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : '🔗') + '</span>';
             async function hmRun() {
                 if (hm.prep || bgScanState.running) return;
                 hm.replie = false; hm.scan = hm.prep = true; bgScanState.summaryHtml = ''; bgScanState.percent = 0; bgScanState.aVoir = 0; buildHomeMenu();
@@ -20791,7 +20791,7 @@ recevoir(H.recu());appliquer();badger();
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
                 m.innerHTML = (s
-                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
+                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes sons</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
                 if (s && hm.scan) hmTm = setInterval(hmTick, 150);
