@@ -1,7 +1,7 @@
 {
   "name": "Sonopad",
   "id": "./regiepad.html",
-  "description": "Pad, Playlist & Mix everywhere, ton application de régie sonore en ligne !",
+  "description": "Pads, Playlist & Mix everywhere, ton application de régie sonore en ligne !",
   "short_name": "Sonopad",
   "lang": "fr",
   "start_url": "./regiepad.html",
