@@ -2,13 +2,17 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 44 (heure de Paris)
+  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 45 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V122 26 décembre 2026, 16 h 44
+  V122 26 décembre 2026, 16 h 45
        Mix automatique : le nouveau morceau part sur son premier vrai drop (basse et niveau sonore), plus dans une longue intro inaudible.
        64 temps par défaut, étirés ou raccourcis (48 à 96) pour finir sur un break ou un drop, toujours depuis un temps 1. Volumes des deux morceaux rapprochés.
        Lecteur : BPM plus bas, à égale distance du bouton lecture et du titre.
+  V121 26 décembre 2026, 16 h 43
+       Réassociation : l’écran ne se fige plus, la barre montre la vraie avancée (nombre de morceaux sur le total).
+       Le spinner tourne seulement pendant que l’appareil prépare les fichiers.
+       Page start : retoucher « Réassocier mes fichiers » replie le bloc, le scan continue avec la barre du bas.
   V120 26 décembre 2026, 16 h 35
        Page start : Sonopad ne bouge plus après l'ouverture, aucun défilement, pads en carré sur téléphone, menu et son de chaque côté.
        Icônes orange au trait, dossiers en trait fin, logo du haut réduit sur téléphone, triangle pour remonter en haut des listes.
@@ -3790,6 +3794,7 @@
         #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 13000; pointer-events: none; }
         #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); box-shadow: 0 0 6px 1px var(--da-1), 0 0 10px 1px color-mix(in srgb, var(--da-2) 70%, transparent); filter: blur(0.4px) saturate(1.4); transition: width 0.3s linear; }
         html:is(.scan-fond, .bpm-fond) #scanFond { display: block; }
+        html.hm-replie #scanFond { z-index: 100001; }
         html:is(.scan-fond, .bpm-fond) body { padding-bottom: 12px; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
@@ -8055,7 +8060,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 44</div>
+            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 45</div>
         </div>
     </div>
 
@@ -11283,8 +11288,7 @@ recevoir(H.recu());appliquer();badger();
             const barre = barreDuBas();
             const ouverte = ['autoScanModal', 'quickScanModal'].some(id => document.getElementById(id).style.display === 'flex');
             document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte);
-            // part réelle quand le téléphone a donné la liste des fichiers, estimée sinon
-            if (bgScanState.running) barre.firstChild.style.width = (aVoir ? Math.min(100, bgScanState.foundCount / aVoir * 100) : bgScanState.percent) + '%';
+            if (bgScanState.running) barre.firstChild.style.width = bgScanState.percent + '%';
             document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
         }
 
@@ -11294,8 +11298,7 @@ recevoir(H.recu());appliquer();badger();
             majTemoins();
 
             const pctStr = `${bgScanState.percent}%`;
-            let aVoir = 0;   // total connu seulement quand le téléphone a donné la liste des fichiers
-            if (!savedFolderHandles.length) for (const sel of selectedFolderFiles.values()) for (const f of sel.files) if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name)) aVoir++;
+            const aVoir = bgScanState.aVoir || 0;
             const cntStr = bgScanState.running ? `${bgScanState.foundCount}${aVoir ? ' / ' + aVoir : ''} fichiers analysés` : '';
             const reStr = reassocComptes();
             majBarreScan(aVoir);
@@ -12789,7 +12792,7 @@ recevoir(H.recu());appliquer();badger();
                 // ordre fixe : étoile, puis la place de la flèche (flèche, spinner ou coche), puis la croix
                 const fav = boutons.filter(b => b[0].startsWith('ra-fav')), croixB = boutons.filter(b => b[0] === 'ra-x');
                 fav.forEach(bouton);
-                if (etat) slot(etat === 'attente' || bgScanState.running ? '<i class="ra-spin" role="status" aria-label="Chargement"></i>' : '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+                if (etat) slot(etat === 'attente' || (bgScanState.running && !bgScanState.foundCount) ? '<i class="ra-spin" role="status" aria-label="Chargement"></i>' : '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
                 boutons.filter(b => !fav.includes(b) && !croixB.includes(b)).forEach(bouton);
                 if (croixB.length) croixB.forEach(bouton); else slot('');
                 container.appendChild(div);
@@ -12855,10 +12858,10 @@ recevoir(H.recu());appliquer();badger();
             try { localStorage.setItem('reassocQuoi', JSON.stringify(q)); } catch (x) {}
             document.querySelectorAll('[data-quoi]').forEach(c => { c.checked = q[c.dataset.quoi]; });
         });
-        function relierListes() {
+        function relierListes(fin) {
             const tous = bgScanState.fileObjectsMap.tous;
             if (!reassocQuoi().fichiers || !tous || !ENCH.relier) return;
-            const r = ENCH.relier(tous.splice(0));
+            const r = ENCH.relier(tous.splice(0), !fin);
             bgScanState.fichiersOk = r.ok; bgScanState.fichiersTotal = r.total;
         }
         const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' fichiers' : ''].filter(Boolean).join(' · ');
@@ -12934,7 +12937,14 @@ recevoir(H.recu());appliquer();badger();
 
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
-            let lastBatchAt = performance.now(), lastShownAt = 0;
+            let lastBatchAt = performance.now(), lastShownAt = 0, enAttente = 0;
+            // Petits paquets (une soixantaine sur tout le scan, 40 morceaux au moins) : la barre avance entre deux.
+            const paquet = Math.max(40, Math.ceil((bgScanState.aVoir || 0) / 60));
+            // Laisse l'écran se redessiner. Page cachée : un message, que le navigateur ne ralentit pas comme les minuteurs.
+            const souffler = () => new Promise(ok => {
+                if (document.hidden) { const c = new MessageChannel(); c.port1.onmessage = () => ok(); c.port2.postMessage(0); return; }
+                const t = setTimeout(ok, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0));
+            });
 
             async function processAudioFile(file) {
                 if (!file || scanStopRequested) return;
@@ -12944,17 +12954,18 @@ recevoir(H.recu());appliquer();badger();
                     if (cleanDiskName && !fileObjectsMap.has(cleanDiskName)) {
                         fileObjectsMap.set(cleanDiskName, file);
                     }
-                    foundCount++;
+                    foundCount++; enAttente++;
 
                     const now = performance.now();
-                    if (now - lastBatchAt >= 700) {
-                        if (onBatchOrProgress) onBatchOrProgress(foundCount, true);
-                        await new Promise(r => setTimeout(r, 0));
+                    if (enAttente >= paquet || now - lastBatchAt >= 700) {
+                        enAttente = 0;
+                        try { if (onBatchOrProgress) onBatchOrProgress(foundCount, true); } catch (e) { console.error(e); }
+                        await souffler();
                         lastBatchAt = performance.now();
-                    } else if (now - lastShownAt >= 100) {
+                    } else if (foundCount === 1 || now - lastShownAt >= 100) {
                         lastShownAt = now;
                         if (onBatchOrProgress) onBatchOrProgress(foundCount, false);
-                        await new Promise(r => setTimeout(r, 0));
+                        await souffler();
                     }
                 }
             }
@@ -13049,7 +13060,11 @@ recevoir(H.recu());appliquer();badger();
             bgScanState.foundCount = 0;
             bgScanState.reassignedCount = 0;
             bgScanState.totalLocalPads = initialCounts.total;
-            bgScanState.percent = 12;
+            // total connu seulement quand le téléphone a donné la liste des fichiers
+            bgScanState.aVoir = 0;
+            if (!savedFolderHandles.length) for (const sel of selectedFolderFiles.values()) for (const f of sel.files) if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name)) bgScanState.aVoir++;
+            bgScanState.percent = bgScanState.aVoir ? 0 : 12;
+            let lignesAJour = false, padsA = 0;
             bgScanState.statusText = "Scan en cours...";
             bgScanState.summaryHtml = "";
             bgScanState.unassignedList = [];
@@ -13072,13 +13087,17 @@ recevoir(H.recu());appliquer();badger();
             try {
                 scanResult = await scanSinglePassWithBatching(bgScanState.fileObjectsMap, (foundCount, isBatch) => {
                     bgScanState.foundCount = foundCount;
-                    if (isBatch && foundCount > 0) {
+                    // les pads : une fois par seconde suffit (chaque passage relit tous les noms déjà vus)
+                    if (isBatch && foundCount > 0 && performance.now() - padsA >= 1000) {
                         const batchStats = applyReassignmentFromMap(bgScanState.fileObjectsMap, { isFinal: false, allowMarkMissing: false });
                         bgScanState.reassignedCount = batchStats.remappedCount;
                         bgScanState.totalLocalPads = batchStats.totalLocalPadsCount;
-                        relierListes();
+                        padsA = performance.now();
                     }
-                    bgScanState.percent = computeVisualProgressPercent(foundCount, bgScanState.reassignedCount, initialCounts.total);
+                    if (isBatch && foundCount > 0) relierListes();
+                    // part réelle (après que le paquet est relié), estimée quand le total n'est pas connu
+                    bgScanState.percent = bgScanState.aVoir ? Math.min(100, Math.round(foundCount / bgScanState.aVoir * 100)) : computeVisualProgressPercent(foundCount, bgScanState.reassignedCount, initialCounts.total);
+                    if (!lignesAJour && foundCount) { lignesAJour = true; renderSelectedFolders(); }   // le spinner des dossiers s'arrête
                     syncScanModalsWithBackgroundState();
                 });
 
@@ -13087,7 +13106,7 @@ recevoir(H.recu());appliquer();badger();
                 bgScanState.reassignedCount = stats.remappedCount;
                 bgScanState.totalLocalPads = stats.totalLocalPadsCount;
                 bgScanState.unassignedList = stats.unassignedLocalList;
-                relierListes();
+                relierListes(true);
                 safeRefreshAfterScan();
             } finally {
                 bgScanState.running = false;
@@ -20624,11 +20643,11 @@ recevoir(H.recu());appliquer();badger();
             function hmProgText() {
                 if (hm.prep) return 'Lecture du dossier…';
                 if (!bgScanState.running) return bgScanState.summaryHtml || '';
-                const n = bgScanState.foundCount || 0;
-                return '<b>' + n + '</b> audio' + (n > 1 ? 's' : '') + ' · <b>' + reassocComptes() + '</b>';
+                const n = bgScanState.foundCount || 0, t = bgScanState.aVoir;
+                return '<b>' + n + (t ? ' / ' + t : '') + '</b> audio' + ((t || n) > 1 ? 's' : '') + ' · <b>' + reassocComptes() + '</b>';
             }
             function hmProgHtml() {
-                return '<div class="hm-pg"><i id="hmBar" style="width:' + (bgScanState.percent || 0) + '%"></i></div><div class="hm-pt" id="hmPt">' + hmProgText() + '</div>';
+                return '<div class="hm-pg"><i id="hmBar" style="width:' + (bgScanState.percent || 0) + '%"></i></div><div class="hm-pt" id="hmPt">' + hmProgText() + '</div>' + (bgScanState.running || hm.prep ? '<div class="hm-pt" id="hmFond">Les longs scans peuvent continuer en arrière-plan : retouche le bouton pour replier.</div>' : '');
             }
             // Dossiers mémorisés : ceux que le navigateur veut faire autoriser (un seul bouton), et ceux à rechoisir
             function reassocHtml() {
@@ -20649,14 +20668,14 @@ recevoir(H.recu());appliquer();badger();
                 bar.style.width = (bgScanState.percent || 0) + '%';
                 const h = hmProgText(); if (pt.innerHTML !== h) pt.innerHTML = h;
                 const ic = $('hmIc'); if (ic && !!ic.querySelector('.hm-spin') !== hmBusy()) ic.outerHTML = hmIcon();
-                if (!hm.prep && !bgScanState.running) { clearInterval(hmTm); hmTm = 0; }
+                if (!hm.prep && !bgScanState.running) { clearInterval(hmTm); hmTm = 0; const x = $('hmFond'); if (x) x.remove(); }
             }
             // Le spinner tourne pendant les deux attentes : connexion du dossier, puis lecture des fichiers
-            const hmBusy = () => !!folderPickerPendingName || hm.prep || (bgScanState.running && bgScanState.foundCount < 20); // 20 = premier lot traité, la barre avance
+            const hmBusy = () => !!folderPickerPendingName || hm.prep || (bgScanState.running && !bgScanState.foundCount); // premier fichier reçu : la barre avance, le spinner s'arrête
             const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : FLD) + '</span>';
             async function hmRun() {
                 if (hm.prep || bgScanState.running) return;
-                hm.scan = hm.prep = true; bgScanState.summaryHtml = ''; bgScanState.percent = 0; buildHomeMenu();
+                hm.replie = false; hm.scan = hm.prep = true; bgScanState.summaryHtml = ''; bgScanState.percent = 0; bgScanState.aVoir = 0; buildHomeMenu();
                 // le début du scan bloque la page : on laisse d'abord le spinner s'afficher, il continue ensuite de tourner tout seul
                 await new Promise(ok => { const t = setTimeout(ok, 300); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); setTimeout(ok, 60); })); });
                 hm.prep = false;
@@ -20761,10 +20780,11 @@ recevoir(H.recu());appliquer();badger();
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
                 m.innerHTML = (s
-                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.scan ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
+                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
                 if (s && hm.scan) hmTm = setInterval(hmTick, 150);
+                document.documentElement.classList.toggle('hm-replie', !!(s && hm.replie));
                 const note = $('hmNote'); if (note && hm.note) { note.textContent = hm.note; note.classList.toggle('err', hm.err); }
                 hmWatchForm();
                 hmSaveState();
@@ -20774,7 +20794,7 @@ recevoir(H.recu());appliquer();badger();
                 m.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', ev => {
                     ev.stopPropagation(); const a = b.dataset.a;
                     if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
-                    else if (a === 're') { if (hmBusy() || bgScanState.running) return; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc().catch(e => console.error(e)); }
+                    else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc().catch(e => console.error(e)); }
                     else if (a === 'acct') { try { openCloudSyncModal(); } catch (e) { console.error(e); } }
                 }));
                 m.querySelectorAll('.hm-up').forEach(b => b.addEventListener('click', async ev => { ev.stopPropagation(); hm.pick = true; try { await reconnectFolder(b.dataset.rc); } catch (e) { console.error(e); } buildHomeMenu(); hmPicked(); }));
@@ -24138,7 +24158,8 @@ return{besoin,sortie,parler,stopPlatines,
     const refs = () => [E.act, ...E.listes].flatMap(y => y.sons).filter(x => x.f);
     const cleRef = r => r.n + '|' + (r.s || 0);
     E.aRelier = () => refs().filter(x => mort(fichierDe(x.f))).length;
-    E.relier = fichiers => {
+    let aDessiner = false, dessineA = 0;
+    E.relier = (fichiers, enCours) => {
         const voulus = new Map();
         refs().forEach(x => { const l = voulus.get(x.f.n); l ? l.push(x.f) : voulus.set(x.f.n, [x.f]); });
         const total = new Set(refs().map(x => cleRef(x.f))).size;
@@ -24155,7 +24176,8 @@ return{besoin,sortie,parler,stopPlatines,
             });
         });
         const ok = new Set(refs().filter(x => !mort(fichierDe(x.f))).map(x => cleRef(x.f))).size;
-        if (neuf) dessiner();
+        if (neuf) aDessiner = true;
+        if (aDessiner && (!enCours || performance.now() - dessineA > 3000)) { aDessiner = false; dessiner(); dessineA = performance.now(); }
         return { ok, total };
     };
 
