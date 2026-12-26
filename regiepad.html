@@ -2,11 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V98, enregistrée le 26 décembre 2026, 1 h 22 (heure de Paris)
+  CE FICHIER : V98, enregistrée le 26 décembre 2026, 1 h 53 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
   V98  26 décembre 2026, 1 h 22
        PC : listes et pads côte à côte sous le lecteur, pleine hauteur, ascenseur au dégradé ; pulsation sur les kicks
+       Sauvegarde : des listes changées sur deux appareils ne s'écrasent plus sans prévenir
 
   V97  25 décembre 2026, 23 h 45
        BPM des listes : calcul à l'import, affichage, tri et correction dans les Platines
@@ -7868,7 +7869,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V98 · 26 décembre 2026, 1 h 22</div>
+            <div class="hb-version" id="hbVersion">Version V98 · 26 décembre 2026, 1 h 53</div>
         </div>
     </div>
 
@@ -18046,12 +18047,12 @@ recevoir(H.recu());appliquer();badger();
             lists(A.lib, B.lib, 'lib:', cfgLibId, f => f.name || '', 'Son de la playlist');
             new Set(Object.keys(a).concat(Object.keys(b))).forEach(k => {
                 const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
-                if (k === 'suites') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Suites de la Playlist', '', 'Suites de la Playlist changées', { noValue: true }); return; }
-                if (k === 'rapideListes') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Listes du lancement rapide', '', 'Listes du lancement rapide changées', { noValue: true }); return; }
+                if (k === 'suites') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Suites de la Playlist', cfgStable(b[k] || []), 'Suites de la Playlist changées', { noValue: true }); return; }
+                if (k === 'rapideListes') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Listes du lancement rapide', cfgStable(b[k] || []), 'Listes du lancement rapide changées', { noValue: true }); return; }
                 if (CFG_TOP_SKIP.has(k) || a[k] === undefined || b[k] === undefined || cfgStable(sansBpm(a[k])) === cfgStable(sansBpm(b[k]))) return;
                 if (k === 'globalCompressorEnabled') add('top:' + k, 'Compresseur', b[k] ? 'activé' : 'désactivé', 'Compresseur ' + (b[k] ? 'activé' : 'désactivé'));
-                else if (k === 'micro') add('top:micro', 'Réglages du micro', '', 'Réglages du micro changés', { noValue: true });
-                else if (k === 'mix') add('top:mix', 'Scènes et suite du Mix', '', 'Scènes et suite du Mix changées', { noValue: true });
+                else if (k === 'micro') add('top:micro', 'Réglages du micro', cfgStable(b[k]), 'Réglages du micro changés', { noValue: true });
+                else if (k === 'mix') add('top:mix', 'Scènes et suite du Mix', cfgStable(sansBpm(b[k])), 'Scènes et suite du Mix changées', { noValue: true });
                 else add('top:' + k, 'Réglage « ' + k + ' »', cfgStable(b[k]), 'Réglage « ' + k + ' » changé', { noValue: true });
             });
             return out;
@@ -18124,6 +18125,19 @@ recevoir(H.recu());appliquer();badger();
             return true;
         }
 
+        // Fusion liste par liste (par identifiant) : ajoutée d'un côté = gardée ; supprimée d'un côté sans changement de l'autre = supprimée ;
+        // changée des deux côtés = le côté choisi
+        function cfgListes(base, local, online, enLigne) {
+            const par = l => new Map((l || []).map(x => [String(x.id), x]));
+            const B = par(base), L = par(local), R = par(online), out = [];
+            new Set([...L.keys(), ...R.keys()]).forEach(id => {
+                const b = B.get(id), l = L.get(id), r = R.get(id), eq = (x, y) => cfgStable(x) === cfgStable(y);
+                const v = l && r ? (b && eq(l, b) ? r : b && eq(r, b) ? l : enLigne ? r : l)
+                    : l ? (b && eq(l, b) ? null : l) : (b && eq(r, b) ? null : r);
+                if (v) out.push(cfgClone(v));
+            });
+            return out;
+        }
         function cfgMerge(base, local, online, choices = {}) {
             const B = cfgView(base, base), L = cfgView(base, local), R = cfgView(base, online);
             const lc = new Map(cfgDiff(base, local, base).map(c => [c.key, c])), rc = new Map(cfgDiff(base, online, base).map(c => [c.key, c]));
@@ -18221,9 +18235,16 @@ recevoir(H.recu());appliquer();badger();
             if (yt) out.ytFavorites = yt;
             if (lib) out.libraryFiles = lib.concat(local.libraryFiles.filter(f => f && f.url && f.url.startsWith('blob:')));
             new Set(Object.keys(local).concat(Object.keys(online))).forEach(k => {
-                if (CFG_TOP_SKIP.has(k)) return;
+                if (CFG_TOP_SKIP.has(k) || ((k === 'suites' || k === 'rapideListes') && Array.isArray(local[k]) && Array.isArray(online[k]))) return;
                 const v = local[k] === undefined || (rc.has('top:' + k) && side('top:' + k) === 'online') ? online[k] : local[k];
                 if (v !== undefined) out[k] = cfgClone(v);
+            });
+            ['suites', 'rapideListes'].forEach(k => {
+                if (!Array.isArray(local[k]) || !Array.isArray(online[k])) return;
+                const par = l => new Map((l || []).map(x => [String(x.id), cfgStable(x)])), B = par(base && base[k]), R = par(online[k]);
+                // on ne demande que si une même liste a été changée différemment des deux côtés
+                const choc = local[k].some(x => { const id = String(x.id), l = cfgStable(x), r = R.get(id); return r && r !== l && r !== B.get(id) && l !== B.get(id); });
+                out[k] = cfgListes(base && base[k], local[k], online[k], choc && side('top:' + k) === 'online');
             });
             if (typeof online.welcomeMessage === 'string') out.welcomeMessage = online.welcomeMessage;
             cfgPoserDiscrets(out, cfgDiscrets(base, local, online));
