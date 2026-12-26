@@ -3806,6 +3806,9 @@
         /* scan en arrière-plan : la coche dans la fenêtre, puis une barre de 4 px tout en bas, sur toute la largeur, qui décale le reste (scan des fichiers et calcul des BPM) */
         .scan-fond-choix { display: none; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; }
         .scan-fond-choix input { width: 18px; height: 18px; margin: 0; accent-color: var(--da-1); }
+        #noteSons { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 100002; pointer-events: none; white-space: nowrap; padding: 3px 10px; border-radius: 10px; background: rgba(0,0,0,0.7); color: rgba(255,255,255,0.8); font-size: 0.72rem; font-weight: 600; opacity: 0; transition: opacity 0.35s; }
+        #noteSons i { font-style: normal; color: var(--da-1); }
+        #noteSons.on { opacity: 1; }
         #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 13000; pointer-events: none; }
         #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); transition: width 0.3s linear; }
         html:is(.scan-fond, .bpm-fond) #scanFond { display: block; }
@@ -5109,7 +5112,7 @@
                     + b('casque', 'Casque', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="7" rx="1.600"/><rect x="16.500" y="14" width="4.500" height="7" rx="1.600"/>', $('globalCueBtn').classList.contains('active'))
                     + b('annuler', 'Annuler', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>', 0, vide('undoHeaderBtn'))
                     + b('retablir', 'Rétablir', '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/>', 0, vide('redoHeaderBtn'))
-                    + (phone() ? b('scan', 'Réassigner', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>') : b('sorties', 'Sorties audio', '<path d="M5 3v18M12 3v18M19 3v18"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="7" r="2"/>'))
+                    + (phone() ? b('scan', 'Réassocier', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>') : b('sorties', 'Sorties audio', '<path d="M5 3v18M12 3v18M19 3v18"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="7" r="2"/>'))
                     + '</div><button type="button" class="tout" data-a="reglages">Tous les réglages</button>';
                 const r = $('logoBtn').getBoundingClientRect();
                 m.style.left = Math.max(8, r.left) + 'px'; m.style.top = r.bottom + 9 + 'px';
@@ -5487,7 +5490,7 @@
         <div class="header-mid" id="headerMid" aria-hidden="true"><div class="header-bars" id="headerBars"></div></div>
 
         <div class="header-actions">
-            <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassigner les fichiers"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+            <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
             <button type="button" class="icon-btn header-audio-btn global-cue-btn pc-only" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
@@ -7081,7 +7084,7 @@ async function refaire(q,x){
 /* Clic droit sur un morceau : son petit menu */
 function menuMorceau(e,q,x){e.preventDefault();e.stopPropagation();fermerMenu();const o=q||x;if(!o)return;const m=document.createElement('div');m.id='mm';m.setAttribute('role','menu');m.innerHTML='<b></b>';m.firstChild.textContent=titre(o.nom).t;
   const aj=(t,f)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.textContent=t;b.onclick=()=>{fermerMenu();f()};m.append(b)};
-  if(q&&manque(q))aj('Réassigner le fichier',()=>H.relier(q.id));else{aj('Réanalyser BPM et beatgrid',()=>refaire(q,x));if(q&&q.desk&&q.desk.main==q)aj('Corriger BPM et beatgrid à la main',()=>{if(enGrille()!=q.desk)q.desk.q('.bpm').click()})}
+  if(q&&manque(q))aj('Réassocier le son',()=>H.relier(q.id));else{aj('Réanalyser BPM et beatgrid',()=>refaire(q,x));if(q&&q.desk&&q.desk.main==q)aj('Corriger BPM et beatgrid à la main',()=>{if(enGrille()!=q.desk)q.desk.q('.bpm').click()})}
   document.body.append(m);m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-6))+'px';m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-6))+'px';m.querySelector('button').focus({preventScroll:true})}
 const fermerMenu=()=>{const m=$('mm');if(m)m.remove()};
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#mm'))fermerMenu()},true);addEventListener('blur',fermerMenu);addEventListener('keydown',e=>{if(e.key=='Escape')fermerMenu()});
@@ -7121,7 +7124,7 @@ function poser0(p,d){
 let placeP=null;
 /* Téléphone : toucher la lettre d'un desk vide ouvre les fichiers de l'appareil. Rend faux si le desk a déjà un son. */
 function chargerVide(d){if(!tel()||d.sons.length)return false;cible=d;placeP=null;$('file').click();return true}
-function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassigner</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}$('pick').classList.add('on')}
+function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassocier</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}$('pick').classList.add('on')}
 const fermer=()=>$('pick').classList.remove('on');$('px').onclick=fermer;$('pick').onclick=e=>{if(e.target==$('pick'))fermer()};$('pf').onclick=()=>$('file').click();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!saisie)fermer()});
 $('file').onchange=async e=>{const fs=[...e.target.files],d=cible;let vise=placeP;placeP=null;e.target.value='';fermer();for(const f of fs){toast('Analyse de '+f.name+'…',60000);try{const c=audio(),oct=await f.arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),k=cleF(f.name,f.size),c0=cale(k,grilleSue(k,f.name,b.duration),deb),nom=f.name.replace(/\.[^.]+$/,'');i.bpm=H.tempo(f.name,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;faits[k]=c0}const p=new Pad(nom,'Mes sons','#c77dff',b,i,true);p.exp={k,nom};if(!i.main){faits[k]=[+(i.bpm||0).toFixed(3),+b.duration.toFixed(1),nom,+(i.off||0).toFixed(4),0,ANA];retenir()}H.noterFichier(k,faits[k]);const libre=d||[desks.A,desks.B].find(x=>!x.sons.length);if(libre){const i=vise?libre.sons.indexOf(vise):-1;vise=null;await deposer(p,libre,i)}else recents=[p,...recents].slice(0,3);toast(p.nom+' : '+(p.inf.bpm?p.inf.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(x){toast('Impossible de lire '+f.name)}rendre()}};
@@ -7156,8 +7159,8 @@ function tirable(e,nom,qui2,fait){
     addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);addEventListener('touchmove',stop,{passive:false})};}
 /* Pad dont le fichier n'est pas relié : grisé, et un clic propose de le réassigner */
 const manque=p=>!!(p.id&&p.absent&&p.vide&&!p.joue),ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>';
-const boutonRe=t=>`<button class="re" data-x="re" aria-label="Réassigner le fichier">${ICD}${t?'Réassigner':''}</button>`;
-function bandeau(){const n=pads.filter(manque).length;if(!n)return null;const e=document.createElement('div');e.className='manq';e.innerHTML=`<span>${n} son${n>1?'s':''} sans fichier</span><button>${ICD}Réassigner mes fichiers</button>`;e.querySelector('button').onclick=()=>{fermer();H.reassocier()};return e}
+const boutonRe=t=>`<button class="re" data-x="re" aria-label="Réassocier le son">${ICD}${t?'Réassocier':''}</button>`;
+function bandeau(){const n=pads.filter(manque).length;if(!n)return null;const e=document.createElement('div');e.className='manq';e.innerHTML=`<span>${n} son${n>1?'s':''} sans fichier</span><button>${ICD}Réassocier mes sons</button>`;e.querySelector('button').onclick=()=>{fermer();H.reassocier()};return e}
 function chip(p){
   if(manque(p)){const e=document.createElement('div');e.className='chip abs';e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}">${nomHtml(p.nom,16,18)}</span>${boutonRe(1)}`;p.bar=p.cb=null;e.onclick=()=>H.relier(p.id);return e}
   const e=document.createElement('div');e.className='chip'+(p.joue?' play':'');e.style.setProperty('--c',p.c);const L=cho.l==4?'ABC':'AB';
@@ -7566,7 +7569,7 @@ const AIDE=[
 ['#aff','Choisir la présentation, les ondes, les curseurs et les couleurs'],
 ['[data-k=l]','Change la place des blocs à l’écran'],['[data-k=o]','Place des ondes des deux desks'],['[data-k=m]','Ondes superposées : à quel point la platine master cache l’autre'],['[data-k=s]','Ce que l’onde montre : les kicks, les trois bandes de fréquences ou la forme générale'],['[data-k=e]','Style des curseurs aigus, médiums et basses'],['[data-k=c]','Couleurs des desks A et B'],['[data-k=p]','Sons qui ont un aperçu et une onde : les deux premières places, ou tous'],['[data-k=z]','Quand tu enlèves le frein vinyle : le son repart sur le temps suivant, ou attend le prochain temps fort'],['[data-k=k]','Façon dont le volume passe de A à B avec le crossfader'],
 ['.niv','Vumètre de la sortie. Vert : bien. Jaune : fort. Rouge : ça sature, baisse le volume des desks. S’il bouge et que tu n’entends rien, regarde la sortie son du PC'],['.vud','Niveau que ce desk envoie, après son volume et le crossfader'],['#stopAll','Arrête tous les sons en fondu'],
-['.manq button','Ouvre l’outil de l’appli qui retrouve tes fichiers dans tes dossiers'],['.abs,.re','Le fichier de ce son n’est pas relié. Clique pour le choisir'],['#exb','Ouvre ou ferme l’explorateur de morceaux'],['#exc','Choisis un dossier de musique de ton PC. Rien n’est envoyé sur Internet'],['#exq','Cherche un titre ou un artiste dans tous les dossiers'],['[data-tri]','Range les morceaux par titre, artiste, durée ou BPM'],['.gl','Tire pour élargir cette colonne et lire les noms en entier. Double-clic : largeur de départ'],['#exl>.sepx','Tire pour partager la place entre tes dossiers et les catégories. Double-clic : partage de départ'],['.pli','Replie ou déplie les catégories de l’appli. Ce sont les mêmes pads que dans le bloc Pads'],['.dt.att','Le navigateur demande ton accord à chaque visite : un clic suffit pour retrouver ce dossier'],['#exs','Le BPM des dossiers ouverts est cherché en arrière-plan. Clique pour mettre en pause ou reprendre'],['#exg','Tire pour changer la taille de l’explorateur. Double-clic : taille de départ'],['.gm','Tire pour élargir la colonne du milieu. A et B gardent la même largeur. Double-clic : taille de départ'],['.ret','Enlève ce dossier de la liste. Tes fichiers ne sont pas touchés'],['.dt','Ouvre ou ferme ce dossier'],['.plusl','Affiche tout le dossier'],['.lg button','Met ce morceau dans ce desk. S’il est à l’arrêt, il remplace ce qui s’y trouve. Pour l’ajouter, glisse-le'],['.lg .bp.pr','BPM proche de la platine MASTER : facile à caler'],['.lg','Glisse-le dans un desk, ou double-clique : il va dans le desk qui n’est pas MASTER'],['#plein','Plein écran : cache les menus. Reclique pour sortir'],['[data-k=q]','Tout à l’écran : rien à faire défiler. Libre : chaque bloc prend sa place et la page peut défiler'],['.pog','Attrape ici pour déplacer ce bloc : à gauche, à droite, en bas… Double-clic : il revient à sa place'],['.sep','Tire pour agrandir un bloc et réduire l’autre. Double-clic : tailles de départ'],['#rg1, #rd1','Tire pour changer la largeur de cette colonne'],['#rb1, #rb2','Tire pour changer la hauteur du bas'],['#gsb','Ouvre ou ferme le bloc Pads'],['#dep','Remet tous les blocs à leur place et à leur taille de départ'],['#bpl','Platines en plein écran, sur le côté, comme une vidéo'],['#gec button','Affiche les pads de cette catégorie'],['.tu .tj','Lance ce pad, ou l’arrête en fondu'],['.tu [data-x]','Met ce pad dans ce desk, sans l’arrêter'],['.tu .sl','Volume de ce pad'],['.tu','Glisse ce pad dans un desk'],['#clv','Voir et changer les touches du clavier. Tu peux aussi faire un clic long sur un bouton'],['#tl button','Clique, puis appuie sur la touche de ton choix'],['#tr0','Remet Tab, A et Z'],['#tf','Ferme ce menu'],['#tx','Ce bouton n’aura plus de touche'],['#lien','Maillon éteint : le pitch et la souris ne bougent qu’un desk. Allumé : tous les desks calés bougent ensemble. Sur une onde, le bouton droit fait l’inverse'],['.poi','Tire vers le haut ou le bas pour régler la hauteur de cette onde seulement. Double-clic : hauteur de départ'],['#zi','Zoomer sur les ondes'],['#zo','Voir une plus longue partie du morceau'],['#phase','✓ : A et B sont calés. ✓ 1 ≠ 1 : les temps sont ensemble, mais pas les « 1 ». B − : B est en retard. B + : B est en avance. 128 ≠ 122 : les BPM sont différents'],
+['.manq button','Ouvre l’outil de l’appli qui réassocie tes sons depuis tes dossiers'],['.abs,.re','Ce son est à réassocier. Clique pour choisir son fichier'],['#exb','Ouvre ou ferme l’explorateur de morceaux'],['#exc','Choisis un dossier de musique de ton PC. Rien n’est envoyé sur Internet'],['#exq','Cherche un titre ou un artiste dans tous les dossiers'],['[data-tri]','Range les morceaux par titre, artiste, durée ou BPM'],['.gl','Tire pour élargir cette colonne et lire les noms en entier. Double-clic : largeur de départ'],['#exl>.sepx','Tire pour partager la place entre tes dossiers et les catégories. Double-clic : partage de départ'],['.pli','Replie ou déplie les catégories de l’appli. Ce sont les mêmes pads que dans le bloc Pads'],['.dt.att','Le navigateur demande ton accord à chaque visite : un clic suffit pour retrouver ce dossier'],['#exs','Le BPM des dossiers ouverts est cherché en arrière-plan. Clique pour mettre en pause ou reprendre'],['#exg','Tire pour changer la taille de l’explorateur. Double-clic : taille de départ'],['.gm','Tire pour élargir la colonne du milieu. A et B gardent la même largeur. Double-clic : taille de départ'],['.ret','Enlève ce dossier de la liste. Tes fichiers ne sont pas touchés'],['.dt','Ouvre ou ferme ce dossier'],['.plusl','Affiche tout le dossier'],['.lg button','Met ce morceau dans ce desk. S’il est à l’arrêt, il remplace ce qui s’y trouve. Pour l’ajouter, glisse-le'],['.lg .bp.pr','BPM proche de la platine MASTER : facile à caler'],['.lg','Glisse-le dans un desk, ou double-clique : il va dans le desk qui n’est pas MASTER'],['#plein','Plein écran : cache les menus. Reclique pour sortir'],['[data-k=q]','Tout à l’écran : rien à faire défiler. Libre : chaque bloc prend sa place et la page peut défiler'],['.pog','Attrape ici pour déplacer ce bloc : à gauche, à droite, en bas… Double-clic : il revient à sa place'],['.sep','Tire pour agrandir un bloc et réduire l’autre. Double-clic : tailles de départ'],['#rg1, #rd1','Tire pour changer la largeur de cette colonne'],['#rb1, #rb2','Tire pour changer la hauteur du bas'],['#gsb','Ouvre ou ferme le bloc Pads'],['#dep','Remet tous les blocs à leur place et à leur taille de départ'],['#bpl','Platines en plein écran, sur le côté, comme une vidéo'],['#gec button','Affiche les pads de cette catégorie'],['.tu .tj','Lance ce pad, ou l’arrête en fondu'],['.tu [data-x]','Met ce pad dans ce desk, sans l’arrêter'],['.tu .sl','Volume de ce pad'],['.tu','Glisse ce pad dans un desk'],['#clv','Voir et changer les touches du clavier. Tu peux aussi faire un clic long sur un bouton'],['#tl button','Clique, puis appuie sur la touche de ton choix'],['#tr0','Remet Tab, A et Z'],['#tf','Ferme ce menu'],['#tx','Ce bouton n’aura plus de touche'],['#lien','Maillon éteint : le pitch et la souris ne bougent qu’un desk. Allumé : tous les desks calés bougent ensemble. Sur une onde, le bouton droit fait l’inverse'],['.poi','Tire vers le haut ou le bas pour régler la hauteur de cette onde seulement. Double-clic : hauteur de départ'],['#zi','Zoomer sur les ondes'],['#zo','Voir une plus longue partie du morceau'],['#phase','✓ : A et B sont calés. ✓ 1 ≠ 1 : les temps sont ensemble, mais pas les « 1 ». B − : B est en retard. B + : B est en avance. 128 ≠ 122 : les BPM sont différents'],
 ['.chip [data-x=fade]','Arrête ce son en fondu'],['.chip [data-x=go]','Relance ce son'],['.chip [data-x=A]','Met ce son dans le desk A, sans le couper'],['.chip [data-x=B]','Met ce son dans le desk B, sans le couper'],['.chip [data-x=C]','Met ce son dans le desk C, sans le couper'],['.cb','Tempo actuel de ce son, pitch compris'],['.imp','Importer un ou plusieurs sons de ton appareil'],['.chip','Glisse ce pad dans un desk'],
 ['#sx','Dose A et B. À gauche : A seul. À droite : B seul. Double-clic : centre'],['#sc','Dose A + B contre C'],['#xa','Clique : passe en douceur vers le desk A, en 8 secondes au plus'],['#xb','Clique : passe en douceur vers le desk B, en 8 secondes au plus'],['#bar [data-t=sons]','Affiche ou cache la liste des sons des desks'],['#bar [data-t=boucle]','Affiche ou cache les boucles, le temps fort et le filtre'],['#bar [data-t=fx]','Affiche ou cache les effets'],['.tb .tv','Affiche ce desk'],['.tb .tp','Lecture ou pause de ce desk'],['.tb .ts','SYNC : même BPM et mêmes temps que l’autre desk. Plein : calé. Pointillés : à recaler'],['[data-k=v]','Affiche les vumètres seulement sur PC, ou aussi sur téléphone'],['#fxg b[data-d]','Met ou enlève cet effet sur ce desk seulement'],['#fxg [data-plus]','Affiche ou cache les autres effets, dont les effets de pad'],['#fxg [data-frein]','Frein vinyle : ralentit jusqu’à l’arrêt. L’onde continue d’avancer : rappuie quand tu veux, le son repart sur le temps suivant, sans décaler le morceau'],['#fxd .sl','Force des effets de ce desk. 100 % : effet à fond. 50 % : moitié effet, moitié son normal. 0 % : on n’entend plus l’effet'],['#fxd button','Enlève tous les effets de ce desk'],['.fxs','Plein : ce son prend les effets du desk. Barré : il reste normal'],['.nva','Niveau automatique : ce son est monté ou baissé pour sortir aussi fort que les autres. Ton volume s’ajoute par-dessus. Clique pour l’éteindre'],['[data-k=n]','Égalisé : tous les morceaux sortent au même niveau. Un son qui sature déjà n’est jamais monté'],['.ph .rg2','Étendue du pitch : ±10, ±20, ±50 ou ±100 %'],['.ph .cle2','Key Lock : le pitch change la vitesse sans changer la note'],['.vh .sl','Volume du desk. Double-clic : 100 %'],['.ph .sl','Pitch : accélère à droite, ralentit à gauche. Double-clic : retour à 0'],['[data-k=f]','Une seule palette d’effets pour tous les desks, ou une par desk'],['[data-k=r]','Disposition sur téléphone'],['.bd','Rend cette platine active (master) : son onde passe devant et l’autre va au casque. Clique encore pour passer à l’autre'],['.cas','Écouter ce desk au casque, même si le crossfader le coupe dans la salle'],['#casq','Pré-écoute au casque : allume ou éteint'],['#vcs','Volume du casque'],['[data-c=prises][data-v="1"]','Une seule prise : la salle à gauche, le casque à droite, en mono'],['[data-c=prises][data-v="2"]','Deux sorties : la salle et le casque ont chacun la leur, en stéréo'],['[data-c=mode][data-v="1"]','Casque : seulement la platine en CUE, en stéréo. Quand tu entends bien la salle'],['[data-c=mode][data-v="2"]','Casque : la salle à gauche, la platine en CUE à droite. Quand tu n’as pas le retour de la salle'],['[data-c=mode][data-v="3"]','Casque : mélange la platine en CUE et la salle, avec un curseur'],['#cmx','À gauche : CUE seul. À droite : ce que la salle entend'],['#casm select','Choix de la sortie son'],
 ['#e2','Aigus : à gauche ceux de A, à droite ceux de B. Double-clic : centre'],['#e1','Médiums et voix : à gauche ceux de A, à droite ceux de B. Double-clic : centre'],['#e0','Basses et kicks : à gauche ceux de A, à droite ceux de B. Double-clic : centre'],
@@ -7854,7 +7857,7 @@ recevoir(H.recu());appliquer();badger();
             <details class="hb-section" open>
                 <summary>🎛️ Gestion des pads</summary>
                 <div class="hb-grid">
-                    <button class="modal-cat-btn" style="background: rgba(0,168,255,0.15); border-color: #00a8ff; color: #00a8ff;" onclick="hbOpenSub('autoScanModal', openAutoScanModal)" title="Réassignation des fichiers locaux">⚡ Réassigner</button>
+                    <button class="modal-cat-btn" style="background: rgba(0,168,255,0.15); border-color: #00a8ff; color: #00a8ff;" onclick="hbOpenSub('autoScanModal', openAutoScanModal)" title="Réassociation des sons">⚡ Réassocier</button>
                     <button class="modal-cat-btn" style="background: rgba(255,165,2,0.15); border-color: #ffa502; color: #ffa502;" onclick="hbOpenSub('addCategoryModal', openAddCategoryModal)">➕ Catégorie</button>
                 </div>
             </details>
@@ -8213,7 +8216,7 @@ recevoir(H.recu());appliquer();badger();
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="welcome-head"><img class="welcome-logo" src="./icone_sonopad-512.png" alt=""><div class="modal-title" style="color: #ffa502; margin: 0;">Bienvenue sur RégiePad</div></div>
             <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5;">
-                Utilisez l'icône éclair <b>⚡</b> pour relancer instantanément vos réassignations de fichiers locaux.
+                Utilisez l'icône éclair <b>⚡</b> pour relancer instantanément la réassociation de vos sons.
             </div>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: #8b9bb4;">
                 <input type="checkbox" id="neverShowAgainCheckbox" style="cursor: pointer; width: 16px; height: 16px;">
@@ -8255,7 +8258,7 @@ recevoir(H.recu());appliquer();badger();
     <!-- MODALE DE GESTION DES DOSSIERS (SCAN EN ARRIÈRE-PLAN) -->
     <div class="modal-overlay" id="autoScanModal" onclick="onScanModalBackdropClick('auto')">
         <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 460px;">
-            <div class="modal-title">⚡ Retrouver les fichiers locaux</div>
+            <div class="modal-title">⚡ Réassocier les sons</div>
             <div style="font-size: 0.85rem; color: #8b9bb4; line-height: 1.4;">
                 Reconnectez chaque dossier mémorisé : le scan démarre tout seul.
             </div>
@@ -8277,7 +8280,7 @@ recevoir(H.recu());appliquer();badger();
                     <span id="scanCountText" style="white-space:nowrap;">0 audios</span>
                 </div>
                 <div class="scan-live-reassigned-line">
-                    <span>Réassignés :</span>
+                    <span>Réassociés :</span>
                     <span id="scanLiveReassignedText">0 / 0</span>
                 </div>
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
@@ -8312,7 +8315,7 @@ recevoir(H.recu());appliquer();badger();
                     <span id="quickScanCountText" style="white-space:nowrap;">0 audios</span>
                 </div>
                 <div class="scan-live-reassigned-line">
-                    <span>Réassignés :</span>
+                    <span>Réassociés :</span>
                     <span id="quickScanLiveReassignedText">0 / 0</span>
                 </div>
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
@@ -8337,7 +8340,7 @@ recevoir(H.recu());appliquer();badger();
             <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5;">
                 Ce fichier local n'est pas assigné ou son lien a expiré :<br>
                 <code id="expectedFileNameDisplay" style="color: var(--da-1); font-weight: bold; display:block; margin: 6px 0; word-break: break-all;"></code>
-                Voulez-vous aller chercher et réassigner un fichier audio ?
+                Voulez-vous aller chercher un fichier audio pour réassocier ce son ?
             </div>
             <div style="display: flex; gap: 8px; margin-top: 10px;">
                 <button class="mb-pri modal-cat-btn" style="flex:1; background: rgba(0,255,102,0.2); border-color: #00ff66; color: #00ff66; justify-content:center;" onclick="confirmPickUnassignedFile()">📂 CHOISIR...</button>
@@ -11284,7 +11287,7 @@ recevoir(H.recu());appliquer();badger();
             }
             if (ec) {
                 ec.classList.toggle('is-lie', ok > 0); ec.classList.toggle('is-plein', ok > 0 && ok === total);
-                const t = !total ? 'Réassigner les fichiers' : ok === total ? 'Tous les fichiers sont réassignés' : ok + ' fichiers sur ' + total + ' réassignés';
+                const t = !total ? 'Réassocier les sons' : ok === total ? 'Tous les sons sont réassociés' : ok + ' sons sur ' + total + ' réassociés';
                 if (ec.title !== t) ec.title = t;
             }
             if (so) so.classList.toggle('is-regle', ![masterAudioDeviceId, cueAudioDeviceId].some(x => !x || x === 'default'));
@@ -12596,7 +12599,7 @@ recevoir(H.recu());appliquer();badger();
             try {
                 localStorage.setItem(AUTO_OPEN_REASSIGN_STARTUP_KEY, String(enabled));
             } catch (error) {
-                console.error('Impossible d’enregistrer la préférence de réassignation au démarrage.', error);
+                console.error('Impossible d’enregistrer la préférence de réassociation au démarrage.', error);
                 showAppNotice('Impossible d’enregistrer cette préférence dans le navigateur.', 'error');
                 const checkbox = document.getElementById('autoOpenReassignStartupCheckbox');
                 if (checkbox) checkbox.checked = !enabled;
@@ -12869,7 +12872,7 @@ recevoir(H.recu());appliquer();badger();
         }
         function reassocChoixHtml() {
             const q = reassocQuoi();
-            return '<div class="ra-quoi">' + [['pads', 'Pads'], ['fichiers', 'Fichiers des listes']].map(([k, t]) => '<label><input type="checkbox" data-quoi="' + k + '"' + (q[k] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>';
+            return '<div class="ra-quoi">' + [['pads', 'Pads'], ['fichiers', 'Sons des listes']].map(([k, t]) => '<label><input type="checkbox" data-quoi="' + k + '"' + (q[k] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>';
         }
         document.addEventListener('change', e => {
             const k = e.target && e.target.dataset && e.target.dataset.quoi; if (!k) return;
@@ -12884,7 +12887,16 @@ recevoir(H.recu());appliquer();badger();
             const r = ENCH.relier(tous.splice(0), !fin);
             bgScanState.fichiersOk = r.ok; bgScanState.fichiersTotal = r.total;
         }
-        const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' fichiers' : ''].filter(Boolean).join(' · ');
+        const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' sons des listes' : ''].filter(Boolean).join(' · ');
+        // Fin du scan : une petite note discrète au-dessus de la barre, pas de fenêtre
+        function noteSons() {
+            const q = reassocQuoi(), total = (q.pads ? bgScanState.totalLocalPads || 0 : 0) + (q.fichiers ? bgScanState.fichiersTotal || 0 : 0), ok = (q.pads ? bgScanState.reassignedCount || 0 : 0) + (q.fichiers ? bgScanState.fichiersOk || 0 : 0);
+            if (!total) return;
+            let n = document.getElementById('noteSons');
+            if (!n) { n = document.createElement('div'); n.id = 'noteSons'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+            n.innerHTML = '<i>♪</i> ' + (ok >= total ? 'Sons réassociés ✓' : ok + ' / ' + total + ' sons réassociés');
+            n.classList.add('on'); clearTimeout(n.t); n.t = setTimeout(() => n.classList.remove('on'), 3000);
+        }
 
         const liensScan = new WeakMap();
         function applyReassignmentFromMap(fileObjectsMap, options = { isFinal: false, allowMarkMissing: false }) {
@@ -13066,7 +13078,7 @@ recevoir(H.recu());appliquer();badger();
 
             if (savedFolderHandles.length === 0 && selectedFolderFiles.size === 0) {
                 if (rememberedFolderNames.length > 0) {
-                    showAppNotice("Veuillez d'abord reconnecter vos dossiers mémorisés.", 'warning');
+                    showAppNotice("Veuillez d'abord réassocier vos dossiers mémorisés.", 'warning');
                 } else {
                     showAppNotice("Veuillez d'abord ajouter au moins un dossier.", 'warning');
                 }
@@ -13134,13 +13146,13 @@ recevoir(H.recu());appliquer();badger();
                 bgScanState.percent = 100;
                 bgScanState.statusText = scanResult.stoppedByUser ? "Scan arrêté" : "Scan terminé";
                 const stopNote = scanResult.stoppedByUser ? "<br>• <i>Arrêté sur les fichiers déjà scannés</i>" : "";
-                bgScanState.summaryHtml = `⚡ <b>${reassocComptes()}</b> réassignés (${scanResult.foundCount} audios).${stopNote}`;
+                bgScanState.summaryHtml = `⚡ <b>${reassocComptes()}</b> réassociés (${scanResult.foundCount} audios).${stopNote}`;
                 setScanStopButtonsVisible(false);
                 syncScanModalsWithBackgroundState();
                 renderSelectedFolders();
                 const cache = bgScanState.enFond && (!targetModalId || document.getElementById(targetModalId).style.display !== 'flex');
                 bgScanState.enFond = false;
-                if (cache && !scanResult.stoppedByUser && !bgScanState.encore) showAppNotice('✅ Scan terminé : ' + reassocComptes(), 'info');
+                if ((cache || !targetModalId) && !scanResult.stoppedByUser && !bgScanState.encore) noteSons();
                 if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
                 else if (!scanResult.stoppedByUser && targetModalId) fermerSiToutRetrouve(targetModalId);
             }
@@ -13150,11 +13162,10 @@ recevoir(H.recu());appliquer();badger();
         function fermerSiToutRetrouve(id) {
             const q = reassocQuoi(), pads = q.pads ? bgScanState.totalLocalPads || 0 : 0, fich = q.fichiers ? bgScanState.fichiersTotal || 0 : 0;
             if (!(pads + fich) || (pads && bgScanState.reassignedCount < pads) || (fich && (bgScanState.fichiersOk || 0) < fich)) return;
-            const comptes = reassocComptes();
             setTimeout(() => {
                 if (bgScanState.running || document.getElementById(id).style.display !== 'flex') return;
                 if (id === 'autoScanModal') closeAutoScanModalAndRefresh(); else closeQuickScanModalAndRefresh();
-                showAppNotice('✅ Réassignés : ' + comptes, 'info');
+                noteSons();
             }, 1200);
         }
 
@@ -13243,12 +13254,12 @@ recevoir(H.recu());appliquer();badger();
             let expectedClean = expectedName.replace(/\.[^/.]+$/, "").trim().toLowerCase();
 
             if (newCleanName.toLowerCase() !== expectedClean && !newCleanName.toLowerCase().includes(expectedClean) && !expectedClean.includes(newCleanName.toLowerCase())) {
-                if (!await showAppConfirm(`⚠️ Attention !\nLe nom du fichier sélectionné ("${file.name}") ne correspond pas exactement au nom attendu ("${expectedName}").\n\nVoulez-vous quand même continuer et réassigner ce fichier ?`)) {
+                if (!await showAppConfirm(`⚠️ Attention !\nLe nom du fichier sélectionné ("${file.name}") ne correspond pas exactement au nom attendu ("${expectedName}").\n\nVoulez-vous quand même continuer et réassocier ce son avec ce fichier ?`)) {
                     return;
                 }
             }
 
-            recordUndoSnapshot("Réassignation fichier");
+            recordUndoSnapshot("Réassociation d’un son");
             let blobUrl = URL.createObjectURL(file);
             let padObj = soundBoardPads[instanceId];
             if (padObj) {
@@ -13272,7 +13283,7 @@ recevoir(H.recu());appliquer();badger();
                 };
                 saveData();
                 renderCarouselTrack();
-                showAppNotice(`Fichier réassigné avec succès pour le pad "${padObj.customName}".`, 'success');
+                showAppNotice(`Son réassocié pour le pad "${padObj.customName}".`, 'success');
             }
         }
 
@@ -15958,7 +15969,7 @@ recevoir(H.recu());appliquer();badger();
                                    oninput="setPadVol('${instanceId}', this.value)">
                         </div>
                         <button class="btn-sci" onclick="event.stopPropagation(); handlePadFadeAction('${instanceId}')">FADE</button>
-                        <button type="button" class="pad-re" onclick="event.stopPropagation(); handleUnassignedPadClick('${instanceId}')" title="Choisir le fichier de ce pad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Réassigner</button>
+                        <button type="button" class="pad-re" onclick="event.stopPropagation(); handleUnassignedPadClick('${instanceId}')" title="Choisir le fichier de ce pad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Réassocier</button>
                     </div>
                 `;
 
@@ -16688,7 +16699,7 @@ recevoir(H.recu());appliquer();badger();
                     return;
                 }
                 if (audio.isBufferPlayer && audio.error && audio.error.code === 4 && isLocalPad(data)) {
-                    showAppNotice(`Firefox n’arrive pas à lire « ${data.customName || data.fileName || 'ce son'} ». Convertis-le en MP3 ou en WAV, puis réassigne-le.`, 'error');
+                    showAppNotice(`Firefox n’arrive pas à lire « ${data.customName || data.fileName || 'ce son'} ». Convertis-le en MP3 ou en WAV, puis réassocie-le.`, 'error');
                 }
                 if (!markLocalPadUnassignedFromLoadFailure(instanceId, audio)) {
                     console.error(`Échec de chargement audio pour le pad "${data.customName || data.fileName || instanceId}".`, audio.error);
@@ -19622,7 +19633,7 @@ recevoir(H.recu());appliquer();badger();
                     <div class="pl-legend">
                         <span style="color:var(--da-1)"><i class="em">🌐 </i>${web} fichier${web > 1 ? 's' : ''} web</span>
                         <span style="color:#ffa502"><i class="em">💾 </i>${local} fichier${local > 1 ? 's' : ''} ${local > 1 ? 'locaux' : 'local'}</span>
-                        ${broken ? `<span class="pl-alerte" style="color:#ff0055">⚠ ${broken} à relier</span>` : ''}
+                        ${broken ? `<span class="pl-alerte" style="color:#ff0055">⚠ ${broken} à réassocier</span>` : ''}
                     </div>
                 </div>
                 <div class="pl-panel">
@@ -19717,7 +19728,7 @@ recevoir(H.recu());appliquer();badger();
                         <span class="pl-badge cat">${plEsc(plCatName(x.cat))}</span>
                         <span class="pl-badge ${x.web ? 'web' : 'local'}">${x.web ? PL_ICO.web + '<i class="em">🌐</i> Web' : PL_ICO.local + '<i class="em">💾</i> Local'}</span>
                         <span class="pl-badge plays">▶ ${plays}</span>
-                        ${broken ? '<span class="pl-badge warn">⚠ fichier à relier</span>' : ''}
+                        ${broken ? '<span class="pl-badge warn">⚠ son à réassocier</span>' : ''}
                     </div>
                     <div class="lib-bottom-row">
                         <span class="lib-time-display" data-role="time">${formatTime(x.pad.duration || 0)}</span>
@@ -20690,7 +20701,7 @@ recevoir(H.recu());appliquer();badger();
             function reassocHtml() {
                 const f = hmFolders(), off = f.off.filter(n => !hm.wait.includes(n));
                 let h = '<div class="hm-re">';
-                if (!f.conn.length && !f.off.length && !f.wait) h += '<div class="hm-pt">Aucun dossier mémorisé. Ajoute-en un avec le bouton ⚡ en haut, ou dans le menu ☰ > Réassigner.</div>';
+                if (!f.conn.length && !f.off.length && !f.wait) h += '<div class="hm-pt">Aucun dossier mémorisé. Ajoute-en un avec le bouton ⚡ en haut, ou dans le menu ☰ > Réassocier.</div>';
                 h += f.conn.map(n => '<div class="hm-fo"><span>' + FLD + ' ' + esc(n) + '</span>' + CHK + '</div>').join('');
                 if (f.wait) h += '<div class="hm-fo"><span>' + FLD + ' ' + esc(f.wait) + ' · connexion…</span></div>';
                 h += hm.wait.map(n => '<div class="hm-fo off"><span>' + FLD + ' ' + esc(n) + ' · à autoriser</span></div>').join('');
@@ -22018,7 +22029,7 @@ class Son{
   get garde(){return !!this.pad.mixVoix}get cue(){return !!this.pad.cue}get fx(){return new Set(normalizePadEffectsList(this.pad))}
   get fg(){const e=this.el,g=e?parseFloat(e.dataset.fadeGain??1):1;return Number.isFinite(g)?g:1}
   get absent(){const p=this.pad,web=hasWebUrl(p)&&(p.playbackMode||'web')==='web';return !web&&!p.isRemote&&unassignedLocalFilesSet.has(this.id)||!getEffectiveSourceUrlForPad(p)}
-  lance(d=0){if(this.absent)return toast('« '+this.nom+' » n’a pas de son associé. Rebranche tes fichiers.');if(this.sort)return this.monte(Math.max(.2,d));if(this.joue)return;if(this.pauses)return this.reprend();triggerPad(this.id,this.pad.sourceUrl,false,null,d>.1?d:0);maj()}
+  lance(d=0){if(this.absent)return toast('« '+this.nom+' » est à réassocier.');if(this.sort)return this.monte(Math.max(.2,d));if(this.joue)return;if(this.pauses)return this.reprend();triggerPad(this.id,this.pad.sourceUrl,false,null,d>.1?d:0);maj()}
   relance(d=0){if(this.absent)return this.lance();triggerPad(this.id,this.pad.sourceUrl,false,null,d>.1?d:0);maj()}
   /* Un son qui s'éteignait remonte, sans repartir au début */
   monte(d){const id=this.id,e=this.el,a=this.fg,t0=performance.now();if(!e)return;clearPadFadeOutTimer(id);e.dataset.stopping='0';const T=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/d/1000);if(this.el!==e||e.dataset.stopping==='1')return clearInterval(T);const g=a+(1-a)*k;e.dataset.fadeGain=String(g);e.volume=clamp(this.v*padMaster(this.id)*g,0,1);if(k>=1)clearInterval(T)},25);maj()}
@@ -22071,7 +22082,7 @@ const dureeTxt=s=>s.dur?mmss(s.dur):'–:––',mmss=t=>Math.floor(t/60)+':'+St
 const bad=s=>`<span class="bad">${[...s.fx].map(f=>`<i>${court[f]}</i>`).join('')}${s.cue?'<i class="c">casque</i>':''}${s.garde?'<i class="v">voix</i>':''}</span>`,tagG=s=>`<button class="tag ${s.g}" data-a="g" aria-label="Groupe du crossfader">${s.g||'A·B'}</button>`,et=s=>(s.sort?' fondu':'')+(s.pauses?' pause':'')+(s.absent&&!s.el?' absent':''),bt=s=>`<button class="sq" data-a="pp" aria-label="Lecture ou pause">${s.joue?IC.pause:IC.play}</button>`,bf=`<button class="sq fade" data-a="fade" aria-label="Fondu de sortie">${IC.fade}</button>`;
 const ligne=s=>`<div class="li${et(s)}" data-s="${s.id}" data-vol="l" style="--c:${s.c}">${bt(s)}<div class="tx"><div class="nm">${esc(s.nom)}<small>${esc(s.art)}</small></div><div class="l2"><span class="pc"></span><span class="tp"></span>${bad(s)}</div></div><button class="sq" data-a="fiche" aria-label="Effets et options">${IC.fx}</button>${tagG(s)}${bf}<div class="pg"><i></i></div></div>`;
 const fader=s=>`<div class="fd${et(s)}" data-s="${s.id}" style="--c:${s.c}"><div class="nm" data-a="fiche">${esc(s.nom)}</div><div class="tp"></div><div class="vs" data-vol="v" tabindex="0" role="slider" aria-label="Volume de ${esc(s.nom)}"></div><div class="pc"></div>${tagG(s)}<button data-a="fiche" aria-label="Effets et options" ${s.fx.size?'style="background:var(--vio);color:#fff"':''}>${IC.fx}</button>${bt(s)}${bf}</div>`;
-const RA='<button data-a="re" class="ra" aria-label="Réassigner le fichier"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Réassigner</button>';
+const RA='<button data-a="re" class="ra" aria-label="Réassocier le son"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Réassocier</button>';
 const pad=(s,k)=>`<div class="pad${s.joue?' play':''}${et(s)}" data-s="${s.id}" data-a="pad" tabindex="0" role="button" aria-label="${esc(s.nom)}" style="--c:${s.c}"><div class="h"><button data-a="loop" class="${s.loop?'on':''}" aria-label="Boucle">${IC.loop}</button><div><div class="tp"></div><div class="bar"><i></i></div></div>${k?`<kbd>${k}</kbd>`:''}<button data-a="fiche" class="${s.fx.size?'on':''}" aria-label="Effets et options">${IC.fx}</button></div><div class="m">${s.art?`<div class="ar">${esc(s.art)}</div>`:''}<div class="ti">${esc(s.nom)}</div></div><div class="b">${s.absent&&!s.el?RA:'<div class="hs" data-vol="h"></div><button data-a="fade">FADE</button>'}</div></div>`;
 const bulle=s=>`<div class="bu${et(s)}" data-s="${s.id}" style="--c:${s.c}"><div class="nm">${esc(s.nom)}</div><div class="pc"></div></div>`;
 const bplus=`<button data-a="plus">${IC.plus}</button>`,vide='<div class="vide">Aucun son en cours.<br>Touche + pour en lancer, ou une scène.</div>';
@@ -22081,7 +22092,7 @@ const vSuite=()=>`<h3>Suite<button data-a="auto" class="${enchaine?'on':''}" sty
 const enCours=()=>`<h3>En cours · ${actifs().length}${bplus}</h3>`;
 /* Catégories de l'appli ; -1 : toutes */
 let catP=null;const cat=()=>catP===-1||catP!==null&&catP<categories.length?catP:clamp(activeCategory||0,0,Math.max(0,categories.length-1));
-const manquants=()=>{const n=categories.flatMap((_,i)=>deCat(i)).filter(s=>s.absent&&!s.joue).length;return n?`<div class="manq"><span>${n} son${n>1?'s':''} sans fichier</span><button data-a="reass">Réassigner mes fichiers</button></div>`:''};
+const manquants=()=>{const n=categories.flatMap((_,i)=>deCat(i)).filter(s=>s.absent&&!s.joue).length;return n?`<div class="manq"><span>${n} son${n>1?'s':''} sans fichier</span><button data-a="reass">Réassocier mes sons</button></div>`:''};
 const ongl=()=>`<div class="ct">${categories.map((c,i)=>`<button data-a="cat" data-c="${i}" class="${i===cat()?'on':''}">${esc(c)}</button>`).join('')}<button data-a="cat" data-c="-1" class="${cat()===-1?'on':''}">Tous</button><button data-a="imp" aria-label="Ajouter un pad">${IC.plus}</button></div>`+manquants(),dansCat=()=>cat()===-1?categories.flatMap((_,i)=>deCat(i)):deCat(cat());
 /* Même touche que sur la page Pads */
 const clavier=()=>kbIsPc()&&kbOpts.on,toucheScene=c=>/^Digit[1-9]$/.test(c),toucheDe=s=>{const c=padKeyById.get(s.id);return clavier()&&cat()!==-1&&!toucheScene(c)?kbLabel(c):''};
@@ -22147,7 +22158,7 @@ const FAIT={reass:()=>{fermer();reassocier()},plus:()=>fiche({choix:'jouer'}),pl
 const partager=()=>{reg().mel={t:cho.t,p:cho.p,f:cho.f,b:cho.b};saveData()};
 function allerPage(p){cacheB();cho.page=p;garder();fermer();tout();if(p=='plat')ouvrirPlatines();else demarrer()}
 /* ---------- Aide : au survol à la souris, ou bouton « ? » puis toucher ---------- */
-const AIDE=[['[data-a=reass]','Réassigner mes fichiers','Ouvre l’outil qui retrouve tes sons dans tes dossiers.'],['.absent','Son sans fichier','Son fichier n’est pas relié. Clique pour le choisir.'],['#aide','Aide','Allume-la, puis touche n’importe quel bouton : il s’explique au lieu d’agir. Touche encore « ? » pour finir.'],['#vues','Affichage','Choisis comment voir les sons : lignes, curseurs, groupes, scènes ou bulles.'],['[data-a=page][data-v=mel]','Mélangeur','Mélanger tes pads simplement : volumes, crossfader, scènes et suite.'],['[data-a=page][data-v=plat]','Platines','La table de mixage complète, avec les ondes et les BPM.'],['[data-a=vue]',b=>b.querySelector('b').textContent,b=>DIT[b.dataset.v]],['[data-a=sens]',b=>b.textContent,b=>b.dataset.v=='1'?'Gauche et droite rangent le son dans le crossfader. Tout à gauche, il suit A. Tout à droite, il suit B. Au centre, on l’entend toujours. La ligne blanche montre où est le crossfader.':'Gauche et droite placent le son dans l’enceinte de gauche ou de droite.'],
+const AIDE=[['[data-a=reass]','Réassocier mes sons','Ouvre l’outil qui réassocie tes sons depuis tes dossiers.'],['.absent','Son à réassocier','Clique pour choisir son fichier.'],['#aide','Aide','Allume-la, puis touche n’importe quel bouton : il s’explique au lieu d’agir. Touche encore « ? » pour finir.'],['#vues','Affichage','Choisis comment voir les sons : lignes, curseurs, groupes, scènes ou bulles.'],['[data-a=page][data-v=mel]','Mélangeur','Mélanger tes pads simplement : volumes, crossfader, scènes et suite.'],['[data-a=page][data-v=plat]','Platines','La table de mixage complète, avec les ondes et les BPM.'],['[data-a=vue]',b=>b.querySelector('b').textContent,b=>DIT[b.dataset.v]],['[data-a=sens]',b=>b.textContent,b=>b.dataset.v=='1'?'Gauche et droite rangent le son dans le crossfader. Tout à gauche, il suit A. Tout à droite, il suit B. Au centre, on l’entend toujours. La ligne blanche montre où est le crossfader.':'Gauche et droite placent le son dans l’enceinte de gauche ou de droite.'],
  ['#xf','Crossfader','Passe du groupe A au groupe B. Le volume total ne bouge pas. Les sons sans groupe ne changent pas. Double-clic : retour au centre.'],['[data-a=xa]','Aller vers A','Glisse tout seul vers le groupe A, en {f} s. B s’éteint, A monte.'],['[data-a=xb]','Aller vers B','Glisse tout seul vers le groupe B, en {f} s. A s’éteint, B monte.'],
  ['[data-a=go]','GO','Lance le prochain son de la suite, et éteint en fondu celui lancé par le GO d’avant. Les autres sons continuent.'],['[data-a=suite]','Prochain son','Le son que GO va lancer. Sur téléphone, touche ici pour voir toute la suite.'],['[data-a=plusS]','Ajouter à la suite','Choisis les sons à lancer plus tard, dans l’ordre.'],
  ['#vx','Je parle','Baisse tous les sons pendant que tu parles au public, puis les remonte. Un clic l’allume ou l’éteint. En restant appuyé, ça dure le temps de l’appui.'],['[data-a=gel]','Pause générale','Met tout en pause au même moment. Un deuxième appui reprend tout là où c’était.'],['[data-a=dur]','Durée des fondus','Clique pour changer : 1, 3, 6 ou 10 secondes. Sert à tous les fondus de la page.'],['[data-a=tf]','Tout fondre','Tous les sons s’éteignent doucement, en {f} s. Un deuxième appui pendant le fondu coupe net.'],
@@ -22216,7 +22227,7 @@ window.MIXPLAT={
   volume:(id,v)=>{const s=S1(id);s.vol(v);clearTimeout(volT);volT=setTimeout(finGeste,300)},
   reprendre:(id,p)=>{const s=S1(id);if(soundBoardPads[id]&&!s.absent)triggerPad(id,s.pad.sourceUrl,false,s.deb+p)},
   aEtudier:id=>{const p=soundBoardPads[id];if(p&&p.fileName&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&MIXPLAT.vdjPad(id))return false;return !!p&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&/^blob:/.test(getEffectiveSourceUrlForPad(p)||'')&&!S1(id).absent&&S1(id).dur>8&&S1(id).dur<900},
-  async charger(id,seulBpm){const s=S1(id),p=s.pad,url=getEffectiveSourceUrlForPad(p);if(s.absent)throw{dit:'« '+s.nom+' » n’a pas de son associé.'};if(ytIdDe(url))throw{dit:'« '+s.nom+' » est une vidéo YouTube : elle ne peut pas aller sur une platine.'};const f=loadPadFile(url);f.users++;wakePadFileLoads();let data;try{data=await f.promise}finally{f.users--;wakePadFileLoads()}
+  async charger(id,seulBpm){const s=S1(id),p=s.pad,url=getEffectiveSourceUrlForPad(p);if(s.absent)throw{dit:'« '+s.nom+' » est à réassocier.'};if(ytIdDe(url))throw{dit:'« '+s.nom+' » est une vidéo YouTube : elle ne peut pas aller sur une platine.'};const f=loadPadFile(url);f.users++;wakePadFileLoads();let data;try{data=await f.promise}finally{f.users--;wakePadFileLoads()}
     if(p.mixGrille===5&&!(s.deb>.05)){const t=MIXPLAT.silence(data);p.mixGrille=6;p.mixTemps=+((p.mixTemps||0)-t).toFixed(4);bientot()}
     const ctx=getSharedAudioContext(),b=await(seulBpm?decodeSound(new OfflineAudioContext(1,1,44100),data):decodePadFile(ctx,data,p.duration||0));
     /* Rognage du pad : on ne garde que la partie utile */
@@ -22475,7 +22486,7 @@ return{besoin,sortie,parler,stopPlatines,
                 const pad = soundBoardPads[id];
                 if (!pad) return;
                 const isWeb = hasWebUrl(pad) && (pad.playbackMode || 'web') === 'web';
-                if ((!isWeb && !pad.isRemote && unassignedLocalFilesSet.has(id)) || !getEffectiveSourceUrlForPad(pad)) { showAppNotice('« ' + pad.customName + ' » n’a pas de son associé.', 'warning'); return; }
+                if ((!isWeb && !pad.isRemote && unassignedLocalFilesSet.has(id)) || !getEffectiveSourceUrlForPad(pad)) { showAppNotice('« ' + pad.customName + ' » est à réassocier.', 'warning'); return; }
                 triggerPad(id, pad.sourceUrl);
                 const el = document.querySelector(`#padsCarouselTrack .pad[data-instance-id="${id}"]`);
                 if (el) { el.classList.remove('fx-flash'); void el.offsetWidth; el.classList.add('fx-flash'); setTimeout(() => el.classList.remove('fx-flash'), 480); }
@@ -22624,7 +22635,7 @@ return{besoin,sortie,parler,stopPlatines,
             R.lancerPad = p => {
                 if (!p) return;
                 const id = p.instanceId;
-                if (absent(p)) { showAppNotice('« ' + nom(p) + ' » n’a pas de son associé.', 'warning'); return; }
+                if (absent(p)) { showAppNotice('« ' + nom(p) + ' » est à réassocier.', 'warning'); return; }
                 if (p.rapideAutres === 'arrete') {
                     Object.keys(activeAudioElements).forEach(i => { if (i !== id) stopPadWithFade(i, 1000); });
                     try { ytPauseAll(); } catch (e) {}
@@ -23653,13 +23664,13 @@ return{besoin,sortie,parler,stopPlatines,
     }
     E.depuis = (src, u) => {
         const x = u && trouver(src, u);
-        if (x && x.abs) return showAppNotice('« ' + x.nom + ' » est à relier : touche « Importer » et rechoisis son fichier ou son dossier.', 'warning');
+        if (x && x.abs) return showAppNotice('« ' + x.nom + ' » est à réassocier : touche « Importer » et rechoisis son fichier ou son dossier.', 'warning');
         if (L.src !== src) { couper(300); L.src = src; L.cur = null; L.tir = []; }
         L.rates = 0;
         if (u) L.cur = u;
         if (R.has) melanger();
         if (!u) u = ordre()[0];
-        if (!u) { vider(); return showAppNotice(lignes(src).length ? 'Les sons de cette liste sont à relier : touche « Importer ».' : 'La liste est vide.', 'warning'); }
+        if (!u) { vider(); return showAppNotice(lignes(src).length ? 'Les sons de cette liste sont à réassocier : touche « Importer ».' : 'La liste est vide.', 'warning'); }
         ignorerActuels();
         jouer(u);
     };
@@ -24201,7 +24212,7 @@ return{besoin,sortie,parler,stopPlatines,
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à réassocier</strong>' : ''}</small></button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
     }
@@ -24252,7 +24263,7 @@ return{besoin,sortie,parler,stopPlatines,
         else if (!tire) fenetre();
         if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
-        $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
+        $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à réassocier : choisis leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à réassocier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
     function dessiner() {
         const v = vue();
@@ -24484,7 +24495,7 @@ return{besoin,sortie,parler,stopPlatines,
         let cible = { id: x.id };
         if (!x.id) {
             const r = courante().sons.find(y => y.u === x.u), f = r && fichierDe(r.f);
-            if (mort(f)) return showAppNotice('Réassigne d’abord ce fichier.', 'warning');
+            if (mort(f)) return showAppNotice('Réassocie d’abord ce son.', 'warning');
             cible = { k: cleBpm(r.f), nom: r.f.n, blob: await (await fetch(f.url)).blob() };
         }
         const bouton = document.querySelector('.nav-tabs-row .nav-btn[onclick*="mix"]'); if (bouton) bouton.click();
@@ -24514,7 +24525,7 @@ return{besoin,sortie,parler,stopPlatines,
             const src = c === 'all' ? 'pads' : 'cat:' + c, on = L.cur === x.id && (L.src === src || L.src === 'pads' || L.src === 'cat:' + x.cat);
             const abs = absent(x.pad), d = dureePad(x.pad);
             return `${tete}<div class="lp-li ${on ? 'cur' : ''} ${abs ? 'abs' : ''}" data-u="${esc(x.id)}" style="--c:${plCatColor(x.cat)}">
-                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'}${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'}${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à réassocier</strong>' : ''}</small></button>
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
@@ -24577,7 +24588,7 @@ return{besoin,sortie,parler,stopPlatines,
         neufs.forEach(f => s.sons.push(refDe(f)));
         if (auto && dernier) { s.nom = dernier.slice(0, 40); s.auto = true; delete s.dossier; }
         indexDe = null; R.sel = s.id; garder(); PL.mode = 'import'; change(); plRefresh();
-        showAppNotice(neufs.length ? neufs.length + ' son' + (neufs.length > 1 ? 's' : '') + ' ajouté' + (neufs.length > 1 ? 's' : '') + ' à « ' + s.nom + ' ».' : 'Aucun nouveau son : « ' + s.nom + ' » est reliée.', 'success');
+        showAppNotice(neufs.length ? neufs.length + ' son' + (neufs.length > 1 ? 's' : '') + ' ajouté' + (neufs.length > 1 ? 's' : '') + ' à « ' + s.nom + ' ».' : 'Aucun nouveau son : « ' + s.nom + ' » est réassociée.', 'success');
     };
     function nouvelleListe() {
         let s = onglets().find(vierge);
@@ -25019,7 +25030,7 @@ return{besoin,sortie,parler,stopPlatines,
         const x = trouver(courante().id, u);
         dessiner();
         if (!place || !x) return;
-        if (x.abs) { showAppNotice('Ce son est à relier avant de pouvoir le lancer.', 'warning'); return; }
+        if (x.abs) { showAppNotice('Ce son est à réassocier avant de pouvoir le lancer.', 'warning'); return; }
         RAPIDE.poserSon(place, x.id ? { id: x.id } : { nom: x.nom, url: x.f.url, fichier: x.f.name, d: x.d });
     };
     addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
@@ -25079,7 +25090,7 @@ return{besoin,sortie,parler,stopPlatines,
         ['.is-add-slot'], ['.pl-cat-row'], ['.as-hist-x'], ['.yt-ph [data-a]'],
         ['button[onclick="searchYouTube()"],button[onclick^="ytSearch"],button[onclick^="searchFreeSound"]'],
         ['#appTitle,#appTitleA,#appTitleB', null, 'Un clic sur le nom change d’affichage.'],
-        ['#quickScanHeaderBtn', t => t, 'Retrouve tes sons dans tes dossiers quand des pads ne sont plus reliés.'],
+        ['#quickScanHeaderBtn', t => t, 'Réassocie tes sons depuis tes dossiers.'],
         ['#globalCueBtn', 'Casque pour tous', 'Allumé : les sons partent au casque au lieu de la salle. Pour écouter avant de diffuser.'],
         ['.header-audio-settings-btn', 'Sorties audio', 'Choisis où sort le son de la salle (Master) et celui du casque.'],
         ['#masterBtnLed', 'Master', 'Coupe tout le son de la salle. Un deuxième clic le remet.'],
