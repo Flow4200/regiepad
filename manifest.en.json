@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#050508",
-  "theme_color": "#050508",
+  "theme_color": "#0a0f22",
   "icons": [
     {
       "src": "icone_sonopad-192.png",
