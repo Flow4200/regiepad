@@ -2512,7 +2512,6 @@
         #iPads .nav-icon svg { width: 100%; height: 100%; }
         #iPads .ic { position: absolute; width: 34px; height: 34px; padding: 7px; margin: 0; border: 0; background: none; color: #8ea0c2; opacity: 0; cursor: pointer; }
         #iPads .ic svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-        html.phone-device #iPads .ic { display: none; }
         /* la page start est seule à l'écran : ni en-tête, ni onglets, ni catégories */
         html.pv-start :is(header, .main-nav, #categoriesWrapper) { visibility: hidden !important; }
         html.pv-start :is(header, .main-nav, #categoriesWrapper) * { visibility: hidden !important; }
@@ -5380,10 +5379,10 @@
         /* ===== Téléphone (V99) : « Sonopad » ouvre le menu, la maison ouvre la page start, le son devient un bouton (appui long : volume). ===== */
         html.phone-device:not([data-entete="ancien"]) :is(#appTitle, #logoBtn > svg, .header-title-clean .t-chev, #masterSlider) { display: none; }
         html.phone-device:not([data-entete="ancien"]) #logoBtn { width: auto; height: 36px; margin: 0; padding: 0 2px; display: flex; align-items: center; background: transparent; filter: none; }
-        html.phone-device:not([data-entete="ancien"]) .sn-nom { display: flex; align-items: flex-start; height: 26px; }
+        html.phone-device:not([data-entete="ancien"]) .sn-nom { display: flex; align-items: flex-start; height: 26px; zoom: 0.88; position: relative; top: -2.5px; }
         html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { display: flex; margin-left: 4px; }
-        @media (max-width: 385px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.88; } html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { margin-left: 0; } }
-        @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.76; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
+        @media (max-width: 385px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.8; } html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { margin-left: 0; } }
+        @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.7; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
         .hb-plein { display: none; }
         html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
         html.pwa-plein .hb-plein, html.pwa-plein #fullscreenHeaderBtn, html.pwa-plein [data-c="plein"], html.pwa-plein #daRapide [data-a="plein"] { display: none !important; }
@@ -20127,6 +20126,7 @@ recevoir(H.recu());appliquer();badger();
                 const ip = Array.from(pads.querySelectorAll('.ip')), ic = Array.from(pads.querySelectorAll('.ic')), survol = [0, 0, 0, 0];
                 let passe = null, padsT0 = 0, fxT = 0, fxAt = 0, fxVide = true;
                 ip.forEach((b, i) => b.addEventListener('click', () => api.ouvre(i)));
+                if (!doc.fullscreenEnabled && !doc.webkitFullscreenEnabled) ic[1].style.display = 'none'; // iPhone : pas de plein écran possible
                 const majCoins = () => { ic[0].innerHTML = $('masterBtnLed').innerHTML; ic[1].classList.toggle('is-fullscreen', !!doc.fullscreenElement); };
                 ic[0].addEventListener('click', () => { toggleMasterMute(); majCoins(); }); ic[1].addEventListener('click', () => toggleFullscreen());
                 doc.addEventListener('fullscreenchange', majCoins);
@@ -20147,7 +20147,9 @@ recevoir(H.recu());appliquer();badger();
                     const y0 = tel ? 20 : Math.round(20 * f), h2 = clamp((libre - y0 - 26) / 2, 40, tel ? 122 : 90 * f), w2 = tel ? (W - 62) / 2 : 240 * f;
                     const g = tel ? 12 : 16 * f, larg = tel ? W - 32 : Math.min(W - 144, 1136 * f), h1 = tel ? clamp(H * 0.11, 58, 94) : clamp(H * 0.2, 62, 144 * f);
                     const la = grille((W - larg) / 2, y0, (larg - 3 * g) / 4, h1, g, 4);
-                    return { tel, f, de: grille(W / 2 - w2 - 5, y0, w2, h2, 10, 2), la, ic: Math.min(tel ? 34 : 42 * f, h1 * 0.42), txt: tel ? Math.min(14.5, W / 30) : clamp(14.5 * f, 13, 21), bas: y0 + h1 };
+                    const de = grille(W / 2 - w2 - 5, y0, w2, h2, 10, 2);
+                    // téléphone : les pads restent en carré 2 × 2, ils ne montent plus en ligne
+                    return { tel, f, de, la: tel ? de : la, ic: Math.min(tel ? 34 : 42 * f, h1 * 0.42), txt: tel ? Math.min(14.5, W / 30) : clamp(14.5 * f, 13, 21), bas: tel ? y0 + 2 * h2 + 10 : y0 + h1 };
                 }
                 function measure() {
                     const W = win.innerWidth, H = win.innerHeight; M = { P: places(W, H) };
@@ -20335,7 +20337,8 @@ recevoir(H.recu());appliquer();badger();
                         if (q > 0.02) effet(g, i, v[0], v[1] + (1 - q) * 26, v[2], v[3], q * (1 - pr(E, 0, 0.3)), survol[i], P.tel, false);
                     });
                     const co = padsT0 ? kp : kf('menu', t), Y = P.la[0][1] - 4;
-                    ic.forEach((b, i) => { b.style.top = Y + 'px'; b.style[i ? 'right' : 'left'] = Math.max(6, (P.la[0][0] - 34) / 2) + 'px'; b.style.opacity = P.tel ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !P.tel ? 'auto' : 'none'; });
+                    const lr = P.tel ? logo.getBoundingClientRect() : null, yl = lr ? lr.top + lr.height / 2 - 17 : Y, cache = !!lr && yl < M.top; // téléphone : de chaque côté de Sonopad (son à droite)
+                    ic.forEach((b, i) => { b.style.top = yl + 'px'; b.style.left = b.style.right = ''; b.style[(P.tel ? !i : i) ? 'right' : 'left'] = (P.tel ? 16 : Math.max(6, (P.la[0][0] - 34) / 2)) + 'px'; b.style.opacity = cache ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !cache ? 'auto' : 'none'; });
                     if (!passe) return;
                     { const z = P.la[passe.i], a = eio(pr(E, 0, 0.62)), c = [0, 0, W, H].map((v, j) => z[j] + (v - z[j]) * a); effet(g, passe.i, c[0], c[1], c[2], c[3], pr(E, 0, 0.18) * (1 - eio(pr(E, 0.62, 1))) * 1.25, 1, P.tel, true); }
                     grp.style.opacity = 1 - eio(pr(E, 0.1, 0.45)); { const m = 1 - eio(pr(E, 0, 0.5)); homeMenu.style.opacity = m; homeMenu.style.transform = 'translateY(' + (1 - m) * 60 + 'px)'; }
