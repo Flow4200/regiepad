@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V132, enregistrée le 26 décembre 2026, 18 h 28 (heure de Paris)
+  CE FICHIER : V133, enregistrée le 26 décembre 2026, 18 h 29 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V133 26 décembre 2026, 18 h 29
+       Notes de 1 à 5 étoiles (lecteur et listes), recherche « note 4 », tri par note. Temps, BPM et étoile alignés. PC : lignes et boutons moins hauts.
   V132 26 décembre 2026, 18 h 28
        Lien partagé : une page calme « Installer Sonopad » (bouton seul, marche à suivre sur iPhone, petit « Continuer sans installer » sinon).
   V131 26 décembre 2026, 18 h 19
@@ -3850,7 +3852,7 @@
         .lp-sep { position: absolute; top: 0; bottom: 0; right: -10px; width: 12px; cursor: col-resize; touch-action: none; } .lp-sep::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--da-1) 40%, transparent); } .lp-sep:hover::before { background: var(--da-1); }
         html.lp-tire-col, html.lp-tire-col * { cursor: col-resize !important; user-select: none; }
         #lpStyles:empty, #lpColonnes:empty { display: none; }
-        #lpColonnes, .lp-li .lp-de.lp-cols { display: grid; grid-template-columns: var(--lpc, minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.8fr) 58px 62px); gap: 8px; align-items: center; }
+        #lpColonnes, .lp-li .lp-de.lp-cols { display: grid; grid-template-columns: var(--lpc, minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.8fr) 84px 50px 58px); gap: 8px; align-items: center; }
         #lpColonnes { padding: 0 75px 0 48px; margin-bottom: 4px; }
         #lpColonnes button { padding: 4px 0; border: 0; background: none; color: #9db0c4; font: 600 0.74rem inherit; text-align: center; white-space: nowrap; cursor: pointer; } #lpColonnes .lp-fl { font-style: normal; font-size: 0.62rem; margin-left: 4px; opacity: 0.35; } #lpColonnes button.on .lp-fl { opacity: 1; } .lp-cols .c-bpm, .lp-cols .c-t { text-align: center; } #lpColonnes button.on, #lpColonnes button:hover { color: var(--da-1); }
         .lp-cols span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: #a9b7cb; } .lp-cols .c-ti b { display: inline; color: #fff; }
@@ -3877,6 +3879,24 @@
         .lp-de { flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: none; color: inherit; text-align: left; }
         .lp-de b, .lp-de small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-de b { color: #fff; font-size: 0.86rem; } .lp-de small { color: #a9b7cb; font-size: 0.72rem; margin-top: 2px; }
         .lp-de em { font-style: normal; border: 1px solid var(--c); color: var(--c); border-radius: 8px; padding: 0 6px; font-size: 0.66rem; margin-left: 4px; } .lp-de em.f { border-style: dashed; color: #9db0c4; } .lp-de strong { color: #ff7b9c; margin-left: 4px; }
+        /* Notes, et deuxième ligne alignée : cases de largeur fixe, texte centré */
+        .lp svg.lp-et, #lpPage svg.lp-et, #lpFeuille svg.lp-et, .lp-li svg.lp-et { width: 14px; height: 14px; flex: none; display: block; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; }
+        .lp svg.lp-et.o, #lpPage svg.lp-et.o, #lpFeuille svg.lp-et.o, .lp-li svg.lp-et.o { fill: #ffb52e; stroke: #ffb52e; }
+        .lp-5 { display: inline-flex; vertical-align: middle; } .lp-5 svg.lp-et { box-sizing: content-box; padding: 5px 1px; opacity: 0.35; cursor: pointer; } .lp-5.vide svg.lp-et { opacity: 0.6; } .lp-5 svg.lp-et.o, .lp-5 svg.lp-et:hover { opacity: 1; }
+        .lp-de small.l-2 { display: flex; align-items: center; overflow: visible; font-variant-numeric: tabular-nums; }
+        .l-2 > * { flex: none; text-align: center; } .l-2 .l-t { width: 46px; } .l-2 em.l-b { width: 64px; margin: 0; font-size: 0.72rem; }
+        .l-2 .l-n { width: 46px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 5px 0 9px; margin: -5px 0 -9px; cursor: pointer; }
+        .l-2 .l-n b { width: 8px; font-size: 0.74rem; color: #ffb52e; overflow: visible; } .l-2 .l-s { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-cols .c-no, .lp-cols .c-bpm, .lp-cols .c-t { text-align: center; font-variant-numeric: tabular-nums; }
+        .lp-bpm { display: flex; align-items: center; justify-content: center; gap: 14px; } .lp-bpm span:empty { display: none; }
+        .lp-nb { border: 0; background: none; padding: 6px 8px; margin: -6px 0; color: #ffb52e; display: flex; align-items: center; gap: 4px; font-size: 0.82rem; } .lp .lp-nb svg.lp-et { width: 16px; height: 16px; }
+        .lp-tl { display: flex; align-items: center; justify-content: center; } .lp-tl .lp-titre { min-width: 0; } .lp .lp-nb.g svg.lp-et { width: 18px; height: 18px; }
+        html.phone-device .lp-nb.g, html:not(.phone-device) .lp-bpm .lp-nb { display: none !important; }
+        html.phone-device .lp-tl .lp-titre { flex: 1; }
+        .lp-nt > div { display: flex; justify-content: space-between; margin: 10px 0; } #lpFeuille .lp-nt > div button { flex: 1; width: auto; margin: 0; padding: 10px 0; border: 0; background: none; display: grid; place-items: center; } #lpFeuille .lp-nt svg.lp-et { width: 36px; height: 36px; stroke-width: 1.3; }
+        /* PC : lignes et boutons moins hauts */
+        html:not(.phone-device) #lpLignes .lp-li { height: 36px; margin-bottom: 3px; contain-intrinsic-size: auto 36px; } html:not(.phone-device) #lpLignes .lp-plus { width: 26px; height: 26px; }
+        html:not(.phone-device) #lpPage .lp-outils button { flex-direction: row; justify-content: center; gap: 8px; height: 34px; min-height: 0; padding: 0 6px; } html:not(.phone-device) #lpPage .lp-outils svg { width: 17px; height: 17px; }
         .lp-li.abs b { opacity: 0.55; }
         .lp-plus { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #ffa502; color: #140d00; flex: none; } .lp-plus svg { stroke-width: 3 !important; }
         .lp-pts { width: 32px; height: 100%; padding: 0; border: 0; background: none; color: #9db0c4; display: grid; place-items: center; flex: none; }
@@ -8184,7 +8204,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V132 · 26 décembre 2026, 18 h 28</div>
+            <div class="hb-version" id="hbVersion">Version V133 · 26 décembre 2026, 18 h 29</div>
         </div>
     </div>
 
@@ -9379,7 +9399,7 @@ recevoir(H.recu());appliquer();badger();
         };
         ENCH.nettoyer = l => (Array.isArray(l) ? l : []).filter(s => s && typeof s === 'object' && Array.isArray(s.sons)).map((s, i) => ({
             id: String(s.id || 's' + i), nom: String(s.nom || 'Sans nom').slice(0, 40),
-            tri: ['manuel', 'ajout', 'modif', 'nom', 'bpm', 'artiste', 'titre', 'style', 'temps'].includes(s.tri) ? s.tri : 'manuel', ...(s.sens === -1 ? { sens: -1 } : {}), ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
+            tri: ['manuel', 'ajout', 'modif', 'nom', 'bpm', 'artiste', 'titre', 'style', 'temps', 'note'].includes(s.tri) ? s.tri : 'manuel', ...(s.sens === -1 ? { sens: -1 } : {}), ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
             sons: s.sons.map((x, k) => x && typeof x.id === 'string' ? { u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }
                 : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}), ...(+x.f.b ? { b: +x.f.b } : {}) } } : null).filter(Boolean)
         }));
@@ -18470,7 +18490,7 @@ recevoir(H.recu());appliquer();badger();
             lists(A.yt, B.yt, 'yt:', f => f.id, f => f.name || f.title || f.id, 'Favori YouTube');
             lists(A.lib, B.lib, 'lib:', cfgLibId, f => f.name || '', 'Son de la playlist');
             new Set(Object.keys(a).concat(Object.keys(b))).forEach(k => {
-                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, virtualdj: 0, styles: 0, stylesMain: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
+                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, virtualdj: 0, styles: 0, stylesMain: 0, notes: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
                 if (k === 'suites') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Suites de la Playlist', cfgStable(b[k] || []), 'Suites de la Playlist changées', { noValue: true }); return; }
                 if (k === 'rapideListes') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Listes du lancement rapide', cfgStable(b[k] || []), 'Listes du lancement rapide changées', { noValue: true }); return; }
                 if (CFG_TOP_SKIP.has(k) || a[k] === undefined || b[k] === undefined || cfgStable(sansBpm(a[k])) === cfgStable(sansBpm(b[k]))) return;
@@ -18501,7 +18521,7 @@ recevoir(H.recu());appliquer();badger();
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -22366,6 +22386,7 @@ window.MIXPLAT={
   tempo(nom,b){if(!(b>0))return 0;if(b>=155)b/=2;const t=(/^\s*\[([^\]]*)\]/.exec(String(nom))||[])[1]||'';return b<=100&&/hard ?tech|hard ?core|speed ?core|french ?core|gabb?er|hard ?style|hard ?trance|psy[ -]?tran[cs]|hi[ -]?tech|drum ?(and|&|n|'n') ?bass|\bdnb\b|jungle|neurofunk/i.test(t)?b*2:b},
   stylesOtes:()=>Object.keys(D().styles||{}),oterStyle(t){D().v=1;(D().styles||(D().styles={}))[t]=1;bientot()},rendreStyles(){if(D().styles){D().styles={};bientot()}},
   /* Styles réglés à la main, par nom de fichier : mixData.stylesMain[clé] = [ajoutés, enlevés] */
+  note:k=>(D().notes||{})[k]||0,noterNote(k,n){if(!k)return;const N=D().notes||(D().notes={});D().v=1;if(n)N[k]=n;else delete N[k];bientot()},
   stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
      Pad : pad.mixCues. Fichier d'un dossier : mixData.reperes[clé], les 1 500 derniers. */
@@ -23436,7 +23457,8 @@ return{besoin,sortie,parler,stopPlatines,
         const r = brute(x); if (!r) return r;
         Object.assign(r, piste(r.nom));
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
-        const main = MIXPLAT.stylesMain(cleStyle(r));
+        const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
+        r.note = MIXPLAT.note(k);
         r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : [])])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
         if (main) r.st = r.tags.join(' ');
         else if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
@@ -23454,7 +23476,7 @@ return{besoin,sortie,parler,stopPlatines,
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     const triGarde = new Map();
     function trier(l, s) {
-        const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d };
+        const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d, note: x => x.note };
         if (cles[s.tri]) {   // vides (sans BPM, sans style…) toujours à la fin, dans les deux sens
             const v = cles[s.tri], sens = s.sens === -1 ? -1 : 1;
             l.sort((a, b) => { const p = v(a), q = v(b); if (!p || !q) return p ? -1 : q ? 1 : parNom(a, b); return sens * (typeof p === 'number' ? p - q : p.localeCompare(q, 'fr', { sensitivity: 'base', numeric: true })) || parNom(a, b); });
@@ -23471,7 +23493,7 @@ return{besoin,sortie,parler,stopPlatines,
         let l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
         // Le tri (lent sur 2 500 titres) n'est refait que si la liste, le tri choisi ou une valeur triée change : sinon on reprend l'ordre gardé.
         if (s.tri && s.tri !== 'manuel') {
-            const sig = s.tri + s.sens + '\n' + l.map(x => x.u + '\t' + x.nom + '\t' + x.art + '\t' + x.tit + '\t' + x.st + '\t' + x.bpm + '\t' + x.d + '\t' + x.ajout + '\t' + x.modif + '\t' + x.dos).join('\n');
+            const sig = s.tri + s.sens + '\n' + l.map(x => x.u + '\t' + x.nom + '\t' + x.art + '\t' + x.tit + '\t' + x.st + '\t' + x.bpm + '\t' + x.note + '\t' + x.d + '\t' + x.ajout + '\t' + x.modif + '\t' + x.dos).join('\n');
             const garde = triGarde.get(s.id);
             if (garde && garde.sig === sig) { const par = new Map(l.map(x => [x.u, x])); l = garde.ordre.map(u => par.get(u)); }
             else { trier(l, s); triGarde.set(s.id, { sig, ordre: l.map(x => x.u) }); }
@@ -23982,12 +24004,12 @@ return{besoin,sortie,parler,stopPlatines,
         <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 33" aria-hidden="true" style="display:none"><path d="M13.5 1H28.5A12.5 12.5 0 0 1 28.5 26H26Q22 28 21 32.5Q20 28 16 26H13.5A12.5 12.5 0 0 1 13.5 1Z"/><text x="21" y="17.5"></text></svg></span>
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
-        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div><div class="lp-bpm"></div>
-        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
+        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div><div class="lp-bpm"><span></span><button type="button" class="lp-nb" data-e="noter"></button></div>
+        <div class="lp-tl"><div class="lp-titre"><span></span></div><button type="button" class="lp-nb g" data-e="noter"></button></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><div class="search-input-wrap"><input type="text" id="lpRechIn" placeholder="Nom, style, ou bpm 80 90" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" class="search-menu-btn" data-e="rechmenu" title="Options de recherche" aria-label="Options de recherche">⋮</button><div class="search-menu" id="lpRechMenu" style="display:none"><button type="button" class="lp-rsave" data-e="rechliste"></button><label><input type="checkbox" data-r="rNom"> Chercher dans les noms (artiste, titre)</label><label><input type="checkbox" data-r="rSty"> Chercher dans les styles</label><label><input type="checkbox" data-r="rTrad"> Traduction français ⇄ anglais</label><div class="search-menu-help">espace = ET · <b>ou</b> ou <b>|</b> = OU · <b>-mot</b> = exclure · ( ) = groupes · "phrase exacte"</div><div class="search-menu-help"><b>bpm 80 90</b> = de 80 à 90 BPM · <b>bpm 120</b> = 120 BPM · <b>bpm 80 90 bpm 150 180</b> = l’un ou l’autre</div></div></div></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><div class="search-input-wrap"><input type="text" id="lpRechIn" placeholder="Nom, style, bpm 80 90, note 4" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" class="search-menu-btn" data-e="rechmenu" title="Options de recherche" aria-label="Options de recherche">⋮</button><div class="search-menu" id="lpRechMenu" style="display:none"><button type="button" class="lp-rsave" data-e="rechliste"></button><label><input type="checkbox" data-r="rNom"> Chercher dans les noms (artiste, titre)</label><label><input type="checkbox" data-r="rSty"> Chercher dans les styles</label><label><input type="checkbox" data-r="rTrad"> Traduction français ⇄ anglais</label><div class="search-menu-help">espace = ET · <b>ou</b> ou <b>|</b> = OU · <b>-mot</b> = exclure · ( ) = groupes · "phrase exacte"</div><div class="search-menu-help"><b>bpm 80 90</b> = de 80 à 90 BPM · <b>bpm 120</b> = 120 BPM · <b>bpm 80 90 bpm 150 180</b> = l’un ou l’autre</div><div class="search-menu-help"><b>note 4</b> = 4 étoiles et plus · <b>note 0</b> = jamais noté</div></div></div></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash';
     const titreDash = () => { dash.innerHTML = svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>') + '<span>' + (dash.classList.contains('ouvert') ? 'Masquer' : 'Afficher') + ' le tableau de bord</span>' + (dash.classList.contains('ouvert') ? IC.haut : IC.bas); };
     titreDash();
@@ -24237,8 +24259,8 @@ return{besoin,sortie,parler,stopPlatines,
     const met = (el, t) => { if (el.__t !== t) { el.__t = t; el.innerHTML = t; } };
     const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
     const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z'], ['nom', 'Nom Z → A', -1], ['artiste', 'Artiste A → Z'], ['style', 'Style A → Z'],
-        ['bpm', 'BPM ▲ lent → rapide'], ['bpm', 'BPM ▼ rapide → lent', -1], ['temps', 'Durée ▲ courte → longue'], ['temps', 'Durée ▼ longue → courte', -1]];
-    const COLS = [['style', 'Style'], ['artiste', 'Artiste'], ['titre', 'Titre'], ['bpm', 'BPM'], ['temps', 'Temps']];
+        ['bpm', 'BPM ▲ lent → rapide'], ['bpm', 'BPM ▼ rapide → lent', -1], ['temps', 'Durée ▲ courte → longue'], ['temps', 'Durée ▼ longue → courte', -1], ['note', 'Note ▼ meilleures d’abord', -1], ['note', 'Note ▲ moins bonnes d’abord']];
+    const COLS = [['style', 'Style'], ['artiste', 'Artiste'], ['titre', 'Titre'], ['note', 'Note'], ['bpm', 'BPM'], ['temps', 'Temps']];
     function lecteur() {
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = vue() === 'current' ? suite(catChoisie()) : courante(), joue = !!x && L.etat === 'joue';
         const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
@@ -24256,11 +24278,34 @@ return{besoin,sortie,parler,stopPlatines,
         majBpm();
         afficherDodo();
     }
+    // --- Notes de 1 à 5 étoiles, rangées par nom de morceau (comme les styles) ; 0 = jamais noté ---
+    const temps2 = d => d ? String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(Math.floor(d % 60)).padStart(2, '0') : '--:--';   // 04:28 : toujours la même largeur
+    const etoile = (plein, plus = '') => `<svg class="lp-et${plein ? ' o' : ''}" viewBox="0 0 24 24" ${plus}><path d="m12 2.800 2.800 5.800 6.300.9-4.600 4.400 1.100 6.300-5.600-3-5.600 3 1.100-6.300-4.600-4.400 6.300-.9z"/></svg>`;
+    const cinq = n => `<span class="lp-5${n ? '' : ' vide'}">${[1, 2, 3, 4, 5].map(i => etoile(i <= n, `data-n="${i}"`)).join('')}</span>`;
+    const dite = n => n ? 'Note : ' + n + ' sur 5' : 'Pas encore noté';
+    const une = n => `<span class="l-n" role="button" data-e="noter" title="${dite(n)}" aria-label="${dite(n)}">${etoile(n)}<b>${n || ''}</b></span>`;
+    // Deuxième ligne d'un morceau : temps, BPM et étoile dans des cases de largeur fixe, donc alignés d'une ligne à l'autre
+    const ligne2 = (d, bpm, note, suite) => `<small class="l-2"><span class="l-t">${temps2(d)}</span>${R.voirBpm === false || R.voirBpm === 0 ? '' : `<em class="bpmv l-b">${bpm ? Math.round(bpm) + ' BPM' : ''}</em>`}${une(note)}<span class="l-s">${suite}</span></small>`;
+    function menuNote(k, nom) {
+        const n = MIXPLAT.note(k), mettre = v => () => { MIXPLAT.noterNote(k, v); dessiner(); };
+        actions = [[0, 0, mettre(0)], ...[1, 2, 3, 4, 5].map(i => [0, 0, mettre(i)]), [0, 0, () => {}]];
+        feuilleEl.innerHTML = `<div class="lp-boite lp-nt" role="dialog" aria-label="Noter le morceau"><b>${esc(nom)}</b><div>${[1, 2, 3, 4, 5].map(i => `<button type="button" data-i="${i}" aria-label="${i} sur 5">${etoile(i <= n)}</button>`).join('')}</div>${n ? '<button type="button" data-i="0" class="lp-fin">Enlever la note</button>' : ''}<button type="button" data-i="6" class="lp-fin">Annuler</button></div>`;
+        feuilleEl.classList.add('on');
+    }
+    function noterClic(b, e) {
+        const li = b.closest('.lp-li'), x = !li ? L.src && L.cur && trouver(L.src, L.cur) : li.closest('#lpPadsPage') ? ligne({ u: li.dataset.u, id: li.dataset.u }) : trouver(courante().id, li.dataset.u);
+        if (!x) return;
+        const k = cleStyle(x); if (!b.querySelector('.lp-5')) return menuNote(k, x.nom);
+        const c = e.target.closest('[data-n]'), n = c ? +c.dataset.n : 0;   // entre deux étoiles : rien
+        if (n) MIXPLAT.noterNote(k, n === MIXPLAT.note(k) ? 0 : n);          // retoucher la même note l'enlève
+    }
     // BPM en direct : celui du morceau, corrigé de la vitesse pendant un mix
     function majBpm() {
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, v = !(R.voirBpm === false || R.voirBpm === 0) && x && x.bpm ? x.bpm * (E.lib && L.el && L.el.playbackRate || 1) : 0;
-        const t = v ? (Math.abs(v - x.bpm) > 0.05 ? v.toFixed(1).replace('.', ',') : Math.round(v)) + ' BPM' : '', el = lec.querySelector('.lp-bpm');
+        const t = v ? (Math.abs(v - x.bpm) > 0.05 ? v.toFixed(1).replace('.', ',') : Math.round(v)) + ' BPM' : '', el = lec.querySelector('.lp-bpm span');
         if (el.textContent !== t) el.textContent = t;
+        const n = x ? x.note : 0;
+        lec.querySelectorAll('.lp-nb').forEach(z => { z.style.display = x ? '' : 'none'; met(z, z.classList.contains('g') ? cinq(n) : etoile(n) + '<b>' + (n || '') + '</b>'); z.title = dite(n); z.setAttribute('aria-label', dite(n)); });
         const choix = $('rpBpmSel'), c = R.voirBpm === false || R.voirBpm === 0 ? '0' : '1'; if (choix && choix.value !== c) choix.value = c;
     }
     E.voirBpm = v => { R.voirBpm = !!v; garder(); dessiner(); };
@@ -24288,9 +24333,9 @@ return{besoin,sortie,parler,stopPlatines,
         const q = texteRech().replace(new RegExp(un + '(?:[\\s,+]*' + un + ')*', 'gi'), t => {
             bpms.push(t.toLowerCase().split('bpm').slice(1).map(m => { const [a, b = a] = m.match(/\d+/g).map(Number); return [Math.min(a, b), Math.max(a, b)]; }));
             return ' zbpm' + (bpms.length - 1) + 'z ';
-        }).replace(/\bbpm\s*:?\s*\d?$/i, '');
+        }).replace(/\bbpm\s*:?\s*\d?$/i, '').replace(/\bnote\s*:?\s*([0-5])\b(?:\s*[ée]toiles?)?/gi, ' znote$1z ');   // « note 4 » : 4 étoiles et plus ; « note 0 » : jamais noté
         const racine = q.trim() ? parseSearchQuery(q, optRech('rTrad')) : null; if (!racine) return l;
-        const reperes = x => { const v = Math.round(x.bpm || 0); return bpms.map((l, i) => l.some(([a, b]) => v && v >= a && v <= b) ? ' zbpm' + i + 'z' : '').join(''); };
+        const reperes = x => { const v = Math.round(x.bpm || 0); return bpms.map((l, i) => l.some(([a, b]) => v && v >= a && v <= b) ? ' zbpm' + i + 'z' : '').join('') + (x.note ? [1, 2, 3, 4, 5].filter(i => i <= x.note).map(i => ' znote' + i + 'z').join('') : ' znote0z'); };
         const noms = optRech('rNom'), styles = optRech('rSty');
         return l.filter(x => searchEvalNode(racine, { name: noms ? normalizeSearch(x.art + ' ' + x.tit) : '', file: styles ? normalizeSearch(x.st) : '', cat: (styles ? normalizeSearch(x.tags.join(' ')) : '') + reperes(x) }, []));
     }
@@ -24324,7 +24369,7 @@ return{besoin,sortie,parler,stopPlatines,
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à réassocier</strong>' : ''}</small></button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
     }
@@ -24567,13 +24612,13 @@ return{besoin,sortie,parler,stopPlatines,
         showAppNotice('Virtual DJ : ' + nb(base.size) + ' morceaux lus, dont ' + nb(pads.length) + ' dans tes pads et ' + nb(listes.length) + ' dans tes listes. ' + nb(autres.length) + ' autres gardés pour plus tard.' + (gardes ? ' ' + nb(gardes) + (gardes > 1 ? ' réglages faits à la main ici conservés.' : ' réglage fait à la main ici conservé.') : '') + (autres.length < avant ? ' ' + nb(avant - autres.length) + ' laissés de côté, faute de place.' : ''), 'success');
     }
     // Largeur des colonnes : on glisse le trait entre deux titres, l'une gagne ce que l'autre perd
-    const largeurs = () => { const c = R.cols; if (Array.isArray(c) && c.length === COLS.length && c.every(n => n > 0)) page.style.setProperty('--lpc', c.map((n, i) => `minmax(${i > 2 ? 58 : 30}px, ${n}fr)`).join(' ')); else page.style.removeProperty('--lpc'); };
+    const largeurs = () => { const c = R.cols; if (Array.isArray(c) && c.length === COLS.length && c.every(n => n > 0)) page.style.setProperty('--lpc', c.map((n, i) => `minmax(${i === 3 ? 84 : i > 3 ? 58 : 30}px, ${n}fr)`).join(' ')); else page.style.removeProperty('--lpc'); };
     largeurs();
     $('lpColonnes').addEventListener('pointerdown', e => {
         const t = e.target.closest('.lp-sep'); if (!t || e.button) return;
         e.preventDefault();
-        const i = +t.dataset.c, x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], m = i + 1 > 2 ? 60 : 34;
-        const bouge = v => { const d = Math.max((i > 2 ? 60 : 34) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.cols = n; largeurs(); };
+        const i = +t.dataset.c, x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], mini = j => j === 3 ? 84 : j > 3 ? 60 : 34, m = mini(i + 1);
+        const bouge = v => { const d = Math.max(mini(i) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.cols = n; largeurs(); };
         const fin = () => { removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); document.documentElement.classList.remove('lp-tire-col'); garder(); };
         document.documentElement.classList.add('lp-tire-col');
         addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
@@ -24637,7 +24682,7 @@ return{besoin,sortie,parler,stopPlatines,
             const src = c === 'all' ? 'pads' : 'cat:' + c, on = L.cur === x.id && (L.src === src || L.src === 'pads' || L.src === 'cat:' + x.cat);
             const abs = absent(x.pad), d = dureePad(x.pad);
             return `${tete}<div class="lp-li ${on ? 'cur' : ''} ${abs ? 'abs' : ''}" data-u="${esc(x.id)}" style="--c:${plCatColor(x.cat)}">
-                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'}${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à réassocier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b>${ligne2(d, x.pad.mixBpm > 0 ? x.pad.mixBpm : 0, MIXPLAT.note(cleStyle({ pad: x.pad, nom: x.name })), `<em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à réassocier</strong>' : ''}`)}</button>
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
@@ -24811,6 +24856,7 @@ return{besoin,sortie,parler,stopPlatines,
         pcat: b => { PL.cat = b.dataset.v === 'all' ? 'all' : +b.dataset.v; },
         ptout: () => E.depuis(catChoisie()),
         pgroupe: b => E.depuis('cat:' + b.dataset.v),
+        noter: (b, e) => noterClic(b, e),
         pmenu: b => menuPad(uDe(b)),
         ptri: () => feuille('Trier et filtrer', [...TRIS_P.map(([k, t]) => [IC.tri, t, () => { PL.sort = k; dessiner(); }, PL.sort === k ? 'on' : '']), ...TYPES_P.map(([k, t]) => [IC.reg, t, () => { PL.type = k; dessiner(); }, PL.type === k ? 'on' : ''])]),
         pde: (b, e) => {
