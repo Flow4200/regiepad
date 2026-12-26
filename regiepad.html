@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V145, enregistrée le 26 décembre 2026, 20 h 49 (heure de Paris)
+  CE FICHIER : V146, enregistrée le 26 décembre 2026, 21 h 02 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V146 26 décembre 2026, 21 h 02
+       L'écran reste allumé pendant un scan (fichiers ou BPM) ; après 5 minutes sans progrès, il peut s'éteindre.
   V145 26 décembre 2026, 20 h 49
        Réassignation : le scan des fichiers attend un instant quand on touche l'écran, pour que les boutons et les menus restent fluides.
   V144 26 décembre 2026, 20 h 43
@@ -8229,7 +8231,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V145 · 26 décembre 2026, 20 h 49</div>
+            <div class="hb-version" id="hbVersion">Version V146 · 26 décembre 2026, 21 h 02</div>
         </div>
     </div>
 
@@ -13122,6 +13124,26 @@ recevoir(H.recu());appliquer();badger();
             const debut = performance.now();
             while (!scanStopRequested && !document.hidden && performance.now() - dernierToucher < 1000 && performance.now() - debut < 4000) await new Promise(r => setTimeout(r, 150));
         }
+
+        // Écran allumé tant qu'un scan avance (fichiers ou BPM). Après 5 minutes sans rien de neuf, il est considéré bloqué et l'écran peut s'éteindre.
+        // Ne marche que si l'application est à l'écran : le navigateur retire l'autorisation dès qu'on en sort, on la redemande au retour.
+        const veille = { verrou: null, enCours: false, etat: '', depuis: 0 };
+        async function garderEcranAllume() {
+            if (!navigator.wakeLock) return;
+            const bpm = document.documentElement.classList.contains('bpm-fond');
+            const etat = bgScanState.running || bpm ? [bgScanState.running, bgScanState.foundCount, bgScanState.reassignedCount, bgScanState.fichiersOk, bpm && document.querySelector('#lpBpm span')?.textContent].join('|') : '';
+            if (etat !== veille.etat) { veille.etat = etat; veille.depuis = Date.now(); }
+            const voulu = !!etat && !document.hidden && Date.now() - veille.depuis < 5 * 60000;
+            if (veille.enCours) return;
+            veille.enCours = true;
+            try {
+                if (voulu && (!veille.verrou || veille.verrou.released)) veille.verrou = await navigator.wakeLock.request('screen');
+                else if (!voulu && veille.verrou) { await veille.verrou.release(); veille.verrou = null; }
+            } catch (e) {}   // refusé (batterie faible…) : on réessaiera
+            veille.enCours = false;
+        }
+        setInterval(garderEcranAllume, 3000);
+        document.addEventListener('visibilitychange', garderEcranAllume);
 
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
