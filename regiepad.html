@@ -2,9 +2,21 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V111, enregistrée le 26 décembre 2026, 8 h 47 (heure de Paris)
+  CE FICHIER : V114, enregistrée le 26 décembre 2026, 15 h 14 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V114 26 décembre 2026, 15 h 14
+       Application installable : bouton « Installer l’application » dans les réglages, plein écran sans barre sur Android,
+       ouverture possible sans réseau (nouveau fichier sw.js, et manifest.json modifié).
+       Aperçu du lien (WhatsApp, etc.) : « Pad, Playlist & Mix everywhere » pour tout le monde.
+  V113 26 décembre 2026, 14 h 48
+       Playlist : BPM en direct sous le bouton lecture (affiché ou caché), morceau suivant en violet, mix en 64 temps.
+       Loupe de recherche dans la liste, styles tirés des sous-dossiers, styles à un seul morceau cachés.
+       Mix : calcul des BPM en pause autour d'une transition, recalage sans saut (contre les coupures).
+       Lignes sans « Fichier / Pad » : fichiers en couleur neutre, pads dans la couleur de leur catégorie.
+  V112 26 décembre 2026, 14 h 25
+       Réassignation : coche « Continuer en arrière-plan » (barre au dégradé de 4 px tout en bas, aussi pendant le calcul des BPM), scan plus rapide, BPM calculés après le scan.
+       Téléphone : le BPM est juste après la durée dans les listes, il n'est plus coupé.
   V111 26 décembre 2026, 8 h 47
        Téléphone : « Sonopad » ouvre le menu, maison pour la page start, son en un bouton (appui long : volume).
        Icônes un peu réduites (onglet et téléphone).
@@ -213,22 +225,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Sonopad</title>
     <script>try{if(localStorage.getItem('introAnim')!=='0'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('intro-run');}catch(e){}</script>
-    <meta name="description" content="Ton application de régie sonore en ligne">
-    <script>/* Navigateur dans une autre langue que le français : description en anglais. */ if (!/^fr/i.test(navigator.language || '')) document.querySelector('meta[name="description"]').content = 'Pad, Playlist & Mix everywhere';</script>
+    <meta name="description" content="Pad, Playlist &amp; Mix everywhere, ton application de régie sonore en ligne !">
+    <script>/* Navigateur dans une autre langue que le français : description en anglais. */ if (!/^fr/i.test(navigator.language || '')) { document.querySelector('meta[name="description"]').content = 'Pad, Playlist & Mix everywhere'; }</script>
     <meta name="theme-color" content="#050508">
     <!-- Favicon : pads sans fond, triangle blanc cerné de bleu foncé sur navigateur clair, tout blanc sur navigateur sombre ; PNG de secours. Icône d'application : fichiers à côté de cette page -->
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmM3NTg5OTJkLTBkOTUtNDIxNi1hYTAwLTVhMWE0ODNmNTY4OAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNo9rdElTCu2G9Qb4+5L14VDQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6ZWEyNjliZmItMmMxNS00OWE1LWEzNTctNDAyZjkzZTE3YmNibHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaDSDQ2r4aR8QFGeJouIhyqwAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHTsH9Y38hFtvKT7JHyuztxxh00BXEwzWghinkIBu5pZpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gzefdVOi45lITqHMbJwSglAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggroS2nlzjCZ6M3ILKItRAHMvCD7oWeH9xY1xnh3HRtipkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpjNzU4OTkyZC0wZDk1LTQyMTYtYWEwMC01YTFhNDgzZjU2ODgvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDowOGViYjNlZS0zMDUxLTQwNjItYWM5NS02YTIwMmI5NmJkOTJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdOwf1jfyEW28pPskfK7O3HGHTQFcTDNaCGKeQgG7mlmiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIB7sJgGUMj3OwgK0RMoau5x7tYKkYRX1NQSbjKJn4FJaomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIIRLf1qpzBDiy0g8RaFhYffehtdlpVnyBR9Vksu1DvqhdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEC9s8liPtt7SOSlu/NeMk48jGJMfj9ba7atORmfayk4l5wha6z1n5rIEVxNjo/GYwja/cadTgYB9uC8xXRk19XY5SEwQwAABctJREFUeAHMlU1sVFUUx895MyIUrHyDClLbhegGN0rLp8SPkJhodIFxoVEXSExcSQeoQCuGIh1pMWigxsZGiAtJNLrRxq/YquhGGxOFyGClrbRFEJNCW2fm3uP/3PfReTM1xqaJvtw7557z7j3/3zn3QT36j5//L0BFT7a6qse0VmZynVU/5S9UnsxJ1Q+Y3//ZV9mdfWKqGlfSgYoemV551uz3KPGFGNnMlteSlXkskLT4EV7CVurhxcaQSGrQyuiQlUuYHUNGnh8UuX9YZEFsY5ETA7ipX1Z4nu2GWAqiCVgSC1GLU2qxRJxIaBkisSFC25hoOoKzMe8lpt04/96I0HkA9WG+c15kB0Br8D4aMQAW+wgJ3YzKCYdJxUJLIURooxT+AuJz/dWEv0sQfRCQjcj/1aCRg/DdiACqfpVVEKkNRRUCm/0OCPZqBwJxFsghNNnBTA+HZyMAytvHIO5xIOasEWIniu2CqWtYBwd3sgMpfgzPRgC469sYlbnk2AEYIvXDyg0Ru3hgqeQZKImMB/qxfBeV12GuW8R0N3w3IgAWXk5acSCi4grBzsePjgAGsO5w4Q8S18EfwLbfYTtIaA/4HyhjWrjI46WYDy1k3ofZxeyyYhtRBICkYziEO0dcWw0Y9fFdBJUL+dcBK9hTNJC4HSLXL/Z4HuzGRQmuX8z8/jXMvxVtjbkRAJi6iyvWjigA4HAdGOgA9pG7pliayTsRAJJ2a8WwUELCQMxBaUecz+iQkEJgx5SMCICsaUPFWZc8aH+sckCor9cgWE+JOpJEAD/fOv00W67XirUTgEGlTOozvqZCcRYqeZpa5PGXmuVcOm0lvV+kaa+9kH5BOpsazJH0LllZciAIRADqZ04l0xD/Tu8d1t01oIK2F7TflBIAtQmQ15HFCu/Z0jwUsZYtP0XGnmjaYfY1NMg01SmcMQDaxMb8MW0VKtxPlgysL27JhxFYfAsKV5jErQ3+6EDcfUO6H1P3OV+YydD2WcPS1dAgSbc/+IkDIPjLBh7L3H71dia7BhW1AqQL13BRYWCJLfWzkSexNT4gTlq5IAxx7COIkp5TCPWtlTvKLtld2BGNEoDwTaa67Osza2ZsObN+xrrMhrL5mbvKOHPPTM5snLn09H2z3gj3hRawRMLoFCIA8H2E3P+gflwhALnzwDOyArvc+FsA9/Zf/ATJXcXoGjE6ElbuLDqj/3oQ90zWPB2mnjIAFSUVwTXoWjsAMXxDRIXX4OJCyyl4phZA2x1Vjrbjg2W9Do3r9cB3cPmJAER45dGxrdXtoydr2kZzNa9dkdVHRmT1q1dk7SHMlsuy7gBm03Dv+sbLjwYFREbb7JJDhFUMnXDiAOCgMww43cPCiPpHow5Uvzma4rxNc16WYyY9pc4LeXlszMGO+0s9I/sQjQ0kRbuFGCIKw4IP0BJ8WMCosMYD+y0FTwTAedqsYqxiEPYtduXsOARg/LjcgDexocmduOuAilIkrnEVZnSGFEZkQoAKlxyVEgAUhhQGPucVQsh/L6TvqehxyVUcVYuewTbB2n2YiCuAQpLlUc8kXw+Pj3cgJ9a1XUVRqYqg1b4ofFYoTRy+DzMENkiOa6CCyolIz+BaCDAMKHRg99a3+CzeuBEBQLx3vGJxbfcrJnLigCC9Dk0IGCp62GrbxRfHmiHqoATxsAN5OVGRS7YUHo0AIPY2IMiJQMyJqhgqxvfhQ8An+F5ezhUmcWtLA1qhijIA/H/v+oeJFEpQeeNINnnnpuOsWSh8IgBjRhspZ5sBcQriRr8BQI13QqEgnshTL2VlW5ggtCJShzb3ET40FYe9CNFOxFrJ2JrUsaueazjO2XB/aCOAL7ctGP68rvzZz3aW3/JpfXnykz3l/PHea/mjFzHTs7njAObBOfzBoTnLPjw891iYILSp5mR77cuJG1OvJDh1OMmp1sT82rbk+lR7ckvt0WnfhPuKbQRQ/GKq/H/K8xcAAAD//yqzViUAAAAGSURBVAMAOCWtbgzYsdAAAAAASUVORK5CYII=">
     <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20xmlns:c2pa='http://c2pa.org/manifest'%3E%3Cstyle%3E.t%7Bfill:%23e9feff;stroke:%23e9feff%7D%40media%20(prefers-color-scheme:light)%7B.t%7Bfill:%23ff6ad5;stroke:%23ff6ad5%7D%7D%3C/style%3E%3Cdefs%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2322ecff'/%3E%3Cstop%20offset='1'%20stop-color='%2324b4f4'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2335a9f8'/%3E%3Cstop%20offset='1'%20stop-color='%234a67ee'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='v'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238b93ff'/%3E%3Cstop%20offset='1'%20stop-color='%238a50fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M5%201H6.1A.9%20.9%200%200%201%207%201.9V8.1A.9%20.9%200%200%201%206.1%209H5A4%204%200%200%201%201%205A4%204%200%200%201%205%201z'%20fill='url(%23c)'/%3E%3Cpath%20d='M2.75%2011H6.1A.9%20.9%200%200%201%207%2011.9V14.1A.9%20.9%200%200%201%206.1%2015H2.75A1.75%201.75%200%200%201%201%2013.25V12.75A1.75%201.75%200%200%201%202.75%2011z'%20fill='url(%23b)'/%3E%3Cpath%20d='M9.9%207H11A4%204%200%200%201%2015%2011A4%204%200%200%201%2011%2015H9.900A.9%20.9%200%200%201%209%2014.1V7.9A.9%20.9%200%200%201%209.9%207z'%20fill='url(%23v)'/%3E%3Cpath%20d='M9.9%202.4V4.1L14.1%203.25z'%20class='t'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Cmetadata%3E%3Cc2pa:manifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxMzAyOTdjMy0zM2M0LTQ2YzUtYWI4Ni0yMWMwMGNhOTI1YTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHrS5yUH7lDDa6tVPSPYQnQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZDRhYjlmOC0yNDZiLTQzZmMtODYyZi1mYmIyMDZmNjIyYjdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVS6XcnD9iW24BJZm9rv/7wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgggEKKAXCpAL/IV71lXjIdxdwwQ5Cc8T2+bqo0e5irjgmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHOxr+jUEnGCgltRAqEIbdMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINsYgU0lJIEHTF3+5XY4KRvEwrPLWhuaIib/7ueQUOmwZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQQYZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjEzMDI5N2MzLTMzYzQtNDZjNS1hYjg2LTIxYzAwY2E5MjVhMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgwNGNhZDc1LWE4YjItNGQ4Ni04OGIxLTFhYTcyZjMzZTA1NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCAQooBcKkAv8hXvWVeMh3F3DBDkJzxPb5uqjR7mKuOCaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguIAv/aXkBWSdXqj2S/atn8zx1vwbvgBUCgq5Oy7Y3mmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoMQwEcmpT3iZ4EsGS0PfeGXRsKv37hV+3anNpNhpjxB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQB96AQfagbqKcWX2S0x5RvAHcOZbf6zWYlYL5+u08L0I5TiAZ+YKMLZ3FVYUUcnOnYdYrQ8sv/CvENzA/nbQX64=%3C/c2pa:manifest%3E%3C/metadata%3E%3C/svg%3E">
     <link rel="apple-touch-icon" sizes="180x180" href="./icone_sonopad-180.png">
     <link rel="manifest" href="./manifest.json">
+    <script>if (!/^fr/i.test(navigator.language || '')) document.querySelector('link[rel="manifest"]').href = './manifest.en.json';</script>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Sonopad">
+    <script>/* Application installée : html.pwa ; sans rien à quitter (tablette, téléphone) : html.pwa-plein. */
+    (function () {
+        const mm = q => !!(window.matchMedia && matchMedia(q).matches), c = document.documentElement.classList;
+        const plein = mm('(display-mode: fullscreen)');
+        if (plein || mm('(display-mode: standalone)') || mm('(display-mode: minimal-ui)') || navigator.standalone) c.add('pwa');
+        if (navigator.standalone || (plein && mm('(pointer: coarse)'))) c.add('pwa-plein');
+        window.__rpInstall = null; // Chrome / Edge proposent l'installation : on la garde pour le bouton
+        addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__rpInstall = e; });
+        addEventListener('appinstalled', () => { window.__rpInstall = null; c.add('installee'); });
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(e => console.warn('sw', e)));
+    })();</script>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Sonopad">
-    <meta property="og:description" content="Sonopad, your online audio desk.">
+    <meta property="og:description" content="Pad, Playlist &amp; Mix everywhere">
     <meta property="og:image" content="https://flow4200.github.io/regiepad/apercu_sonopad-1200x630.png">
-    <meta property="og:image:alt" content="Sonopad, your online audio desk">
+    <meta property="og:image:alt" content="Pad, Playlist &amp; Mix everywhere">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sonopad">
-    <meta name="twitter:description" content="Sonopad, your online audio desk.">
+    <meta name="twitter:description" content="Pad, Playlist &amp; Mix everywhere">
     <meta name="twitter:image" content="https://flow4200.github.io/regiepad/apercu_sonopad-1200x630.png">
     <style>
         :root {
@@ -3669,7 +3697,8 @@
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
-        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 19px; max-width: 460px; }
+        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; max-width: 460px; }
+        .lp-bpm { height: 15px; margin: 11px 0 0; line-height: 15px; text-align: center; color: var(--da-1); font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
         .lp-o { width: 34px; height: 38px; padding: 0; border: 0; background: none; color: #c3d0e2; display: grid; place-items: center; flex: none; }
         .lp .lp-o svg { width: 23px; height: 23px; } .lp-o.on { color: var(--da-1); filter: drop-shadow(0 0 5px var(--da-1)); } .lp-o:disabled { opacity: 0.35; cursor: default; }
         .lp-pil { display: flex; align-items: center; height: 46px; border-radius: 30px; background: rgba(5, 14, 24, 0.55); border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); }
@@ -3740,6 +3769,13 @@
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
         .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
+        /* scan en arrière-plan : la coche dans la fenêtre, puis une barre de 4 px tout en bas, sur toute la largeur, qui décale le reste (scan des fichiers et calcul des BPM) */
+        .scan-fond-choix { display: none; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; }
+        .scan-fond-choix input { width: 18px; height: 18px; margin: 0; accent-color: var(--da-1); }
+        #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 13000; pointer-events: none; }
+        #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); box-shadow: 0 0 6px 1px var(--da-1), 0 0 10px 1px color-mix(in srgb, var(--da-2) 70%, transparent); filter: blur(0.4px) saturate(1.4); transition: width 0.3s linear; }
+        html:is(.scan-fond, .bpm-fond) #scanFond { display: block; }
+        html:is(.scan-fond, .bpm-fond) body { padding-bottom: 12px; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
@@ -3779,6 +3815,8 @@
         .lp-plus { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #ffa502; color: #140d00; flex: none; } .lp-plus svg { stroke-width: 3 !important; }
         .lp-pts { width: 32px; height: 100%; padding: 0; border: 0; background: none; color: #9db0c4; display: grid; place-items: center; flex: none; }
         .lp-li.cur { border-color: rgba(0, 255, 102, 0.65); border-left-color: var(--c); background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 255, 102, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(0, 255, 102, 0.2); }
+        .lp-li.suivant { border-color: rgba(170, 110, 255, 0.75); border-left-color: var(--c); background: linear-gradient(90deg, rgba(170, 110, 255, 0.26), rgba(170, 110, 255, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(170, 110, 255, 0.22); }
+        #lpRech { margin-bottom: 8px; } #lpRech[hidden] { display: none; }
         .lp-av { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #00ff66; pointer-events: none; }
         .lp-li.tire { border-color: #00f3ff !important; z-index: 5; transform: scale(1.02); box-shadow: 0 0 0 2px #00f3ff, 0 0 20px 3px rgba(0, 243, 255, 0.75), inset 0 0 16px rgba(0, 243, 255, 0.35); }
         #lpVersRapide { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom)); height: 46px; z-index: 41; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #00f3ff; background: #0b1626; color: #fff; font-weight: 700; font-size: 0.9rem; pointer-events: none; }
@@ -5062,6 +5100,7 @@
                     m.style.left = h.left + 'px'; m.style.top = h.bottom + 'px';
                     const nom = $('logoBtn').querySelector('.sn-nom');
                     if (nom && nom.offsetWidth) { const b = $('logoBtn').getBoundingClientRect(); m.style.width = (b.width + 2 * (b.left - h.left)) + 'px'; }
+                    const inst = m.appendChild($('hbInstaller').cloneNode(true)); inst.removeAttribute('id'); inst.addEventListener('click', fermerRapide);
                     m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
                     root.classList.add('da-colle');
                 }
@@ -5347,6 +5386,10 @@
         @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.76; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
         .hb-plein { display: none; }
         html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
+        html.pwa-plein .hb-plein, html.pwa-plein #fullscreenHeaderBtn, html.pwa-plein [data-c="plein"], html.pwa-plein #daRapide [data-a="plein"] { display: none !important; }
+        .hb-installer { display: block; margin-bottom: 8px; }
+        html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
+        #daRapide .hb-installer { width: 100%; margin: 8px 0 0; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
         #volPop i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, rgba(0,255,102,0.35), rgba(0,255,102,0.8)); }
@@ -7893,6 +7936,13 @@ recevoir(H.recu());appliquer();badger();
                     </select>
                 </div>
                 <button type="button" class="modal-cat-btn" onclick="RPInfo.raz()">Réafficher toutes les explications</button>
+                <div class="hb-row">
+                    <span class="compressor-toggle-label">BPM (lecteur et liste)</span>
+                    <select class="modal-cat-btn hb-sel" id="rpBpmSel" aria-label="BPM" onchange="ENCH.voirBpm(+this.value)">
+                        <option value="1">Affiché</option>
+                        <option value="0">Caché</option>
+                    </select>
+                </div>
                 <div class="hb-sub">Pages</div>
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Page start</span>
@@ -7978,9 +8028,10 @@ recevoir(H.recu());appliquer();badger();
             </details>
 
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
+            <button type="button" class="modal-close-btn hb-installer" id="hbInstaller" onclick="installerApplication()">Installer l’application</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V111 · 26 décembre 2026, 8 h 47</div>
+            <div class="hb-version" id="hbVersion">Version V114 · 26 décembre 2026, 15 h 14</div>
         </div>
     </div>
 
@@ -8142,6 +8193,15 @@ recevoir(H.recu());appliquer();badger();
         </div>
     </div>
 
+    <!-- INSTALLER L'APPLICATION : marche à suivre quand le navigateur ne propose pas l'installation -->
+    <div class="modal-overlay" id="installModal" onclick="this.style.display='none'">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" style="color: var(--da-1);">Installer l’application</div>
+            <div id="installTexte" style="font-size: 0.9rem; color: #c7d5e0; line-height: 1.6;"></div>
+            <button type="button" class="modal-close-btn" onclick="document.getElementById('installModal').style.display='none'">Fermer</button>
+        </div>
+    </div>
+
     <!-- MODALE DE GESTION DES DOSSIERS (SCAN EN ARRIÈRE-PLAN) -->
     <div class="modal-overlay" id="autoScanModal" onclick="onScanModalBackdropClick('auto')">
         <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 460px;">
@@ -8173,6 +8233,7 @@ recevoir(H.recu());appliquer();badger();
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
                     <div id="scanProgressBar" style="height:100%; width:0%; background:var(--active-color); transition: width 0.2s;"></div>
                 </div>
+                <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="scanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="unassignedContainer" style="display:none; margin-top:4px;">
                     <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleUnassignedList()">▼ Voir les fichiers non assignés (<span id="unassignedCountBadge">0</span>)</button>
@@ -8207,6 +8268,7 @@ recevoir(H.recu());appliquer();badger();
                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
                     <div id="quickScanProgressBar" style="height:100%; width:0%; background:#00a8ff; transition: width 0.2s;"></div>
                 </div>
+                <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="quickScanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="quickUnassignedContainer" style="display:none; margin-top:4px;">
                     <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleQuickUnassignedList()">▼ Voir les fichiers non assignés (<span id="quickUnassignedCountBadge">0</span>)</button>
@@ -8949,7 +9011,7 @@ recevoir(H.recu());appliquer();badger();
             // Plein écran automatique au premier clic : seulement sur téléphone / tablette.
             // Sur PC, on passe par le bouton plein écran du header.
             const isPhone = document.documentElement.classList.contains('phone-device');
-            if (isPhone && !document.fullscreenElement) {
+            if (isPhone && !document.fullscreenElement && !document.documentElement.classList.contains('pwa')) {
                 // l'écran « Touchez pour démarrer » l'a déjà demandé avec ce même appui
                 if (!window.__rpStartFullscreen) document.documentElement.requestFullscreen().catch(err => {});
                 setTimeout(showFullscreenInfoIfNeeded, 300);
@@ -11178,6 +11240,28 @@ recevoir(H.recu());appliquer();badger();
         }
         document.addEventListener('DOMContentLoaded', () => { majTemoins(); setInterval(() => { if (!document.hidden) majTemoins(); }, 1000); });
 
+        // La coche ferme la fenêtre sans arrêter le scan : la barre du bas prend le relais
+        function scanEnFond(c) {
+            if (!c.checked || !bgScanState.running) return;
+            bgScanState.enFond = true;
+            document.getElementById('autoScanModal').style.display = 'none';
+            document.getElementById('quickScanModal').style.display = 'none';
+            syncScanModalsWithBackgroundState();
+        }
+        function barreDuBas() {
+            let barre = document.getElementById('scanFond');
+            if (!barre) { barre = document.createElement('div'); barre.id = 'scanFond'; barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-label', 'Scan des fichiers'); barre.innerHTML = '<u></u>'; document.body.appendChild(barre); }
+            return barre;
+        }
+        function majBarreScan(aVoir) {
+            const barre = barreDuBas();
+            const ouverte = ['autoScanModal', 'quickScanModal'].some(id => document.getElementById(id).style.display === 'flex');
+            document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte);
+            // part réelle quand le téléphone a donné la liste des fichiers, estimée sinon
+            if (bgScanState.running) barre.firstChild.style.width = (aVoir ? Math.min(100, bgScanState.foundCount / aVoir * 100) : bgScanState.percent) + '%';
+            document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
+        }
+
         function syncScanModalsWithBackgroundState() {
             const hdrBtn = document.getElementById('quickScanHeaderBtn');
             if (hdrBtn) hdrBtn.classList.toggle('scanning', bgScanState.running);
@@ -11188,6 +11272,7 @@ recevoir(H.recu());appliquer();badger();
             if (!savedFolderHandles.length) for (const sel of selectedFolderFiles.values()) for (const f of sel.files) if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name)) aVoir++;
             const cntStr = bgScanState.running ? `${bgScanState.foundCount}${aVoir ? ' / ' + aVoir : ''} fichiers analysés` : '';
             const reStr = reassocComptes();
+            majBarreScan(aVoir);
 
             const sBar = document.getElementById('scanProgressBar');
             const sCnt = document.getElementById('scanCountText');
@@ -11291,6 +11376,19 @@ recevoir(H.recu());appliquer();badger();
             DA.majMenu();
             if (DA.flottant()) return DA.ouvrirFlottant(survol === true);
             document.getElementById('hamburgerModal').style.display = 'flex';
+        }
+        // « Installer l'application » : la fenêtre du navigateur quand elle existe (Chrome, Edge), sinon la marche à suivre
+        async function installerApplication() {
+            closeHamburgerMenu();
+            const offre = window.__rpInstall;
+            if (offre) { window.__rpInstall = null; try { offre.prompt(); await offre.userChoice; return; } catch (e) { console.warn(e); } }
+            const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const texte = ios ? 'Dans Safari, touche le bouton <b>Partager</b> (le carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.<br>Dans l’appli installée, il faudra te reconnecter à ton compte.'
+                : /Android/.test(ua) ? 'Ouvre le menu <b>⋮</b> du navigateur, puis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).'
+                : /Firefox/.test(ua) ? 'Firefox sur ordinateur ne sait pas installer les applications. Ouvre Sonopad dans <b>Chrome</b> ou <b>Edge</b>.'
+                : 'Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse, ou ouvre le menu <b>⋮</b> et choisis <b>Installer</b>.';
+            document.getElementById('installTexte').innerHTML = texte + '<br><br>Déjà installée ? Ouvre-la depuis son icône.';
+            document.getElementById('installModal').style.display = 'flex';
         }
         function closeHamburgerMenu() { DA.fermerRapide(); document.getElementById('hamburgerModal').style.display = 'none'; }
 
@@ -12391,7 +12489,7 @@ recevoir(H.recu());appliquer();badger();
         // ===== MODALE INFO MODE GRAND ÉCRAN (uniquement après 1er passage en plein écran) =====
         function showFullscreenInfoIfNeeded() {
             // Uniquement sur téléphone / tablette
-            if (!document.documentElement.classList.contains('phone-device')) return;
+            if (!document.documentElement.classList.contains('phone-device') || document.documentElement.classList.contains('pwa')) return;
             // Une fois à chaque chargement de la page, tant que « Ne plus afficher » n'est pas coché
             if (fullscreenInfoShownThisLoad) return;
             if (!localStorage.getItem('neverShowFullscreenInfo')) {
@@ -12703,6 +12801,7 @@ recevoir(H.recu());appliquer();badger();
         }
         const reassocComptes = () => [reassocQuoi().pads ? bgScanState.reassignedCount + ' / ' + bgScanState.totalLocalPads + ' pads' : '', reassocQuoi().fichiers ? (bgScanState.fichiersOk || 0) + ' / ' + (bgScanState.fichiersTotal || 0) + ' fichiers' : ''].filter(Boolean).join(' · ');
 
+        const liensScan = new WeakMap();
         function applyReassignmentFromMap(fileObjectsMap, options = { isFinal: false, allowMarkMissing: false }) {
             let remappedCount = 0;
             let newlyRemappedInPass = 0;
@@ -12737,7 +12836,8 @@ recevoir(H.recu());appliquer();badger();
 
                 if (matchedFile) {
                     const prevUrl = pad.sourceUrl;
-                    const newBlobUrl = URL.createObjectURL(matchedFile);
+                    let newBlobUrl = liensScan.get(matchedFile);
+                    if (!newBlobUrl) liensScan.set(matchedFile, newBlobUrl = URL.createObjectURL(matchedFile));
                     pad.sourceUrl = newBlobUrl;
                     if (!pad.filePath) pad.filePath = matchedFile.name.replace(/\.[^/.]+$/, "").trim();
                     if (!pad.fileName) pad.fileName = matchedFile.name.replace(/\.[^/.]+$/, "").trim();
@@ -12772,7 +12872,7 @@ recevoir(H.recu());appliquer();badger();
 
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
-            let lastBatchAt = 0;
+            let lastBatchAt = performance.now(), lastShownAt = 0;
 
             async function processAudioFile(file) {
                 if (!file || scanStopRequested) return;
@@ -12784,13 +12884,15 @@ recevoir(H.recu());appliquer();badger();
                     }
                     foundCount++;
 
-                    const shouldRunBatch = (foundCount - lastBatchAt) >= 20;
-                    if (shouldRunBatch) {
-                        lastBatchAt = foundCount;
+                    const now = performance.now();
+                    if (now - lastBatchAt >= 700) {
                         if (onBatchOrProgress) onBatchOrProgress(foundCount, true);
                         await new Promise(r => setTimeout(r, 0));
-                    } else if (onBatchOrProgress) {
-                        onBatchOrProgress(foundCount, false);
+                        lastBatchAt = performance.now();
+                    } else if (now - lastShownAt >= 100) {
+                        lastShownAt = now;
+                        if (onBatchOrProgress) onBatchOrProgress(foundCount, false);
+                        await new Promise(r => setTimeout(r, 0));
                     }
                 }
             }
@@ -12881,6 +12983,7 @@ recevoir(H.recu());appliquer();badger();
             const initialCounts = getLocalPadCounts();
             bgScanState.running = true;
             bgScanState.stoppedByUser = false;
+            bgScanState.enFond = false;
             bgScanState.foundCount = 0;
             bgScanState.reassignedCount = 0;
             bgScanState.totalLocalPads = initialCounts.total;
@@ -12934,6 +13037,9 @@ recevoir(H.recu());appliquer();badger();
                 setScanStopButtonsVisible(false);
                 syncScanModalsWithBackgroundState();
                 renderSelectedFolders();
+                const cache = bgScanState.enFond && (!targetModalId || document.getElementById(targetModalId).style.display !== 'flex');
+                bgScanState.enFond = false;
+                if (cache && !scanResult.stoppedByUser && !bgScanState.encore) showAppNotice('✅ Scan terminé : ' + reassocComptes(), 'info');
                 if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
                 else if (!scanResult.stoppedByUser && targetModalId) fermerSiToutRetrouve(targetModalId);
             }
@@ -22963,6 +23069,7 @@ return{besoin,sortie,parler,stopPlatines,
         imp: svg('<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>'), save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'),
         tri: svg('<path d="M7 4v16M4 17l3 3 3-3M14 7h7M14 12h5M14 17h3"/>'), corb: svg('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'),
         fich: svg('<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>'), doss: svg('<path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/>'),
+        loupe: svg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>'),
         plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
         pts: svg('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>'), haut: svg('<path d="M6 14l6-6 6 6"/>'), bas: svg('<path d="M6 10l6 6 6-6"/>'),
         agrandir: svg('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), reduire: svg('<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'),
@@ -23030,21 +23137,35 @@ return{besoin,sortie,parler,stopPlatines,
     const MOTS = { tech: 'Techno', techno: 'Techno', trans: 'Trance', trance: 'Trance', acid: 'Acid', acide: 'Acid', chillhop: 'Chill hop', dnb: 'Drum & bass', hiphop: 'Hip hop', triphop: 'Trip hop' };
     // Un même style écrit de plusieurs façons
     const COLLES = [[/psy[ _-]*tran(s|ce|se)?\b/g, 'psytrance'], [/chill[ _-]*hop/g, 'chillhop'], [/hip[ _-]*hop/g, 'hiphop'], [/trip[ _-]*hop/g, 'triphop'], [/drum ?(and|&|n|'n') ?bass/g, 'dnb'], [/hard[ _-]*core/g, 'hardcore'], [/french[ _-]*core/g, 'frenchcore'], [/speed[ _-]*core/g, 'speedcore'], [/hard[ _-]*tech(?!no)/g, 'hardtech'], [/hard[ _-]*style/g, 'hardstyle'], [/break[ _-]*beats?/g, 'breakbeat'], [/down[ _-]*tempo/g, 'downtempo'], [/psy[ _-]*chill/g, 'psychill'], [/prog[ _-]*house/g, 'prog house'], [/afro[ _-]*beats?/g, 'afrobeat'], [/afro[ _-]*house/g, 'afro house']];
-    const lus = new Map();
+    const lus = new Map(), lusDos = new Map();
+    function motsStyle(texte) {
+        const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), texte.toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
+        return [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))];
+    }
+    // Les sous-dossiers donnent aussi des styles (pas le dossier principal)
+    function stylesDossier(dos) {
+        let r = lusDos.get(dos);
+        if (!r) lusDos.set(dos, r = motsStyle(String(dos || '').split('/').slice(1).join(' ')));
+        return r;
+    }
     function piste(nom) {
         let r = lus.get(nom); if (r) return r;
         const st = [];
         // seuls les crochets du tout début du nom sont un style ; les autres (label, remix…) restent dans le titre
         const n = nom.replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i, '').replace(/^(\s*\[[^\]]*\])+/, m => { m.replace(/\[([^\]]*)\]/g, (_, t) => { if (t.trim()) st.push(t.trim()); }); return ''; }).replace(/\s+/g, ' ').trim();
         let i = n.indexOf(' - '), l = 3; if (i < 0) { i = n.indexOf('-'); l = 1; }
-        const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), st.join(' ').toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
-        r = { st: st.join(' '), tags: [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))], art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
+        r = { st: st.join(' '), tags: motsStyle(st.join(' ')), art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
         lus.set(nom, r); return r;
     }
     const filtre = { id: null, set: new Set() };
-    let stylesTous = false;
+    let stylesTous = false, D_OTES = null;
     function ligne(x) {
-        const r = brute(x); return r && Object.assign(r, piste(r.nom));
+        const r = brute(x); if (!r) return r;
+        Object.assign(r, piste(r.nom));
+        const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
+        r.tags = [...new Set([...r.tags, ...dossier])].filter(t => !otes.has(t));
+        if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
+        return r;
     }
     function brute(x) {
         if (x.id) {
@@ -23058,7 +23179,8 @@ return{besoin,sortie,parler,stopPlatines,
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     function lignes(src) {
         const s = suite(src); if (!s) return [];
-        const l = s.sons.map(ligne).filter(Boolean);
+        D_OTES = new Set(MIXPLAT.stylesOtes());
+        const l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
         const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d };
         if (cles[s.tri]) {   // vides (sans BPM, sans style…) toujours à la fin, dans les deux sens
             const v = cles[s.tri], sens = s.sens === -1 ? -1 : 1;
@@ -23257,8 +23379,8 @@ return{besoin,sortie,parler,stopPlatines,
         // Le nouveau est tenu sur le temps de l'ancien : petites retouches de vitesse, inaudibles
         if (p.cale && b.readyState > 2 && !b.seeking) {
             const e = b.currentTime - (p.e + Math.max(0, t) * 60 / p.bB); T.err = T.err === null ? e : T.err + (e - T.err) * 0.2;
-            if (Math.abs(e) > 0.09 && now - T.saut > 700 && t > 0.3) { T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
-            else { const m = t < 2 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
+            if (Math.abs(e) > 0.35 && now - T.saut > 700 && t > 0.3) { /* saut seulement pour un gros retard : il s’entend */ T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
+            else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
         }
         let fin = N;
         if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin ; si le kick du nouveau arrive à la fin, tout bascule d'un coup
@@ -23460,6 +23582,7 @@ return{besoin,sortie,parler,stopPlatines,
     }
 
     function tic() {
+        majBpm();
         verifierDodo();
         E.siens.forEach(id => { if (id !== E.id && !activeAudioElements[id] && !pausedAudioElements[id]) E.siens.delete(id); });
         // baisse, pause ou arrêt quand un autre son part
@@ -23553,12 +23676,12 @@ return{besoin,sortie,parler,stopPlatines,
         <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 33" aria-hidden="true" style="display:none"><path d="M13.5 1H28.5A12.5 12.5 0 0 1 28.5 26H26Q22 28 21 32.5Q20 28 16 26H13.5A12.5 12.5 0 0 1 13.5 1Z"/><text x="21" y="17.5"></text></svg></span>
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
-        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
+        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div><div class="lp-bpm"></div>
         <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><input type="text" id="lpRechIn" placeholder="Chercher : nom, style, -mot à exclure" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash';
     const titreDash = () => { dash.innerHTML = svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>') + '<span>' + (dash.classList.contains('ouvert') ? 'Masquer' : 'Afficher') + ' le tableau de bord</span>' + (dash.classList.contains('ouvert') ? IC.haut : IC.bas); };
     titreDash();
@@ -23581,6 +23704,7 @@ return{besoin,sortie,parler,stopPlatines,
     const entree = dossier => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*'; i.hidden = true; if (dossier) i.webkitdirectory = true; i.onchange = importLibraryFiles; document.body.appendChild(i); return i; };
     const inFichiers = entree(false), inDossier = entree(true);
     pads.querySelector('[data-e="ptri"]').innerHTML = IC.tri;
+    page.querySelector('#lpRechIn').addEventListener('input', () => laPage());
     pads.querySelector('#lpCherche').addEventListener('input', e => { PL.q = e.target.value; mesPads(); });
     const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
     document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div><div id="lpFeuille"></div>');
@@ -23814,10 +23938,19 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length + (X.dit ? ' · ' + X.dit : '')) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix égaliseur']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps']], temps32())}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix égaliseur']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
+        majBpm();
         afficherDodo();
     }
+    // BPM en direct : celui du morceau, corrigé de la vitesse pendant un mix
+    function majBpm() {
+        const x = L.src && L.cur ? trouver(L.src, L.cur) : null, v = !(R.voirBpm === false || R.voirBpm === 0) && x && x.bpm ? x.bpm * (E.lib && L.el && L.el.playbackRate || 1) : 0;
+        const t = v ? (Math.abs(v - x.bpm) > 0.05 ? v.toFixed(1).replace('.', ',') : Math.round(v)) + ' BPM' : '', el = lec.querySelector('.lp-bpm');
+        if (el.textContent !== t) el.textContent = t;
+        const choix = $('rpBpmSel'), c = R.voirBpm === false || R.voirBpm === 0 ? '0' : '1'; if (choix && choix.value !== c) choix.value = c;
+    }
+    E.voirBpm = v => { R.voirBpm = !!v; garder(); dessiner(); };
     // Comme met(), mais ligne par ligne : une durée qui arrive ne fait pas refaire les 1500 autres
     function metLignes(el, r, rien) {
         if (el.__t && el.__r && el.__r.length === r.length && el.children.length === r.length && r.length) {
@@ -23836,28 +23969,31 @@ return{besoin,sortie,parler,stopPlatines,
         const s = courante(), l = lignes(s.id);
         if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
-        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
+        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
         const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set();
         tout.forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
         const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || forts.length < 3 ? toutes : toutes.filter(([t, n]) => n >= 10 || coches.has(t));
-        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
+        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t));
+        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || voir.length < toutes.length || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
         met($('lpColonnes'), pc && tout.length ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : '');
-        if (!tire) metLignes($('lpLignes'), l.map(x => {
-            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : 'color-mix(in srgb, var(--da-1) 30%, #44546a)';
+        const q = $('lpRech').hidden ? '' : $('lpRechIn').value.trim(), racine = q ? parseSearchQuery(q, searchOpts.translate) : null;
+        const vus = racine ? l.filter(x => searchEvalNode(racine, { name: normalizeSearch(x.nom), file: normalizeSearch(x.st), cat: normalizeSearch(x.tags.join(' ')) }, [])) : l;
+        const ensuite = L.src === s.id && L.etat ? apres() : null;
+        if (!tire) metLignes($('lpLignes'), vus.map(x => {
+            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
-            return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
+            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${p ? ' <em>Pad</em>' : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.bpm ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
-        }), '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
+        }), racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
@@ -23903,11 +24039,11 @@ return{besoin,sortie,parler,stopPlatines,
             const nom = file.name.replace(/\.[^/.]+$/, '').trim() || file.name;
             (voulus.get(nom) || []).forEach(r => {
                 if ((r.s && r.s !== file.size) || !mort(fichierDe(r))) return;
-                let e = libraryFiles.find(y => y && y.name === nom && (!y.size || !r.s || y.size === r.s));
+                let e = fichierDe(r);
                 const rel = file.webkitRelativePath || '';
-                if (!e) { e = { id: 'lib_' + Math.random().toString(36).slice(2, 11), name: nom, duration: r.d || 0, added: r.a || Date.now(), dossier: rel ? rel.split('/').slice(0, -1).join('/') : r.o || '', cue: true }; libraryFiles.push(e); }
+                if (!e) { e = { id: 'lib_' + Math.random().toString(36).slice(2, 11), name: nom, duration: r.d || 0, added: r.a || Date.now(), dossier: rel ? rel.split('/').slice(0, -1).join('/') : r.o || '', cue: true }; libraryFiles.push(e); const m = index.get(nom); m ? m.push(e) : index.set(nom, [e]); indexN++; }
                 Object.assign(e, { url: URL.createObjectURL(file), size: file.size, lastModified: file.lastModified || 0 });
-                E.vivants.add(e.id); indexDe = null; neuf++;
+                E.vivants.add(e.id); neuf++;
             });
         });
         const ok = new Set(refs().filter(x => !mort(fichierDe(x.f))).map(x => cleRef(x.f))).size;
@@ -23922,6 +24058,8 @@ return{besoin,sortie,parler,stopPlatines,
         return c && c[4] && c[0] > 0 ? c[0] : window.MIXPLAT ? MIXPLAT.tempo(f.n, f.b) : Math.max(0, f.b || 0);
     }
     let ouvrierBpm = null, bpmEnCours = false, bpmStop = false;
+    // Le calcul attend autour d'une transition : il ne doit pas retarder le départ du morceau suivant
+    const mixProche = () => !!(X.T || X.plan && L.etat === 'joue' && L.el === X.plan.a && L.el.currentTime > X.plan.s - 25);
     const bpmRates = new Set();
     function analyserUn(donnees, sr) {
         if (!ouvrierBpm) {
@@ -23967,7 +24105,9 @@ return{besoin,sortie,parler,stopPlatines,
     }
     function barreBpm(b) {
         let el = $('lpBpm');
-        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        document.documentElement.classList.toggle('bpm-fond', !!b);
+        if (b) barreDuBas().firstChild.style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
         if (!b) { el.style.display = 'none'; return; }
         el.style.display = '';
         if (!el.firstChild) el.innerHTML = '<span></span><button type="button" aria-label="Arrêter le calcul des BPM">✕</button><i><u></u></i>';
@@ -23980,7 +24120,7 @@ return{besoin,sortie,parler,stopPlatines,
         let neufs = 0, dernier = performance.now();
         try {
             for (;;) {
-                while (document.hidden && !bpmStop) await new Promise(r => setTimeout(r, 1500));
+                while ((document.hidden || bgScanState.running || mixProche()) && !bpmStop) { if (bgScanState.running) barreBpm(null); await new Promise(r => setTimeout(r, 1500)); }
                 const b = bilanBpm(), x = b.reste[0];
                 if (!x || bpmStop) break;
                 barreBpm(b);
@@ -24046,7 +24186,7 @@ return{besoin,sortie,parler,stopPlatines,
     $('lpStyles').addEventListener('contextmenu', e => {
         const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
         e.preventDefault();
-        feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style des filtres', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
+        feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
     });
     const inVdj = document.createElement('input'); inVdj.type = 'file'; inVdj.accept = '.xml,text/xml,application/xml'; inVdj.hidden = true; document.body.appendChild(inVdj);
     inVdj.onchange = () => { const f = inVdj.files[0]; inVdj.value = ''; if (f) lireVirtualDJ(f).catch(() => showAppNotice('Ce fichier n’a pas pu être lu.', 'error')); };
@@ -24085,7 +24225,7 @@ return{besoin,sortie,parler,stopPlatines,
             const src = c === 'all' ? 'pads' : 'cat:' + c, on = L.cur === x.id && (L.src === src || L.src === 'pads' || L.src === 'cat:' + x.cat);
             const abs = absent(x.pad), d = dureePad(x.pad);
             return `${tete}<div class="lp-li ${on ? 'cur' : ''} ${abs ? 'abs' : ''}" data-u="${esc(x.id)}" style="--c:${plCatColor(x.cat)}">
-                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''}${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'}${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
@@ -24247,6 +24387,7 @@ return{besoin,sortie,parler,stopPlatines,
             E.depuis(catChoisie(), u);
         },
         fini: () => { delete E.cible; },
+        chercher: () => { const d = $('lpRech'), i = $('lpRechIn'); d.hidden = !d.hidden; if (d.hidden) i.value = ''; else setTimeout(() => i.focus(), 0); },
         importer: () => feuille('Importer', [
             [IC.fich, 'Des fichiers', () => inFichiers.click()],
             [IC.doss, 'Un dossier', () => inDossier.click()],
