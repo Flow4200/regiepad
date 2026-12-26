@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V114, enregistrée le 26 décembre 2026, 15 h 14 (heure de Paris)
+  CE FICHIER : V117, enregistrée le 26 décembre 2026, 16 h 01 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V117 26 décembre 2026, 16 h 01
+       Réglages : « Installer l’application » et « Partager Sonopad » tout en haut.
+       Le lien partagé (…regiepad.html?installer) ouvre une fenêtre « Installer Sonopad ».
   V114 26 décembre 2026, 15 h 14
        Application installable : bouton « Installer l’application » dans les réglages, plein écran sans barre sur Android,
        ouverture possible sans réseau (nouveau fichier sw.js, et manifest.json modifié).
@@ -2486,6 +2489,7 @@
         @keyframes introPreShow { to { opacity: 1; } }
         /* fenêtres et messages : ne s'affichent qu'une fois l'animation terminée (sinon elles se verraient à travers) */
         html.intro-run .modal-overlay, html.intro-run .app-notice, html.intro-run .undo-toast, html.intro-run .cloud-alert { visibility: hidden; }
+        html.intro-run #installModal { visibility: visible; } /* lien ?installer : la fenêtre passe devant l’écran « Commencer » */
         @keyframes introPreShowVis { to { visibility: visible; } }
         header::after { clip-path: inset(0 var(--il, 0%) 0 0); }
         #iGrp { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
@@ -5102,7 +5106,7 @@
                     m.style.left = h.left + 'px'; m.style.top = h.bottom + 'px';
                     const nom = $('logoBtn').querySelector('.sn-nom');
                     if (nom && nom.offsetWidth) { const b = $('logoBtn').getBoundingClientRect(); m.style.width = (b.width + 2 * (b.left - h.left)) + 'px'; }
-                    const inst = m.appendChild($('hbInstaller').cloneNode(true)); inst.removeAttribute('id'); inst.addEventListener('click', fermerRapide);
+                    const tete = $('hbTete').cloneNode(true); tete.removeAttribute('id'); tete.addEventListener('click', fermerRapide); m.prepend(tete);
                     m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
                     root.classList.add('da-colle');
                 }
@@ -5389,9 +5393,14 @@
         .hb-plein { display: none; }
         html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
         html.pwa-plein .hb-plein, html.pwa-plein #fullscreenHeaderBtn, html.pwa-plein [data-c="plein"], html.pwa-plein #daRapide [data-a="plein"] { display: none !important; }
-        .hb-installer { display: block; margin-bottom: 8px; }
+        .hb-tete { display: flex; flex-direction: column; gap: 6px; }
+        .hb-top { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--da-1) 45%, transparent); border-radius: 6px; background: linear-gradient(100deg, color-mix(in srgb, var(--da-1) 14%, transparent), color-mix(in srgb, var(--da-2) 16%, transparent)); color: #e6edf5; font: 700 0.86rem system-ui, sans-serif; text-align: left; cursor: pointer; }
+        .hb-top:hover { border-color: var(--da-1); }
+        .hb-top[hidden] { display: none; }
+        .hb-top svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--da-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .hb-top svg .plein { fill: var(--da-1); }
         html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
-        #daRapide .hb-installer { width: 100%; margin: 8px 0 0; }
+        #daRapide .hb-tete { margin-bottom: 8px; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
         #volPop i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, rgba(0,255,102,0.35), rgba(0,255,102,0.8)); }
@@ -7782,6 +7791,11 @@ recevoir(H.recu());appliquer();badger();
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title">Réglages</div>
 
+            <div class="hb-tete" id="hbTete">
+                <button type="button" class="hb-top hb-installer" data-t="installer" onclick="installerApplication()"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M7 7h10l-5 7z"/><path d="M5 19h14"/></svg>Installer l’application</button>
+                <button type="button" class="hb-top" data-t="partager" onclick="partagerSonopad()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Partager Sonopad</button>
+            </div>
+
             <details class="hb-section" open>
                 <summary>📁 Projet</summary>
                 <div class="hb-grid hb-grid-3">
@@ -8030,10 +8044,9 @@ recevoir(H.recu());appliquer();badger();
             </details>
 
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
-            <button type="button" class="modal-close-btn hb-installer" id="hbInstaller" onclick="installerApplication()">Installer l’application</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V114 · 26 décembre 2026, 15 h 14</div>
+            <div class="hb-version" id="hbVersion">Version V117 · 26 décembre 2026, 16 h 01</div>
         </div>
     </div>
 
@@ -8196,10 +8209,11 @@ recevoir(H.recu());appliquer();badger();
     </div>
 
     <!-- INSTALLER L'APPLICATION : marche à suivre quand le navigateur ne propose pas l'installation -->
-    <div class="modal-overlay" id="installModal" onclick="this.style.display='none'">
+    <div class="modal-overlay" id="installModal" style="z-index: 100001;" onclick="this.style.display='none'">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="modal-title" style="color: var(--da-1);">Installer l’application</div>
+            <div class="modal-title" style="color: var(--da-1);">Installer Sonopad</div>
             <div id="installTexte" style="font-size: 0.9rem; color: #c7d5e0; line-height: 1.6;"></div>
+            <button type="button" class="hb-top" id="installGo" style="justify-content: center;" onclick="installerApplication()" hidden>Installer maintenant</button>
             <button type="button" class="modal-close-btn" onclick="document.getElementById('installModal').style.display='none'">Fermer</button>
         </div>
     </div>
@@ -9009,7 +9023,8 @@ recevoir(H.recu());appliquer();badger();
             return best;
         }
 
-        document.addEventListener('click', function enableFullscreenOnce() {
+        document.addEventListener('click', function enableFullscreenOnce(ev) {
+            if (ev.target.closest && ev.target.closest('#installModal')) return;
             // Plein écran automatique au premier clic : seulement sur téléphone / tablette.
             // Sur PC, on passe par le bouton plein écran du header.
             const isPhone = document.documentElement.classList.contains('phone-device');
@@ -9019,7 +9034,7 @@ recevoir(H.recu());appliquer();badger();
                 setTimeout(showFullscreenInfoIfNeeded, 300);
             }
             document.removeEventListener('click', enableFullscreenOnce);
-        }, { once: true });
+        });
 
         let categories = ["Ambiance", "Bruitage", "Emotion"];
         let categoryColors = [];
@@ -11379,19 +11394,49 @@ recevoir(H.recu());appliquer();badger();
             if (DA.flottant()) return DA.ouvrirFlottant(survol === true);
             document.getElementById('hamburgerModal').style.display = 'flex';
         }
-        // « Installer l'application » : la fenêtre du navigateur quand elle existe (Chrome, Edge), sinon la marche à suivre
+        // « Installer l’application » : la fenêtre du navigateur quand elle existe (Chrome, Edge), sinon la marche à suivre
         async function installerApplication() {
             closeHamburgerMenu();
-            const offre = window.__rpInstall;
-            if (offre) { window.__rpInstall = null; try { offre.prompt(); await offre.userChoice; return; } catch (e) { console.warn(e); } }
+            const offre = window.__rpInstall, modale = document.getElementById('installModal');
+            if (offre) {
+                window.__rpInstall = null;
+                try { offre.prompt(); await offre.userChoice; modale.style.display = 'none'; return; } catch (e) { console.warn(e); }
+            }
+            ouvrirInstallation();
+        }
+        function ouvrirInstallation() {
             const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            const texte = ios ? 'Dans Safari, touche le bouton <b>Partager</b> (le carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.<br>Dans l’appli installée, il faudra te reconnecter à ton compte.'
+            const direct = !!window.__rpInstall;
+            const texte = direct ? 'Ajoute Sonopad à tes applications : elle s’ouvrira depuis sa propre icône.'
+                : ios ? 'Sur iPhone ou iPad :<br>1. Ouvre cette page dans <b>Safari</b>.<br>2. Touche le bouton <b>Partager</b> (le carré avec une flèche).<br>3. Choisis <b>Sur l’écran d’accueil</b>.<br><br>Dans l’appli installée, il faudra te reconnecter à ton compte.'
                 : /Android/.test(ua) ? 'Ouvre le menu <b>⋮</b> du navigateur, puis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).'
                 : /Firefox/.test(ua) ? 'Firefox sur ordinateur ne sait pas installer les applications. Ouvre Sonopad dans <b>Chrome</b> ou <b>Edge</b>.'
                 : 'Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse, ou ouvre le menu <b>⋮</b> et choisis <b>Installer</b>.';
-            document.getElementById('installTexte').innerHTML = texte + '<br><br>Déjà installée ? Ouvre-la depuis son icône.';
+            document.getElementById('installTexte').innerHTML = texte + (direct ? '' : '<br><br>Déjà installée ? Ouvre-la depuis son icône.');
+            document.getElementById('installGo').hidden = !direct;
             document.getElementById('installModal').style.display = 'flex';
         }
+        // « Partager Sonopad » : envoie le lien qui propose l’installation
+        async function partagerSonopad() {
+            closeHamburgerMenu();
+            const url = 'https://flow4200.github.io/regiepad/regiepad.html?installer';
+            try {
+                if (navigator.share) { await navigator.share({ title: 'Sonopad', text: 'Pad, Playlist & Mix everywhere', url }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; console.warn(e); }
+            try { await navigator.clipboard.writeText(url); showAppNotice('Lien copié : colle-le dans un message.', 'success'); }
+            catch (e) { showAppNotice('Copie impossible. Le lien : ' + url, 'warning'); }
+        }
+        // Ouverture par le lien partagé (?installer) : la fenêtre d’installation, une fois, sauf dans l’appli installée
+        addEventListener('DOMContentLoaded', () => {
+            const q = new URLSearchParams(location.search);
+            if (!q.has('installer')) return;
+            q.delete('installer'); // un rechargement ne la rouvre pas
+            try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+            if (document.documentElement.classList.contains('pwa')) return;
+            ouvrirInstallation();
+            // Chrome annonce parfois un peu plus tard qu’il peut installer : on ajoute alors le bouton
+            addEventListener('beforeinstallprompt', () => { if (document.getElementById('installModal').style.display === 'flex') ouvrirInstallation(); });
+        });
         function closeHamburgerMenu() { DA.fermerRapide(); document.getElementById('hamburgerModal').style.display = 'none'; }
 
         // Le menu de départ dit toujours si la sauvegarde en ligne est chargée
