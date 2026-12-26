@@ -25052,5 +25052,47 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) fermer(); }, true);
 })();
 </script>
+<style>
+    /* Petit triangle blanc flottant : remonter en haut d'une liste */
+    #remonter { position: fixed; z-index: 900; display: none; width: 46px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #remonter.on { display: grid; }
+    #remonter svg { width: 24px; height: 15px; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.7)); }
+    html.pv-home #remonter, html.pv-start #remonter, html.intro-run #remonter, html.kb-open #remonter { display: none; }
+</style>
+<script>
+/* Listes longues : le triangle n'apparaît qu'après avoir commencé à défiler, au milieu, en bas de la liste, au-dessus du lancement rapide. */
+(function () {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'remonter'; b.title = 'Remonter en haut'; b.setAttribute('aria-label', 'Remonter en haut');
+    b.innerHTML = '<svg viewBox="0 0 24 15" aria-hidden="true"><path d="M12 1.5 22.5 13.5h-21z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(b);
+    let liste = null, veille = 0;
+    const cacher = () => { b.classList.remove('on'); liste = null; clearInterval(veille); veille = 0; };
+    function placer() {
+        if (!liste || !liste.isConnected || liste.scrollTop < 120) return cacher();
+        const r = liste.getBoundingClientRect(), x = r.left + r.width / 2;
+        if (r.height < 120 || r.right <= 0 || r.left >= innerWidth) return cacher();
+        let bas = Math.min(r.bottom, innerHeight);
+        document.querySelectorAll('body > .rapide-bar, #enchMini').forEach(e => { const q = e.getBoundingClientRect(); if (q.height && q.top > r.top && q.left < x + 23 && q.right > x - 23) bas = Math.min(bas, q.top); });
+        // une fenêtre ou un autre écran par-dessus la liste : pas de triangle
+        const racine = liste.getRootNode(), dessus = document.elementFromPoint(x, Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2);
+        if (!dessus || !(racine === document ? liste.contains(dessus) : racine.host.contains(dessus))) return cacher();
+        b.style.left = (x - 23) + 'px'; b.style.top = (bas - 42) + 'px';
+    }
+    function suivre(ev) {
+        const e = ev.target;
+        if (!e || e.nodeType !== 1 || e.scrollHeight - e.clientHeight < 250 || e.clientHeight < 150) return;
+        if (e.getRootNode() === document && !e.closest('.view-section, #rapideSection, .search-results-section')) return;
+        if (e.scrollTop < 120) { if (e === liste) cacher(); return; }
+        liste = e; b.classList.add('on'); if (!veille) veille = setInterval(placer, 300);
+        placer();
+    }
+    document.addEventListener('scroll', suivre, { capture: true, passive: true });
+    const mix = document.getElementById('mixHost');
+    if (mix && mix.shadowRoot) mix.shadowRoot.addEventListener('scroll', suivre, { capture: true, passive: true });
+    document.addEventListener('click', () => requestAnimationFrame(placer), true);
+    b.addEventListener('click', () => { if (liste) liste.scrollTo({ top: 0, behavior: 'instant' }); cacher(); });
+})();
+</script>
 </body>
 </html>
