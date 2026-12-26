@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V144, enregistrée le 26 décembre 2026, 20 h 43 (heure de Paris)
+  CE FICHIER : V145, enregistrée le 26 décembre 2026, 21 h 06 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V145 26 décembre 2026, 21 h 06
+       Rapport des dernières transitions. Option « Mix 2/3 ». Grands écarts de BPM en 64 à 128 temps. Le crescendo ne retombe plus d'un coup. Un peu de hasard dans le choix du morceau.
   V144 26 décembre 2026, 20 h 43
        Mix automatique : un morceau qui finit par une longue ambiance est mixé plus tôt, avant que son kick s'arrête.
   V143 26 décembre 2026, 20 h 33
@@ -8227,7 +8229,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V144 · 26 décembre 2026, 20 h 43</div>
+            <div class="hb-version" id="hbVersion">Version V145 · 26 décembre 2026, 21 h 06</div>
         </div>
     </div>
 
@@ -23592,10 +23594,22 @@ return{besoin,sortie,parler,stopPlatines,
             if (g.sens === undefined) g.sens = 1;
         }
         while (reste.length && S.tir.length < fin) {
-            let cible = 0, remonte = false;
-            if (R.ordBpm === 'monte') { g.ph += pas; if (g.ph > 1 + pas / 2) { g.ph = 0; remonte = true; } cible = bas + large * Math.min(1, g.ph); }
+            let cible = 0, remonte = false, saut = 0;
+            if (R.ordBpm === 'monte') {
+                if (g.desc) { g.ph -= pas * 3; if (g.ph <= 0) { g.ph = 0; g.desc = false; } }   // redescente par étapes
+                else {
+                    g.ph += pas;
+                    if (g.ph > 1 + pas / 2) {   // en haut : rester un peu, diviser par 2 (ou 2/3), sinon redescendre par étapes
+                        const q = g.av && g.av.bpm || 0, pour = f => reste.some(x => x.bpm && Math.abs(Math.log2(x.bpm / (q * f))) < 0.1);
+                        const essais = R.tiers === 'oui' && Math.random() < 0.35 ? [2 / 3, 0.75, 0.5] : R.tiers === 'oui' ? [0.5, 2 / 3, 0.75] : [0.5];
+                        if (R.hasard !== 'non' && !g.reste && Math.random() < 0.34) { g.reste = true; g.ph = 1 - 2 * pas; }
+                        else { g.reste = false; const f = q && essais.find(pour); if (f) { remonte = true; saut = q * f; } else { g.desc = true; g.ph = 1 - pas * 3; } }
+                    }
+                }
+                cible = saut || bas + large * Math.max(0, Math.min(1, g.ph));
+            }
             else if (R.ordBpm === 'vague') { g.ph += pas * g.sens; if (g.ph >= 1) { g.ph = 1; g.sens = -1; } else if (g.ph <= 0) { g.ph = 0; g.sens = 1; } cible = bas + large * g.ph; }
-            const p = g.av, combien = new Map(); let mieux = 0, note = Infinity;
+            const p = g.av, combien = new Map(); const notes = []; let mieux = 0, note = Infinity;
             if (R.ordSty === 'meme' || R.ordSty === 'glisse') reste.forEach(x => x.tags.forEach(t => combien.set(t, (combien.get(t) || 0) + 1)));
             // « Même style » : le style du morceau en cours qui a le plus de morceaux, gardé jusqu'au dernier ; ensuite on repart d'un autre
             if (R.ordSty === 'meme' && !combien.has(g.sty)) g.sty = (p ? p.tags : []).filter(t => combien.has(t)).sort((x, y) => combien.get(y) - combien.get(x))[0] || '';
@@ -23603,20 +23617,25 @@ return{besoin,sortie,parler,stopPlatines,
                 let c = R.has ? Math.random() * 0.8 : (rang.get(x.u) - g.i0 + n) % n / n * 0.3;
                 if (cible) {
                     c += x.bpm ? Math.abs(x.bpm - cible) / 4 : 60;
-                    if (R.ordBpm === 'monte' && p && p.bpm && x.bpm && !remonte && x.bpm < p.bpm - 0.5) c += 2 + (p.bpm - x.bpm) / 4;
+                    if (R.ordBpm === 'monte' && p && p.bpm && x.bpm && !remonte && !g.desc && x.bpm < p.bpm - 0.5) c += 2 + (p.bpm - x.bpm) / 4;
                 } else if (R.ordBpm === 'fixe' && g.stable) { const e = Math.abs(x.bpm - g.stable); c += !x.bpm ? 60 : e <= 10 ? 0 : 3 + e / 5; }
-                if (R.ordBpm !== 'libre' && R.ordBpm && !remonte && p && p.bpm && x.bpm && Math.min(...[1, 2, 0.5].map(m => Math.abs(Math.log2(p.bpm / (x.bpm * m))))) >= 0.17) c += 2;   // trop loin pour être calé en rythme
+                if (R.ordBpm !== 'libre' && R.ordBpm && !remonte && p && p.bpm && x.bpm && Math.min(...(R.tiers === 'oui' ? [1, 2, 0.5, 4 / 3, 0.75, 1.5, 2 / 3] : [1, 2, 0.5]).map(m => Math.abs(Math.log2(p.bpm / (x.bpm * m))))) >= 0.17) c += 2;   // trop loin pour être calé en rythme
                 if (R.ordSty === 'meme' && g.sty && !x.tags.includes(g.sty)) c += 100;
                 if (R.ordSty === 'glisse' && p && p.tags.length) { const m = x.tags.filter(t => p.tags.includes(t)).length; c += !m ? 4 : m === x.tags.length && m === p.tags.length ? 0.5 : 0; if (!x.tags.some(t => combien.get(t) > 1)) c += 1.5; }   // sans suite possible : plus tard
-                if (c < note) { note = c; mieux = k; }
+                notes[k] = c; if (c < note) { note = c; mieux = k; }
             });
+            if (R.hasard !== 'non') {   // un peu de hasard : un des quelques morceaux qui vont aussi bien
+                const bons = []; notes.forEach((c, k) => { if (c <= note + 0.6) bons.push(k); });
+                bons.sort((x, y) => notes[x] - notes[y]); mieux = bons[Math.floor(Math.random() * Math.min(4, bons.length))];
+            }
             const x = reste.splice(mieux, 1)[0]; S.tir.push(x.u); g.av = x;
+            if (saut && x.bpm) g.ph = Math.max(0, Math.min(1, (x.bpm - bas) / large));
             if (!g.stable && x.bpm) g.stable = x.bpm;
         }
         S.prevus = S.tir.length; S.ordre = S.tir.concat(reste.map(x => x.u));
     }
     function ordreMalin() {
-        const l = lignes(L.src).filter(x => !x.abs), par = new Map(l.map(x => [x.u, x])), cle = [L.src, R.ordBpm, R.ordSty, R.has].join('|'), sig = l.map(x => x.u + ':' + Math.round(x.bpm || 0) + ':' + x.tags.join(',')).join('|');
+        const l = lignes(L.src).filter(x => !x.abs), par = new Map(l.map(x => [x.u, x])), cle = [L.src, R.ordBpm, R.ordSty, R.has, R.hasard, R.tiers].join('|'), sig = l.map(x => x.u + ':' + Math.round(x.bpm || 0) + ':' + x.tags.join(',')).join('|');
         let S = L.malin; const meme = S && S.cle === cle, i0 = meme ? S.ordre.indexOf(S.cur) : -1, i = meme ? S.ordre.indexOf(L.cur) : -1;
         const saut = meme && L.cur !== S.cur && !(S.cur && Math.abs(i - i0) === 1 || !S.cur && i === 0);
         if (!meme || saut || S.sig !== sig) {
@@ -23723,8 +23742,8 @@ return{besoin,sortie,parler,stopPlatines,
     // un break ou un drop du nouveau. On part toujours sur un temps 1, vers les 3/4 du sortant.
     // « vite » (bouton Suivant) : dans les 4 mesures qui viennent, en visant 32 temps, jusqu'à la durée réglée (64) si ça tombe mieux ;
     // 16 temps, le minimum, seulement si tout tombe pile : un drop ou un vrai break des deux côtés à la fin.
-    function choisirMix(i, B, kb, base, bA, g, des, vite, maxi, but, ph) {
-        const durees = [base], doux = ph !== undefined; if (doux) { if (base >= 128) durees.push(base * 0.75); } else if (base >= 32) for (let n = vite ? base : but ? 16 : base * 0.75; n <= (vite || but ? maxi : base * 1.5); n += 8) if (n !== base && (B || n > base)) durees.push(n);   // tempos non calés : jamais plus court
+    function choisirMix(i, B, kb, base, bA, g, des, vite, maxi, but, ph, gr) {
+        const durees = [base], doux = ph !== undefined; if (gr) { for (let n = base - gr * 4; n >= 64; n -= gr * 4) durees.push(n); } else if (doux) { if (base >= 128) durees.push(base * 0.75); } else if (base >= 32) for (let n = vite ? base : but ? 16 : base * 0.75; n <= (vite || but ? maxi : base * 1.5); n += 8) if (n !== base && (B || n > base)) durees.push(n);   // tempos non calés : jamais plus court
         // Départ visé : vers les 3/4. Si le morceau finit par une longue ambiance sans kick, plus tôt : le mélange se termine quand le kick s'arrête.
         let dk = i.K.length - 1; while (dk > 3 && !(i.K[dk] && i.K[dk - 1] && i.K[dk - 2])) dk--;
         const kickFin = dk > 3 ? i.t[dk] + i.per : 0, vers = T => kickFin > 0.35 * i.d ? Math.min(0.72 * i.d, kickFin - T) : 0.72 * i.d;
@@ -23740,6 +23759,7 @@ return{besoin,sortie,parler,stopPlatines,
                 if (but && !vite) { const e = Math.abs(i.t[a] - but.vise); note += 0.7 * dropA(i, a + q) - Math.max(0, e - 5) / 10 - (i.t[a] < but.de || i.t[a] > but.a ? 10 : 0); }   // mix rapide : vers une minute
                 else if (!vite) note -= Math.max(0, Math.abs((i.t[a] - vers(T)) / i.d) - 0.06) * 25;
                 if (doux && (a - ph) % 4 === 0) note += 2;   // chaque palier tombera sur un temps 1 fort
+                if (gr && i.K.length) { const m = a + Math.round(q / 2); if (!i.K[m] && !i.K[m + 1]) note += 2; }   // grand écart : basculer pendant un creux de A
                 if (vite) note -= (a - premier) * 0.15;
                 if (i.K[a] === false) note -= 1;   // le sortant est déjà dans un break : on préfère partir quand il tape
                 if (!mieux || note > mieux.note + 1e-6) mieux = { note, s: i.t[a], N };
@@ -23767,14 +23787,42 @@ return{besoin,sortie,parler,stopPlatines,
     }
     // Analyse impossible, trop longue, ou plus assez de place : un fondu croisé de 32 temps, sans caler les temps, plutôt qu'une coupure
     const direMix = p => (p.doux ? 'mix doux de ' : 'mix de ') + formatTime(Math.floor(p.s)) + ' à ' + formatTime(Math.floor(p.s + p.N * 60 / p.bA)) + ' · ' + Math.round(p.N) + ' temps' + (p.loin ? ' · ' + p.loin : '');   // début et fin du mélange
+    // D'où viennent le BPM et le temps 1 d'un morceau
+    function origine(ref, x) {
+        const c = MIXPLAT.fichiers()[cleBpm(ref)];
+        return !x || !x.bpm ? 'aucune' : !c ? 'inconnue' : c[5] === 3 || c[5] === 6 ? 'Virtual DJ' : c[4] ? 'corrigée par toi' : 'calculée par l’application';
+    }
+    // Rapport : les 30 dernières transitions, gardées sur cet appareil
+    let RAPPORT = []; try { RAPPORT = JSON.parse(localStorage.getItem('mixRapport')) || []; } catch (e) {}
+    function rapporter(T, entier) {
+        const p = T.p, n = u => (trouver(L.src, u) || { nom: '?' }).nom, i = p.info || [{}, {}], v = x => x ? Math.round(x * 10) / 10 : 'inconnu', pc = x => (x >= 1 ? '+' : '−') + Math.abs((x - 1) * 100).toFixed(1) + ' %';
+        const fait = Math.max(0, Math.min(p.N, (T.a.currentTime - p.s) * p.bA / 60));
+        RAPPORT.unshift([new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + (R.entre === 'mix' ? ' · Mix simple' : ' · Mix DJ') + (p.rapport ? ' · ' + p.rapport : ''),
+            'De : ' + n(p.de) + ' (' + v(i[0].bpm) + ' BPM, vitesse ' + pc(p.rA) + ', grille ' + (i[0].grille || 'inconnue') + ')',
+            'Vers : ' + n(p.vers) + ' (' + v(i[1].bpm) + ' BPM, vitesse ' + pc(p.rB) + ', grille ' + (i[1].grille || 'inconnue') + ')',
+            'Durée : ' + Math.round(p.N) + ' temps, ' + Math.round(p.N * 60 / p.bA / p.rA) + ' s (' + (p.raison || 'morceau pas encore analysé') + ')' + (entier ? '' : ', arrêté après ' + Math.round(fait) + ' temps'),
+            'Sortie à ' + formatTime(Math.floor(p.s)) + ', entrée à ' + formatTime(Math.floor(p.e)),
+            p.cale ? 'Calage : ' + (T.max === undefined ? 'pas mesuré' : 'écart le plus grand ' + Math.round(T.max * 1000) + ' ms') : 'Calage : aucun, BPM introuvable'].join('\n'));
+        RAPPORT.length = Math.min(30, RAPPORT.length);
+        try { localStorage.setItem('mixRapport', JSON.stringify(RAPPORT)); } catch (e) {}
+    }
     async function mixSimple(nom, u, de, b, el, A, B) {
         const x = trouver(L.src, de), bpm = A && A.bpm || x && x.bpm || 120, e = B && B.bpm ? B.t[entreeMix(B, 16)] || 0 : 0;
         const c = await charger(b.f.url, e);
         if (L.el !== el || L.cur !== de || apres() !== u || X.T || X.calcul !== nom || c === el) return;
         const s = A && A.bpm && A.t.find(v => v >= el.currentTime + 0.5) || el.currentTime + 0.5, N = Math.min(32, ((el.duration || 0) - s - 0.4) * bpm / 60);
         if (!(N >= 2)) return jouer(u, 1);
-        X.plan = { nom, a: el, c, vers: u, url: b.f.url, eq: false, cale: false, bA: bpm, bB: bpm, rA: 1, rB: 1, s, N, e, nA: 1, nB: 1 };
+        X.plan = { nom, a: el, c, de, vers: u, url: b.f.url, eq: false, cale: false, bA: bpm, bB: bpm, rA: 1, rB: 1, s, N, e, nA: 1, nB: 1 };
         X.dit = direMix(X.plan); dessiner();
+    }
+    // À quel temps du mélange chaque bande avance de 25 % (aigus, basses, médiums), et en combien de temps elle glisse
+    function paliers(p, A) {
+        const N = p.N, d = p.large ? p.pas : 4, U = l => l.map(x => Math.round(x * N / 8 / d) * d), P = { h: U([0, 1, 2, 3]), g: U([3, 4, 5, 6]), m: U([1, 3, 5, 7]), w: N * 0.094, wg: N * 0.094, seul: !p.cale || !!p.tiers };
+        if (!p.large) return P;
+        if (p.drop && p.drop < N - d) { const x = Math.round(p.drop / d) * d; Object.assign(P, { g: [x - d, x - d, x, x], wg: 2, seul: true }); return P; }
+        const a = A.t.findIndex(v => v >= p.s - 0.05);   // un creux de A (kick et basse absents) : on y passe de 50 % en 50 %
+        for (let j = Math.ceil(N * 0.3 / 4); a >= 0 && A.K.length && j * 4 < N * 0.75; j++) if (!A.K[a + j] && !A.K[a + j + 1]) { const x = Math.ceil(j * 4 / d) * d; if (x + d < N) Object.assign(P, { g: [x, x, x + d, x + d], wg: 8 }); break; }
+        return P;
     }
     async function preparerMix() {
         const u = apres(), de = L.cur, a = sonMix(de), b = sonMix(u), el = L.el, f = L.force;
@@ -23791,18 +23839,23 @@ return{besoin,sortie,parler,stopPlatines,
             const perime = () => L.el !== el || L.cur !== de || apres() !== u || X.T || X.calcul !== nom;
             if (perime()) return;
             if (!A || !B) { const quand = rapide() ? L.deb + 60 : (el.duration || 1e9) - 45; if (vite || el.currentTime > quand) return await mixSimple(nom, u, de, b, el, A, B); X.plan = { nom, s: quand }; X.dit = ''; dessiner(); return; }
-            const p = { nom, a: el, vers: u, url: b.f.url, eq: R.entre === 'eq' };
+            const p = { nom, a: el, de, vers: u, url: b.f.url, eq: R.entre === 'eq' };
             let g = 1, best = 9;
             if (A.bpm && B.bpm) for (const x of [1, 2, 0.5]) { const q = Math.abs(Math.log2(A.bpm / (B.bpm * x))); if (q < best) { best = q; g = x; } }
+            if (R.tiers === 'oui' && best >= 0.17) for (const x of [4 / 3, 0.75, 1.5, 2 / 3]) { const q = Math.abs(Math.log2(A.bpm / (B.bpm * x))); if (q < 0.1 && q < best) { best = q; g = x; p.tiers = true; } }
+            p.rapport = { 2: 'BPM divisé par 2', 0.5: 'BPM × 2' }[g] || (p.tiers ? g === 4 / 3 || g === 0.75 ? 'mix 3/4' : 'mix 2/3' : '');
+            p.pas = p.tiers ? g === 4 / 3 ? 16 : g === 2 / 3 ? 8 : 12 : 8;   // nombre de temps de A entre deux temps 1 communs
             p.cale = best < 9;   // les deux BPM connus : toujours calés, quel que soit l'écart (demandé par Flow, plus de limite à 12 %)
             const bA = A.bpm || 120, bB = (B.bpm || 120) * g, M = p.cale ? Math.sqrt(bA * bB) : 0;
             p.bA = bA; p.bB = p.cale ? bB : bA; p.rA = p.cale ? M / bA : 1; p.rB = p.cale ? M / bB : 1;
             if (!A.bpm) Object.assign(A, { t: Array.from({ length: Math.floor(A.d / 2) }, (_, i) => i * 2), K: [], per: 2, fin: A.d - 0.3 });
             const vif = rapide(), styles = v => (trouver(L.src, v) || { tags: [] }).tags;
             p.loin = p.cale ? '' : 'BPM inconnu'; p.ecart = p.cale && best >= 0.12;   // grand écart de BPM : les vitesses se rejoignent sur 32 temps avant le mix
-            p.doux = p.cale && !(f && f.court) && (progressif(A, styles(de)) || progressif(B, styles(u)));
-            const base = p.doux ? temps32() * (vite || vif ? 1 : 2) : vite || vif ? temps32() > 16 ? 32 : 16 : temps32(), maxi = p.doux ? base : vif || f && f.court ? 32 : Math.max(base, temps32());
+            p.large = p.cale && g !== 1;   // ×2, moitié ou 2/3 : longue transition, bascule quand l'énergie baisse
+            p.doux = p.cale && !p.large && !(f && f.court) && (progressif(A, styles(de)) || progressif(B, styles(u)));
+            const long = temps32() * (vite || vif ? 1 : 2), base = p.large ? p.pas * 4 * Math.max(1, Math.floor((vif ? Math.min(32, long) : long) / (p.pas * 4))) : p.doux ? long : vite || vif ? temps32() > 16 ? 32 : 16 : temps32(), maxi = p.doux || p.large ? base : vif || f && f.court ? 32 : Math.max(base, temps32());
             let kb = B.bpm ? entreeMix(B, maxi / g) : 0; if (p.doux) kb += ((phrase(B) - kb) % 4 + 4) % 4;
+            if (p.large && g < 1) { const recul = Math.round(base / 2 / g / 4); if (kb >= recul) { kb -= recul; p.drop = recul * 4 * g; } }   // vers plus rapide : les aigus d'abord, son drop arrive au milieu du mélange
             p.e = B.bpm ? B.t[kb] || 0 : 0;
             // Le morceau suivant attend, déjà chargé et placé
             const c = await charger(p.url, p.e);
@@ -23815,14 +23868,19 @@ return{besoin,sortie,parler,stopPlatines,
                 but = { de, vise: Math.max(deb + 60, mini), a: Math.max(deb + 90, de + 30) };
             }
             for (const marge of vite ? [(p.ecart ? 32 : prete(c) ? 8 : 16) * 60 / bA, 8 * 60 / bA, 0.4] : [p.ecart ? 32 * 60 / bA : 0.4, 0.4])
-                for (let n = p.cale ? base : Math.min(base, 32); n >= 4 && !c0; n /= 2) c0 = choisirMix(A, p.cale ? B : null, kb, n, bA, g, el.currentTime + marge, vite, maxi, but, p.doux ? phrase(A) : undefined);
+                for (let n = p.cale ? base : Math.min(base, 32); n >= 4 && !c0; n /= 2) c0 = choisirMix(A, p.cale ? B : null, kb, n, bA, g, el.currentTime + marge, vite, maxi, but, p.doux ? phrase(A) : undefined, p.large ? p.pas : 0);
             if (!c0) { if (vite) return await mixSimple(nom, u, de, b, el, A, B); X.plan = { nom, s: Infinity }; X.dit = ''; dessiner(); return; }
-            p.s = c0.s; p.N = c0.N; if (p.N < 64) p.doux = false;
+            p.s = c0.s; p.N = c0.N;
+            if (p.drop && p.drop !== p.N / 2) {   // durée changée : le drop du nouveau reste au milieu
+                const r0 = Math.round(p.drop / g / 4), r1 = Math.round(p.N / 2 / g / 4); kb += r0 - r1; p.drop = r1 * 4 * g; p.e = B.t[kb] || 0; c.currentTime = p.e;
+            } if (p.N < 64) p.doux = false; p.pal = paliers(p, A);
             // Niveau sonore : le plus fort des deux se rapproche de l'autre pendant le mélange (jamais plus de moitié)
             const ecart = A.fort && B.fort ? B.fort / A.fort : 1; p.nA = Math.max(0.5, Math.min(1, ecart)); p.nB = Math.max(0.5, Math.min(1, 1 / ecart));
             if (!p.cale) p.eq = p.N >= 32;   // BPM introuvable : rien à caler ; paliers doux, basses d'un seul morceau à la fois
             if (p.eq) { brancherEq(el); brancherEq(c); }
-            X.plan = p;  X.dit = direMix(p); dessiner();
+            p.raison = f && f.vite ? 'bouton Suivant' : vif ? 'Mix rapide' : p.N < 48 && base >= 64 ? 'raccourci : plus assez de place avant la fin' : p.large ? 'grand écart de BPM' : p.doux ? 'mix doux' : p.N !== base ? 'ajusté pour finir sur un drop ou un break' : 'durée réglée';
+            p.info = [A, B].map((x, i) => ({ bpm: x.bpm || 0, grille: origine([a, b][i].ref, x) }));
+            X.plan = p; X.dit = direMix(p); dessiner();
         } finally { if (X.calcul === nom) X.calcul = ''; }
     }
     function forcer(u, vite, court) {
@@ -23904,10 +23962,13 @@ return{besoin,sortie,parler,stopPlatines,
             if (Math.abs(e) > 0.35 && now - T.saut > 700 && t > 0.3) { /* saut seulement pour un gros retard : il s’entend */ T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
             else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
         }
+        if (p.cale && t > 8 && T.err !== null) T.max = Math.max(T.max || 0, Math.abs(T.err));
+        const pas = Math.min(N, Math.max(0, Math.floor(t / 4) * 4));   // où en est le mélange, à l'écran
+        if (T.pas !== pas) { T.pas = pas; X.dit = 'mix en cours : ' + pas + ' / ' + Math.round(N) + ' temps'; const i = lec.querySelector('.lp-info'); if (i && i.textContent.startsWith('mix en cours')) i.textContent = i.textContent.replace(/^mix en cours[^·]*/, X.dit + ' '); }
         let fin = N;
         if (T.eq && N >= 32) {   // chaque bande glisse doucement jusqu'à 25 %, attend le prochain temps 1, puis 50, 75 et 100 % (aigus, puis basses, puis médiums)
-            const palier = l => l.reduce((v, x) => v + 0.25 * q(t - Math.round(x * N / 32) * 4, N * 0.094), 0), h = palier([0, 1, 2, 3]), g = palier([3, 4, 5, 6]), m = palier([1, 3, 5, 7]);
-            regler(a, c(p.cale ? g : Math.min(1, 2 * g)), c(m), c(h)); regler(b, s(p.cale ? g : Math.max(0, 2 * g - 1)), s(m), s(h));
+            const P = p.pal || (p.pal = paliers(p, { t: [], K: [] })), palier = (l, w) => l.reduce((v, x) => v + 0.25 * q(t - x, w), 0), h = palier(P.h, P.w), g = palier(P.g, P.wg), m = palier(P.m, P.w);
+            regler(a, c(P.seul ? Math.min(1, 2 * g) : g), c(m), c(h)); regler(b, s(P.seul ? Math.max(0, 2 * g - 1) : g), s(m), s(h));
             E.montee = q(t + 0.05, 1); T.va = 1 - q(t - N + 0.5, 0.5);
         } else if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin
             let h = 0.25 + 0.75 * q(t - Math.round(N / 8) * 4, 2), g = q(t - Math.round(N * 0.1875) * 4, 0.5), m = 0.5 + 0.5 * q(t - N, 2);
@@ -23924,6 +23985,7 @@ return{besoin,sortie,parler,stopPlatines,
     // Le sortant se tait, le nouveau reprend le chemin normal
     function finMix(doux) {
         const T = X.T; X.T = null; if (!T) return;
+        try { rapporter(T, !!doux); } catch (e) { console.warn('rapport du mix', e); }
         T.a.pause(); tourner(T.a, 1); regler(T.a, 1, 1, 1); regler(T.b, 1, 1, 1);
         E.montee = 1; X.dit = '';
         if (doux) { X.retour = { a: T.b, v: T.p.rB, t: T.b.currentTime, d: (T.p.doux || T.p.ecart ? 64 : 32) * 60 / T.p.bB, n: T.p.nB }; tourner(T.b, T.p.rB); E.montee = T.p.nB; volumes(); dessiner(); }
@@ -24320,6 +24382,14 @@ return{besoin,sortie,parler,stopPlatines,
     document.addEventListener('visibilitychange', () => { if (L.src) noter(document.hidden ? 'appli quittée' : 'retour sur l’appli'); });
     addEventListener('blur', () => { if (L.src) noter('fenêtre quittée'); });
     addEventListener('focus', () => { if (L.src) noter('fenêtre revenue'); });
+    function voirRapport() {
+        const texte = RAPPORT.length ? RAPPORT.join('\n\n') : 'Aucune transition pour l’instant. Le rapport se remplit à la fin de chaque mix.', version = (document.getElementById('hbVersion') || {}).textContent || '';
+        feuille('Dernières transitions', RAPPORT.length ? [
+            [IC.save, 'Copier le rapport', () => { const rate = () => showAppNotice('Copie impossible : fais une capture d’écran.', 'warning'); if (navigator.clipboard) navigator.clipboard.writeText(version + '\n\n' + texte).then(() => showAppNotice('Rapport copié.', 'success'), rate); else rate(); }],
+            [IC.corb, 'Effacer', () => { RAPPORT = []; try { localStorage.removeItem('mixRapport'); } catch (e) {} }, 'rouge']] : []);
+        const pre = document.createElement('pre'); pre.className = 'lp-journal'; pre.textContent = texte;
+        feuilleEl.querySelector('.lp-boite').appendChild(pre);
+    }
     function voirJournal() {
         noter('journal ouvert');
         const texte = journal.slice().reverse().join('\n');
@@ -24478,7 +24548,7 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard dans ce choix (BPM ou style)</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
@@ -25030,10 +25100,11 @@ return{besoin,sortie,parler,stopPlatines,
     const ACT = {
         lire: lireOuPause, mlire: lireOuPause, prec: precedent, suiv: suivant, stop: () => E.arreter(1000),
         has: () => { R.has = !R.has; if (R.has && L.src) melanger(); }, rep: () => { R.rep = (R.rep + 1) % 3; }, reg: () => { ouvert = !ouvert; },
+        rapport: voirRapport,
         regle: b => {
             const k = b.dataset.k, v = b.dataset.v; R[k] = isNaN(v) ? v : +v;
             if (k === 'key') [L.el, X.T && X.T.a].forEach(a => { if (a && E.lib) tourner(a, a.playbackRate); });   // tout de suite, pour comparer à l'oreille
-            if (k !== 'entre' && k !== 'mixT' && k !== 'long') return;
+            if (k !== 'entre' && k !== 'mixT' && k !== 'long' && k !== 'tiers') return;
             X.plan = null; X.vu = 0;
             if (!mixte()) { X.dit = ''; return; }
             if (E.lib && L.etat) horlogeOn();
