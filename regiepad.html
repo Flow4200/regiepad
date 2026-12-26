@@ -20927,12 +20927,21 @@ recevoir(H.recu());appliquer();badger();
                 hmTick();
             }
             // Reprend les dossiers mémorisés puis lance le scan ; sinon la liste dit quoi faire
-            async function hmReassoc() {
+            async function hmReassoc(appui) {
                 if (hmBusy() || bgScanState.running) return;
                 hm.wait = await restoreFolderHandles(true);
                 const f = hmFolders();
                 if (f.conn.length && !f.off.length) { hm.re = false; await hmRun(); }
-                else { hm.scan = false; hm.re = true; buildHomeMenu(); }
+                else {
+                    hm.scan = false; hm.re = true; buildHomeMenu();
+                    // Appui sur « Réassocier » : le dossier seul, ou le favori, s'ouvre tout de suite (un appui de moins)
+                    const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
+                    if (appui && nom && f.off.includes(nom) && !hm.wait.includes(nom) && navigator.userActivation && navigator.userActivation.isActive) {
+                        await reconnectFolder(nom);
+                        const g = hmFolders();
+                        if (g.conn.includes(nom)) { hm.re = g.off.length > 0; await hmRun(); } else buildHomeMenu();
+                    }
+                }
             }
             // Après la connexion : la version en ligne d'abord (elle remplace les pads), le scan ensuite
             async function hmAfterLogin() {
@@ -21038,7 +21047,7 @@ recevoir(H.recu());appliquer();badger();
                 m.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', ev => {
                     ev.stopPropagation(); const a = b.dataset.a;
                     if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
-                    else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc().catch(e => console.error(e)); }
+                    else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc(true).catch(e => console.error(e)); }
                     else if (a === 'acct') { try { openCloudSyncModal(); } catch (e) { console.error(e); } }
                 }));
                 m.querySelectorAll('.hm-up').forEach(b => b.addEventListener('click', async ev => { ev.stopPropagation(); hm.pick = true; try { await reconnectFolder(b.dataset.rc); } catch (e) { console.error(e); } buildHomeMenu(); hmPicked(); }));
