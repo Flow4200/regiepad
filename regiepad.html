@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V113, enregistrée le 26 décembre 2026, 14 h 48 (heure de Paris)
+  CE FICHIER : V114, enregistrée le 26 décembre 2026, 15 h 14 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V114 26 décembre 2026, 15 h 14
+       Application installable : bouton « Installer l’application » dans les réglages, plein écran sans barre sur Android,
+       ouverture possible sans réseau (nouveau fichier sw.js, et manifest.json modifié).
   V113 26 décembre 2026, 14 h 48
        Playlist : BPM en direct sous le bouton lecture (affiché ou caché), morceau suivant en violet, mix en 64 temps.
        Loupe de recherche dans la liste, styles tirés des sous-dossiers, styles à un seul morceau cachés.
@@ -229,6 +232,21 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20xmlns:c2pa='http://c2pa.org/manifest'%3E%3Cstyle%3E.t%7Bfill:%23e9feff;stroke:%23e9feff%7D%40media%20(prefers-color-scheme:light)%7B.t%7Bfill:%23ff6ad5;stroke:%23ff6ad5%7D%7D%3C/style%3E%3Cdefs%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2322ecff'/%3E%3Cstop%20offset='1'%20stop-color='%2324b4f4'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2335a9f8'/%3E%3Cstop%20offset='1'%20stop-color='%234a67ee'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='v'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238b93ff'/%3E%3Cstop%20offset='1'%20stop-color='%238a50fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M5%201H6.1A.9%20.9%200%200%201%207%201.9V8.1A.9%20.9%200%200%201%206.1%209H5A4%204%200%200%201%201%205A4%204%200%200%201%205%201z'%20fill='url(%23c)'/%3E%3Cpath%20d='M2.75%2011H6.1A.9%20.9%200%200%201%207%2011.9V14.1A.9%20.9%200%200%201%206.1%2015H2.75A1.75%201.75%200%200%201%201%2013.25V12.75A1.75%201.75%200%200%201%202.75%2011z'%20fill='url(%23b)'/%3E%3Cpath%20d='M9.9%207H11A4%204%200%200%201%2015%2011A4%204%200%200%201%2011%2015H9.900A.9%20.9%200%200%201%209%2014.1V7.9A.9%20.9%200%200%201%209.9%207z'%20fill='url(%23v)'/%3E%3Cpath%20d='M9.9%202.4V4.1L14.1%203.25z'%20class='t'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Cmetadata%3E%3Cc2pa:manifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxMzAyOTdjMy0zM2M0LTQ2YzUtYWI4Ni0yMWMwMGNhOTI1YTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHrS5yUH7lDDa6tVPSPYQnQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZDRhYjlmOC0yNDZiLTQzZmMtODYyZi1mYmIyMDZmNjIyYjdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVS6XcnD9iW24BJZm9rv/7wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgggEKKAXCpAL/IV71lXjIdxdwwQ5Cc8T2+bqo0e5irjgmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHOxr+jUEnGCgltRAqEIbdMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINsYgU0lJIEHTF3+5XY4KRvEwrPLWhuaIib/7ueQUOmwZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQQYZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjEzMDI5N2MzLTMzYzQtNDZjNS1hYjg2LTIxYzAwY2E5MjVhMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgwNGNhZDc1LWE4YjItNGQ4Ni04OGIxLTFhYTcyZjMzZTA1NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCAQooBcKkAv8hXvWVeMh3F3DBDkJzxPb5uqjR7mKuOCaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguIAv/aXkBWSdXqj2S/atn8zx1vwbvgBUCgq5Oy7Y3mmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoMQwEcmpT3iZ4EsGS0PfeGXRsKv37hV+3anNpNhpjxB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQB96AQfagbqKcWX2S0x5RvAHcOZbf6zWYlYL5+u08L0I5TiAZ+YKMLZ3FVYUUcnOnYdYrQ8sv/CvENzA/nbQX64=%3C/c2pa:manifest%3E%3C/metadata%3E%3C/svg%3E">
     <link rel="apple-touch-icon" sizes="180x180" href="./icone_sonopad-180.png">
     <link rel="manifest" href="./manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Sonopad">
+    <script>/* Application installée : html.pwa ; sans rien à quitter (tablette, téléphone) : html.pwa-plein. */
+    (function () {
+        const mm = q => !!(window.matchMedia && matchMedia(q).matches), c = document.documentElement.classList;
+        const plein = mm('(display-mode: fullscreen)');
+        if (plein || mm('(display-mode: standalone)') || mm('(display-mode: minimal-ui)') || navigator.standalone) c.add('pwa');
+        if (navigator.standalone || (plein && mm('(pointer: coarse)'))) c.add('pwa-plein');
+        window.__rpInstall = null; // Chrome / Edge proposent l'installation : on la garde pour le bouton
+        addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__rpInstall = e; });
+        addEventListener('appinstalled', () => { window.__rpInstall = null; c.add('installee'); });
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(e => console.warn('sw', e)));
+    })();</script>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Sonopad">
     <meta property="og:description" content="Sonopad, your online audio desk.">
@@ -5080,6 +5098,7 @@
                     m.style.left = h.left + 'px'; m.style.top = h.bottom + 'px';
                     const nom = $('logoBtn').querySelector('.sn-nom');
                     if (nom && nom.offsetWidth) { const b = $('logoBtn').getBoundingClientRect(); m.style.width = (b.width + 2 * (b.left - h.left)) + 'px'; }
+                    const inst = m.appendChild($('hbInstaller').cloneNode(true)); inst.removeAttribute('id'); inst.addEventListener('click', fermerRapide);
                     m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
                     root.classList.add('da-colle');
                 }
@@ -5365,6 +5384,10 @@
         @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.76; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
         .hb-plein { display: none; }
         html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
+        html.pwa-plein .hb-plein, html.pwa-plein #fullscreenHeaderBtn, html.pwa-plein [data-c="plein"], html.pwa-plein #daRapide [data-a="plein"] { display: none !important; }
+        .hb-installer { display: block; margin-bottom: 8px; }
+        html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
+        #daRapide .hb-installer { width: 100%; margin: 8px 0 0; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
         #volPop i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, rgba(0,255,102,0.35), rgba(0,255,102,0.8)); }
@@ -8003,9 +8026,10 @@ recevoir(H.recu());appliquer();badger();
             </details>
 
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
+            <button type="button" class="modal-close-btn hb-installer" id="hbInstaller" onclick="installerApplication()">Installer l’application</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V113 · 26 décembre 2026, 14 h 48</div>
+            <div class="hb-version" id="hbVersion">Version V114 · 26 décembre 2026, 15 h 14</div>
         </div>
     </div>
 
@@ -8164,6 +8188,15 @@ recevoir(H.recu());appliquer();badger();
                 <label for="neverShowFullscreenCheckbox" style="cursor: pointer;">Ne plus afficher ce message</label>
             </div>
             <button class="mb-pri modal-cat-btn" style="background: rgba(0,255,102,0.2); border-color: #00ff66; color: #00ff66; width:100%; justify-content:center; margin-top: 6px;" onclick="closeFullscreenInfoModal()">OK, J'AI COMPRIS</button>
+        </div>
+    </div>
+
+    <!-- INSTALLER L'APPLICATION : marche à suivre quand le navigateur ne propose pas l'installation -->
+    <div class="modal-overlay" id="installModal" onclick="this.style.display='none'">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" style="color: var(--da-1);">Installer l’application</div>
+            <div id="installTexte" style="font-size: 0.9rem; color: #c7d5e0; line-height: 1.6;"></div>
+            <button type="button" class="modal-close-btn" onclick="document.getElementById('installModal').style.display='none'">Fermer</button>
         </div>
     </div>
 
@@ -8976,7 +9009,7 @@ recevoir(H.recu());appliquer();badger();
             // Plein écran automatique au premier clic : seulement sur téléphone / tablette.
             // Sur PC, on passe par le bouton plein écran du header.
             const isPhone = document.documentElement.classList.contains('phone-device');
-            if (isPhone && !document.fullscreenElement) {
+            if (isPhone && !document.fullscreenElement && !document.documentElement.classList.contains('pwa')) {
                 // l'écran « Touchez pour démarrer » l'a déjà demandé avec ce même appui
                 if (!window.__rpStartFullscreen) document.documentElement.requestFullscreen().catch(err => {});
                 setTimeout(showFullscreenInfoIfNeeded, 300);
@@ -11342,6 +11375,19 @@ recevoir(H.recu());appliquer();badger();
             if (DA.flottant()) return DA.ouvrirFlottant(survol === true);
             document.getElementById('hamburgerModal').style.display = 'flex';
         }
+        // « Installer l'application » : la fenêtre du navigateur quand elle existe (Chrome, Edge), sinon la marche à suivre
+        async function installerApplication() {
+            closeHamburgerMenu();
+            const offre = window.__rpInstall;
+            if (offre) { window.__rpInstall = null; try { offre.prompt(); await offre.userChoice; return; } catch (e) { console.warn(e); } }
+            const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const texte = ios ? 'Dans Safari, touche le bouton <b>Partager</b> (le carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.<br>Dans l’appli installée, il faudra te reconnecter à ton compte.'
+                : /Android/.test(ua) ? 'Ouvre le menu <b>⋮</b> du navigateur, puis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).'
+                : /Firefox/.test(ua) ? 'Firefox sur ordinateur ne sait pas installer les applications. Ouvre Sonopad dans <b>Chrome</b> ou <b>Edge</b>.'
+                : 'Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse, ou ouvre le menu <b>⋮</b> et choisis <b>Installer</b>.';
+            document.getElementById('installTexte').innerHTML = texte + '<br><br>Déjà installée ? Ouvre-la depuis son icône.';
+            document.getElementById('installModal').style.display = 'flex';
+        }
         function closeHamburgerMenu() { DA.fermerRapide(); document.getElementById('hamburgerModal').style.display = 'none'; }
 
         // Le menu de départ dit toujours si la sauvegarde en ligne est chargée
@@ -12441,7 +12487,7 @@ recevoir(H.recu());appliquer();badger();
         // ===== MODALE INFO MODE GRAND ÉCRAN (uniquement après 1er passage en plein écran) =====
         function showFullscreenInfoIfNeeded() {
             // Uniquement sur téléphone / tablette
-            if (!document.documentElement.classList.contains('phone-device')) return;
+            if (!document.documentElement.classList.contains('phone-device') || document.documentElement.classList.contains('pwa')) return;
             // Une fois à chaque chargement de la page, tant que « Ne plus afficher » n'est pas coché
             if (fullscreenInfoShownThisLoad) return;
             if (!localStorage.getItem('neverShowFullscreenInfo')) {
