@@ -6,7 +6,7 @@
   "lang": "en",
   "start_url": "./regiepad.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#050508",
   "theme_color": "#050508",
   "icons": [
