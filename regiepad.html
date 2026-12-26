@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V137, enregistrée le 26 décembre 2026, 19 h 12 (heure de Paris)
+  CE FICHIER : V138, enregistrée le 26 décembre 2026, 19 h 36 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V138 26 décembre 2026, 19 h 36
+       Styles des listes : après un premier style, seuls restent les styles encore possibles. Case à décocher pour réunir plusieurs styles.
   V137 26 décembre 2026, 19 h 12
        « Partager Sonopad » : une ligne vide entre la phrase et le lien.
   V136 26 décembre 2026, 19 h 11
@@ -3853,8 +3855,9 @@
         html.hm-replie #scanFond { z-index: 100001; }
         html:is(.scan-fond, .bpm-fond) body { padding-bottom: 12px; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
-        #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
+        #lpStyles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
+        .lp-sttous { flex: 1 0 100%; border: 0; background: none; color: #c3d0e2; font-size: 0.8rem; text-align: left; padding: 6px 4px; cursor: pointer; }
         .lp-suite { flex: none; border: 0; background: none; color: var(--da-1); font-size: 0.8rem; padding: 6px 8px; cursor: pointer; } .lp-rendre { opacity: 0.75; }
         .lp-col { position: relative; min-width: 0; } .lp-col button { width: 100%; overflow: hidden; text-overflow: ellipsis; }
         .lp-sep { position: absolute; top: 0; bottom: 0; right: -10px; width: 12px; cursor: col-resize; touch-action: none; } .lp-sep::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--da-1) 40%, transparent); } .lp-sep:hover::before { background: var(--da-1); }
@@ -8212,7 +8215,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V137 · 26 décembre 2026, 19 h 12</div>
+            <div class="hb-version" id="hbVersion">Version V138 · 26 décembre 2026, 19 h 36</div>
         </div>
     </div>
 
@@ -23505,6 +23508,8 @@ return{besoin,sortie,parler,stopPlatines,
         lus.set(nom, r); return r;
     }
     const filtre = { id: null, set: new Set() };
+    // Plusieurs styles : le morceau doit les avoir tous ; option décochée (R.stOu) : au moins un
+    const garde = x => { const c = [...filtre.set]; return R.stOu ? c.some(t => x.tags.includes(t)) : c.every(t => x.tags.includes(t)); };
     let stylesTous = false, D_OTES = null;
     const cleStyle = r => MIXPLAT.cle(r.pad && r.pad.fileName || r.nom);   // le même morceau en pad ou en fichier partage ses styles
     function ligne(x) {
@@ -23552,7 +23557,7 @@ return{besoin,sortie,parler,stopPlatines,
             if (garde && garde.sig === sig) { const par = new Map(l.map(x => [x.u, x])); l = garde.ordre.map(u => par.get(u)); }
             else { trier(l, s); triGarde.set(s.id, { sig, ordre: l.map(x => x.u) }); }
         }
-        if (filtre.id === s.id && filtre.set.size) return l.filter(x => [...filtre.set].every(t => x.tags.includes(t)));
+        if (filtre.id === s.id && filtre.set.size) return l.filter(garde);
         return l;
     }
     const trouver = (src, u) => { const s = suite(src), x = s && s.sons.find(y => y.u === u); return x ? ligne(x) : null; };
@@ -24458,10 +24463,12 @@ return{besoin,sortie,parler,stopPlatines,
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
         const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set();
-        tout.forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
-        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t));
-        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
+        // Après un premier style, seuls restent les styles des morceaux encore affichés, avec leur nombre
+        coches.forEach(t => compte.set(t, 0));
+        (coches.size && !R.stOu ? tout.filter(garde) : tout).forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
+        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => coches.has(b[0]) - coches.has(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
+        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || coches.size && !R.stOu ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t));
+        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` + (coches.size ? `<button type="button" class="lp-sttous" data-e="stylesou" role="checkbox" aria-checked="${!R.stOu}">${R.stOu ? '☐' : '☑'} Seulement les morceaux qui ont tous les styles choisis</button>` : '') : '');
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || voir.length < toutes.length || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
@@ -24943,6 +24950,7 @@ return{besoin,sortie,parler,stopPlatines,
             if (s.tri !== k) { s.tri = k; s.sens = 1; } else if (s.sens !== -1) s.sens = -1; else { s.tri = 'manuel'; s.sens = 1; }
             change();
         },
+        stylesou: () => { R.stOu = !R.stOu; },
         style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); } if (!v) filtre.set.clear(); else if (!filtre.set.delete(v)) filtre.set.add(v); },
         stylesplus: () => { stylesTous = !stylesTous; },
         rendrestyles: () => { MIXPLAT.rendreStyles(); },
