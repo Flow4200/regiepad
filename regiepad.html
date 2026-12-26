@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V97, enregistrée le 25 décembre 2026, 23 h 45 (heure de Paris)
+  CE FICHIER : V98, enregistrée le 26 décembre 2026, 1 h 22 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V98  26 décembre 2026, 1 h 22
+       PC : listes et pads côte à côte sous le lecteur, pleine hauteur, ascenseur au dégradé ; pulsation sur les kicks
+
   V97  25 décembre 2026, 23 h 45
        BPM des listes : calcul à l'import, affichage, tri et correction dans les Platines
   V96  25 décembre 2026, 23 h 42
@@ -3633,6 +3636,26 @@
         /* La liste descend jusqu'en bas ; la place du lancement rapide (barre flottante) n'est réservée qu'à la fin du défilement */
         html #view-library.active[data-pl-mode] { padding-bottom: 8px !important; }
         html.rapide-bas #lpZone { padding-bottom: 68px; } html.rapide-deux #lpZone { padding-bottom: 116px; }
+        /* Mes listes et Mes pads sous le lecteur, à sa largeur, texte centré */
+        html #view-library.active[data-pl-mode] > #libraryList { display: none !important; }
+        #view-library.active > * { order: 3; } #view-library.active > #lpLec, #view-library.active > .lp-reg { order: 1; } #view-library.active > .pl-tabs { order: 2; }
+        html #view-library > .pl-tabs { position: static; width: 100%; max-width: 860px; margin: 0 auto; padding-bottom: 8px; box-sizing: border-box; }
+        html[data-pl] #view-library > .pl-tabs > .pl-tab { justify-content: center; text-align: center; }
+        html[data-pl] #view-library > .pl-tabs .pl-tab-count { margin-left: 6px; }
+        html.phone-device[data-pl] #view-library > .pl-tabs > .pl-tab { height: 36px !important; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; }
+        /* Ordinateur : tout prend la largeur, le lecteur respire ; la barre de temps garde sa longueur */
+        html:not(.phone-device) #view-library > :is(#lpLec, .lp-reg, .pl-tabs), html:not(.phone-device) #view-library #lpZone > * { max-width: none; }
+        html:not(.phone-device) #view-library > #lpLec { padding: 34px 28px 18px; }
+        html:not(.phone-device) #lpLec :is(.lp-bar, .lp-bas) { max-width: 844px; margin-left: auto; margin-right: auto; }
+        html.lp-duo #view-library #lpZone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 10px; align-content: start; }
+        html.lp-duo #lpZone > * { grid-column: 2; min-width: 0; } html.lp-duo #lpZone > #lpPage { grid-column: 1; grid-row: 1 / span 4; }
+        /* Ascenseurs d'ordinateur : le dégradé du site, jamais celui du navigateur */
+        @media (hover: hover) and (pointer: fine) {
+            .ench-l { scrollbar-width: auto; scrollbar-color: auto; }
+            html:not(.phone-device) ::-webkit-scrollbar { width: 8px; height: 8px; }
+            html:not(.phone-device) ::-webkit-scrollbar-track, html:not(.phone-device) ::-webkit-scrollbar-corner { background: transparent; }
+            html:not(.phone-device) ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--da-1), var(--da-2)); border-radius: 4px; }
+        }
         #lpFeuille .lp-journal { max-height: 55vh; overflow: auto; margin: 10px 0 0; padding: 8px; border-radius: 8px; background: #060b14; color: #cfe3f5; font-size: 0.66rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
         #view-library > .lp-reg { flex: none; margin-top: 0; }
         .lp-anime { overflow: hidden !important; transition: max-height 0.28s ease, margin 0.28s ease, padding 0.28s ease, opacity 0.22s ease; }
@@ -3713,7 +3736,6 @@
         .lp-pil .lp-o:last-child::before { left: -29px; right: 0; border-radius: 0 30px 30px 0; }
         .lp-pil .lp-o.touche::before, .lp-pil .lp-o:active:not(:disabled)::before { background: color-mix(in srgb, var(--da-1) 20%, transparent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--da-1) 40%, transparent); }
         @media (hover: hover) { .lp-pil .lp-o:hover:not(:disabled)::before { background: color-mix(in srgb, var(--da-1) 12%, transparent); } }
-        #lpHaut { display: none; position: absolute; right: 16px; bottom: 16px; z-index: 8; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--da-1); background: #101728; color: var(--da-1); cursor: pointer; } #lpHaut.on { display: block; }
         #view-library:not(.dash-ouvert) #plDashboard { display: none !important; }
     /* ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord ===== */
         .pl-tabs { display: flex; gap: 6px;  flex-shrink: 0; }
@@ -7846,7 +7868,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V97 · 25 décembre 2026, 23 h 45</div>
+            <div class="hb-version" id="hbVersion">Version V98 · 26 décembre 2026, 1 h 22</div>
         </div>
     </div>
 
@@ -23152,6 +23174,7 @@ return{besoin,sortie,parler,stopPlatines,
 
     // --- La page ---
     const vue = () => plViewActive() ? PL.mode : '';
+    const duo = () => !tel() && innerWidth >= 1000;
     const surPage = () => vue() === 'import';
     const lec = document.createElement('div'); lec.id = 'lpLec'; lec.className = 'lp';
     const bt = (e, i, ti, plus = '') => `<button type="button" class="lp-o ${plus}" data-e="${e}" title="${ti}" aria-label="${ti}">${i}</button>`;
@@ -23322,8 +23345,9 @@ return{besoin,sortie,parler,stopPlatines,
                 const i = Math.round(t / dt);
                 if (temps2.length && t - temps2[temps2.length - 1] < .6 * P) continue;
                 if (Math.max(...tout.slice(Math.max(0, i - 8), i + 9)) < .06 * max) continue;
-                const vol = Math.max(0, ...tout.slice(Math.max(0, i - 8), i + 9)) / max, kick = Math.max(0, ...grave.slice(Math.max(0, i - 3), i + 4)) / hg;
-                temps2.push(t); force.push(Math.min(1, Math.max(vol, .7 * kick)));
+                // la force vient du kick (montée des graves, comparée au volume du morceau) ; sans kick, le temps marque à peine
+                const vol = Math.max(0, ...tout.slice(Math.max(0, i - 8), i + 9)) / max, kick = Math.max(0, ...grave.slice(Math.max(0, i - 3), i + 4)) / Math.max(hg, .18 * max);
+                temps2.push(t); force.push(Math.min(1, .1 * vol + .9 * Math.max(0, Math.min(1, (kick - .2) / .65))));
             }
         }
         return { t: temps2, f: force, bpm: Math.round(60 / P) };
@@ -23348,8 +23372,8 @@ return{besoin,sortie,parler,stopPlatines,
             const age = a ? t - T[a - 1] : 9;
             if (age < .4) { v = Math.exp(-age / .12); f = m.k.f[a - 1]; }
         }
-        gros.style.transform = v > .05 ? 'scale(' + (1 + v * (.03 + .035 * f)).toFixed(3) + ')' : '';
-        gros.style.setProperty('--k', (v * (.3 + .7 * f)).toFixed(2));
+        gros.style.transform = v > .05 ? 'scale(' + (1 + v * (.008 + .06 * f)).toFixed(3) + ')' : '';
+        gros.style.setProperty('--k', (v * (.12 + .88 * f)).toFixed(2));
     }
     // La vague : le même mouvement que les vagues du fond (couches qui se croisent), la hauteur suit le niveau du son
     let ampli = .2, avant = 0;
@@ -23419,9 +23443,16 @@ return{besoin,sortie,parler,stopPlatines,
         } else { const t = r.join('') || rien; if (el.__t !== t) el.innerHTML = t; }
         el.__t = r.join('') || rien; el.__r = r;
     }
+    function nommerPremiere() {
+        const a = E.act, x = [...a.sons].reverse().find(y => y.f);
+        if (a.nom !== 'Nouvelle liste' || !x) return;
+        a.nom = String((x.f.o ? x.f.o.split('/').pop() : x.f.n) || a.nom).slice(0, 40); a.auto = true;
+        try { localStorage.setItem('listeActuelle', JSON.stringify(a)); } catch (e) {}
+    }
     function laPage() {
+        nommerPremiere();
         const s = courante(), l = lignes(s.id);
-        if (!tireO) met($('lpOnglets'), onglets().map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
+        if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
         met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
@@ -23444,8 +23475,8 @@ return{besoin,sortie,parler,stopPlatines,
         const v = vue();
         majPlein();
         if (v) { lecteur(); defiler(); }
-        if (v === 'current') mesPads();
-        if (v === 'import') laPage();
+        if (v === 'current' || (v && duo())) mesPads();
+        if (v === 'import' || (v && duo())) laPage();
         annoncer();
         const x = L.cur && trouver(L.src, L.cur), ici = !!v;
         mini.classList.toggle('on', !!x && !ici);
@@ -23995,12 +24026,6 @@ return{besoin,sortie,parler,stopPlatines,
             if (Math.abs(dx) >= 55 && Math.abs(dx) >= 1.3 * Math.abs(dy)) changerOnglet(dx);
         }, { capture: true, passive: true });
     };
-    // Ordinateur : arrivé en bas d'une longue page, un petit triangle ramène en haut
-    const haut = document.createElement('button'); haut.type = 'button'; haut.id = 'lpHaut'; haut.title = 'Revenir en haut'; haut.setAttribute('aria-label', 'Revenir en haut'); haut.textContent = '▲';
-    zone.appendChild(haut);
-    haut.onclick = () => $('lpZone').scrollTo({ top: 0, behavior: 'smooth' });
-    $('lpZone').addEventListener('scroll', () => { const z = $('lpZone'); haut.classList.toggle('on', !tel() && z.scrollTop > 200 && z.scrollHeight - z.scrollTop - z.clientHeight < 80); }, { passive: true });
-
     // --- Ranger : poignée au doigt ou à la souris, flèches au clavier ---
     // Défilement pendant qu'on déplace un son : de plus en plus vite près d'un bord, et encore plus si on y reste
     const versRapide = document.createElement('div'); versRapide.id = 'lpVersRapide'; versRapide.textContent = '▼ Lancement rapide'; document.body.appendChild(versRapide);
@@ -24081,10 +24106,13 @@ return{besoin,sortie,parler,stopPlatines,
     const refreshAvant = plRefresh;
     plRefresh = function () {
         const r = refreshAvant.apply(this, arguments);
-        const v = PL.mode === 'import';
-        page.style.display = v ? '' : 'none'; dash.style.display = pads.style.display = v ? 'none' : '';
+        const v = PL.mode === 'import', d2 = duo();
+        html.classList.toggle('lp-duo', d2);
+        page.style.display = v || d2 ? '' : 'none'; dash.style.display = pads.style.display = v && !d2 ? 'none' : '';
+        if (d2 && v && plViewActive()) plRenderDashboard();
         dessiner(); return r;
     };
+    addEventListener('resize', () => { if (duo() !== html.classList.contains('lp-duo')) plRefresh(); });
     const renduAvant = renderLibrary;
     renderLibrary = function () { const r = renduAvant.apply(this, arguments); dessiner(); return r; };
     const vueAvant = switchView;
