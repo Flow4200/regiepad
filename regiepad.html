@@ -2,12 +2,14 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V100, enregistrée le 26 décembre 2026, 4 h 09 (heure de Paris)
+  CE FICHIER : V101, enregistrée le 26 décembre 2026, 4 h 10 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V100 26 décembre 2026, 4 h 09
+  V101 26 décembre 2026, 4 h 10
        PC : listes et pads côte à côte sous le lecteur, pleine hauteur, ascenseur au dégradé ; pulsation sur les kicks
        Sauvegarde : des listes changées sur deux appareils ne s'écrasent plus sans prévenir
+  V100 26 décembre 2026, 4 h 09
+       Description en anglais raccourcie : « Pad, Playlist & Mix everywhere ».
   V99  26 décembre 2026, 4 h 06
        Petites icônes : triangle aplati. Description en anglais (« Your online audio desk. Pad, Playlist & Mix everywhere. ») si le navigateur n’est pas en français.
   V98  26 décembre 2026, 1 h 51
@@ -179,7 +181,7 @@
     <title>Sonopad</title>
     <script>try{if(localStorage.getItem('introAnim')!=='0'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('intro-run');}catch(e){}</script>
     <meta name="description" content="Ton application de régie sonore en ligne">
-    <script>/* Navigateur dans une autre langue que le français : description en anglais. */ if (!/^fr/i.test(navigator.language || '')) document.querySelector('meta[name="description"]').content = 'Your online audio desk. Pad, Playlist & Mix everywhere.';</script>
+    <script>/* Navigateur dans une autre langue que le français : description en anglais. */ if (!/^fr/i.test(navigator.language || '')) document.querySelector('meta[name="description"]').content = 'Pad, Playlist & Mix everywhere';</script>
     <meta name="theme-color" content="#050508">
     <!-- Favicon : pads sans fond, triangle blanc cerné de bleu foncé sur navigateur clair, tout blanc sur navigateur sombre ; PNG de secours. Icône d'application : fichiers à côté de cette page -->
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGMUlEQVR4AaxXbYtVVRRea1+dZkYa+xCOSYTNLWYUGTXClzEzI4IiMlT8btHLhzKobCwqTUKduVqkFZWWpRCBKRX9gCAK/SAzvjRqjg4SivZG5fgyzt179Tz7nDv3njsDoc5hn7vOXmuv9TzP2vscRycjXLf/aq1Nfb49f6K4O//L4On80UFr6rli+Z9hDw4cbTowsGSEtGtyZQhMPWw1+VO+U4u+S4NtkCCLxWQSrKipSDDaZvWy9prQRkgaIjD5jLUMNIT9FmwlwBwsAEUsIMto8cNnkhCZCm9m/Gb28Nlgp3Bfwr33rLfN8C0/Z9ZqZrnM4opJJDC5z2pzxfCdeZumwBFvUIpVYbhFR8Q8YlXDTLahR7fhrsU9W1Weg+9TrD9wzqS/itT0EqlIwOXCeguWV7QZFnIxqNZo+QO0SAalYVEUjmHjlmGe1IGsalLdIHUW3Vni8qetDXv8PMHjHgdF263cARJJQSO50jwtfq0GpG6GkPdcKPoVSjy0HQ5BayI4tgPyUR59FHRGEMe66IsWoVEYdc6Z3EFlsSiUaqowmQMCHWFnSILr0C2JFqHrGSbyl6iswGmXJoLFovAmFg3CM/0JOKBIDj7Oox+uyoFQT+W88hmxS5jvFZP3cTiXo6GtjSoTGlV3ODgHCBqLQn1ikYJn+hEXgtKWX0mUqxpOZTVcvci8jHsfdm4LwB6HyumNKjc2Op3bmNNnJ6h+NlH1kCq+Jkhw+OB0KyiVweBFhRIorabzxIpEK9kLhb8CyJ0TndbhnjMxpyvg296oerAEls1IZtyCrgQEbUebJQWrtGXlloBzXZJ/3b/OW3ErwAZIAlYqraIznKsBB1tCO9QpuEZjuFMtdX3YjbXV4ALwBKzquwAy0T8a6KgRv4S3/jGmE0oPExQWbU62g4qTuSSvXgquIIfczNi42ZYW3rGjhY3BCp1mneth19npwtqwu/CmtRfW2LRMQjqJBL5fqMWgthQfm0giKhwCS8AVc4nbkJBL84cM/n14C/nNkn434npvk8RkMfwbpGjdhVf9uo+esrFDSXiIBGClb3rtsZuk5i68FR1IConycvsrD6IE6WFO5g7WLOhMJE8SHlGQLn1R4c9J0Ff+bQj7Nr1gMxGNY4gAZ/vv1sHe2bWrLOgMfCDaxYdvoeR3i8pFIqkgh4LX1zHLDoLi7cD6uE4ALiChBhH8jKdx+Gf6EHatWWM1LJAhQAfvk203HDo+r76zd0H9ot776iecuL9eex/A/eA47X1oXOvJR+r3cF3lDYUAJhi8Jvgnmz+wkRT8sAIhUYxIftyfIf5RMyIBlLjqocCLHaJNlUuqnOS0BI44zgsOtazsfGZw3qgRYLslbbcQhIo5h82CG94y6AuGr7d7cvQIGIpSMUFp0z1nZ2LbEadyqYjjgLZEAnN2Xn501ucXf5yz/eLfc7ddtLatuD+8YPM+uGD3bOm3+e9esPlv99uCTf12b8f5noUbzi8DXGYQRAhCxQSBFZAgaCRBUogn21Q6E9riZu0ceAx79U3OS5t6Gc92adHEcR9h4RNFMud4l8UFmQIbD1AlA+ZJEFGAJiClAwjLWiSFOozzTHAt1l12WvTtBOAeEoTgBBWAOxQbmiO5It4sVVepaGKhsBIUyulXkkBnFERJQE26HYpOIQFYISjBCfp/8yp8URSHIlgoJghBQVrgx16LQgxJCP0kAIv13Q7g49UrwEO57VzADqAA4tgCwMW5CMkp45K9CCIEKSnHGjWsiWQUr51FEux09Hu5YsUxn4CAxKLDFKPAsI6QEPwkIVUXi1JhtOk6HkwlKZBIlBvagwGSILv65S/0uAPIP0pHUXjAIplkbuiIlucoSpIEj/EqAhGM7Q4ikQRAFc+RFEgkylVw4BHXrslXXEFw4f8keoRtdlgMMsIkghAsLga5GIeNcVjGkZsZzEvAoBC1NJJJFYNM7ABEwO/doH9i2a5EhrOi74iPxQDFUlYc99yE4EncyvGgx6TqQgeOZUgQLKNcvJp1NNTl6l78sqarlO5+eKnha1cMi6D4J4DF7YCNYFQMv1AxbTLXI877N0oFShZ/270WSWSVn1GTPcHLKg1+xsodY1c9/bEOlnJo/wMAAP//IGwm/AAAAAZJREFUAwCi7Zcs/OKJLQAAAABJRU5ErkJggg==">
@@ -7900,7 +7902,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V100 · 26 décembre 2026, 4 h 09</div>
+            <div class="hb-version" id="hbVersion">Version V101 · 26 décembre 2026, 4 h 10</div>
         </div>
     </div>
 
