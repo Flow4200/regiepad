@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V103, enregistrée le 26 décembre 2026, 4 h 14 (heure de Paris)
+  CE FICHIER : V104, enregistrée le 26 décembre 2026, 4 h 35 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V104 26 décembre 2026, 4 h 35
+       PC à deux colonnes : titres sur une ligne, onglet allumé au survol, chaque colonne défile seule
+
   V103 26 décembre 2026, 4 h 14
        PC : listes et pads côte à côte sous le lecteur, pleine hauteur, ascenseur au dégradé ; pulsation sur les kicks
        Sauvegarde : des listes changées sur deux appareils ne s'écrasent plus sans prévenir
@@ -3654,11 +3657,19 @@
         html[data-pl] #view-library > .pl-tabs .pl-tab-count { margin-left: 6px; }
         html.phone-device[data-pl] #view-library > .pl-tabs > .pl-tab { height: 36px !important; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; }
         /* Ordinateur : tout prend la largeur, le lecteur respire ; la barre de temps garde sa longueur */
-        html:not(.phone-device) #view-library > :is(#lpLec, .lp-reg, .pl-tabs), html:not(.phone-device) #view-library #lpZone > * { max-width: none; }
+        html:not(.phone-device) #view-library > :is(#lpLec, .lp-reg, .pl-tabs), html:not(.phone-device) #view-library #lpZone > *, html:not(.phone-device) #view-library #lpCol2 > * { max-width: none; }
         html:not(.phone-device) #view-library > #lpLec { padding: 34px 28px 18px; }
         html:not(.phone-device) #lpLec :is(.lp-bar, .lp-bas) { max-width: 844px; margin-left: auto; margin-right: auto; }
         html.lp-duo #view-library #lpZone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 10px; align-content: start; }
-        html.lp-duo #lpZone > * { grid-column: 2; min-width: 0; } html.lp-duo #lpZone > #lpPage { grid-column: 1; grid-row: 1 / span 4; }
+        #lpCol2 { display: contents; }
+        /* Deux colonnes : chacune défile seule, et les deux titres tiennent sur une ligne */
+        html.lp-duo #view-library #lpZone { grid-template-rows: minmax(0, 1fr); align-content: stretch; overflow: hidden; padding-bottom: 0; }
+        html.lp-duo #lpZone > #lpPage, html.lp-duo #lpZone > #lpCol2 { grid-row: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        html.lp-duo #lpZone > #lpPage { grid-column: 1; } html.lp-duo #lpZone > #lpCol2 { display: block; grid-column: 2; }
+        html.lp-duo.rapide-bas #lpZone > * { padding-bottom: 68px; } html.lp-duo.rapide-deux #lpZone > * { padding-bottom: 116px; }
+        html.lp-duo[data-pl] #view-library > .pl-tabs > .pl-tab { height: 40px !important; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; }
+        html.lp-duo #view-library > .pl-tabs .pl-tx { display: flex; align-items: baseline; gap: 10px; }
+        html.lp-duo #view-library > .pl-tabs .pl-tx small { margin: 0; }
         /* Ascenseurs d'ordinateur : le dégradé du site, jamais celui du navigateur */
         @media (hover: hover) and (pointer: fine) {
             .ench-l { scrollbar-width: auto; scrollbar-color: auto; }
@@ -7904,7 +7915,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V103 · 26 décembre 2026, 4 h 14</div>
+            <div class="hb-version" id="hbVersion">Version V104 · 26 décembre 2026, 4 h 35</div>
         </div>
     </div>
 
@@ -23253,7 +23264,16 @@ return{besoin,sortie,parler,stopPlatines,
         <div class="lp-cherche"><input type="text" id="lpCherche" placeholder="Chercher un pad" aria-label="Chercher un pad" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" data-e="ptri" title="Trier et filtrer" aria-label="Trier et filtrer"></button></div><div id="lpPads"></div>`;
     const defil = document.createElement('div'); defil.id = 'lpZone';
     $('plDashboard').before(lec, reg, defil);   // les réglages restent sous le lecteur, hors de la zone qui défile
-    defil.append(page, dash, $('plDashboard'), pads);
+    const col2 = document.createElement('div'); col2.id = 'lpCol2';
+    col2.append(dash, $('plDashboard'), pads); defil.append(page, col2);
+    // Deux colonnes : celle que la souris survole allume son onglet
+    let survol = null;
+    const allumer = () => { if (!survol || !html.classList.contains('lp-duo')) return; $('plTabImport').classList.toggle('active', survol === 'g'); $('plTabCurrent').classList.toggle('active', survol === 'd'); };
+    $('view-library').addEventListener('pointerover', e => {
+        if (e.pointerType !== 'mouse') return;
+        const c = e.target.closest('#lpPage, #plTabImport') ? 'g' : e.target.closest('#lpCol2, #plTabCurrent') ? 'd' : null;
+        if (c) { survol = c; allumer(); }
+    });
     const entree = dossier => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*'; i.hidden = true; if (dossier) i.webkitdirectory = true; i.onchange = importLibraryFiles; document.body.appendChild(i); return i; };
     const inFichiers = entree(false), inDossier = entree(true);
     pads.querySelector('[data-e="ptri"]').innerHTML = IC.tri;
@@ -24016,7 +24036,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (Math.abs(dx) < 55 || Math.abs(dx) < 1.3 * Math.abs(dy)) return;
         const l = onglets(), s2 = l[l.indexOf(courante()) + (dx < 0 ? 1 : -1)];
         if (!s2) return;
-        R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0;
+        R.sel = s2.id; garder(); dessiner(); zl.scrollTop = 0; $('lpPage').scrollTop = 0;
         const t = $('lpOnglets').querySelector('.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, { passive: true });
     // Bandeaux visibles : glisser sur le côté change d'onglet (Pads, Playlist, Web, Mix). Sur les Pads, le geste reste aux catégories.
@@ -24086,7 +24106,7 @@ return{besoin,sortie,parler,stopPlatines,
     // Défilement pendant qu'on déplace un son : de plus en plus vite près d'un bord, et encore plus si on y reste
     const versRapide = document.createElement('div'); versRapide.id = 'lpVersRapide'; versRapide.textContent = '▼ Lancement rapide'; document.body.appendChild(versRapide);
     function bords() {
-        const zl = $('lpZone'), r = zl.getBoundingClientRect(), y = tire.y, marge = 120;
+        const zl = $(html.classList.contains('lp-duo') ? 'lpPage' : 'lpZone'), r = zl.getBoundingClientRect(), y = tire.y, marge = 120;
         const bas = Math.min(r.bottom, innerHeight - 52);
         const force = y > bas - marge ? Math.min(1, (y - (bas - marge)) / marge) : y < r.top + marge ? -Math.min(1, (r.top + marge - y) / marge) : 0;
         if (!force) { tire.tenu = 0; return; }
@@ -24166,7 +24186,7 @@ return{besoin,sortie,parler,stopPlatines,
         html.classList.toggle('lp-duo', d2);
         page.style.display = v || d2 ? '' : 'none'; dash.style.display = pads.style.display = v && !d2 ? 'none' : '';
         if (d2 && v && plViewActive()) plRenderDashboard();
-        dessiner(); return r;
+        dessiner(); allumer(); return r;
     };
     addEventListener('resize', () => { if (duo() !== html.classList.contains('lp-duo')) plRefresh(); });
     const renduAvant = renderLibrary;
