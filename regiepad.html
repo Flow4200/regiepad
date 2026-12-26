@@ -2,9 +2,14 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V112, enregistrée le 26 décembre 2026, 14 h 25 (heure de Paris)
+  CE FICHIER : V113, enregistrée le 26 décembre 2026, 15 h 00 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V113 26 décembre 2026, 15 h 00
+       Playlist : BPM en direct sous le bouton lecture (affiché ou caché), morceau suivant en violet, mix en 64 temps.
+       Loupe de recherche dans la liste, styles tirés des sous-dossiers, styles à un seul morceau cachés.
+       Mix : calcul des BPM en pause autour d'une transition, recalage sans saut (contre les coupures).
+       Lignes sans « Fichier / Pad » : fichiers en couleur neutre, pads dans la couleur de leur catégorie.
   V112 26 décembre 2026, 14 h 25
        Réassignation : coche « Continuer en arrière-plan » (barre fine au dégradé tout en bas), scan plus rapide, BPM calculés après le scan.
        Téléphone : le BPM est juste après la durée dans les listes, il n'est plus coupé.
@@ -3672,7 +3677,8 @@
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
-        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 19px; max-width: 460px; }
+        .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; max-width: 460px; }
+        .lp-bpm { height: 15px; margin: 11px 0 0; line-height: 15px; text-align: center; color: var(--da-1); font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
         .lp-o { width: 34px; height: 38px; padding: 0; border: 0; background: none; color: #c3d0e2; display: grid; place-items: center; flex: none; }
         .lp .lp-o svg { width: 23px; height: 23px; } .lp-o.on { color: var(--da-1); filter: drop-shadow(0 0 5px var(--da-1)); } .lp-o:disabled { opacity: 0.35; cursor: default; }
         .lp-pil { display: flex; align-items: center; height: 46px; border-radius: 30px; background: rgba(5, 14, 24, 0.55); border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); }
@@ -3789,6 +3795,8 @@
         .lp-plus { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #ffa502; color: #140d00; flex: none; } .lp-plus svg { stroke-width: 3 !important; }
         .lp-pts { width: 32px; height: 100%; padding: 0; border: 0; background: none; color: #9db0c4; display: grid; place-items: center; flex: none; }
         .lp-li.cur { border-color: rgba(0, 255, 102, 0.65); border-left-color: var(--c); background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 255, 102, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(0, 255, 102, 0.2); }
+        .lp-li.suivant { border-color: rgba(170, 110, 255, 0.75); border-left-color: var(--c); background: linear-gradient(90deg, rgba(170, 110, 255, 0.26), rgba(170, 110, 255, 0.08)), var(--panel-color); box-shadow: inset 0 0 14px rgba(170, 110, 255, 0.22); }
+        #lpRech { margin-bottom: 8px; } #lpRech[hidden] { display: none; }
         .lp-av { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #00ff66; pointer-events: none; }
         .lp-li.tire { border-color: #00f3ff !important; z-index: 5; transform: scale(1.02); box-shadow: 0 0 0 2px #00f3ff, 0 0 20px 3px rgba(0, 243, 255, 0.75), inset 0 0 16px rgba(0, 243, 255, 0.35); }
         #lpVersRapide { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom)); height: 46px; z-index: 41; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #00f3ff; background: #0b1626; color: #fff; font-weight: 700; font-size: 0.9rem; pointer-events: none; }
@@ -7903,6 +7911,13 @@ recevoir(H.recu());appliquer();badger();
                     </select>
                 </div>
                 <button type="button" class="modal-cat-btn" onclick="RPInfo.raz()">Réafficher toutes les explications</button>
+                <div class="hb-row">
+                    <span class="compressor-toggle-label">BPM (lecteur et liste)</span>
+                    <select class="modal-cat-btn hb-sel" id="rpBpmSel" aria-label="BPM" onchange="ENCH.voirBpm(+this.value)">
+                        <option value="1">Affiché</option>
+                        <option value="0">Caché</option>
+                    </select>
+                </div>
                 <div class="hb-sub">Pages</div>
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Page start</span>
@@ -7990,7 +8005,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V112 · 26 décembre 2026, 14 h 25</div>
+            <div class="hb-version" id="hbVersion">Version V113 · 26 décembre 2026, 15 h 00</div>
         </div>
     </div>
 
@@ -23002,6 +23017,7 @@ return{besoin,sortie,parler,stopPlatines,
         imp: svg('<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>'), save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'),
         tri: svg('<path d="M7 4v16M4 17l3 3 3-3M14 7h7M14 12h5M14 17h3"/>'), corb: svg('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'),
         fich: svg('<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>'), doss: svg('<path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/>'),
+        loupe: svg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>'),
         plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
         pts: svg('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>'), haut: svg('<path d="M6 14l6-6 6 6"/>'), bas: svg('<path d="M6 10l6 6 6-6"/>'),
         agrandir: svg('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), reduire: svg('<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'),
@@ -23069,21 +23085,35 @@ return{besoin,sortie,parler,stopPlatines,
     const MOTS = { tech: 'Techno', techno: 'Techno', trans: 'Trance', trance: 'Trance', acid: 'Acid', acide: 'Acid', chillhop: 'Chill hop', dnb: 'Drum & bass', hiphop: 'Hip hop', triphop: 'Trip hop' };
     // Un même style écrit de plusieurs façons
     const COLLES = [[/psy[ _-]*tran(s|ce|se)?\b/g, 'psytrance'], [/chill[ _-]*hop/g, 'chillhop'], [/hip[ _-]*hop/g, 'hiphop'], [/trip[ _-]*hop/g, 'triphop'], [/drum ?(and|&|n|'n') ?bass/g, 'dnb'], [/hard[ _-]*core/g, 'hardcore'], [/french[ _-]*core/g, 'frenchcore'], [/speed[ _-]*core/g, 'speedcore'], [/hard[ _-]*tech(?!no)/g, 'hardtech'], [/hard[ _-]*style/g, 'hardstyle'], [/break[ _-]*beats?/g, 'breakbeat'], [/down[ _-]*tempo/g, 'downtempo'], [/psy[ _-]*chill/g, 'psychill'], [/prog[ _-]*house/g, 'prog house'], [/afro[ _-]*beats?/g, 'afrobeat'], [/afro[ _-]*house/g, 'afro house']];
-    const lus = new Map();
+    const lus = new Map(), lusDos = new Map();
+    function motsStyle(texte) {
+        const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), texte.toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
+        return [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))];
+    }
+    // Les sous-dossiers donnent aussi des styles (pas le dossier principal)
+    function stylesDossier(dos) {
+        let r = lusDos.get(dos);
+        if (!r) lusDos.set(dos, r = motsStyle(String(dos || '').split('/').slice(1).join(' ')));
+        return r;
+    }
     function piste(nom) {
         let r = lus.get(nom); if (r) return r;
         const st = [];
         // seuls les crochets du tout début du nom sont un style ; les autres (label, remix…) restent dans le titre
         const n = nom.replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i, '').replace(/^(\s*\[[^\]]*\])+/, m => { m.replace(/\[([^\]]*)\]/g, (_, t) => { if (t.trim()) st.push(t.trim()); }); return ''; }).replace(/\s+/g, ' ').trim();
         let i = n.indexOf(' - '), l = 3; if (i < 0) { i = n.indexOf('-'); l = 1; }
-        const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), st.join(' ').toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
-        r = { st: st.join(' '), tags: [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))], art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
+        r = { st: st.join(' '), tags: motsStyle(st.join(' ')), art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
         lus.set(nom, r); return r;
     }
     const filtre = { id: null, set: new Set() };
-    let stylesTous = false;
+    let stylesTous = false, D_OTES = null;
     function ligne(x) {
-        const r = brute(x); return r && Object.assign(r, piste(r.nom));
+        const r = brute(x); if (!r) return r;
+        Object.assign(r, piste(r.nom));
+        const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
+        r.tags = [...new Set([...r.tags, ...dossier])].filter(t => !otes.has(t));
+        if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
+        return r;
     }
     function brute(x) {
         if (x.id) {
@@ -23097,7 +23127,8 @@ return{besoin,sortie,parler,stopPlatines,
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     function lignes(src) {
         const s = suite(src); if (!s) return [];
-        const l = s.sons.map(ligne).filter(Boolean);
+        D_OTES = new Set(MIXPLAT.stylesOtes());
+        const l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
         const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d };
         if (cles[s.tri]) {   // vides (sans BPM, sans style…) toujours à la fin, dans les deux sens
             const v = cles[s.tri], sens = s.sens === -1 ? -1 : 1;
@@ -23296,8 +23327,8 @@ return{besoin,sortie,parler,stopPlatines,
         // Le nouveau est tenu sur le temps de l'ancien : petites retouches de vitesse, inaudibles
         if (p.cale && b.readyState > 2 && !b.seeking) {
             const e = b.currentTime - (p.e + Math.max(0, t) * 60 / p.bB); T.err = T.err === null ? e : T.err + (e - T.err) * 0.2;
-            if (Math.abs(e) > 0.09 && now - T.saut > 700 && t > 0.3) { T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
-            else { const m = t < 2 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
+            if (Math.abs(e) > 0.35 && now - T.saut > 700 && t > 0.3) { /* saut seulement pour un gros retard : il s’entend */ T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
+            else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
         }
         let fin = N;
         if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin ; si le kick du nouveau arrive à la fin, tout bascule d'un coup
@@ -23499,6 +23530,7 @@ return{besoin,sortie,parler,stopPlatines,
     }
 
     function tic() {
+        majBpm();
         verifierDodo();
         E.siens.forEach(id => { if (id !== E.id && !activeAudioElements[id] && !pausedAudioElements[id]) E.siens.delete(id); });
         // baisse, pause ou arrêt quand un autre son part
@@ -23592,12 +23624,12 @@ return{besoin,sortie,parler,stopPlatines,
         <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 33" aria-hidden="true" style="display:none"><path d="M13.5 1H28.5A12.5 12.5 0 0 1 28.5 26H26Q22 28 21 32.5Q20 28 16 26H13.5A12.5 12.5 0 0 1 13.5 1Z"/><text x="21" y="17.5"></text></svg></span>
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
-        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
+        ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div><div class="lp-bpm"></div>
         <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><input type="text" id="lpRechIn" placeholder="Chercher : nom, style, -mot à exclure" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash';
     const titreDash = () => { dash.innerHTML = svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>') + '<span>' + (dash.classList.contains('ouvert') ? 'Masquer' : 'Afficher') + ' le tableau de bord</span>' + (dash.classList.contains('ouvert') ? IC.haut : IC.bas); };
     titreDash();
@@ -23620,6 +23652,7 @@ return{besoin,sortie,parler,stopPlatines,
     const entree = dossier => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*'; i.hidden = true; if (dossier) i.webkitdirectory = true; i.onchange = importLibraryFiles; document.body.appendChild(i); return i; };
     const inFichiers = entree(false), inDossier = entree(true);
     pads.querySelector('[data-e="ptri"]').innerHTML = IC.tri;
+    page.querySelector('#lpRechIn').addEventListener('input', () => laPage());
     pads.querySelector('#lpCherche').addEventListener('input', e => { PL.q = e.target.value; mesPads(); });
     const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
     document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div><div id="lpFeuille"></div>');
@@ -23853,10 +23886,19 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length + (X.dit ? ' · ' + X.dit : '')) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix égaliseur']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps']], temps32())}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix égaliseur']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
+        majBpm();
         afficherDodo();
     }
+    // BPM en direct : celui du morceau, corrigé de la vitesse pendant un mix
+    function majBpm() {
+        const x = L.src && L.cur ? trouver(L.src, L.cur) : null, v = !(R.voirBpm === false || R.voirBpm === 0) && x && x.bpm ? x.bpm * (E.lib && L.el && L.el.playbackRate || 1) : 0;
+        const t = v ? (Math.abs(v - x.bpm) > 0.05 ? v.toFixed(1).replace('.', ',') : Math.round(v)) + ' BPM' : '', el = lec.querySelector('.lp-bpm');
+        if (el.textContent !== t) el.textContent = t;
+        const choix = $('rpBpmSel'), c = R.voirBpm === false || R.voirBpm === 0 ? '0' : '1'; if (choix && choix.value !== c) choix.value = c;
+    }
+    E.voirBpm = v => { R.voirBpm = !!v; garder(); dessiner(); };
     // Comme met(), mais ligne par ligne : une durée qui arrive ne fait pas refaire les 1500 autres
     function metLignes(el, r, rien) {
         if (el.__t && el.__r && el.__r.length === r.length && el.children.length === r.length && r.length) {
@@ -23875,28 +23917,31 @@ return{besoin,sortie,parler,stopPlatines,
         const s = courante(), l = lignes(s.id);
         if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
-        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
+        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
         const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set();
         tout.forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
         const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || forts.length < 3 ? toutes : toutes.filter(([t, n]) => n >= 10 || coches.has(t));
-        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
+        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t));
+        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` : '');
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || voir.length < toutes.length || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
         met($('lpColonnes'), pc && tout.length ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : '');
-        if (!tire) metLignes($('lpLignes'), l.map(x => {
-            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : 'color-mix(in srgb, var(--da-1) 30%, #44546a)';
+        const q = $('lpRech').hidden ? '' : $('lpRechIn').value.trim(), racine = q ? parseSearchQuery(q, searchOpts.translate) : null;
+        const vus = racine ? l.filter(x => searchEvalNode(racine, { name: normalizeSearch(x.nom), file: normalizeSearch(x.st), cat: normalizeSearch(x.tags.join(' ')) }, [])) : l;
+        const ensuite = L.src === s.id && L.etat ? apres() : null;
+        if (!tire) metLignes($('lpLignes'), vus.map(x => {
+            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
-            return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
+            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${p ? ' <em>Pad</em>' : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
-        }), '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
+        }), racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
@@ -23961,6 +24006,8 @@ return{besoin,sortie,parler,stopPlatines,
         return c && c[4] && c[0] > 0 ? c[0] : window.MIXPLAT ? MIXPLAT.tempo(f.n, f.b) : Math.max(0, f.b || 0);
     }
     let ouvrierBpm = null, bpmEnCours = false, bpmStop = false;
+    // Le calcul attend autour d'une transition : il ne doit pas retarder le départ du morceau suivant
+    const mixProche = () => !!(X.T || X.plan && L.etat === 'joue' && L.el === X.plan.a && L.el.currentTime > X.plan.s - 25);
     const bpmRates = new Set();
     function analyserUn(donnees, sr) {
         if (!ouvrierBpm) {
@@ -24019,7 +24066,7 @@ return{besoin,sortie,parler,stopPlatines,
         let neufs = 0, dernier = performance.now();
         try {
             for (;;) {
-                while ((document.hidden || bgScanState.running) && !bpmStop) { if (bgScanState.running) barreBpm(null); await new Promise(r => setTimeout(r, 1500)); }
+                while ((document.hidden || bgScanState.running || mixProche()) && !bpmStop) { if (bgScanState.running) barreBpm(null); await new Promise(r => setTimeout(r, 1500)); }
                 const b = bilanBpm(), x = b.reste[0];
                 if (!x || bpmStop) break;
                 barreBpm(b);
@@ -24085,7 +24132,7 @@ return{besoin,sortie,parler,stopPlatines,
     $('lpStyles').addEventListener('contextmenu', e => {
         const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
         e.preventDefault();
-        feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style des filtres', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
+        feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
     });
     const inVdj = document.createElement('input'); inVdj.type = 'file'; inVdj.accept = '.xml,text/xml,application/xml'; inVdj.hidden = true; document.body.appendChild(inVdj);
     inVdj.onchange = () => { const f = inVdj.files[0]; inVdj.value = ''; if (f) lireVirtualDJ(f).catch(() => showAppNotice('Ce fichier n’a pas pu être lu.', 'error')); };
@@ -24286,6 +24333,7 @@ return{besoin,sortie,parler,stopPlatines,
             E.depuis(catChoisie(), u);
         },
         fini: () => { delete E.cible; },
+        chercher: () => { const d = $('lpRech'), i = $('lpRechIn'); d.hidden = !d.hidden; if (d.hidden) i.value = ''; else setTimeout(() => i.focus(), 0); },
         importer: () => feuille('Importer', [
             [IC.fich, 'Des fichiers', () => inFichiers.click()],
             [IC.doss, 'Un dossier', () => inDossier.click()],
