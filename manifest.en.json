@@ -1,7 +1,7 @@
 {
   "name": "Sonopad",
   "id": "./regiepad.html",
-  "description": "Pad, Playlist & Mix everywhere",
+  "description": "Pads, Playlist & Mix everywhere",
   "short_name": "Sonopad",
   "lang": "en",
   "start_url": "./regiepad.html",
