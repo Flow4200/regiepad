@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V119, enregistrée le 26 décembre 2026, 16 h 23 (heure de Paris)
+  CE FICHIER : V120, enregistrée le 26 décembre 2026, 16 h 35 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V120 26 décembre 2026, 16 h 35
+       Page start : Sonopad ne bouge plus après l'ouverture, aucun défilement, pads en carré sur téléphone, menu et son de chaque côté.
+       Icônes orange au trait, dossiers en trait fin, logo du haut réduit sur téléphone, triangle pour remonter en haut des listes.
   V119 26 décembre 2026, 16 h 23
        Appli installée sur Android : barre d'état noire toujours affichée, à la place du plein écran (bandeau blanc).
   V117 26 décembre 2026, 16 h 01
@@ -2517,8 +2520,8 @@
         #iPads .nav-icon { flex: none; transition: transform 0.18s; }
         #iPads .nav-icon svg { width: 100%; height: 100%; }
         #iPads .ic { position: absolute; width: 34px; height: 34px; padding: 7px; margin: 0; border: 0; background: none; color: #8ea0c2; opacity: 0; cursor: pointer; }
+        #iPads .ic[data-c="menu"] { color: #fff; }
         #iPads .ic svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-        html.phone-device #iPads .ic { display: none; }
         /* la page start est seule à l'écran : ni en-tête, ni onglets, ni catégories */
         html.pv-start :is(header, .main-nav, #categoriesWrapper) { visibility: hidden !important; }
         html.pv-start :is(header, .main-nav, #categoriesWrapper) * { visibility: hidden !important; }
@@ -3666,8 +3669,10 @@
         .ra-quoi { display: flex; justify-content: center; gap: 18px; padding: 4px 0; color: #9fb0c8; font-size: 0.78rem; }
         .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
         .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: none; padding: 0 6px; color: #fff; font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.07); } .ra-fo.off { color: #cfd9e8; }
-        .ra-fo .ra-fav.on { color: #ffc533; } .ra-fo .ra-fav.on svg { fill: #ffc533; }
-        .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1.9; fill: rgba(255, 165, 2, 0.14); }
+        .ra-fo .ra-fav.on { color: #ffa502; } .ra-fo .ra-fav.on svg { fill: #ffa502; }
+        .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1px; fill: rgba(255, 165, 2, 0.14); }
+        .ra-fo svg.ra-dos path, .hm-fi path { vector-effect: non-scaling-stroke; }
+        .ra-etat { flex: none; width: 28px; height: 28px; display: grid; place-items: center; } .ra-etat .ra-spin { margin: 0; }
         .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
         .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -4px; }
         #selectedFoldersContainer { max-height: 210px !important; }
@@ -5386,10 +5391,10 @@
         /* ===== Téléphone (V99) : « Sonopad » ouvre le menu, la maison ouvre la page start, le son devient un bouton (appui long : volume). ===== */
         html.phone-device:not([data-entete="ancien"]) :is(#appTitle, #logoBtn > svg, .header-title-clean .t-chev, #masterSlider) { display: none; }
         html.phone-device:not([data-entete="ancien"]) #logoBtn { width: auto; height: 36px; margin: 0; padding: 0 2px; display: flex; align-items: center; background: transparent; filter: none; }
-        html.phone-device:not([data-entete="ancien"]) .sn-nom { display: flex; align-items: flex-start; height: 26px; }
+        html.phone-device:not([data-entete="ancien"]) .sn-nom { display: flex; align-items: flex-start; height: 26px; zoom: 0.88; position: relative; top: -2.5px; }
         html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { display: flex; margin-left: 4px; }
-        @media (max-width: 385px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.88; } html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { margin-left: 0; } }
-        @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.76; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
+        @media (max-width: 385px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.8; } html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { margin-left: 0; } }
+        @media (max-width: 340px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.7; } html.phone-device:not([data-entete="ancien"]) #undoHeaderBtn { margin-left: -9px; } }
         .hb-plein { display: none; }
         html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
         html.pwa-plein .hb-plein, html.pwa-plein #fullscreenHeaderBtn, html.pwa-plein [data-c="plein"], html.pwa-plein #daRapide [data-a="plein"] { display: none !important; }
@@ -8046,7 +8051,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V119 · 26 décembre 2026, 16 h 23</div>
+            <div class="hb-version" id="hbVersion">Version V120 · 26 décembre 2026, 16 h 35</div>
         </div>
     </div>
 
@@ -12771,17 +12776,23 @@ recevoir(H.recu());appliquer();badger();
                 t.innerHTML = '<svg class="ra-dos" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
                 t.appendChild(document.createTextNode(nom));
                 div.appendChild(t);
-                if (etat) div.insertAdjacentHTML('beforeend', etat === 'attente' || bgScanState.running ? '<i class="ra-spin" role="status" aria-label="Chargement"></i>' : '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
-                boutons.forEach(([classe, titre, dessin, action]) => {
+                const slot = contenu => { const c = document.createElement('div'); c.className = 'ra-etat'; c.innerHTML = contenu; div.appendChild(c); };
+                const bouton = ([classe, titre, dessin, action]) => {
                     const b = document.createElement('button');
                     b.type = 'button'; b.className = classe; b.title = titre; b.setAttribute('aria-label', titre + ' : ' + nom);
                     b.innerHTML = dessin; b.onclick = action; div.appendChild(b);
-                });
+                };
+                // ordre fixe : étoile, puis la place de la flèche (flèche, spinner ou coche), puis la croix
+                const fav = boutons.filter(b => b[0].startsWith('ra-fav')), croixB = boutons.filter(b => b[0] === 'ra-x');
+                fav.forEach(bouton);
+                if (etat) slot(etat === 'attente' || bgScanState.running ? '<i class="ra-spin" role="status" aria-label="Chargement"></i>' : '<svg class="ra-ck" viewBox="0 0 24 24" aria-label="Connecté"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+                boutons.filter(b => !fav.includes(b) && !croixB.includes(b)).forEach(bouton);
+                if (croixB.length) croixB.forEach(bouton); else slot('');
                 container.appendChild(div);
             };
             const croix = action => ['ra-x', 'Retirer ce dossier', '✕', action];
             const etoile = nom => rememberedFolderNames.length > 1 ? [['ra-fav' + (dossierFavori() === nom ? ' on' : ''), 'Favori : s\'ouvre tout seul', '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>', () => basculerFavori(nom)]] : [];
-            if (folderPickerPendingName) ligne(folderPickerPendingName, 'attente', []);
+            if (folderPickerPendingName) ligne(folderPickerPendingName, 'attente', etoile(folderPickerPendingName));
             savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [...etoile(handle.name), croix(() => removeFolderFromScanList(idx))]));
             selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [...etoile(name), croix(() => removeSelectedFolderFiles(name))]));
             disconnectedNames.forEach(name => ligne(name + ' · à rechoisir', false, [
@@ -20171,13 +20182,14 @@ recevoir(H.recu());appliquer();badger();
                 // ---- les 4 pads de la page start et leurs effets ----
                 const NOMS = ['pads', 'playlist', 'web', 'mix'], fx = doc.createElement('canvas'), pads = doc.createElement('div'); fx.id = 'iPadsFx'; pads.id = 'iPads';
                 pads.innerHTML = NOMS.map(k => '<button type="button" class="ip"><span class="nav-icon" data-ni="' + k + '"></span><span>' + k + '</span></button>').join('')
-                    + '<button type="button" class="ic" data-c="son" title="Son" aria-label="Son"></button><button type="button" class="ic fullscreen-header-btn" data-c="plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><g class="fs-enter"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></g><g class="fs-exit"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></g></svg></button>';
+                    + '<button type="button" class="ic" data-c="son" title="Son" aria-label="Son"></button><button type="button" class="ic fullscreen-header-btn" data-c="plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><g class="fs-enter"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></g><g class="fs-exit"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></g></svg></button><button type="button" class="ic" data-c="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 5.500h14M5 12h14M5 18.500h14"/></svg></button>';
                 doc.body.appendChild(fx); doc.body.appendChild(pads); renderNavIcons();
                 const ip = Array.from(pads.querySelectorAll('.ip')), ic = Array.from(pads.querySelectorAll('.ic')), survol = [0, 0, 0, 0];
                 let passe = null, padsT0 = 0, fxT = 0, fxAt = 0, fxVide = true;
                 ip.forEach((b, i) => b.addEventListener('click', () => api.ouvre(i)));
+                if (!doc.fullscreenEnabled && !doc.webkitFullscreenEnabled) ic[1].style.display = 'none'; // iPhone : pas de plein écran possible
                 const majCoins = () => { ic[0].innerHTML = $('masterBtnLed').innerHTML; ic[1].classList.toggle('is-fullscreen', !!doc.fullscreenElement); };
-                ic[0].addEventListener('click', () => { toggleMasterMute(); majCoins(); }); ic[1].addEventListener('click', () => toggleFullscreen());
+                ic[0].addEventListener('click', () => { toggleMasterMute(); majCoins(); }); ic[1].addEventListener('click', () => toggleFullscreen()); ic[2].addEventListener('click', ev => { ev.stopPropagation(); DA.logo(); });
                 doc.addEventListener('fullscreenchange', majCoins);
                 let G = null, M = null, T = null, inIntro = false;
                 const WAVES = [[.5, 18, .011, .385, .55], [.62, 13, .017, -.85, .5], [.72, 9, .024, 1.68, .4]];
@@ -20191,12 +20203,15 @@ recevoir(H.recu());appliquer();badger();
                 function clearInline() { doc.querySelectorAll('#view-pads .pad').forEach(p => { p.style.removeProperty('opacity'); p.style.removeProperty('transform'); }); }
                 // place des pads : d'abord en carré 2 × 2 au-dessus du logo (de), puis en ligne tout en haut (la). Tout suit la taille de la fenêtre.
                 function places(W, H) {
-                    const tel = W < 700, f = tel ? 1 : clamp(Math.min(W / 1280, H / 720), 0.8, 1.6), libre = H * 0.5 - 18 - 74 * f;
+                    const tel = W < 700, f = tel ? 1 : clamp(Math.min(W / 1280, H / 720), 0.8, 1.6);
                     const grille = (x, y, w, h, g, n) => NOMS.map((_, i) => [x + (i % n) * (w + g), y + Math.floor(i / n) * (h + g), w, h]);
-                    const y0 = tel ? 20 : Math.round(20 * f), h2 = clamp((libre - y0 - 26) / 2, 40, tel ? 122 : 90 * f), w2 = tel ? (W - 62) / 2 : 240 * f;
+                    const y0 = tel ? 20 : Math.round(20 * f), haut = H * 0.44 - (tel ? 220 : 260 * f) / 11.774; // haut de Sonopad : le S reste à 44 % de l'écran, sur tous les appareils
+                    const h2 = clamp((haut - y0 - 34) / 2, 40, tel ? 130 : 90 * f), w2 = tel ? (W - 62) / 2 : 240 * f;
                     const g = tel ? 12 : 16 * f, larg = tel ? W - 32 : Math.min(W - 144, 1136 * f), h1 = tel ? clamp(H * 0.11, 58, 94) : clamp(H * 0.2, 62, 144 * f);
                     const la = grille((W - larg) / 2, y0, (larg - 3 * g) / 4, h1, g, 4);
-                    return { tel, f, de: grille(W / 2 - w2 - 5, y0, w2, h2, 10, 2), la, ic: Math.min(tel ? 34 : 42 * f, h1 * 0.42), txt: tel ? Math.min(14.5, W / 30) : clamp(14.5 * f, 13, 21), bas: y0 + h1 };
+                    const de = grille(W / 2 - w2 - 5, y0, w2, h2, 10, 2);
+                    // téléphone : les pads restent en carré 2 × 2, ils ne montent plus en ligne
+                    return { tel, f, haut, de, la: tel ? de : la, ic: Math.min(tel ? 34 : 42 * f, h1 * 0.42), txt: tel ? Math.min(14.5, W / 30) : clamp(14.5 * f, 13, 21), bas: tel ? y0 + 2 * h2 + 10 : y0 + h1 };
                 }
                 function measure() {
                     const W = win.innerWidth, H = win.innerHeight; M = { P: places(W, H) };
@@ -20212,18 +20227,18 @@ recevoir(H.recu());appliquer();badger();
                     const W = win.innerWidth, H = win.innerHeight, f = M.P.f, S0 = 62 * f, LW = (M.P.tel ? 220 : 260) * f, S = LW / (1 + MG + RW), gap = S * 0.34, tw = LW * 0.98;
                     iRow.style.height = S + 'px'; tag.style.width = tw + 'px'; tag.style.height = tw / TR + 'px'; tag.style.marginTop = gap + 'px';
                     const gh = S + gap + tw / TR;
-                    let peakY = H * 0.5, baseY = H * 0.76; const amp0 = baseY - peakY;
+                    let peakY = Math.max(H * 0.5, M.P.haut + gh + 18), baseY = H * 0.76; const amp0 = baseY - peakY;
                     const amp = baseY - peakY, bc = W / 2, k = clamp(W / 560, .8, 1.8);
                     const ecg = x => { const d = x - bc, gs = (c, w, a) => a * Math.exp(-Math.pow((d - c * k) / (w * k), 2));
                         return baseY - (gs(-70, 16, amp * .14) + gs(0, 5, amp) - gs(-14, 4, amp * .22) - gs(11, 4, amp * .3) + gs(55, 14, amp * .2)); };
-                    grp.style.bottom = 'auto'; grp.style.top = (peakY - 18 - gh) + 'px';
+                    grp.style.bottom = 'auto'; grp.style.top = M.P.haut + 'px';
                     const SIGW = Math.round(clamp(W * 0.055, 50, 70)), SIGH = SIGW * 29 / 78, SC = SIGW / 134;
                     sig.style.width = SIGW + 'px'; sig.style.height = SIGH + 'px';
                     const sx0 = Math.min(W - SIGW - 10, Math.max(bc + 100 * k, bc + (W - bc) * 0.62 - SIGW / 2));
                     let yMin = baseY; for (let x = sx0 - 6; x <= sx0 + SIGW + 6; x += 4) yMin = Math.min(yMin, ecg(x));
                     sig.style.left = sx0 + 'px'; sig.style.top = (yMin - SIGH - 8) + 'px';
                     // le logo reste là où il s'est écrit ; il ne remonte que si le menu ne tient pas dessous
-                    const introTop = peakY - 18 - gh, homeTop = M.top + 8, gTopFinal = Math.max(M.top + 14, Math.min(introTop, H - menuH() - 44 - gh)), startTop = H * 0.44 + S0 / 2 - S;
+                    const introTop = M.P.haut, homeTop = M.top + 8, gTopFinal = introTop, startTop = H * 0.44 + S0 / 2 - S;
                     homeIn.style.paddingTop = Math.max(0, gTopFinal - homeTop) + 'px';
                     G = { gh, W, H, f, S, S0, bc, k, ecg, sx0, SIGW, SC, xs: sx0 + LET[0][0] * SC, xe: sx0 + LET[3][1] * SC, peakY, baseY, introTop, gTopFinal, startTop, dyDesc: gTopFinal - introTop, dyStart: startTop - introTop };
                 }
@@ -20384,7 +20399,9 @@ recevoir(H.recu());appliquer();badger();
                         if (q > 0.02) effet(g, i, v[0], v[1] + (1 - q) * 26, v[2], v[3], q * (1 - pr(E, 0, 0.3)), survol[i], P.tel, false);
                     });
                     const co = padsT0 ? kp : kf('menu', t), Y = P.la[0][1] - 4;
-                    ic.forEach((b, i) => { b.style.top = Y + 'px'; b.style[i ? 'right' : 'left'] = Math.max(6, (P.la[0][0] - 34) / 2) + 'px'; b.style.opacity = P.tel ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !P.tel ? 'auto' : 'none'; });
+                    ic[1].style.visibility = P.tel ? 'hidden' : ''; ic[2].style.display = P.tel ? '' : 'none'; // téléphone : menu à gauche, son à droite
+                    const lr = P.tel ? logo.getBoundingClientRect() : null, yl = lr ? lr.top + lr.height / 2 - 17 : Y, cache = !!lr && yl < M.top; // téléphone : de chaque côté de Sonopad (son à droite)
+                    ic.forEach((b, i) => { b.style.top = yl + 'px'; b.style.left = b.style.right = ''; b.style[(P.tel ? i === 0 : i === 1) ? 'right' : 'left'] = (P.tel ? 16 : Math.max(6, (P.la[0][0] - 34) / 2)) + 'px'; b.style.opacity = cache ? 0 : 0.75 * co * (1 - q0); b.style.pointerEvents = co >= 1 && !passe && !cache ? 'auto' : 'none'; });
                     if (!passe) return;
                     { const z = P.la[passe.i], a = eio(pr(E, 0, 0.62)), c = [0, 0, W, H].map((v, j) => z[j] + (v - z[j]) * a); effet(g, passe.i, c[0], c[1], c[2], c[3], pr(E, 0, 0.18) * (1 - eio(pr(E, 0.62, 1))) * 1.25, 1, P.tel, true); }
                     grp.style.opacity = 1 - eio(pr(E, 0.1, 0.45)); { const m = 1 - eio(pr(E, 0, 0.5)); homeMenu.style.opacity = m; homeMenu.style.transform = 'translateY(' + (1 - m) * 60 + 'px)'; }
@@ -20426,13 +20443,24 @@ recevoir(H.recu());appliquer();badger();
                 function easeK() { return easeHold ? 1 : 1 - eio(clamp((performance.now() - easeT0) / easeMs, 0, 1)); }
                 function easeY() { return ease0 ? ease0 * easeK() : 0; }
                 // Page start affichée : on garde le même écart sous les onglets, sauf si l'écran est devenu moins haut (sortie du plein écran), si le menu ne tient plus ou si l'écran a tourné : alors on glisse doucement
+                function fitMenu() { // la page start tient à l'écran : le menu se resserre (deux colonnes si l'écran est large), Sonopad ne bouge pas
+                    if (!M || !G) return;
+                    homeMenu.classList.remove('hm-2col'); homeMenu.style.zoom = ''; home.style.overflowY = 'hidden'; home.scrollTop = 0;
+                    if (!homeMenu.offsetHeight) return;
+                    const place = win.innerHeight - (M.P.haut + G.gh) - 4, haut = () => { const c = win.getComputedStyle(homeMenu); return homeMenu.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+                    if (haut() > place && win.innerWidth >= 700) homeMenu.classList.add('hm-2col');
+                    const h = haut(); if (h <= place) return;
+                    homeMenu.style.zoom = Math.max(0.55, place / h).toFixed(3);
+                    if (h * 0.55 > place) home.style.overflowY = 'auto'; // écran minuscule : mieux vaut défiler que perdre un bouton
+                }
+                new MutationObserver(fitMenu).observe(homeMenu, { childList: true, subtree: true });
                 function placeHome(smooth) {
                     const portrait = G.H > G.W;
                     if (portrait !== portrait0 && G.W !== lastW) { build(); logoAt(T.end); gap0 = G.gTopFinal - (M.top + 8); over0 = 0; portrait0 = portrait; } // la largeur change aussi : vraie rotation, pas l'ouverture du clavier
                     lastW = G.W;
-                    const room = G.H - (M.top + 8) + over0 - menuH0, spot = G.H * 0.5 - 18 - G.gh - (M.top + 8), pad = Math.max(6, Math.round(Math.min(gap0, spot, Math.max(6, room))));
+                    const pad = Math.max(6, Math.round(M.P.haut - (M.top + 8)));
                     homeIn.style.transition = smooth ? 'padding-top .8s cubic-bezier(.45,0,.2,1)' : 'none';
-                    homeIn.style.paddingTop = pad + 'px';
+                    homeIn.style.paddingTop = pad + 'px'; fitMenu();
                 }
                 function ensureSpacer() { if (!spacer) { spacer = doc.createElement('div'); spacer.style.cssText = 'flex:none;width:100%'; } if (spacer.parentNode !== homeIn) homeIn.insertBefore(spacer, homeMenu); spacer.style.height = (G.gh || 0) + 'px'; }
                 function removeSpacer() { if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer); }
@@ -20450,7 +20478,7 @@ recevoir(H.recu());appliquer();badger();
                     removeSpacer(); grp.style.position = 'static'; grp.style.top = ''; grp.style.transform = 'none'; grp.style.width = '100%';
                     homeIn.insertBefore(grp, homeMenu); homeMenu.style.opacity = '1'; homeMenu.style.transform = 'none'; home.style.pointerEvents = 'auto';
                     homeIn.style.transition = 'none'; gap0 = parseFloat(homeIn.style.paddingTop) || 0; menuH0 = grp.offsetHeight + homeMenu.offsetHeight + 36; portrait0 = G.H > G.W; lastW = G.W;
-                    over0 = Math.max(0, gap0 + menuH0 - (G.H - (M.top + 8)));
+                    over0 = Math.max(0, gap0 + menuH0 - (G.H - (M.top + 8))); fitMenu();
                     requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('show')));
                 }
                 function homeOff() {
@@ -20550,7 +20578,7 @@ recevoir(H.recu());appliquer();badger();
                 };
                 return api;
             }
-            const START_CSS = "\n#pvStart{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#c9f8ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}\n#pvStart .pv-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;transition:opacity .45s ease,transform .45s ease}\n#pvStart.go .pv-c{opacity:0;transform:scale(1.07)}\n#pvStart .pv-anchor{position:relative;display:flex;align-items:center;justify-content:center}\n#pvStart .rg{position:absolute;left:50%;top:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 60%, transparent);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.9);animation:pvRing 3.6s cubic-bezier(.2,.65,.3,1) infinite;pointer-events:none}\n#pvStart .rg:nth-child(2){animation-delay:1.2s;border-color:color-mix(in srgb, var(--da-2) 55%, transparent)}#pvStart .rg:nth-child(3){animation-delay:2.4s}\n@keyframes pvRing{0%{opacity:.6;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(4.4)}}\n#pvStart .pv-t{font-size:.8rem;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;color:rgba(190,245,255,.9);animation:pvBreath 2.6s ease-in-out infinite;text-align:center;white-space:nowrap}\n@keyframes pvBreath{0%,100%{opacity:.4}50%{opacity:1}}\n#pvStart .pv-burst{--b:80px;position:absolute;left:50%;top:50%;width:var(--b);height:var(--b);margin:calc(var(--b)*-.5) 0 0 calc(var(--b)*-.5);border-radius:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 80%, transparent);opacity:0;pointer-events:none}\n#pvStart.go .pv-burst{animation:pvBurst .95s cubic-bezier(.15,.6,.3,1) forwards}\n@keyframes pvBurst{0%{opacity:.85;width:calc(var(--b)*.6);height:calc(var(--b)*.6);margin:calc(var(--b)*-.3) 0 0 calc(var(--b)*-.3)}100%{opacity:0;width:calc(var(--b)*32);height:calc(var(--b)*32);margin:calc(var(--b)*-16) 0 0 calc(var(--b)*-16)}}\n#pvStart .pv-logo{width:76px;height:76px;border-radius:20px;display:block;filter:drop-shadow(0 0 14px color-mix(in srgb, var(--da-1) 45%, transparent));animation:pvLogo 3.2s ease-in-out infinite}\n@keyframes pvLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}\n#pvStart.go .pv-t{animation:none!important;opacity:0!important;transition:opacity .4s}\n#pvRings{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}\n#pvRings .rg{position:absolute;left:0;top:0;border:var(--bw,.5px) solid color-mix(in srgb, var(--da-1) 60%, transparent);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.9);animation:pvRingO 3.6s cubic-bezier(.2,.65,.3,1) infinite}\n@keyframes pvRingO{0%{opacity:var(--o,.74);transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--s,6.9))}}\n#pvRings .rg:nth-child(2){animation-delay:1.2s;border-color:color-mix(in srgb, var(--da-2) 55%, transparent)}#pvRings .rg:nth-child(3){animation-delay:2.4s}\n#pvRings .rg.sq{border-radius:34%}\n#pvRings .pv-burst{position:absolute;left:0;top:0;width:var(--b);height:var(--b);margin:calc(var(--b)*-.5) 0 0 calc(var(--b)*-.5);opacity:0;border:1.5px solid color-mix(in srgb, var(--da-1) 80%, transparent);border-radius:50%}\n#pvRings.go .rg{animation:none;opacity:0;transition:opacity .4s}\n#pvRings.go .pv-burst{animation:pvBurst .95s cubic-bezier(.15,.6,.3,1) forwards}\n#pvStart .pv-big{font-size:clamp(2.1rem,10vw,3.5rem);font-weight:200;letter-spacing:.5em;padding-left:.5em;color:#effeff;text-shadow:0 0 18px color-mix(in srgb, var(--da-1) 55%, transparent),0 0 2px rgba(255,255,255,.6)}\n#pvStart .pv-line{height:1px;width:170px;background:linear-gradient(90deg,transparent,var(--da-1),var(--da-2),transparent);box-shadow:0 0 8px color-mix(in srgb, var(--da-1) 60%, transparent);animation:pvLine 2.6s ease-in-out infinite}\n@keyframes pvLine{0%,100%{transform:scaleX(.55);opacity:.55}50%{transform:scaleX(1);opacity:1}}\n#pvStart .pv-small{font-size:.64rem;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:rgba(190,245,255,.55)}\n#pvStart svg.ecg{position:absolute;left:0;width:100%;height:64px;overflow:visible}\n#pvStart svg.ecg path{fill:none;stroke:var(--da-1);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}\n#pvStart svg.ecg .b{stroke-opacity:.28}\n#pvStart svg.ecg .m{stroke-dasharray:70 930;filter:drop-shadow(0 0 5px var(--da-1));animation:pvSweep 2.8s linear infinite}\n@keyframes pvSweep{0%{stroke-dashoffset:70}100%{stroke-dashoffset:-1000}}\n#pvStart .pv-play{width:92px;height:92px;border-radius:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 75%, transparent);background:radial-gradient(circle at 50% 40%,color-mix(in srgb, var(--da-1) 16%, transparent),color-mix(in srgb, var(--panel-color) 55%, transparent));box-shadow:0 0 22px color-mix(in srgb, var(--da-1) 35%, transparent),inset 0 0 14px color-mix(in srgb, var(--da-1) 12%, transparent);display:flex;align-items:center;justify-content:center;animation:pvLogo 3.2s ease-in-out infinite}\n#pvStart .pv-play i{display:block;width:0;height:0;margin-left:7px;border-style:solid;border-width:15px 0 15px 25px;border-color:transparent transparent transparent var(--da-1);filter:drop-shadow(0 0 7px color-mix(in srgb, var(--da-1) 80%, transparent))}\n", HOME_CSS = "#iHomeMenu{width:min(360px,calc(100% - 28px));display:flex;flex-direction:column;gap:10px;margin:28px 0 36px}\n#iHomeMenu .hm-st{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.78rem;letter-spacing:.06em;color:#9fb0c8;padding:2px 0 4px}\n#iHomeMenu .hm-dot{width:8px;height:8px;border-radius:50%;background:#00ff66;box-shadow:0 0 8px #00ff66}\n#iHomeMenu .hm-dot.off{background:#ff0055;box-shadow:0 0 8px #ff0055}\n#iHomeMenu button{font:inherit;font-weight:600;color:#d5deea;background:var(--panel-color);border:1.5px solid color-mix(in srgb, var(--da-1) 45%, transparent);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:border-color .15s,box-shadow .15s,color .15s,filter .15s}\n#iHomeMenu button:hover{filter:brightness(1.22);border-color:var(--da-1);color:#fff;box-shadow:0 0 10px color-mix(in srgb, var(--da-1) 25%, transparent)}\n#iHomeMenu button.pri{background:linear-gradient(135deg,color-mix(in srgb, var(--da-1) 22%, transparent),color-mix(in srgb, var(--da-2) 22%, transparent));border-color:var(--da-1);color:#fff}\n#iHomeMenu .hm-form{display:flex;flex-direction:column;gap:6px;padding:0 6px;animation:hmOpen .28s ease}\n#iHomeMenu .hm-form input{font:inherit;color:#fff;background:transparent;border:0;background:radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb, var(--da-1) 95%, transparent),color-mix(in srgb, var(--da-2) 35%, transparent) 70%,color-mix(in srgb, var(--da-1) 0%, transparent)) bottom/100% 3px no-repeat;padding:9px 4px;outline:none;text-align:center;transition:filter .2s}\n#iHomeMenu .hm-form input:focus{filter:brightness(1.5) drop-shadow(0 2px 4px color-mix(in srgb, var(--da-1) 45%, transparent))}#iHomeMenu .hm-form input::placeholder{color:rgba(255,255,255,.55)}\n#iHomeMenu .hm-fh{font-size:.68rem;color:#7f8ea6;text-align:center}\n#iHomeMenu .hm-re{display:flex;flex-direction:column;gap:7px;padding:2px 6px;animation:hmOpen .28s ease}\n#iHomeMenu .hm-fo{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:.82rem}#iHomeMenu .hm-fo.off{color:#7f8ea6}\n#iHomeMenu .hm-fo button.hm-up{padding:4px;border-radius:4px;border:0;color:#8d9bb2;background:transparent;display:inline-flex;box-shadow:none;transition:color .15s,transform .12s,filter .15s}\n#iHomeMenu .hm-fo button.hm-up:hover{color:#fff;border:0;box-shadow:none;filter:drop-shadow(0 0 5px rgba(255,255,255,.55))}#iHomeMenu .hm-fo button.hm-up:active{transform:translateY(-2px) scale(.82)}\n#iHomeMenu .hm-fi{vertical-align:-2px;color:#aeb9cc;margin-right:3px}#iHomeMenu .hm-ck{animation:hmOpen .3s ease}\n#iHomeMenu .hm-pg{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#iHomeMenu .hm-pg i{display:block;height:100%;background:linear-gradient(90deg,var(--da-1),var(--da-2));box-shadow:0 0 8px color-mix(in srgb, var(--da-1) 50%, transparent)}\n#iHomeMenu .hm-pt{font-size:.72rem;color:#9fb0c8;text-align:center;min-height:1em}#iHomeMenu .hm-pt b{color:#fff}#iHomeMenu .hm-ic{display:inline-flex;width:1.25em;height:1.25em;align-items:center;justify-content:center;margin-right:-4px}#iHomeMenu .hm-spin{box-sizing:border-box;width:1.1em;height:1.1em;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:folderPickerSpin .8s linear infinite;will-change:transform}\n@keyframes hmOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}\n#iHomeMenu .hm-hint{text-align:center;font-size:.72rem;color:#7f8ea6;margin-top:6px;letter-spacing:.04em}\n#iHomeMenu .hm-fh.err{color:#ff6b8a}\n#iHomeMenu #hmSv:empty{display:none}#iHomeMenu .hm-sv{margin-top:-6px}#iHomeMenu .hm-sv.ok{color:#7dffb0}#iHomeMenu .hm-warn{padding:9px 10px;border:1px solid #ffa502;border-radius:8px;background:rgba(38,25,4,.9)}#iHomeMenu .hm-warn .hm-pt{color:#ffe2b0;font-size:.78rem;line-height:1.4}\n#iHomeMenu .hm-fh.hm-brief{animation:hmBrief 4s ease forwards}\n@keyframes hmBrief{0%,80%{opacity:1}100%{opacity:0}}\n#iHomeMenu button.hm-ready{border-color:var(--da-1);color:#fff;animation:hmPulse 1.3s ease-in-out infinite}\n@keyframes hmPulse{0%,100%{transform:scale(1);box-shadow:0 0 4px color-mix(in srgb, var(--da-1) 20%, transparent)}50%{transform:scale(1.025);box-shadow:0 0 18px color-mix(in srgb, var(--da-1) 65%, transparent)}}\n@media (prefers-reduced-motion:reduce){#iHomeMenu button.hm-ready{animation:none;box-shadow:0 0 14px color-mix(in srgb, var(--da-1) 55%, transparent)}}\n#iHomeMenu .hm-row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}#iHomeMenu button.hm-sm{padding:7px 10px;font-size:.74rem;flex:1 1 auto}#iHomeMenu button:disabled{opacity:.5;cursor:default}";
+            const START_CSS = "\n#pvStart{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#c9f8ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}\n#pvStart .pv-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;transition:opacity .45s ease,transform .45s ease}\n#pvStart.go .pv-c{opacity:0;transform:scale(1.07)}\n#pvStart .pv-anchor{position:relative;display:flex;align-items:center;justify-content:center}\n#pvStart .rg{position:absolute;left:50%;top:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 60%, transparent);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.9);animation:pvRing 3.6s cubic-bezier(.2,.65,.3,1) infinite;pointer-events:none}\n#pvStart .rg:nth-child(2){animation-delay:1.2s;border-color:color-mix(in srgb, var(--da-2) 55%, transparent)}#pvStart .rg:nth-child(3){animation-delay:2.4s}\n@keyframes pvRing{0%{opacity:.6;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(4.4)}}\n#pvStart .pv-t{font-size:.8rem;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;color:rgba(190,245,255,.9);animation:pvBreath 2.6s ease-in-out infinite;text-align:center;white-space:nowrap}\n@keyframes pvBreath{0%,100%{opacity:.4}50%{opacity:1}}\n#pvStart .pv-burst{--b:80px;position:absolute;left:50%;top:50%;width:var(--b);height:var(--b);margin:calc(var(--b)*-.5) 0 0 calc(var(--b)*-.5);border-radius:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 80%, transparent);opacity:0;pointer-events:none}\n#pvStart.go .pv-burst{animation:pvBurst .95s cubic-bezier(.15,.6,.3,1) forwards}\n@keyframes pvBurst{0%{opacity:.85;width:calc(var(--b)*.6);height:calc(var(--b)*.6);margin:calc(var(--b)*-.3) 0 0 calc(var(--b)*-.3)}100%{opacity:0;width:calc(var(--b)*32);height:calc(var(--b)*32);margin:calc(var(--b)*-16) 0 0 calc(var(--b)*-16)}}\n#pvStart .pv-logo{width:76px;height:76px;border-radius:20px;display:block;filter:drop-shadow(0 0 14px color-mix(in srgb, var(--da-1) 45%, transparent));animation:pvLogo 3.2s ease-in-out infinite}\n@keyframes pvLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}\n#pvStart.go .pv-t{animation:none!important;opacity:0!important;transition:opacity .4s}\n#pvRings{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}\n#pvRings .rg{position:absolute;left:0;top:0;border:var(--bw,.5px) solid color-mix(in srgb, var(--da-1) 60%, transparent);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.9);animation:pvRingO 3.6s cubic-bezier(.2,.65,.3,1) infinite}\n@keyframes pvRingO{0%{opacity:var(--o,.74);transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--s,6.9))}}\n#pvRings .rg:nth-child(2){animation-delay:1.2s;border-color:color-mix(in srgb, var(--da-2) 55%, transparent)}#pvRings .rg:nth-child(3){animation-delay:2.4s}\n#pvRings .rg.sq{border-radius:34%}\n#pvRings .pv-burst{position:absolute;left:0;top:0;width:var(--b);height:var(--b);margin:calc(var(--b)*-.5) 0 0 calc(var(--b)*-.5);opacity:0;border:1.5px solid color-mix(in srgb, var(--da-1) 80%, transparent);border-radius:50%}\n#pvRings.go .rg{animation:none;opacity:0;transition:opacity .4s}\n#pvRings.go .pv-burst{animation:pvBurst .95s cubic-bezier(.15,.6,.3,1) forwards}\n#pvStart .pv-big{font-size:clamp(2.1rem,10vw,3.5rem);font-weight:200;letter-spacing:.5em;padding-left:.5em;color:#effeff;text-shadow:0 0 18px color-mix(in srgb, var(--da-1) 55%, transparent),0 0 2px rgba(255,255,255,.6)}\n#pvStart .pv-line{height:1px;width:170px;background:linear-gradient(90deg,transparent,var(--da-1),var(--da-2),transparent);box-shadow:0 0 8px color-mix(in srgb, var(--da-1) 60%, transparent);animation:pvLine 2.6s ease-in-out infinite}\n@keyframes pvLine{0%,100%{transform:scaleX(.55);opacity:.55}50%{transform:scaleX(1);opacity:1}}\n#pvStart .pv-small{font-size:.64rem;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:rgba(190,245,255,.55)}\n#pvStart svg.ecg{position:absolute;left:0;width:100%;height:64px;overflow:visible}\n#pvStart svg.ecg path{fill:none;stroke:var(--da-1);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}\n#pvStart svg.ecg .b{stroke-opacity:.28}\n#pvStart svg.ecg .m{stroke-dasharray:70 930;filter:drop-shadow(0 0 5px var(--da-1));animation:pvSweep 2.8s linear infinite}\n@keyframes pvSweep{0%{stroke-dashoffset:70}100%{stroke-dashoffset:-1000}}\n#pvStart .pv-play{width:92px;height:92px;border-radius:50%;border:1.5px solid color-mix(in srgb, var(--da-1) 75%, transparent);background:radial-gradient(circle at 50% 40%,color-mix(in srgb, var(--da-1) 16%, transparent),color-mix(in srgb, var(--panel-color) 55%, transparent));box-shadow:0 0 22px color-mix(in srgb, var(--da-1) 35%, transparent),inset 0 0 14px color-mix(in srgb, var(--da-1) 12%, transparent);display:flex;align-items:center;justify-content:center;animation:pvLogo 3.2s ease-in-out infinite}\n#pvStart .pv-play i{display:block;width:0;height:0;margin-left:7px;border-style:solid;border-width:15px 0 15px 25px;border-color:transparent transparent transparent var(--da-1);filter:drop-shadow(0 0 7px color-mix(in srgb, var(--da-1) 80%, transparent))}\n", HOME_CSS = "#iHomeMenu{width:min(360px,calc(100% - 28px));display:flex;flex-direction:column;gap:10px;margin:28px 0 36px}\n#iHomeMenu .hm-st{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.78rem;letter-spacing:.06em;color:#9fb0c8;padding:2px 0 4px}\n#iHomeMenu .hm-dot{width:8px;height:8px;border-radius:50%;background:#00ff66;box-shadow:0 0 8px #00ff66}\n#iHomeMenu .hm-dot.off{background:#ff0055;box-shadow:0 0 8px #ff0055}\n#iHomeMenu button{font:inherit;font-weight:600;color:#d5deea;background:var(--panel-color);border:1.5px solid color-mix(in srgb, var(--da-1) 45%, transparent);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:border-color .15s,box-shadow .15s,color .15s,filter .15s}\n#iHomeMenu button:hover{filter:brightness(1.22);border-color:var(--da-1);color:#fff;box-shadow:0 0 10px color-mix(in srgb, var(--da-1) 25%, transparent)}\n#iHomeMenu button.pri{background:linear-gradient(135deg,color-mix(in srgb, var(--da-1) 22%, transparent),color-mix(in srgb, var(--da-2) 22%, transparent));border-color:var(--da-1);color:#fff}\n#iHomeMenu .hm-form{display:flex;flex-direction:column;gap:6px;padding:0 6px;animation:hmOpen .28s ease}\n#iHomeMenu .hm-form input{font:inherit;color:#fff;background:transparent;border:0;background:radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb, var(--da-1) 95%, transparent),color-mix(in srgb, var(--da-2) 35%, transparent) 70%,color-mix(in srgb, var(--da-1) 0%, transparent)) bottom/100% 3px no-repeat;padding:9px 4px;outline:none;text-align:center;transition:filter .2s}\n#iHomeMenu .hm-form input:focus{filter:brightness(1.5) drop-shadow(0 2px 4px color-mix(in srgb, var(--da-1) 45%, transparent))}#iHomeMenu .hm-form input::placeholder{color:rgba(255,255,255,.55)}\n#iHomeMenu .hm-fh{font-size:.68rem;color:#7f8ea6;text-align:center}\n#iHomeMenu .hm-re{display:flex;flex-direction:column;gap:7px;padding:2px 6px;animation:hmOpen .28s ease}\n#iHomeMenu .hm-fo{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:.82rem}#iHomeMenu .hm-fo.off{color:#7f8ea6}\n#iHomeMenu .hm-fo button.hm-up{padding:4px;border-radius:4px;border:0;color:#8d9bb2;background:transparent;display:inline-flex;box-shadow:none;transition:color .15s,transform .12s,filter .15s}\n#iHomeMenu .hm-fo button.hm-up:hover{color:#fff;border:0;box-shadow:none;filter:drop-shadow(0 0 5px rgba(255,255,255,.55))}#iHomeMenu .hm-fo button.hm-up:active{transform:translateY(-2px) scale(.82)}\n#iHomeMenu .hm-fi{vertical-align:-2px;color:#ffa502;margin-right:3px}#iHomeMenu .hm-ic .hm-fi{width:20px;height:20px;margin:0}#iHomeMenu .hm-or{width:18px;height:18px;flex:none;fill:none;stroke:#ffa502;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#iHomeMenu button>.hm-or{margin-right:3px}#iHomeMenu .hm-warn .hm-or{display:inline;vertical-align:-4px}#iHomeMenu .hm-ck{animation:hmOpen .3s ease}\n#iHomeMenu .hm-pg{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#iHomeMenu .hm-pg i{display:block;height:100%;background:linear-gradient(90deg,var(--da-1),var(--da-2));box-shadow:0 0 8px color-mix(in srgb, var(--da-1) 50%, transparent)}\n#iHomeMenu .hm-pt{font-size:.72rem;color:#9fb0c8;text-align:center;min-height:1em}#iHomeMenu .hm-pt b{color:#fff}#iHomeMenu .hm-ic{display:inline-flex;width:1.25em;height:1.25em;align-items:center;justify-content:center;margin-right:-4px}#iHomeMenu .hm-spin{box-sizing:border-box;width:1.1em;height:1.1em;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:folderPickerSpin .8s linear infinite;will-change:transform}\n#iHomeMenu.hm-2col{width:min(640px,calc(100% - 28px));display:grid;grid-template-columns:1fr 1fr;align-content:start}#iHomeMenu.hm-2col>.hm-st,#iHomeMenu.hm-2col>.hm-re,#iHomeMenu.hm-2col>.hm-form,#iHomeMenu.hm-2col>#hmSv,#iHomeMenu.hm-2col>#hmRg{grid-column:1/-1}\n@media (max-height:800px){#iHomeMenu{margin:14px 0 8px;gap:8px}#iHomeMenu button{padding-top:9px;padding-bottom:9px}}\n@media (max-width:699px){html.phone-device #iHomeMenu{margin:14px 0 8px;gap:8px}html.phone-device #iHomeMenu button{padding-top:9px;padding-bottom:9px}html.phone-device #iHomeMenu button.hm-up{padding:4px}html.phone-device #iHomeMenu .hm-form{gap:2px}html.phone-device #iHomeMenu .hm-form input{padding-top:6px;padding-bottom:6px}}\n@keyframes hmOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}\n#iHomeMenu .hm-hint{text-align:center;font-size:.72rem;color:#7f8ea6;margin-top:6px;letter-spacing:.04em}\n#iHomeMenu .hm-fh.err{color:#ff6b8a}\n#iHomeMenu #hmSv:empty{display:none}#iHomeMenu .hm-sv{margin-top:-6px}#iHomeMenu .hm-sv.ok{color:#7dffb0}#iHomeMenu .hm-warn{padding:9px 10px;border:1px solid #ffa502;border-radius:8px;background:rgba(38,25,4,.9)}#iHomeMenu .hm-warn .hm-pt{color:#ffe2b0;font-size:.78rem;line-height:1.4}\n#iHomeMenu .hm-fh.hm-brief{animation:hmBrief 4s ease forwards}\n@keyframes hmBrief{0%,80%{opacity:1}100%{opacity:0}}\n#iHomeMenu button.hm-ready{border-color:var(--da-1);color:#fff;animation:hmPulse 1.3s ease-in-out infinite}\n@keyframes hmPulse{0%,100%{transform:scale(1);box-shadow:0 0 4px color-mix(in srgb, var(--da-1) 20%, transparent)}50%{transform:scale(1.025);box-shadow:0 0 18px color-mix(in srgb, var(--da-1) 65%, transparent)}}\n@media (prefers-reduced-motion:reduce){#iHomeMenu button.hm-ready{animation:none;box-shadow:0 0 14px color-mix(in srgb, var(--da-1) 55%, transparent)}}\n#iHomeMenu .hm-row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}#iHomeMenu button.hm-sm{padding:7px 10px;font-size:.74rem;flex:1 1 auto}#iHomeMenu button:disabled{opacity:.5;cursor:default}";
             function styleTag(id, css) { let s = document.getElementById(id); if (!s) { s = document.createElement('style'); s.id = id; document.head.appendChild(s); } s.textContent = css; }
             const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             let eng = null;
@@ -20577,7 +20605,11 @@ recevoir(H.recu());appliquer();badger();
             const hm = { mode: null, re: false, scan: false, prep: false, busy: false, note: '', err: false, wait: [], offer: null }; let hmTm = 0, hmFormTm = 0;
             const FORM = '<div class="hm-form"><input type="email" id="hmEmail" placeholder="Identifiant (mail)" autocomplete="username" spellcheck="false"><input type="password" id="hmPass" placeholder="Mot de passe" autocomplete="current-password"><div class="hm-fh" id="hmNote"></div></div>';
             const ARW = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3.5 4.5 12h4.6v8h5.8v-8h4.6z" fill="currentColor"/></svg>';
-            const FLD = '<svg class="hm-fi" viewBox="0 0 24 24" width="15" height="15"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+            const FLD = '<svg class="hm-fi" viewBox="0 0 24 24" width="15" height="15"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="rgba(255,165,2,0.14)" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>';
+            const ICO = d => '<svg class="hm-or" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+            const NEUF = ICO('<path d="M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8zM18.5 3v5M16 5.500h5M18.500 16v4M16.500 18h4"/>');
+            const CLE = ICO('<circle cx="8" cy="16" r="4.600"/><path d="M11.300 12.700 20 4M16 8l2.800 2.800"/>');
+            const ATT = ICO('<path d="M12 4 3 20h18zM12 10v4M12 17h.01"/>');
             const CHK = '<svg class="hm-ck" viewBox="0 0 24 24" width="17" height="17"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#00ff66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             function hmFolders() {
                 const conn = [...savedFolderHandles.map(h => h.name), ...selectedFolderFiles.keys()];
@@ -20617,7 +20649,7 @@ recevoir(H.recu());appliquer();badger();
             }
             // Le spinner tourne pendant les deux attentes : connexion du dossier, puis lecture des fichiers
             const hmBusy = () => !!folderPickerPendingName || hm.prep || (bgScanState.running && bgScanState.foundCount < 20); // 20 = premier lot traité, la barre avance
-            const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : '🔗') + '</span>';
+            const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : FLD) + '</span>';
             async function hmRun() {
                 if (hm.prep || bgScanState.running) return;
                 hm.scan = hm.prep = true; bgScanState.summaryHtml = ''; bgScanState.percent = 0; buildHomeMenu();
@@ -20656,7 +20688,7 @@ recevoir(H.recu());appliquer();badger();
             function saveStateHtml() {
                 const nom = rgName() ? ' <b>« ' + esc(rgName()) + ' »</b>' : '';
                 const line = (cls, text) => '<div class="hm-pt hm-sv ' + cls + '">' + text + '</div>';
-                const warn = (text, acts) => '<div class="hm-re hm-warn"><div class="hm-pt">⚠️ ' + text + '</div><div class="hm-row">' + acts.map(([a, label], i) => '<button type="button" class="hm-sm' + (i ? '' : ' pri') + '" data-sv="' + a + '">' + label + '</button>').join('') + '</div></div>';
+                const warn = (text, acts) => '<div class="hm-re hm-warn"><div class="hm-pt">' + ATT + ' ' + text + '</div><div class="hm-row">' + acts.map(([a, label], i) => '<button type="button" class="hm-sm' + (i ? '' : ' pri') + '" data-sv="' + a + '">' + label + '</button>').join('') + '</div></div>';
                 if (cloudConflict) return warn('Ta sauvegarde en ligne' + nom + ' a changé, et ce qui est sur cet appareil aussi. <b>Elle n’est pas chargée</b> tant que tu n’as pas choisi.', [['conflict', 'Voir et choisir']]);
                 if (isProjectDetached()) return hm.keep ? line('', 'Projet seulement sur cet appareil')
                     : warn('<b>Attention, ce projet n’est pas ta sauvegarde en ligne.</b> ' + esc(detachedReason()), [['load', 'Charger ma sauvegarde'], ['keep', 'Garder ce projet']]);
@@ -20726,10 +20758,10 @@ recevoir(H.recu());appliquer();badger();
                 const s = homeSession();
                 m.innerHTML = (s
                     ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes fichiers</button>' + (hm.scan ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
-                    : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">✨ Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">🔑 Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
+                    : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
                 if (s && hm.scan) hmTm = setInterval(hmTick, 150);
-                const note = $('hmNote'); if (note && hm.note) { note.textContent = hm.note; note.classList.toggle('err', hm.err); } else if (note) { note.textContent = 'Reclique sur le bouton pour valider'; note.classList.add('hm-brief'); }
+                const note = $('hmNote'); if (note && hm.note) { note.textContent = hm.note; note.classList.toggle('err', hm.err); }
                 hmWatchForm();
                 hmSaveState();
                 rgChanged();
@@ -20842,6 +20874,10 @@ recevoir(H.recu());appliquer();badger();
                     window.__rpGoStart();
                 });
                 window.__rpStartOk = () => state === 'done'; // sans animation d'ouverture, il n'y a pas de page start
+                const pleinTel = () => {
+                    if (root.classList.contains('phone-device') && !standalone && !document.fullscreenElement && root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+                };
+                document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#iHome')) pleinTel(); }, true);
                 window.__rpGoStart = () => {
                     if (state === 'done' && !document.querySelector('.modal-overlay[style*="flex"]')) {
                         try {
@@ -20849,7 +20885,7 @@ recevoir(H.recu());appliquer();badger();
                             if (!$('view-pads').classList.contains('active')) switchView('pads', { currentTarget: document.querySelector('.nav-tabs-row .nav-btn') });
                             if (isSearchMode) toggleSearchMode();
                             if (eng.state().dismissed) { hm.re = false; buildHomeMenu(); }
-                            eng.reopenHome();
+                            eng.reopenHome(); pleinTel();
                         } catch (e) { console.error(e); }
                     }
                 };
@@ -25017,6 +25053,48 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     /* après un appui long, le relâchement ne doit pas couper le son */
     window.addEventListener('click', e => { if (long && btn.contains(e.target)) { long = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) fermer(); }, true);
+})();
+</script>
+<style>
+    /* Petit triangle blanc flottant : remonter en haut d'une liste */
+    #remonter { position: fixed; z-index: 900; display: none; width: 46px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #remonter.on { display: grid; }
+    #remonter svg { width: 24px; height: 15px; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.7)); }
+    html.pv-home #remonter, html.pv-start #remonter, html.intro-run #remonter, html.kb-open #remonter { display: none; }
+</style>
+<script>
+/* Listes longues : le triangle n'apparaît qu'après avoir commencé à défiler, au milieu, en bas de la liste, au-dessus du lancement rapide. */
+(function () {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'remonter'; b.title = 'Remonter en haut'; b.setAttribute('aria-label', 'Remonter en haut');
+    b.innerHTML = '<svg viewBox="0 0 24 15" aria-hidden="true"><path d="M12 1.5 22.5 13.5h-21z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(b);
+    let liste = null, veille = 0;
+    const cacher = () => { b.classList.remove('on'); liste = null; clearInterval(veille); veille = 0; };
+    function placer() {
+        if (!liste || !liste.isConnected || liste.scrollTop < 120) return cacher();
+        const r = liste.getBoundingClientRect(), x = r.left + r.width / 2;
+        if (r.height < 120 || r.right <= 0 || r.left >= innerWidth) return cacher();
+        let bas = Math.min(r.bottom, innerHeight);
+        document.querySelectorAll('body > .rapide-bar, #enchMini').forEach(e => { const q = e.getBoundingClientRect(); if (q.height && q.top > r.top && q.left < x + 23 && q.right > x - 23) bas = Math.min(bas, q.top); });
+        // une fenêtre ou un autre écran par-dessus la liste : pas de triangle
+        const racine = liste.getRootNode(), dessus = document.elementFromPoint(x, Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2);
+        if (!dessus || !(racine === document ? liste.contains(dessus) : racine.host.contains(dessus))) return cacher();
+        b.style.left = (x - 23) + 'px'; b.style.top = (bas - 42) + 'px';
+    }
+    function suivre(ev) {
+        const e = ev.target;
+        if (!e || e.nodeType !== 1 || e.scrollHeight - e.clientHeight < 250 || e.clientHeight < 150) return;
+        if (e.getRootNode() === document && !e.closest('.view-section, #rapideSection, .search-results-section')) return;
+        if (e.scrollTop < 120) { if (e === liste) cacher(); return; }
+        liste = e; b.classList.add('on'); if (!veille) veille = setInterval(placer, 300);
+        placer();
+    }
+    document.addEventListener('scroll', suivre, { capture: true, passive: true });
+    const mix = document.getElementById('mixHost');
+    if (mix && mix.shadowRoot) mix.shadowRoot.addEventListener('scroll', suivre, { capture: true, passive: true });
+    document.addEventListener('click', () => requestAnimationFrame(placer), true);
+    b.addEventListener('click', () => { if (liste) liste.scrollTo({ top: 0, behavior: 'instant' }); cacher(); });
 })();
 </script>
 </body>
