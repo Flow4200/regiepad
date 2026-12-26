@@ -2,9 +2,12 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 51 (heure de Paris)
+  CE FICHIER : V123, enregistrée le 26 décembre 2026, 16 h 55 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V123 26 décembre 2026, 16 h 55
+       Listes : le style venu d'un sous-dossier est gardé avec le nom du morceau, même si le fichier est réassocié seul ou depuis un autre dossier.
+       Un style enlevé à la main ne revient pas quand on réimporte son dossier.
   V122 26 décembre 2026, 16 h 51
        Mix automatique : le nouveau morceau part sur son premier vrai drop (basse et niveau sonore), plus dans une longue intro inaudible.
        64 temps par défaut, étirés ou raccourcis (48 à 96) pour finir sur un break ou un drop, toujours depuis un temps 1. Volumes des deux morceaux rapprochés.
@@ -8064,7 +8067,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 51</div>
+            <div class="hb-version" id="hbVersion">Version V123 · 26 décembre 2026, 16 h 55</div>
         </div>
     </div>
 
@@ -17821,6 +17824,7 @@ recevoir(H.recu());appliquer();badger();
             if (!files.length) { if (input) input.value = ''; return showAppNotice('Aucun fichier audio trouvé.', 'warning'); }
             const maintenant = Date.now(), entrees = [], pris = new Set();
             let racine = '';
+            ENCH.retenirStyles();   // avant que le nouveau dossier remplace l'ancien
             files.forEach((file, i) => {
                 const rel = file.webkitRelativePath || '', nom = file.name.replace(/\.[^/.]+$/, '').trim() || file.name, url = URL.createObjectURL(file);
                 if (rel) racine = rel.split('/')[0];
@@ -17836,6 +17840,7 @@ recevoir(H.recu());appliquer();badger();
                 if (rel) e.dossier = rel.split('/').slice(0, -1).join('/');
                 pris.add(e); entrees.push(e); ENCH.vivants.add(e.id);
             });
+            ENCH.retenirStyles();
             // les durées se lisent une par une, pour ne pas bloquer le téléphone avec un gros dossier
             const aMesurer = entrees.filter(e => !e.duration);
             (async () => {
@@ -22210,7 +22215,7 @@ window.MIXPLAT={
   tempo(nom,b){if(!(b>0))return 0;if(b>=155)b/=2;const t=(/^\s*\[([^\]]*)\]/.exec(String(nom))||[])[1]||'';return b<=100&&/hard ?tech|hard ?core|speed ?core|french ?core|gabb?er|hard ?style|hard ?trance|psy[ -]?tran[cs]|hi[ -]?tech|drum ?(and|&|n|'n') ?bass|\bdnb\b|jungle|neurofunk/i.test(t)?b*2:b},
   stylesOtes:()=>Object.keys(D().styles||{}),oterStyle(t){D().v=1;(D().styles||(D().styles={}))[t]=1;bientot()},rendreStyles(){if(D().styles){D().styles={};bientot()}},
   /* Styles réglés à la main, par nom de fichier : mixData.stylesMain[clé] = [ajoutés, enlevés] */
-  stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
+  stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
      Pad : pad.mixCues. Fichier d'un dossier : mixData.reperes[clé], les 1 500 derniers. */
   repere:(id,k)=>{const L=id?(soundBoardPads[id]||{}).mixCues:(D().reperes||{})[k],c=Array.isArray(L)&&L.find(x=>x&&x.n===0);return c&&c.t>0?c.t:0},
@@ -24168,6 +24173,16 @@ return{besoin,sortie,parler,stopPlatines,
     const cleRef = r => r.n + '|' + (r.s || 0);
     E.aRelier = () => refs().filter(x => mort(fichierDe(x.f))).length;
     let aDessiner = false, dessineA = 0;
+    // Le style venu d'un sous-dossier est retenu avec le nom du morceau : il reste si le fichier est réassocié seul ou depuis un autre dossier
+    E.retenirStyles = () => {
+        const voir = (nom, dos) => {
+            const t = stylesDossier(dos); if (!t.length) return;
+            const k = MIXPLAT.cle(nom), [p, m] = MIXPLAT.stylesMain(k) || [[], []], neufs = t.filter(y => !p.includes(y) && !m.includes(y) && !piste(nom).tags.includes(y));
+            if (neufs.length) MIXPLAT.noterStyles(k, [...p, ...neufs], m, true);
+        };
+        refs().forEach(x => { if (x.f.o) voir(x.f.n, x.f.o); });
+        libraryFiles.forEach(f => { if (f && f.dossier && f.name) voir(f.name, f.dossier); });
+    };
     E.relier = (fichiers, enCours) => {
         const voulus = new Map();
         refs().forEach(x => { const l = voulus.get(x.f.n); l ? l.push(x.f) : voulus.set(x.f.n, [x.f]); });
@@ -24186,6 +24201,7 @@ return{besoin,sortie,parler,stopPlatines,
         });
         const ok = new Set(refs().filter(x => !mort(fichierDe(x.f))).map(x => cleRef(x.f))).size;
         if (neuf) aDessiner = true;
+        if (!enCours) E.retenirStyles();
         if (aDessiner && (!enCours || performance.now() - dessineA > 3000)) { aDessiner = false; dessiner(); dessineA = performance.now(); }
         return { ok, total };
     };
@@ -24454,7 +24470,7 @@ return{besoin,sortie,parler,stopPlatines,
         const k = cleStyle(x), auto = [...new Set([...piste(x.nom).tags, ...stylesDossier(x.dos)])], compte = new Map();
         const changer = (t, avoir) => {
             const [p, m] = MIXPLAT.stylesMain(k) || [[], []];
-            MIXPLAT.noterStyles(k, avoir && !auto.includes(t) ? [...new Set([...p, t])] : p.filter(y => y !== t), avoir || !auto.includes(t) ? m.filter(y => y !== t) : [...new Set([...m, t])]);
+            MIXPLAT.noterStyles(k, avoir && !auto.includes(t) ? [...new Set([...p, t])] : p.filter(y => y !== t), avoir ? m.filter(y => y !== t) : [...new Set([...m, t])]);
         };
         const refaire = () => { dessiner(); menuStyles(src, u); };
         suite(src).sons.forEach(y => { const l = ligne(y); if (l) l.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)); });
