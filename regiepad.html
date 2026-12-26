@@ -2,9 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V120, enregistrée le 26 décembre 2026, 16 h 35 (heure de Paris)
+  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 44 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V122 26 décembre 2026, 16 h 44
+       Mix automatique : le nouveau morceau part sur son premier vrai drop (basse et niveau sonore), plus dans une longue intro inaudible.
+       64 temps par défaut, étirés ou raccourcis (48 à 96) pour finir sur un break ou un drop, toujours depuis un temps 1. Volumes des deux morceaux rapprochés.
+       Lecteur : BPM plus bas, à égale distance du bouton lecture et du titre.
   V120 26 décembre 2026, 16 h 35
        Page start : Sonopad ne bouge plus après l'ouverture, aucun défilement, pads en carré sur téléphone, menu et son de chaque côté.
        Icônes orange au trait, dossiers en trait fin, logo du haut réduit sur téléphone, triangle pour remonter en haut des listes.
@@ -3709,7 +3713,7 @@
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
         .lp-ctl { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; max-width: 460px; }
-        .lp-bpm { height: 15px; margin: 11px 0 0; line-height: 15px; text-align: center; color: var(--da-1); font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+        .lp-bpm { height: 15px; margin: 17px 0 6px; line-height: 15px; text-align: center; color: var(--da-1); font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
         .lp-o { width: 34px; height: 38px; padding: 0; border: 0; background: none; color: #c3d0e2; display: grid; place-items: center; flex: none; }
         .lp .lp-o svg { width: 23px; height: 23px; } .lp-o.on { color: var(--da-1); filter: drop-shadow(0 0 5px var(--da-1)); } .lp-o:disabled { opacity: 0.35; cursor: default; }
         .lp-pil { display: flex; align-items: center; height: 46px; border-radius: 30px; background: rgba(5, 14, 24, 0.55); border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); }
@@ -8051,7 +8055,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V120 · 26 décembre 2026, 16 h 35</div>
+            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 44</div>
         </div>
     </div>
 
@@ -23309,7 +23313,7 @@ return{besoin,sortie,parler,stopPlatines,
     // les deux morceaux se rejoignent au tempo du milieu, puis le nouveau revient doucement à sa vitesse. X.T : mélange en cours ; X.plan : le prochain.
     const X = { infos: new Map(), plan: null, T: null, retour: null, calcul: '', dit: '', vu: 0 };
     const mixte = () => R.entre === 'mix' || R.entre === 'eq';
-    const temps32 = () => +R.mixT || (R.entre === 'eq' ? 32 : 16);
+    const temps32 = () => +R.mixT || 64;
     const sonMix = u => { const x = u && trouver(L.src, u); const y = x && suite(L.src).sons.find(z => z.u === u); return x && x.f && !x.id && !x.abs && x.f.url && y ? { f: x.f, ref: y.f } : null; };
     const peutMixer = u => mixte() && L.etat === 'joue' && E.lib && !!L.el && u !== L.cur && !!sonMix(u) && !!sonMix(L.cur);
     function infoMix(x) {
@@ -23335,32 +23339,45 @@ return{besoin,sortie,parler,stopPlatines,
     }
     // Les mesures du morceau, et celles où le kick tape
     function mesures(r, bpm, off) {
-        const per = 240 / bpm, t0 = off - Math.floor((off + 0.02) / per) * per, t = [], e = [];
+        const per = 240 / bpm, t0 = off - Math.floor((off + 0.02) / per) * per, t = [], e = [], f = [];
         for (let i = 0; t0 + i * per < r.d - 0.2; i++) {
-            const a = t0 + i * per; let v = 0, c = 0;
-            for (let j = Math.max(0, Math.round(a * r.fr)), z = Math.min(r.low.length, Math.round((a + per) * r.fr)); j < z; j++, c++) v += r.low[j];
-            t.push(Math.max(0, a)); e.push(v / (c || 1));
+            const a = t0 + i * per; let v = 0, w = 0, c = 0;
+            for (let j = Math.max(0, Math.round(a * r.fr)), z = Math.min(r.low.length, Math.round((a + per) * r.fr)); j < z; j++, c++) { v += r.low[j]; w += r.tot[j] * r.tot[j]; }
+            t.push(Math.max(0, a)); e.push(v / (c || 1)); f.push(Math.sqrt(w / (c || 1)));
         }
-        const typ = [...e].sort((a, b) => a - b)[Math.floor(e.length * 0.75)] || 1;
+        const haut = l => [...l].sort((a, b) => a - b)[Math.floor(l.length * 0.75)] || 1, typ = haut(e), fort = haut(f);
         let z = e.length; while (z > 1 && e[z - 1] < 0.08 * typ) z--;
-        return { d: r.d, bpm, per, t, K: e.map(v => v > 0.55 * typ), fin: Math.min(r.d - 0.3, t[z - 1] + per || r.d) };
+        return { d: r.d, bpm, per, t, K: e.map(v => v > 0.55 * typ), F: f.map(v => v / fort), G: e.map(v => v / typ), fort, fin: Math.min(r.d - 0.3, t[z - 1] + per || r.d) };
     }
-    // Où sortir du morceau : juste avant un long break, sinon vers les 3/4 ; « vite » : à la prochaine mesure
-    function sortie(i, T, des, vite) {
-        const ok = s => s >= des && s + T <= i.fin, libres = i.t.filter(ok);
-        if (!libres.length) return null;
-        if (vite) return libres[0];
-        for (let j = 1; j + 3 < i.t.length; j++) {
-            if (i.t[j] < 0.62 * i.d || i.t[j] > 0.93 * i.d || !i.K[j - 1] || i.K[j] || i.K[j + 1] || i.K[j + 2] || i.K[j + 3]) continue;
-            const s = libres.find(v => Math.abs(v - (i.t[j] - T)) < i.per / 2);
-            if (s !== undefined && s > 0.5 * i.d) return s;
+    // Break : le kick et la basse s'arrêtent (2 = au moins 4 mesures, 1 = au moins 2). Drop : ils reviennent à plein après un passage calme.
+    const breakA = (i, j) => i.K[j - 1] && j + 1 < i.K.length && !i.K[j] && !i.K[j + 1] ? !i.K[j + 2] && !i.K[j + 3] ? 2 : 1 : 0;
+    const dropA = (i, j) => i.K[j] && i.K[j + 1] && j > 1 && !i.K[j - 1] && !i.K[j - 2] ? 2 : 0;
+    // Où sortir et combien de temps mélanger. La durée réglée est une moyenne : de 3/4 à 1,5 fois, par 8 temps, si la fin tombe alors sur un break du sortant,
+    // un break ou un drop du nouveau. On part toujours sur un temps 1, vers les 3/4 du sortant ; « vite » : à la prochaine mesure.
+    function choisirMix(i, B, kb, base, bA, g, des, vite) {
+        const durees = [base]; if (base >= 32) for (let n = base * 0.75; n <= base * 1.5; n += 8) if (n !== base) durees.push(n);
+        let mieux = null; const premier = i.t.findIndex(v => v >= des);
+        if (premier < 0) return null;
+        for (const N of durees) {
+            const T = N * 60 / bA, q = Math.round(T / i.per), fb = kb + N / g / 4;
+            const surB = B && Number.isInteger(fb) ? Math.max(breakA(B, fb), dropA(B, fb)) : 0;
+            for (let a = premier; a < i.t.length && i.t[a] + T <= i.fin; a++) {
+                let note = 1.5 * surB + 1.5 * breakA(i, a + q) + 0.5 * dropA(i, a) - Math.abs(N - base) / base * 1.5 - (N < base ? 0.5 : 0);
+                if (!vite) note -= Math.max(0, Math.abs(i.t[a] / i.d - 0.72) - 0.06) * 25;
+                if (i.K[a] === false) note -= 1;   // le sortant est déjà dans un break : on préfère partir quand il tape
+                if (!mieux || note > mieux.note + 1e-6) mieux = { note, s: i.t[a], N };
+                if (vite) break;
+            }
         }
-        return libres.reduce((a, b) => Math.abs(b - 0.75 * i.d) < Math.abs(a - 0.75 * i.d) ? b : a);
+        return mieux;
     }
-    // Où entrer : le premier kick tombe à la fin du mélange si l'introduction est assez longue, sinon le morceau part de son premier kick
+    // Où entrer : sur le premier vrai drop (basse et niveau sonore pleins, qui tiennent), jamais dans une longue intro qu'on n'entendrait pas. Renvoie le numéro de la mesure.
     function entreeMix(i, N) {
-        const q = Math.max(1, Math.round(N / 4)), k = Math.max(0, i.K.findIndex((v, j) => v && i.K[j + 1]));
-        return k >= q && i.t[k] < 0.5 * i.d ? { e: i.t[k - q], drop: true } : { e: i.t[k] || 0, drop: false };
+        const n = i.t.length, place = k => i.t[k] + N * 60 / i.bpm < 0.8 * i.d;
+        const plein = (k, g, f) => i.G[k] >= g && i.F[k] >= f && [1, 2, 3].filter(x => i.G[k + x] >= g * 0.8 && i.F[k + x] >= f * 0.9).length >= 2;
+        let k = -1;
+        for (const [g, f] of [[0.8, 0.8], [0.6, 0.65], [0, 0.5]]) { for (let j = 0; j < n && place(j); j++) if (plein(j, g, f)) { k = j; break; } if (k >= 0) break; }
+        return Math.max(0, k);
     }
     async function preparerMix() {
         const u = apres(), de = L.cur, a = sonMix(de), b = sonMix(u), el = L.el, f = L.force;
@@ -23380,9 +23397,13 @@ return{besoin,sortie,parler,stopPlatines,
             const bA = A.bpm || 120, bB = (B.bpm || 120) * g, M = p.cale ? Math.sqrt(bA * bB) : 0;
             p.bA = bA; p.bB = p.cale ? bB : bA; p.rA = p.cale ? M / bA : 1; p.rB = p.cale ? M / bB : 1;
             if (!A.bpm) Object.assign(A, { t: Array.from({ length: Math.floor(A.d / 2) }, (_, i) => i * 2), K: [], per: 2, fin: A.d - 0.3 });
-            for (p.N = p.cale ? temps32() : 8; p.N >= 4; p.N /= 2) { p.s = sortie(A, p.N * 60 / bA, des, vite); if (p.s !== null) break; }
+            const kb = B.bpm ? entreeMix(B, temps32() / g) : 0; let c0 = null;
+            for (let n = p.cale ? temps32() : 8; n >= 4 && !c0; n /= 2) c0 = choisirMix(A, p.cale ? B : null, kb, n, bA, g, des, vite);
+            p.s = c0 ? c0.s : null; p.N = c0 ? c0.N : 0;
             if (p.s === null) { X.plan = { nom, s: Infinity }; X.dit = ''; dessiner(); if (vite) jouer(u, 2); return; }
-            Object.assign(p, B.bpm ? entreeMix(B, p.N / g) : { e: 0, drop: false });
+            p.e = B.bpm ? B.t[kb] || 0 : 0;
+            // Niveau sonore : le plus fort des deux se rapproche de l'autre pendant le mélange (jamais plus de moitié)
+            const ecart = A.fort && B.fort ? B.fort / A.fort : 1; p.nA = Math.max(0.5, Math.min(1, ecart)); p.nB = Math.max(0.5, Math.min(1, 1 / ecart));
             if (!p.cale) p.eq = false;
             // Le morceau suivant attend, déjà chargé et placé
             const c = lecteurImporte(p.url); c.preload = 'auto';
@@ -23439,13 +23460,13 @@ return{besoin,sortie,parler,stopPlatines,
         if (L.etat !== 'joue') return;
         if (X.retour) {   // le nouveau morceau retrouve sa vitesse en 32 temps
             const r = X.retour, k = Math.min(1, Math.max(0, (a.currentTime - r.t) / r.d));
-            if (r.a !== a) X.retour = null; else { const v = r.v + (1 - r.v) * k; if (Math.abs(a.playbackRate - v) > 0.0008 || k >= 1) tourner(a, k >= 1 ? 1 : v); if (k >= 1) X.retour = null; }
+            if (r.a !== a) X.retour = null; else { if (r.n < 1) { E.montee = r.n + (1 - r.n) * k; volumes(); } const v = r.v + (1 - r.v) * k; if (Math.abs(a.playbackRate - v) > 0.0008 || k >= 1) tourner(a, k >= 1 ? 1 : v); if (k >= 1) X.retour = null; }
         }
         if (now - X.vu > 1000) { X.vu = now; if (mixte()) preparerMix(); }
         const p = X.plan; if (!p || p.a !== a || !(p.s < Infinity)) return;
         const t = a.currentTime, av = 16 * 60 / p.bA;
         if (t > p.s + 0.5) { X.plan = null; return; }   // on a avancé dans le morceau : nouveau point de sortie
-        if (p.cale && t > p.s - av) { X.retour = null; if (p.v0 === undefined) { p.v0 = a.playbackRate; p.t0 = Math.min(t, p.s - 0.2); } const v = p.v0 + (p.rA - p.v0) * Math.min(1, (t - p.t0) / (p.s - p.t0)); if (Math.abs(a.playbackRate - v) > 0.0008) tourner(a, v); }
+        if (p.cale && t > p.s - av) { if (X.retour) { X.retour = null; E.montee = 1; volumes(); } if (p.v0 === undefined) { p.v0 = a.playbackRate; p.t0 = Math.min(t, p.s - 0.2); } const v = p.v0 + (p.rA - p.v0) * Math.min(1, (t - p.t0) / (p.s - p.t0)); if (Math.abs(a.playbackRate - v) > 0.0008) tourner(a, v); }
         if (t >= p.s - 0.03 * a.playbackRate) jouer(p.vers, 0, (sort, el) => {
             if (Math.abs(el.currentTime - p.e) > 0.05) el.currentTime = p.e;
             tourner(sort, p.rA); tourner(el, p.rB);
@@ -23468,13 +23489,15 @@ return{besoin,sortie,parler,stopPlatines,
             else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
         }
         let fin = N;
-        if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin ; si le kick du nouveau arrive à la fin, tout bascule d'un coup
-            let h = 0.25 + 0.75 * q(t - N / 2, 2), g = q(t - N * 0.75, 0.5), m = 0.5 + 0.5 * q(t - N, 2);
+        if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin
+            let h = 0.25 + 0.75 * q(t - Math.round(N / 8) * 4, 2), g = q(t - Math.round(N * 0.1875) * 4, 0.5), m = 0.5 + 0.5 * q(t - N, 2);
             fin = N + 2;
-            if (p.drop) { h = 0.25 + 0.5 * q(t, N); g = 0; m = 0.5; if (t >= N) { const k = q(t - N, 0.25); h += (1 - h) * k; g = k; m += (1 - m) * k; } fin = N + 0.3; }
             const doux = 0.5 * q(t, 4); regler(a, c(g), c(m > 0.5 ? m : doux), c(h > 0.5 ? h : Math.min(h, doux))); regler(b, s(g), s(m), s(h));
             E.montee = q(t + 0.05, 1); T.va = 1 - q(t - fin + 0.3, 0.3);
-        } else { const w = q(t, N); E.montee = s(w); T.va = c(w); }
+        } else {   // le nouveau monte avant que l'ancien ne baisse : on l'entend dès le premier quart
+            const x = s(q(t, N * 0.6)), y = c(q(t - N * 0.4, N * 0.6)), z = Math.max(1, Math.hypot(x, y)); E.montee = x / z; T.va = y / z;
+        }
+        E.montee *= p.nB; T.va *= 1 + (p.nA - 1) * q(t, N / 4);
         volumes();
         if (t >= fin) finMix(true);
     }
@@ -23483,7 +23506,7 @@ return{besoin,sortie,parler,stopPlatines,
         const T = X.T; X.T = null; if (!T) return;
         T.a.pause(); tourner(T.a, 1); regler(T.a, 1, 1, 1); regler(T.b, 1, 1, 1);
         E.montee = 1; X.dit = '';
-        if (doux) { X.retour = { a: T.b, v: T.p.rB, t: T.b.currentTime, d: 32 * 60 / T.p.bB }; tourner(T.b, T.p.rB); volumes(); dessiner(); }
+        if (doux) { X.retour = { a: T.b, v: T.p.rB, t: T.b.currentTime, d: 32 * 60 / T.p.bB, n: T.p.nB }; tourner(T.b, T.p.rB); E.montee = T.p.nB; volumes(); dessiner(); }
         else tourner(T.b, 1);
     }
 
@@ -24149,7 +24172,7 @@ return{besoin,sortie,parler,stopPlatines,
     function analyserUn(donnees, sr) {
         if (!ouvrierBpm) {
             const src = document.getElementById('platSource').textContent.replaceAll('<@', '<'), a = src.indexOf('function analyse(x, sr)');
-            ouvrierBpm = new Worker(URL.createObjectURL(new Blob([src.slice(a, src.indexOf("'use strict';", a)) + ';onmessage=e=>{const r=analyse(e.data.x,e.data.sr);postMessage({bpm:r.bpm,off:r.off,low:r.low,fr:r.fr})}'], { type: 'text/javascript' })));
+            ouvrierBpm = new Worker(URL.createObjectURL(new Blob([src.slice(a, src.indexOf("'use strict';", a)) + ';onmessage=e=>{const r=analyse(e.data.x,e.data.sr);postMessage({bpm:r.bpm,off:r.off,low:r.low,tot:r.low.map((v,i)=>Math.hypot(v,r.mid[i],r.high[i])),fr:r.fr})}'], { type: 'text/javascript' })));
         }
         return new Promise((ok, ko) => { ouvrierBpm.onmessage = e => ok(e.data); ouvrierBpm.onerror = e => { ouvrierBpm = null; ko(e); }; ouvrierBpm.postMessage({ x: donnees, sr }, [donnees.buffer]); });
     }
@@ -24163,7 +24186,7 @@ return{besoin,sortie,parler,stopPlatines,
     async function analyserSon(blob) {
         const oct = await blob.arrayBuffer(), deb = MIXPLAT.silence(oct), b = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(oct), x = new Float32Array(b.length);
         for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
-        const d = b.duration, r = await analyser(x, b.sampleRate); return { bpm: r.bpm, off: r.off, low: r.low, fr: r.fr, d, deb };
+        const d = b.duration, r = await analyser(x, b.sampleRate); return { bpm: r.bpm, off: r.off, low: r.low, tot: r.tot, fr: r.fr, d, deb };
     }
     const vdjFichier = (k, f, v) => { MIXPLAT.noterFichier(k, [v[0], +(f.d || 0).toFixed(1), f.n, v[1], 1, 3]); };
     // Les titres des listes (fichiers et pads) : ce qui reste à analyser, et le total analysable
