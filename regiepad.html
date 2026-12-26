@@ -23300,10 +23300,8 @@ return{besoin,sortie,parler,stopPlatines,
         return { u: x.u, id: null, bpm: bpmFichier(x.f), lib: f ? f.id : null, nom: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
     }
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
-    function lignes(src) {
-        const s = suite(src); if (!s) return [];
-        D_OTES = new Set(MIXPLAT.stylesOtes());
-        const l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
+    const triGarde = new Map();
+    function trier(l, s) {
         const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d };
         if (cles[s.tri]) {   // vides (sans BPM, sans style…) toujours à la fin, dans les deux sens
             const v = cles[s.tri], sens = s.sens === -1 ? -1 : 1;
@@ -23313,6 +23311,18 @@ return{besoin,sortie,parler,stopPlatines,
         else if (s.tri === 'ajout') {   // les derniers arrivés d'abord ; arrivés ensemble : dossier par dossier, puis le plus récemment modifié
             const g = new Map(); l.forEach(x => { const k = x.ajout + '|' + x.dos; g.set(k, Math.max(g.get(k) || 0, x.modif)); });
             l.sort((a, b) => b.ajout - a.ajout || g.get(b.ajout + '|' + b.dos) - g.get(a.ajout + '|' + a.dos) || a.dos.localeCompare(b.dos) || b.modif - a.modif || parNom(a, b));
+        }
+    }
+    function lignes(src) {
+        const s = suite(src); if (!s) return [];
+        D_OTES = new Set(MIXPLAT.stylesOtes());
+        let l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
+        // Le tri (lent sur 2 500 titres) n'est refait que si la liste, le tri choisi ou une valeur triée change : sinon on reprend l'ordre gardé.
+        if (s.tri && s.tri !== 'manuel') {
+            const sig = s.tri + s.sens + '\n' + l.map(x => x.u + '\t' + x.nom + '\t' + x.art + '\t' + x.tit + '\t' + x.st + '\t' + x.bpm + '\t' + x.d + '\t' + x.ajout + '\t' + x.modif + '\t' + x.dos).join('\n');
+            const garde = triGarde.get(s.id);
+            if (garde && garde.sig === sig) { const par = new Map(l.map(x => [x.u, x])); l = garde.ordre.map(u => par.get(u)); }
+            else { trier(l, s); triGarde.set(s.id, { sig, ordre: l.map(x => x.u) }); }
         }
         if (filtre.id === s.id && filtre.set.size) return l.filter(x => [...filtre.set].every(t => x.tags.includes(t)));
         return l;
@@ -23326,8 +23336,8 @@ return{besoin,sortie,parler,stopPlatines,
     function ordre() {
         const l = lignes(L.src).filter(x => !x.abs).map(x => x.u);
         if (!R.has) return l;
-        L.tir = L.tir.filter(u => l.includes(u));
-        l.forEach(u => { if (!L.tir.includes(u)) L.tir.push(u); });
+        const la = new Set(l), deja = new Set(L.tir = L.tir.filter(u => la.has(u)));
+        l.forEach(u => { if (!deja.has(u)) L.tir.push(u); });
         return L.tir;
     }
     function melanger() {
@@ -23600,7 +23610,8 @@ return{besoin,sortie,parler,stopPlatines,
         prechauffer();
         if (!L.horloge) L.horloge = setInterval(tic, 50);
         dessiner();
-        const el = $('lpLignes').querySelector('.lp-li.cur');
+        let el = $('lpLignes').querySelector('.lp-li.cur');
+        if (!el && !tire && surPage() && lv) { const i = lv.vus.findIndex(x => x.u === L.cur); if (i >= 0) { fenetre(i); el = $('lpLignes').querySelector('.lp-li.cur'); } }
         if (el && !tire && surPage()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     // Le son suivant venu du Web commence à se charger, pour partir sans attendre
@@ -24106,6 +24117,39 @@ return{besoin,sortie,parler,stopPlatines,
         a.nom = String((x.f.o ? x.f.o.split('/').pop() : x.f.n) || a.nom).slice(0, 40); a.auto = true;
         try { localStorage.setItem('listeActuelle', JSON.stringify(a)); } catch (e) {}
     }
+    // Seules les lignes visibles (et une vingtaine autour) sont dans la page ; le reste est remplacé par du vide de même hauteur.
+    let lv = null, lvCle = '', lvA = 0, lvB = 0, lvTout = false, lvPas = 56;
+    function ligneHtml(x) {
+        const { s, ensuite, pc } = lv;
+            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
+            const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
+            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
+                <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
+                ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
+                <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
+    }
+    function fenetre(centre) {
+        const el = $('lpLignes'), n = lv.vus.length, r = el.getBoundingClientRect();
+        const premier = centre !== undefined ? centre - 8 : r.height ? Math.floor(-r.top / lvPas) : lvA + 25;
+        const vues = Math.ceil(innerHeight / lvPas) + 1;
+        lvA = lvTout ? 0 : Math.max(0, Math.min(premier - 25, n - vues - 25)); lvB = lvTout ? n : Math.min(n, Math.max(premier, 0) + vues + 25);
+        el.style.paddingTop = lvA * lvPas + 'px'; el.style.paddingBottom = (n - lvB) * lvPas + 'px';
+        metLignes(el, lv.vus.slice(lvA, lvB).map(ligneHtml), lv.vide);
+        const a = el.children[0], b = el.children[1]; if (a && b && b.offsetTop > a.offsetTop) lvPas = b.offsetTop - a.offsetTop;
+    }
+    let aVoirFenetre = 0;
+    function defilement() {
+        if (aVoirFenetre || !lv || tire || lvTout) return;
+        aVoirFenetre = requestAnimationFrame(() => {
+            aVoirFenetre = 0;
+            const r = $('lpLignes').getBoundingClientRect(); if (!r.height || tire || !vue()) return;
+            const premier = Math.floor(-r.top / lvPas), dernier = Math.ceil((innerHeight - r.top) / lvPas);
+            if (premier < lvA + 8 && lvA > 0 || dernier > lvB - 8 && lvB < lv.vus.length) fenetre();
+        });
+    }
+    document.addEventListener('scroll', defilement, { capture: true, passive: true });
+    addEventListener('resize', defilement);
     function laPage() {
         nommerPremiere();
         const s = courante(), l = lignes(s.id);
@@ -24127,15 +24171,9 @@ return{besoin,sortie,parler,stopPlatines,
         const q = $('lpRech').hidden ? '' : $('lpRechIn').value.trim(), racine = q ? parseSearchQuery(q, searchOpts.translate) : null;
         const vus = racine ? l.filter(x => searchEvalNode(racine, { name: normalizeSearch(x.nom), file: normalizeSearch(x.st), cat: normalizeSearch(x.tags.join(' ')) }, [])) : l;
         const ensuite = L.src === s.id && L.etat ? apres() : null;
-        if (!tire) metLignes($('lpLignes'), vus.map(x => {
-            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
-            const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
-            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
-                <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
-                ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
-                <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
-        }), racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
+        lv = { s, vus, ensuite, pc, vide: racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>' };
+        const cle = s.id + '|' + q; if (cle !== lvCle) { lvCle = cle; lvA = 0; }
+        if (!tire) fenetre();
         if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
@@ -24212,6 +24250,8 @@ return{besoin,sortie,parler,stopPlatines,
         const c = window.MIXPLAT && MIXPLAT.fichiers()[cleBpm(f)];
         return c && c[4] && c[0] > 0 ? c[0] : window.MIXPLAT ? MIXPLAT.tempo(f.n, f.b) : Math.max(0, f.b || 0);
     }
+    let touche = -1e9;
+    for (const t of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(t, () => { touche = performance.now(); }, { capture: true, passive: true });
     let ouvrierBpm = null, bpmEnCours = false, bpmStop = false;
     // Le calcul attend autour d'une transition : il ne doit pas retarder le départ du morceau suivant
     const mixProche = () => !!(X.T || X.plan && L.etat === 'joue' && L.el === X.plan.a && L.el.currentTime > X.plan.s - 25);
@@ -24279,7 +24319,9 @@ return{besoin,sortie,parler,stopPlatines,
                 const b = bilanBpm(), x = b.reste[0];
                 if (!x || bpmStop) break;
                 barreBpm(b);
-                await new Promise(r => setTimeout(r, 80));
+                // en douceur : une pause entre deux titres (plus longue pendant la lecture), et rien tant qu'on touche l'écran
+                await new Promise(r => setTimeout(r, L.etat === 'joue' ? 900 : 300));
+                while (performance.now() - touche < 2500 && !bpmStop) await new Promise(r => setTimeout(r, 500));
                 try {
                     if (x.id) {
                         const a = await MIXPLAT.charger(x.id, true), m = new Float32Array(a.length);
@@ -24292,8 +24334,8 @@ return{besoin,sortie,parler,stopPlatines,
                     }
                 } catch (e) { bpmRates.add(x.k); }
                 if (x.id) bpmRates.add(x.id);
-                if (neufs >= 25) { neufs = 0; garderListes(); }
-                if (vue() && performance.now() - dernier > 2500) { dernier = performance.now(); dessiner(); }
+                if (neufs >= 50) { neufs = 0; garderListes(); }
+                if (vue() && performance.now() - dernier > 8000) { dernier = performance.now(); dessiner(); }
             }
         } finally {
             bpmEnCours = false; barreBpm(null); garderListes(); if (vue()) dessiner();
@@ -24839,10 +24881,15 @@ return{besoin,sortie,parler,stopPlatines,
     page.addEventListener('touchstart', e => { if (e.target.closest('.lp-poi')) e.preventDefault(); }, { passive: false });
     page.addEventListener('pointerdown', e => {
         const p = e.target.closest('.lp-poi'); if (!p || e.button) return;
-        e.preventDefault(); p.focus({ preventScroll: true });
-        tire = { li: p.closest('.lp-li'), x: e.clientX, y: e.clientY, y0: e.clientY, id: e.pointerId, h: 0, tenu: 0, bouge: false, rapide: false };
+        e.preventDefault();
+        const u0 = p.closest('.lp-li').dataset.u, haut = p.getBoundingClientRect().top;
+        lvTout = true; fenetre();
+        const li = [...$('lpLignes').children].find(x => x.dataset.u === u0); if (!li) { lvTout = false; return; }
+        const q = li.querySelector('.lp-poi'); $(html.classList.contains('lp-duo') ? 'lpPage' : 'lpZone').scrollTop += q.getBoundingClientRect().top - haut;
+        q.focus({ preventScroll: true });
+        tire = { li, x: e.clientX, y: e.clientY, y0: e.clientY, id: e.pointerId, h: 0, tenu: 0, bouge: false, rapide: false };
         tire.h = setInterval(() => { if (tire.bouge && !surLancement(tire.x, tire.y)) { bords(); placerTire(); } }, 40);
-        tire.li.classList.add('tire'); try { p.setPointerCapture(e.pointerId); } catch (x) {}
+        tire.li.classList.add('tire'); try { q.setPointerCapture(e.pointerId); } catch (x) {}
     });
     function placerTire() {
         const c = $('lpLignes'), av = [...c.children].filter(x => x !== tire.li).find(x => { const r = x.getBoundingClientRect(); return tire.y < r.top + r.height / 2; }) || null;
@@ -24863,7 +24910,7 @@ return{besoin,sortie,parler,stopPlatines,
         clearInterval(tire.h);
         const u = tire.li.dataset.u, n = tire.li.nextElementSibling, rapide = tire.rapide;
         const place = rapide && e.type === 'pointerup' ? RAPIDE.viserSous(e.clientX, e.clientY) : 0;
-        tire.li.classList.remove('tire'); tire = null; versRapide.classList.remove('on');
+        tire.li.classList.remove('tire'); tire = null; lvTout = false; versRapide.classList.remove('on');
         $('lpLignes').__t = null;
         if (!rapide) { deplacer(courante(), u, n && n.dataset.u || null); return; }
         // posé sur le lancement rapide : la liste reprend son ordre
