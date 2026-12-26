@@ -2,12 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 45 (heure de Paris)
+  CE FICHIER : V122, enregistrée le 26 décembre 2026, 16 h 51 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V122 26 décembre 2026, 16 h 45
+  V122 26 décembre 2026, 16 h 51
        Mix automatique : le nouveau morceau part sur son premier vrai drop (basse et niveau sonore), plus dans une longue intro inaudible.
        64 temps par défaut, étirés ou raccourcis (48 à 96) pour finir sur un break ou un drop, toujours depuis un temps 1. Volumes des deux morceaux rapprochés.
+       Listes : menu d'un morceau, « Styles » pour en ajouter ou en enlever à la main (gardés avec le compte). « Monter » et « Descendre » retirés du menu.
        Lecteur : BPM plus bas, à égale distance du bouton lecture et du titre.
   V121 26 décembre 2026, 16 h 43
        Réassociation : l’écran ne se fige plus, la barre montre la vraie avancée (nombre de morceaux sur le total).
@@ -3848,6 +3849,9 @@
         .lp-boite > b { display: block; color: #fff; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lp-boite input { width: 100%; box-sizing: border-box; height: 42px; margin-bottom: 8px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: #060b14; color: #fff; font-size: 1rem; }
         .lp-boite button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; margin-top: 4px; padding: 0 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--da-1) 20%, transparent); background: none; color: #e9f0fa; font-size: 0.95rem; text-align: left; }
+        .lp-sty small { display: block; margin: 6px 0 4px; color: #aebfce; font-size: 0.8rem; } .lp-sty div { display: flex; flex-wrap: wrap; gap: 6px; }
+        .lp-sty .lp-puce { width: auto; min-height: 34px; margin: 0; padding: 0 11px; border-radius: 17px; font-size: 0.86rem; } .lp-sty .lp-puce[hidden] { display: none; }
+        .lp-sty .lp-aj { flex-wrap: nowrap; margin-top: 12px; } .lp-sty .lp-aj input { flex: 1; min-width: 0; margin: 0; } .lp-sty .lp-aj button { width: auto; min-height: 42px; margin: 0; } .lp-sty .lp-fin { justify-content: center; margin-top: 14px; }
         .lp-boite button.on { border-color: var(--da-1); color: var(--da-1); background: color-mix(in srgb, var(--da-1) 12%, transparent); } .lp-boite button.rouge { color: #ff5c7a; }
         .lp-dash { display: block; width: 100%; max-width: 860px; margin: 0 auto 8px; min-height: 38px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--da-1) 25%, transparent); background: var(--panel-color); color: #dbe5f1; font-weight: 700; }
         .lp-dash { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 46px !important; border-color: var(--da-1) !important; color: var(--da-1) !important; text-align: left; } .lp-dash span { flex: 1; }
@@ -8060,7 +8064,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 45</div>
+            <div class="hb-version" id="hbVersion">Version V122 · 26 décembre 2026, 16 h 51</div>
         </div>
     </div>
 
@@ -18347,7 +18351,7 @@ recevoir(H.recu());appliquer();badger();
             lists(A.yt, B.yt, 'yt:', f => f.id, f => f.name || f.title || f.id, 'Favori YouTube');
             lists(A.lib, B.lib, 'lib:', cfgLibId, f => f.name || '', 'Son de la playlist');
             new Set(Object.keys(a).concat(Object.keys(b))).forEach(k => {
-                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, virtualdj: 0, styles: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
+                const sansBpm = v => k === 'mix' && v ? { ...v, fichiers: 0, reperes: 0, virtualdj: 0, styles: 0, stylesMain: 0, v: 0 } : v;   // BPM trouvés dans les dossiers : gardés, mais pas annoncés comme un changement
                 if (k === 'suites') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Suites de la Playlist', cfgStable(b[k] || []), 'Suites de la Playlist changées', { noValue: true }); return; }
                 if (k === 'rapideListes') { if (cfgStable(a[k] || []) !== cfgStable(b[k] || [])) add('top:' + k, 'Listes du lancement rapide', cfgStable(b[k] || []), 'Listes du lancement rapide changées', { noValue: true }); return; }
                 if (CFG_TOP_SKIP.has(k) || a[k] === undefined || b[k] === undefined || cfgStable(sansBpm(a[k])) === cfgStable(sansBpm(b[k]))) return;
@@ -18378,7 +18382,7 @@ recevoir(H.recu());appliquer();badger();
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -22205,6 +22209,8 @@ window.MIXPLAT={
   /* Tempo trouvé par l'analyse : divisé par 2 à partir de 155, sauf si le style écrit au début du nom est rapide */
   tempo(nom,b){if(!(b>0))return 0;if(b>=155)b/=2;const t=(/^\s*\[([^\]]*)\]/.exec(String(nom))||[])[1]||'';return b<=100&&/hard ?tech|hard ?core|speed ?core|french ?core|gabb?er|hard ?style|hard ?trance|psy[ -]?tran[cs]|hi[ -]?tech|drum ?(and|&|n|'n') ?bass|\bdnb\b|jungle|neurofunk/i.test(t)?b*2:b},
   stylesOtes:()=>Object.keys(D().styles||{}),oterStyle(t){D().v=1;(D().styles||(D().styles={}))[t]=1;bientot()},rendreStyles(){if(D().styles){D().styles={};bientot()}},
+  /* Styles réglés à la main, par nom de fichier : mixData.stylesMain[clé] = [ajoutés, enlevés] */
+  stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
      Pad : pad.mixCues. Fichier d'un dossier : mixData.reperes[clé], les 1 500 derniers. */
   repere:(id,k)=>{const L=id?(soundBoardPads[id]||{}).mixCues:(D().reperes||{})[k],c=Array.isArray(L)&&L.find(x=>x&&x.n===0);return c&&c.t>0?c.t:0},
@@ -23179,7 +23185,7 @@ return{besoin,sortie,parler,stopPlatines,
         tri: svg('<path d="M7 4v16M4 17l3 3 3-3M14 7h7M14 12h5M14 17h3"/>'), corb: svg('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'),
         fich: svg('<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>'), doss: svg('<path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/>'),
         loupe: svg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>'),
-        plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
+        tag: svg('<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), poi: svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>'),
         pts: svg('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>'), haut: svg('<path d="M6 14l6-6 6 6"/>'), bas: svg('<path d="M6 10l6 6 6-6"/>'),
         agrandir: svg('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), reduire: svg('<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'),
         cas: '<svg class="cas" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>'
@@ -23268,12 +23274,15 @@ return{besoin,sortie,parler,stopPlatines,
     }
     const filtre = { id: null, set: new Set() };
     let stylesTous = false, D_OTES = null;
+    const cleStyle = r => MIXPLAT.cle(r.pad && r.pad.fileName || r.nom);   // le même morceau en pad ou en fichier partage ses styles
     function ligne(x) {
         const r = brute(x); if (!r) return r;
         Object.assign(r, piste(r.nom));
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
-        r.tags = [...new Set([...r.tags, ...dossier])].filter(t => !otes.has(t));
-        if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
+        const main = MIXPLAT.stylesMain(cleStyle(r));
+        r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : [])])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
+        if (main) r.st = r.tags.join(' ');
+        else if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
         return r;
     }
     function brute(x) {
@@ -24120,7 +24129,7 @@ return{besoin,sortie,parler,stopPlatines,
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
                 ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à relier</strong>' : ''}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${x.d ? formatTime(x.d) : '--:--'}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${x.bpm && !(R.voirBpm === false || R.voirBpm === 0) ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${quand}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>`}
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
-                <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
+                <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }), racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
         if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
@@ -24439,11 +24448,33 @@ return{besoin,sortie,parler,stopPlatines,
         garder(); change();
     }
 
+    // Styles d'un morceau : ceux qu'il a (toucher pour enlever), un champ pour en ajouter, et les styles déjà utilisés dans la liste
+    function menuStyles(src, u) {
+        const x = trouver(src, u); if (!x) return;
+        const k = cleStyle(x), auto = [...new Set([...piste(x.nom).tags, ...stylesDossier(x.dos)])], compte = new Map();
+        const changer = (t, avoir) => {
+            const [p, m] = MIXPLAT.stylesMain(k) || [[], []];
+            MIXPLAT.noterStyles(k, avoir && !auto.includes(t) ? [...new Set([...p, t])] : p.filter(y => y !== t), avoir || !auto.includes(t) ? m.filter(y => y !== t) : [...new Set([...m, t])]);
+        };
+        const refaire = () => { dessiner(); menuStyles(src, u); };
+        suite(src).sons.forEach(y => { const l = ligne(y); if (l) l.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)); });
+        const autres = [...compte].filter(([t]) => !x.tags.includes(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+        const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        actions = [[0, 0, v => { motsStyle(v).forEach(t => changer(t, true)); refaire(); }], [0, 0, () => {}], ...x.tags.map(t => [0, 0, () => { changer(t, false); refaire(); }]), ...autres.map(t => [0, 0, () => { changer(t, true); refaire(); }])];
+        const puce = (t, i, on) => `<button type="button" class="lp-puce${on ? ' on' : ''}" data-i="${i}" aria-label="${on ? 'Enlever' : 'Ajouter'} le style ${esc(t)}">${esc(t)}${on ? ' ✕' : ''}</button>`;
+        feuilleEl.innerHTML = `<div class="lp-boite lp-sty" role="dialog" aria-label="Styles"><b>${esc(x.nom)}</b><small>${x.tags.length ? 'Ses styles (toucher pour enlever)' : 'Aucun style pour ce morceau'}</small><div>${x.tags.map((t, i) => puce(t, i + 2, true)).join('')}</div>`
+            + `<div class="lp-aj"><input type="text" maxlength="60" placeholder="Nouveau style, ex. Acid Techno" aria-label="Nouveau style" autocomplete="off" spellcheck="false"><button type="button" data-i="0">Ajouter</button></div>`
+            + (autres.length ? `<small>Styles déjà utilisés (toucher pour ajouter)</small><div class="lp-aut">${autres.map((t, i) => puce(t, i + 2 + x.tags.length)).join('')}</div>` : '') + `<button type="button" data-i="1" class="lp-fin">Terminé</button></div>`;
+        feuilleEl.classList.add('on');
+        const champ = feuilleEl.querySelector('input'), trier = () => { let n = 0; feuilleEl.querySelectorAll('.lp-aut button').forEach((b, i) => { b.hidden = !(norm(autres[i]).includes(norm(champ.value.trim())) && ++n <= 16); }); };
+        champ.oninput = trier; trier();
+        champ.onkeydown = e => { if (e.key === 'Enter' && champ.value.trim()) feuilleEl.querySelector('[data-i="0"]').click(); };
+        if (!tel()) champ.focus();
+    }
     function menu(u) {
         const s = courante(), l = lignes(s.id), i = l.findIndex(x => x.u === u), x = l[i]; if (!x) return;
         const c = x.f ? x.f.cue !== false : x.pad.cue, ch = [];
-        if (i > 0) ch.push([IC.haut, 'Monter', () => deplacer(s, u, l[i - 1].u)]);
-        if (i < l.length - 1) ch.push([IC.bas, 'Descendre', () => deplacer(s, u, l[i + 2] ? l[i + 2].u : null)]);
+        ch.push([IC.tag, x.tags.length ? 'Styles : ' + x.tags.join(', ') : 'Ajouter un style', () => menuStyles(s.id, u)]);
         if (x.id) ch.push([IC.rep1, s.sons.find(y => y.u === u).b ? 'Ne plus jouer en boucle' : 'Jouer en boucle', () => { const y = s.sons.find(z => z.u === u); recordUndoSnapshot('Boucle dans la liste'); y.b = !y.b; if (L.src === s.id && L.cur === u && E.id) E.boucle = y.b; change(); }]);
         if (!tel() && (x.id || x.f)) ch.push([IC.cas, c ? 'Envoyer dans la salle' : 'Écouter au casque', () => {
             if (x.id) return toggleItemCue(x.id);
