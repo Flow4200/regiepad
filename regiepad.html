@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V144, enregistrée le 26 décembre 2026, 20 h 43 (heure de Paris)
+  CE FICHIER : V145, enregistrée le 26 décembre 2026, 20 h 49 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V145 26 décembre 2026, 20 h 49
+       Réassignation : le scan des fichiers attend un instant quand on touche l'écran, pour que les boutons et les menus restent fluides.
   V144 26 décembre 2026, 20 h 43
        Mix automatique : un morceau qui finit par une longue ambiance est mixé plus tôt, avant que son kick s'arrête.
   V143 26 décembre 2026, 20 h 33
@@ -8227,7 +8229,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V144 · 26 décembre 2026, 20 h 43</div>
+            <div class="hb-version" id="hbVersion">Version V145 · 26 décembre 2026, 20 h 49</div>
         </div>
     </div>
 
@@ -13112,6 +13114,15 @@ recevoir(H.recu());appliquer();badger();
             return { remappedCount, newlyRemappedInPass, totalLocalPadsCount, unassignedLocalList };
         }
 
+        // Dernier toucher de l'écran : le scan des fichiers attend juste après, pour que les boutons et les menus restent fluides
+        let dernierToucher = -1e9;
+        for (const t of ['pointerdown', 'touchmove', 'wheel', 'keydown']) addEventListener(t, () => { dernierToucher = performance.now(); }, { capture: true, passive: true });
+        // 1 s après le dernier toucher ; 4 s au plus d'affilée, pour que le scan avance même si on ne lâche pas l'écran
+        async function laisserToucher() {
+            const debut = performance.now();
+            while (!scanStopRequested && !document.hidden && performance.now() - dernierToucher < 1000 && performance.now() - debut < 4000) await new Promise(r => setTimeout(r, 150));
+        }
+
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
             let lastBatchAt = performance.now(), lastShownAt = 0, enAttente = 0;
@@ -13138,11 +13149,13 @@ recevoir(H.recu());appliquer();badger();
                         enAttente = 0;
                         try { if (onBatchOrProgress) onBatchOrProgress(foundCount, true); } catch (e) { console.error(e); }
                         await souffler();
+                        await laisserToucher();
                         lastBatchAt = performance.now();
                     } else if (foundCount === 1 || now - lastShownAt >= 100) {
                         lastShownAt = now;
                         if (onBatchOrProgress) onBatchOrProgress(foundCount, false);
                         await souffler();
+                        await laisserToucher();
                     }
                 }
             }
