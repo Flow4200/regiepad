@@ -1,6 +1,6 @@
 {
-  "name": "Régie Pad",
-  "short_name": "Régie Pad",
+  "name": "Sonopad",
+  "short_name": "Sonopad",
   "lang": "fr",
   "start_url": "./regiepad.html",
   "scope": "./",
@@ -9,19 +9,19 @@
   "theme_color": "#050508",
   "icons": [
     {
-      "src": "icone_regiepad-192.png",
+      "src": "icone_sonopad-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icone_regiepad-512.png",
+      "src": "icone_sonopad-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icone_regiepad-plein-512.png",
+      "src": "icone_sonopad-plein-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

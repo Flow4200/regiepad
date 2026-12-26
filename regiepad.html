@@ -2,13 +2,17 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V95, enregistrée le 26 décembre 2026, 1 h 12 (heure de Paris)
+  CE FICHIER : V98, enregistrée le 26 décembre 2026, 1 h 51 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V95  26 décembre 2026, 1 h 12
-       PC : « Sonopad » remplace le logo et le nom, son survol ouvre le menu à sa largeur ; une maison ouvre la page start.
-       Menu aligné sur les bandeaux, passage vers le sous-menu arrondi et à la hauteur de la ligne.
-       Nom en majuscules arrondies (dessin, plus de police).
+  V98  26 décembre 2026, 1 h 51
+       Sonopad : nouvelles icônes (onglet, téléphone, aperçu du lien) et nom de la page.
+       PC : « Sonopad » ouvre le menu à sa largeur ; une maison ouvre la page start.
+  V97  25 décembre 2026, 23 h 45
+       BPM des listes : calcul à l'import, affichage, tri et correction dans les Platines
+  V96  25 décembre 2026, 23 h 42
+       dossiers : choix ouvert tout seul, favori, cases dessous, fermeture automatique ; barres de temps à glisser
+
   V94  25 décembre 2026, 22 h 36
        Changement d'onglet beaucoup plus rapide avec de grandes listes, glissement de côté prioritaire,
        spectre des Platines figé quand aucun son n'est chargé.
@@ -167,24 +171,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RegiePad</title>
+    <title>Sonopad</title>
     <script>try{if(localStorage.getItem('introAnim')!=='0'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('intro-run');}catch(e){}</script>
-    <meta name="description" content="RegiePad, application de régie audio et de lecture de sons.">
+    <meta name="description" content="Sonopad, your online audio desk.">
     <meta name="theme-color" content="#050508">
     <!-- Favicon : pads sans fond, triangle blanc cerné de bleu foncé sur navigateur clair, tout blanc sur navigateur sombre ; PNG de secours. Icône d'application : fichiers à côté de cette page -->
-    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2213.4 13.4 38 38%22%3E%3Cstyle%3E.s{display:none}@media (prefers-color-scheme:dark){.s{display:inline}.c{display:none}}%3C/style%3E%3Cdefs%3E%3ClinearGradient id=%22k-g%22 gradientUnits=%22userSpaceOnUse%22 x1=%2217%22 y1=%2217%22 x2=%2242%22 y2=%2242%22%3E%3Cstop offset=%220%22 stop-color=%22%2300f3ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%238f5cff%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22k-c%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%233df7ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%2300c2ea%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22k-b%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2335a4f5%22/%3E%3Cstop offset=%221%22 stop-color=%22%232463e6%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22k-v%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b48fff%22/%3E%3Cstop offset=%221%22 stop-color=%22%237d47f5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M17.90 15.00H27.70A2.9 2.9 0 0 1 30.60 17.90V27.70A2.9 2.9 0 0 1 27.70 30.60H17.90A2.9 2.9 0 0 1 15.00 27.70V17.90A2.9 2.9 0 0 1 17.90 15.00z%22 fill=%22url(%23k-c)%22/%3E%3Cpath d=%22M17.90 15.00H27.70A2.9 2.9 0 0 1 30.60 17.90V27.70A2.9 2.9 0 0 1 27.70 30.60H17.90A2.9 2.9 0 0 1 15.00 27.70V17.90A2.9 2.9 0 0 1 17.90 15.00z%22 fill=%22url(%23k-g)%22 opacity=%22.45%22/%3E%3Cpath d=%22M36.30 15.00H45.10A2.9 2.9 0 0 1 48.00 17.90V27.70A2.9 2.9 0 0 1 45.10 30.60H36.30A2.9 2.9 0 0 1 33.40 27.70V17.90A2.9 2.9 0 0 1 36.30 15.00z%22 fill=%22url(%23k-b)%22/%3E%3Cpath d=%22M36.30 15.00H45.10A2.9 2.9 0 0 1 48.00 17.90V27.70A2.9 2.9 0 0 1 45.10 30.60H36.30A2.9 2.9 0 0 1 33.40 27.70V17.90A2.9 2.9 0 0 1 36.30 15.00z%22 fill=%22url(%23k-g)%22 opacity=%22.45%22/%3E%3Cpath d=%22M17.90 33.40H27.70A2.9 2.9 0 0 1 30.60 36.30V46.10A2.9 2.9 0 0 1 27.70 49.00H17.90A2.9 2.9 0 0 1 15.00 46.10V36.30A2.9 2.9 0 0 1 17.90 33.40z%22 fill=%22url(%23k-v)%22/%3E%3Cpath d=%22M17.90 33.40H27.70A2.9 2.9 0 0 1 30.60 36.30V46.10A2.9 2.9 0 0 1 27.70 49.00H17.90A2.9 2.9 0 0 1 15.00 46.10V36.30A2.9 2.9 0 0 1 17.90 33.40z%22 fill=%22url(%23k-g)%22 opacity=%22.45%22/%3E%3Cg class=%22c%22%3E%3Cpath d=%22M34.90 34.10V48.30L49.70 41.20z%22 fill=%22%23ff6ad5%22 stroke=%22%23ff6ad5%22 stroke-width=%223.00%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg class=%22s%22%3E%3Cpath d=%22M35.50 34.90V47.50L48.50 41.20z%22 fill=%22%23e9feff%22 stroke=%22%23e9feff%22 stroke-width=%223.00%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icone_regiepad-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjM5MmVlNTJhLWEwOTQtNGI3OC1iYjc4LTFlNTBiM2RlZjQxZAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNovv5TrRBGfeEQzmQI9YCFBwAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NmU1OWE2NTctNjVkOS00MTRjLThmZDUtY2E3NDVlZTdiYmY1bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaAZ30rNzbOmSAPTrf0ewj1YAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYICITu3tBf902AnnI/pd/yaWiuhwdZH0RxOALS2iUGkl8pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2g0RS8+QCmW5CqWovELvqGsAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggzyVJYqhV8xo/Zv1XaV7G5yJROoMczvf3E5vD4ZwxDBNkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTozOTJlZTUyYS1hMDk0LTRiNzgtYmI3OC0xZTUwYjNkZWY0MWQvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo1N2I4MmUxMC1jY2I4LTQxZGEtYjYxMy05ZGNhN2ZmMDdjM2NyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIhO7e0F/3TYCecj+l3/JpaK6HB1kfRHE4AtLaJQaSXyiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYINe8doSGuifYWyuarawuJQY/lGlqLaMtJFGLSfbmWBhuomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIDricQIH5lcc6gE3an25MQ1kzpUNX+vwgQchVBgO5wGYdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEAVLxnduc6ssCZudPyfArBfVcrmLurKIk427MKycvtyfwVAst3wGfERe4rTSihGOfxeFL3qWH2jLCRIAfcIb79BYnGdugAABkpJREFUeAGsV12IVVUUXuuMTjrCGASOiInNLWYUMY0wHTMzwggiRcXnIvp5SaGy0f40idGZ6w8pSGVhJURgSkUv9RSEUQ8yU2Oj5uhgosxYQqUjzszde/V9+5x77zlHodI57D3rrJ+9vm+tvc85dyK5znXHWZvd2OdaC6dKBwu/jpwrHB+xxp5hK/wC+fPQ8cafhlbmlw2Yrez3NjTgbRjz6wtmz180uz0fl9czBGYetdrCGdehJdep3raKlxViMgVS1FTEG2WTOtmcT2QmOxBRC/tYzKXQd5VMfgOp7n5nbSDYYsYk8KZGhcD089Y8VO+PmLd1AIsgAShiHtFGiT+8JwmRmbBmBsCnZQyJAvssVdmAQg4PmPQPONsHMiv6zSYwJBCY3mfjakr+K3M2S4EjzlAp3ASzrEQiMQfbDQyQmSQqTyDHQcwLILI8EIhq/BZUXFB0CBLlYrBagJf1pP1CicVysxfI1JnJzqhwzlrEy1oFOJOrV7Tdqh0gEXRCTIIdscK4myXA9SAxNfIlt0YNeGh7AAEt6GizCXWBLiQHP+0Cc5DMcBMTaQaxHWujyOROtjkkRaWaVBzrQEBHQsUgwTh2IEi4/u8A6AUU8CGAV2I2NKjuwWmXRoKFpIiIJZqDe9pjcECRHGzUgx2m9ICrJ62n7rvRxDbwX9CgMrmhRp9sUD00WXWQMREYDRE0JEX1sUQ63NMOvxCUsvpIcml2RiobYenFHMH8Bo/emjEq0xoinT25Rl8F4A+qITvc1RHhhdOloFcFgxP4ZVBKTfRYCg6MXHNNUv0MYHdh1mI+An33bapnrwnMGbgFnTEI2o42SwKWltXKLQZnXC7RjaqRs9JegA2RBKSkpaIz1NWQHltCWekUTKMxojPN4/vCuz2A4A8GQQXgMVjuvQB/sI8GOnKEN+HUP8Z0APQoQSHR5ng7WHGsiwTQBFxBDmszY9suW1XcaceL27wVO8w6tkC22bniZn+w+Ka1FjfZrMyCRAkEvl2iJa+2Ct+AQCILFoMrwPkOUIJf5wzg+/AW1jdJ8t5QxjubIiYrYN8qJesqvuLa3n3G+LVM4EUCAWp9d487cavU3oOnoh2LfFx5tf3pgyheergmM701CcgF8iTBDxZI4AOHCjC81YjXDX/X+x+3v2Bzy2srBGg4cq+O9N43br15nYMXRKs4/yUq+d2SAxhIeen2Tl+X/EVQdAbxwjgBuICEGorgazzxwz7XeX9g0yarZYoMARo4T7fc0n1yYV1H7+K6Zb0P1k069VCd9j6MuXSC9j46Yfbpx+oOMS49y5VjKwQglW8J7YEEyAkKCcWIFCZc9OFHzXUJpBP/13s1RAIkyKRySSoPJMrgiCNJEFnX8dzIwlEjwHZL0m4hCMgIdUh+4ACIpwvNISn4sU14e0dPjx4BJg3Js3vOjlTB0SWSYhzOBA5ocyAwf//Vx+d9dOXw/H1X/lzw/hVr2Yv5zqAt3DNo9+++bIveHrRFOy7b4u2X7YH2Sz1Ltl5ajVSZQRABidBugqByCSCSrxw6SMb+5mje/qHl2Ksvapy0qJOJbJfi52zEfYSETRSMqeNZlsjLDMhwgCR1cZ1gnxWgaC9A0G6AhA4wF0khD/0kyVjEXY205FoJwD0kCMEJKgCPkKyiY3HK35TCDrflpLFEhWnQXGcUREkA5LoiJJ1BApBCUIIT9N/0gJr6o6gQFeUqJ7KGR1JRTCBHEwlAIr4rAvhEdSpS8kJQgisD2AFUDT+2AEhBF6n4JXvhQIkQpFw5cqghJmyDhm+Jws9OB7uTYSuN+QAEJCQluABEmQAyQoKMDjvOiijsJCG5i0lZYZAkjjgeTAUo7QIyFclcXje+/ImejADyF0GlJDxggUysGzqiVR1JSZLgwZ8jEMCwDbGUpOKyVIkrpzRR087pw1GRKfA/iR5jmysVewmgBAsVg23wQ4KsEJwkJHcp1rHCWApBAols5QHcRSPuqdUHmEkkspJrD7fpM5CA4ecSALGooiMxtke9npDchcpPaJoEOqZof7VycWrWXj++ZvyLn9Z2lpdH371U/3lU8stQ8feoNGwHJNqPEIDBLqyYkh2InB6LnHsD3swA2dcCibANht5jeDuvJoe8k/Xq3Zx1H49d/+x7yl/NlbX/AAAA///+kQYNAAAABklEQVQDAChnlSygkiOmAAAAAElFTkSuQmCC">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20xmlns:c2pa='http://c2pa.org/manifest'%3E%3Cstyle%3E.t{fill:%23e9feff;stroke:%23e9feff}@media%20(prefers-color-scheme:light){.t{fill:%23ff6ad5;stroke:%23ff6ad5}}%3C/style%3E%3Cdefs%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2322ecff'/%3E%3Cstop%20offset='1'%20stop-color='%2324b4f4'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2335a9f8'/%3E%3Cstop%20offset='1'%20stop-color='%234a67ee'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='v'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238b93ff'/%3E%3Cstop%20offset='1'%20stop-color='%238a50fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M4.5%200H6A1%201%200%200%201%207%201V8A1%201%200%200%201%206%209H4.5A4.5%204.5%200%200%201%200%204.5A4.5%204.5%200%200%201%204.5%200z'%20fill='url(%23c)'/%3E%3Cpath%20d='M2%2011H6A1%201%200%200%201%207%2012V15A1%201%200%200%201%206%2016H2A2%202%200%200%201%200%2014V13A2%202%200%200%201%202%2011z'%20fill='url(%23b)'/%3E%3Cpath%20d='M10%207H11.5A4.500%204.500%200%200%201%2016%2011.500A4.500%204.500%200%200%201%2011.500%2016H10A1%201%200%200%201%209%2015V8A1%201%200%200%201%2010%207z'%20fill='url(%23v)'/%3E%3Cpath%20d='M10%201V4L15%202.500z'%20class='t'%20stroke-width='2'%20stroke-linejoin='round'/%3E%3Cmetadata%3E%3Cc2pa:manifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmM2FjZmU0Yi1jZDhiLTRhZjEtOWExZi04MjM4ZmQwZTVmYTEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaN7DnVY4/WUxs2O6k6g7pkcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3M2VkOGEyYy1jNmViLTRjY2EtYWQwMi1lZDg3ZGQ5NGNhOTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNojmQ93t3no/T/R3HJT4zc4QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggh7ODV/cQLbdGE%2Bv1cXObB9CgPZBLkcWF5TEVTsWwfLikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOgeHLGtpdsMUG6iHj7lmZgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKDG2QAu0cvAj07GGI0JuoEN5XFNgbIf1YcNT5dNshlVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQP6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmYzYWNmZTRiLWNkOGItNGFmMS05YTFmLTgyMzhmZDBlNWZhMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU0ZTVhODU2LTE2ZWItNDY3MS1hNWYwLTAzMjdjY2I4OTQ4MXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCHs4NX9xAtt0YT6/Vxc5sH0KA9kEuRxYXlMRVOxbB8uKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggoO%2BdDKDPl1MMRtT%2Bfn0ti7XgHw8EFv/KOchTqNnl1/CiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggI2sRDZYQ6%2BsLKoDzlUnU4phXwWVdGF%2BAqPhjSdhJmrh0Y2xhaW1fZ2VuZXJhdG9yX2luZm%2BjZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj%2BOPEz5o%2BnMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1%2BUCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9%2B1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBGB951eDEr/XhRQh%2BxQrfjTI9G2f%2B3yVX1l7EwVmOdk3%2B00uWUW/RyzDNf7MSDDCTV1wlhL1mte8Ul9zlcRc20=%3C/c2pa:manifest%3E%3C/metadata%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icone_sonopad-180.png">
     <link rel="manifest" href="./manifest.json">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="RegiePad">
-    <meta property="og:description" content="RegiePad, application de régie audio et de lecture de sons.">
-    <meta property="og:image" content="https://flow4200.github.io/regiepad/apercu_regiepad-1200x630.png">
-    <meta property="og:image:alt" content="Régie Pad, application de régie sonore">
+    <meta property="og:title" content="Sonopad">
+    <meta property="og:description" content="Sonopad, your online audio desk.">
+    <meta property="og:image" content="https://flow4200.github.io/regiepad/apercu_sonopad-1200x630.png">
+    <meta property="og:image:alt" content="Sonopad, your online audio desk">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="RegiePad">
-    <meta name="twitter:description" content="RegiePad, application de régie audio et de lecture de sons.">
-    <meta name="twitter:image" content="https://flow4200.github.io/regiepad/apercu_regiepad-1200x630.png">
+    <meta name="twitter:title" content="Sonopad">
+    <meta name="twitter:description" content="Sonopad, your online audio desk.">
+    <meta name="twitter:image" content="https://flow4200.github.io/regiepad/apercu_sonopad-1200x630.png">
     <style>
         :root {
             /* couleurs de l'application (V22) : 1 = cyan, 2 = violet, 3 = blanc glacé ; le violet clair se calcule tout seul */
@@ -3577,6 +3581,7 @@
         .ra-quoi { display: flex; justify-content: center; gap: 18px; padding: 4px 0; color: #9fb0c8; font-size: 0.78rem; }
         .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
         .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: none; padding: 0 6px; color: #fff; font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.07); } .ra-fo.off { color: #cfd9e8; }
+        .ra-fo .ra-fav.on { color: #ffc533; } .ra-fo .ra-fav.on svg { fill: #ffc533; }
         .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1.9; fill: rgba(255, 165, 2, 0.14); }
         .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
         .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -4px; }
@@ -3648,11 +3653,18 @@
         .lp-titre { overflow: hidden; white-space: nowrap; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
         .lp-titre span { display: inline-block; } .lp-titre.defile { text-align: left; } .lp-titre.defile span { animation: lpAllerRetour var(--t) linear infinite alternate; }
         @keyframes lpAllerRetour { 0%, 8% { transform: translateX(0); } 92%, 100% { transform: translateX(var(--d)); } }
-        .lp-bar { margin: 0 6px; }
+        .lp-bar { margin: 0 6px; position: relative; touch-action: none; }
+        .lp-bar::after { content: ""; position: absolute; left: -8px; right: -8px; top: -7px; bottom: -7px; }
+        .lp-bar u { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; pointer-events: none; --c: color-mix(in srgb, var(--da-2) var(--p, 0%), var(--da-1)); background: var(--c); box-shadow: 0 0 7px var(--c); }
+        #enchMini { touch-action: none; }
         /* le dégradé couvre toute la barre : l'avancée du son le découvre (cyan au début, violet à la fin) */
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
         .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
+        .lp-li em.bpmv, .lp-de em.bpmv { border-style: solid; border-color: var(--da-1); color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
+        #lpBpm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 0.8rem; color: var(--da-1); font-variant-numeric: tabular-nums; }
+        #lpBpm span { flex: 1; } #lpBpm button { border: 0; background: none; color: #8d9bb2; cursor: pointer; padding: 2px 6px; }
+        #lpBpm i { display: block; flex-basis: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; } #lpBpm u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); }
         .lp-reg { margin-bottom: 8px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--da-2) 45%, transparent); background: var(--panel-color); }
         .lp-reg small { display: block; font-size: 0.78rem; color: #c3d0e2; margin-bottom: 4px; }
         .lp-seg { display: flex; gap: 4px; margin-bottom: 8px; } .lp-seg:last-child { margin-bottom: 0; }
@@ -4851,7 +4863,7 @@
             function majLogo() {
                 const modele = document.querySelector('#logoBtn .lg-new'), secours = $('iLogoSvg'), neuf = st.logo === 'nouveau';
                 if (!modele) return;
-                const cs = getComputedStyle(root), dessin = !neuf ? './icone_application-512.png' : 'data:image/svg+xml,' + encodeURIComponent(modele.outerHTML
+                const cs = getComputedStyle(root), dessin = !neuf ? './icone_sonopad-512.png' : 'data:image/svg+xml,' + encodeURIComponent(modele.outerHTML
                     .replace('viewBox="0 0 32 32"', 'xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="1.4 1 30 30"').replace(/ class="[^"]*"/, '')
                     .replace(/var\((--[\w-]+)\)/g, (t, n) => cs.getPropertyValue(n).trim() || '#fff'));
                 document.querySelectorAll('#iLogo img.lg, .welcome-logo').forEach(i => { if (i.getAttribute('src') === dessin) return; if (i.classList.contains('lg')) { i.style.display = ''; if (secours) secours.style.display = 'none'; } i.src = dessin; });
@@ -5245,7 +5257,7 @@
     <div id="introSplash" aria-hidden="true">
         <div id="iGrp">
             <div class="ex" id="iExLogo"><div id="iLogo">
-                <img class="lg" id="iLogoImg" src="./icone_application-512.png" alt="">
+                <img class="lg" id="iLogoImg" src="./icone_sonopad-512.png" alt="">
                 <svg class="lg" id="iLogoSvg" viewBox="0 0 56 56" style="display:none"><defs><linearGradient id="igA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f3ff"/><stop offset="1" stop-color="#8f5cff"/></linearGradient><linearGradient id="igB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5cff"/><stop offset="1" stop-color="#00f3ff"/></linearGradient></defs>
                     <g class="grad"><rect x="3" y="3" width="23" height="23" rx="6" fill="url(#igA)"/><rect x="30" y="3" width="23" height="23" rx="6" fill="url(#igB)"/><rect x="3" y="30" width="23" height="23" rx="6" fill="url(#igB)"/><rect x="30" y="30" width="23" height="23" rx="6" fill="url(#igA)"/></g>
                     <g class="real"><rect x="3" y="3" width="23" height="23" rx="6" fill="#00f3ff"/><rect x="30" y="3" width="23" height="23" rx="6" fill="#ff0055"/><rect x="3" y="30" width="23" height="23" rx="6" fill="#00ff66"/><rect x="30" y="30" width="23" height="23" rx="6" fill="#ffa502"/></g></svg>
@@ -7397,7 +7409,12 @@ function synchro(){
 setInterval(synchro,250);synchro();
 /* BPM des pads branchés sur un fichier de l'appareil : cherchés un par un, en arrière-plan, puis retenus avec le pad */
 const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));if(!H.vu()||document.hidden||pads.some(p=>p.charge_))continue;const p=pads.find(p=>p.id&&p.vide&&!ratesB.has(p.id)&&H.aEtudier(p.id));if(!p)continue;ratesB.add(p.id);try{const i=await etude(await H.charger(p.id,true));if(p.vide){p.inf={bpm:i.bpm,off:i.off};H.noter(p.id,i.bpm||-1,i.off);if(i.bpm){sigA='';synchro()}}}catch(e){}}})();
-window.LIEN={aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
+window.LIEN={async bpm(c){try{const a=audio();let p,d;
+  if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
+  d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
+  if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const b=await a.decodeAudioData(await c.blob.arrayBuffer()),i=await etude(b),c0=faits[c.k];i.auto=[i.bpm,i.off];if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
+  if(p.desk!=d){if(!d.joue())d.sons.slice().forEach(x=>poser(x,null));await deposer(p,d)}
+  if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
 
 <@/script></body></html>
@@ -7858,7 +7875,7 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V95 · 26 décembre 2026, 1 h 12</div>
+            <div class="hb-version" id="hbVersion">Version V98 · 26 décembre 2026, 1 h 51</div>
         </div>
     </div>
 
@@ -7989,7 +8006,7 @@ recevoir(H.recu());appliquer();badger();
     <!-- MODALE DE PREMIER LANCEMENT / RAPPEL -->
     <div class="modal-overlay" id="firstStartupModal" onclick="closeFirstStartupModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="welcome-head"><img class="welcome-logo" src="./icone_application-512.png" alt=""><div class="modal-title" style="color: #ffa502; margin: 0;">Bienvenue sur RégiePad</div></div>
+            <div class="welcome-head"><img class="welcome-logo" src="./icone_sonopad-512.png" alt=""><div class="modal-title" style="color: #ffa502; margin: 0;">Bienvenue sur RégiePad</div></div>
             <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5;">
                 Utilisez l'icône éclair <b>⚡</b> pour relancer instantanément vos réassignations de fichiers locaux.
             </div>
@@ -8035,10 +8052,9 @@ recevoir(H.recu());appliquer();badger();
 
             <button class="modal-cat-btn" style="background: color-mix(in srgb, var(--da-1) 20%, transparent); border-color: var(--da-1); color: var(--da-1); width:100%; justify-content:center; margin-top: 4px;" onclick="addFolderToScanList()">📂 + Ajouter un dossier</button>
 
-            <div id="raChoix"></div>
-
             <div id="selectedFoldersContainer" style="display:flex; flex-direction:column; gap:4px; max-height: 140px; overflow-y:auto; margin-top: 4px;">
             </div>
+            <div id="raChoix"></div>
 
             <div id="scanProgressSection" class="m-bloc" style="display:none; flex-direction:column; gap:6px; background:rgba(0,0,0,0.4); padding:10px; border-radius:6px; border:1px solid color-mix(in srgb, var(--da-1) 30%, transparent); margin-top:6px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.8rem; color:var(--da-1);">
@@ -9041,9 +9057,9 @@ recevoir(H.recu());appliquer();badger();
         };
         ENCH.nettoyer = l => (Array.isArray(l) ? l : []).filter(s => s && typeof s === 'object' && Array.isArray(s.sons)).map((s, i) => ({
             id: String(s.id || 's' + i), nom: String(s.nom || 'Sans nom').slice(0, 40),
-            tri: ['manuel', 'ajout', 'modif', 'nom'].includes(s.tri) ? s.tri : 'manuel', ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
+            tri: ['manuel', 'ajout', 'modif', 'nom', 'bpm'].includes(s.tri) ? s.tri : 'manuel', ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
             sons: s.sons.map((x, k) => x && typeof x.id === 'string' ? { u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }
-                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}) } } : null).filter(Boolean)
+                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}), ...(+x.f.b ? { b: +x.f.b } : {}) } } : null).filter(Boolean)
         }));
         try { ENCH.listes = ENCH.nettoyer(JSON.parse(localStorage.getItem('suitesPads') || '[]')); } catch (e) {}
         // Une configuration vient de remplacer les pads. Sans suites dedans (ancienne version), celles d'ici restent si c'est la même régie.
@@ -12314,6 +12330,21 @@ recevoir(H.recu());appliquer();badger();
                 autoOpenCheckbox.checked = localStorage.getItem(AUTO_OPEN_REASSIGN_STARTUP_KEY) !== 'false';
             }
             document.getElementById('autoScanModal').style.display = 'flex';
+            ouvrirDossierPrefere();
+        }
+
+        // Un seul dossier mémorisé, ou un favori : son choix s'ouvre tout seul (seulement juste après un appui, le navigateur l'exige)
+        const DOSSIER_FAVORI_KEY = 'dossierFavori';
+        function dossierFavori() { try { return localStorage.getItem(DOSSIER_FAVORI_KEY) || ''; } catch (e) { return ''; } }
+        function basculerFavori(nom) {
+            try { localStorage.setItem(DOSSIER_FAVORI_KEY, dossierFavori() === nom ? '' : nom); } catch (e) {}
+            renderSelectedFolders();
+        }
+        function ouvrirDossierPrefere() {
+            if (bgScanState.running || !(navigator.userActivation && navigator.userActivation.isActive)) return;
+            const libre = n => !selectedFolderFiles.has(n) && !savedFolderHandles.some(h => h.name === n);
+            const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
+            if (nom && rememberedFolderNames.includes(nom) && libre(nom)) reconnectFolder(nom);
         }
 
         function onScanModalBackdropClick(kind) {
@@ -12499,10 +12530,12 @@ recevoir(H.recu());appliquer();badger();
                 container.appendChild(div);
             };
             const croix = action => ['ra-x', 'Retirer ce dossier', '✕', action];
+            const etoile = nom => rememberedFolderNames.length > 1 ? [['ra-fav' + (dossierFavori() === nom ? ' on' : ''), 'Favori : s\'ouvre tout seul', '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>', () => basculerFavori(nom)]] : [];
             if (folderPickerPendingName) ligne(folderPickerPendingName, 'attente', []);
-            savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [croix(() => removeFolderFromScanList(idx))]));
-            selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [croix(() => removeSelectedFolderFiles(name))]));
+            savedFolderHandles.forEach((handle, idx) => ligne(handle.name, true, [...etoile(handle.name), croix(() => removeFolderFromScanList(idx))]));
+            selectedFolderFiles.forEach((selection, name) => ligne(name + ' (' + selection.files.length + ' fichiers)', true, [...etoile(name), croix(() => removeSelectedFolderFiles(name))]));
             disconnectedNames.forEach(name => ligne(name + ' · à rechoisir', false, [
+                ...etoile(name),
                 ['ra-up', 'Rechoisir ce dossier', '<svg viewBox="0 0 24 24"><path d="M12 3.5 4.5 12h4.6v8h5.8v-8h4.6z"/></svg>', () => reconnectFolder(name)],
                 croix(() => oublierDossier(name))]));
         }
@@ -12797,7 +12830,20 @@ recevoir(H.recu());appliquer();badger();
                 syncScanModalsWithBackgroundState();
                 renderSelectedFolders();
                 if (bgScanState.encore) { bgScanState.encore = false; setTimeout(scanAuto, 0); }
+                else if (!scanResult.stoppedByUser && targetModalId) fermerSiToutRetrouve(targetModalId);
             }
+        }
+
+        // Tout ce qui était demandé est réassigné : la fenêtre se ferme seule
+        function fermerSiToutRetrouve(id) {
+            const q = reassocQuoi(), pads = q.pads ? bgScanState.totalLocalPads || 0 : 0, fich = q.fichiers ? bgScanState.fichiersTotal || 0 : 0;
+            if (!(pads + fich) || (pads && bgScanState.reassignedCount < pads) || (fich && (bgScanState.fichiersOk || 0) < fich)) return;
+            const comptes = reassocComptes();
+            setTimeout(() => {
+                if (bgScanState.running || document.getElementById(id).style.display !== 'flex') return;
+                if (id === 'autoScanModal') closeAutoScanModalAndRefresh(); else closeQuickScanModalAndRefresh();
+                showAppNotice('✅ Réassignés : ' + comptes, 'info');
+            }, 1200);
         }
 
         async function executeFullScanProcess() {
@@ -21823,7 +21869,8 @@ function ouvrirPlatines(){if(!platLu){platLu=true;plat.srcdoc=document.getElemen
 const stopPlatines=()=>{try{if(platLu)plat.contentWindow.LIEN.stop()}catch(e){}};
 
 
-return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appliquer()},
+return{besoin,sortie,parler,stopPlatines,
+  editerBpm(c){allerPage('plat');let n=0;const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.bpm){clearInterval(t);w.LIEN.bpm(c)}else if(++n>100)clearInterval(t)},100)},rafraichir:()=>{if(sharedAudioCtx)appliquer()},
   ouvrir(){if(sharedAudioCtx)appliquer();catP=null;tout();if(cho.page=='plat')ouvrirPlatines();else demarrer()},
   entrer(){const e=un('#seg button.on');if(e)e.focus();return true},
   charge(){scOn=null;suppr=-1;const R=D().reglages;if(R&&R.mel)Object.assign(cho,R.mel);if(R&&platLu)try{plat.contentWindow.LIEN.reglages(R)}catch(e){}if(visible())tout()}};
@@ -22326,6 +22373,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 if (!p || R.opts.verrou) { R.appui(n, 'rq' + e.pointerId); return; }
                 if (appuis.has(e.pointerId)) finAppui(e, true);
                 const a = { n, id: p.instanceId, x: e.clientX, y: e.clientY, r: b.getBoundingClientRect(), fantome: null, vers: 0, dehors: false, fini: false, minuteur: 0 };
+                a.trait = joue(p.instanceId) && e.clientY >= a.r.bottom - 15; // appui sur le trait d'avancement
                 // Appui long sur un son qui joue : arrêt en fondu
                 if (joue(p.instanceId)) a.minuteur = setTimeout(() => { a.fini = true; stopPadWithFade(p.instanceId); }, 450);
                 appuis.set(e.pointerId, a);
@@ -22337,6 +22385,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 const a = appuis.get(e.pointerId);
                 if (!a || a.fini) return;
                 const x = e.clientX, y = e.clientY;
+                if (a.trait && !a.fantome && (a.tire || (Math.abs(x - a.x) > 6 && Math.abs(y - a.y) < 24))) { a.tire = true; clearTimeout(a.minuteur); avancer(a, x); return; }
                 if (!a.fantome) {
                     if (glisse || (x > a.r.left - SEUIL && x < a.r.right + SEUIL && y > a.r.top - SEUIL && y < a.r.bottom + SEUIL)) return;
                     clearTimeout(a.minuteur);
@@ -22358,11 +22407,17 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
                 a.fantome.style.left = Math.max(4, Math.min(innerWidth - f.width - 4, x - f.width / 2)) + 'px';
                 a.fantome.style.top = Math.max(4, Math.min(innerHeight - f.height - 4, enBas || e.pointerType === 'touch' && y > 90 ? y - f.height - 26 : y + 22)) + 'px';
             });
+            function avancer(a, x) {
+                const p = soundBoardPads[a.id], son = activeAudioElements[a.id];
+                if (!p || !son) return;
+                const d = p.trimStart || 0, f = p.trimEnd > 0 ? p.trimEnd : (Number.isFinite(son.duration) && son.duration) || p.duration || 0;
+                if (f > d) son.currentTime = d + Math.max(0, Math.min(0.99, (x - a.r.left) / a.r.width)) * (f - d);
+            }
             function finAppui(e, annule) {
                 const a = appuis.get(e.pointerId);
                 if (!a) return;
                 appuis.delete(e.pointerId); clearTimeout(a.minuteur);
-                if (!a.fantome) { if (!annule && !a.fini) R.lancer(a.n); return; }
+                if (!a.fantome) { if (!annule && !a.fini && !a.tire) { if (a.trait && joue(a.id)) avancer(a, e.clientX); else R.lancer(a.n); } return; }
                 a.fantome.remove(); document.body.classList.remove('pad-dragging');
                 const p = places()[a.n - 1];
                 if (!annule && p && p.instanceId === a.id) {
@@ -22830,17 +22885,18 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     function ligne(x) {
         if (x.id) {
             const p = soundBoardPads[x.id]; if (!p) return null;
-            return { u: x.u, id: x.id, nom: nomPad(p), d: dureePad(p), b: x.b, abs: absent(p), pad: p, ajout: 0, modif: 0, dos: '' };
+            return { u: x.u, id: x.id, bpm: p.mixBpm > 0 ? p.mixBpm : 0, nom: nomPad(p), d: dureePad(p), b: x.b, abs: absent(p), pad: p, ajout: 0, modif: 0, dos: '' };
         }
         const f = fichierDe(x.f);
         if (f && f.duration && !x.f.d) x.f.d = f.duration;
-        return { u: x.u, id: null, lib: f ? f.id : null, nom: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
+        return { u: x.u, id: null, bpm: bpmFichier(x.f), lib: f ? f.id : null, nom: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
     }
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     function lignes(src) {
         const s = suite(src); if (!s) return [];
         const l = s.sons.map(ligne).filter(Boolean);
         if (s.tri === 'nom') l.sort(parNom);
+        else if (s.tri === 'bpm') l.sort((a, b) => (a.bpm || 999) - (b.bpm || 999) || parNom(a, b));   // sans BPM : à la fin
         else if (s.tri === 'modif') l.sort((a, b) => b.modif - a.modif || parNom(a, b));
         else if (s.tri === 'ajout') {   // les derniers arrivés d'abord ; arrivés ensemble : dossier par dossier, puis le plus récemment modifié
             const g = new Map(); l.forEach(x => { const k = x.ajout + '|' + x.dos; g.set(k, Math.max(g.get(k) || 0, x.modif)); });
@@ -23133,7 +23189,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
         ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div>
-        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i></div>
+        <div class="lp-titre"><span></span></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
@@ -23197,7 +23253,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const k = x ? x.nom : '';
         if (k !== annonce) {
             annonce = k;
-            ms.metadata = x ? new MediaMetadata({ title: x.nom, artist: 'Régie Pad', artwork: [{ src: 'icone_regiepad-512.png', sizes: '512x512', type: 'image/png' }] }) : null;
+            ms.metadata = x ? new MediaMetadata({ title: x.nom, artist: 'Sonopad', artwork: [{ src: 'icone_sonopad-512.png', sizes: '512x512', type: 'image/png' }] }) : null;
             Object.keys(gestes).forEach(g => { try { ms.setActionHandler(g, x ? gestes[g] : null); } catch (e) {} });
         }
         ms.playbackState = !x ? 'none' : L.etat === 'joue' ? 'playing' : 'paused';
@@ -23368,7 +23424,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
     // --- Affichage ---
     const met = (el, t) => { if (el.__t !== t) { el.__t = t; el.innerHTML = t; } };
     const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-    const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z']];
+    const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z'], ['bpm', 'BPM (du plus lent au plus rapide)']];
     function lecteur() {
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = vue() === 'current' ? suite(catChoisie()) : courante(), joue = !!x && L.etat === 'joue';
         const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
@@ -23405,10 +23461,11 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                <button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b><small>${x.d ? formatTime(x.d) : '--:--'}${quand} <em class="${p ? '' : 'f'}">${p ? 'Pad · ' + esc(plCatName(p.category)) : 'Fichier'}</em>${x.bpm ? ` <em class="bpmv">${Math.round(x.bpm)} BPM</em>` : ''}${x.abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Monter, descendre, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }), '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>');
+        if (R.bpm !== false) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à relier : réassigne leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à relier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
@@ -23432,6 +23489,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const v = vue(), t = temps(), part = t.d ? Math.min(100, t.p / t.d * 100) : 0, reste = L.src && t.d ? '−' + formatTime(Math.ceil(t.d - t.p)) : '';
         if (v) {
             lec.querySelector('.lp-bar i').style.clipPath = 'inset(0 ' + (100 - part) + '% 0 0 round 3px)';
+            const boule = lec.querySelector('.lp-bar u'); boule.style.left = part + '%'; boule.style.setProperty('--p', Math.round(part) + '%'); boule.hidden = !(L.src && t.d);
             lec.querySelector('.lp-t1').textContent = L.src && t.d ? formatTime(Math.floor(t.p)) : '';
             lec.querySelector('.lp-t2').textContent = reste;
             const av = $('lpLignes').querySelector('.cur .lp-av'); if (av) av.style.width = part + '%';
@@ -23464,6 +23522,95 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         return { ok, total };
     };
 
+    // --- BPM des listes : la même analyse que les Platines, un titre après l'autre ; ce qui est déjà fait n'est pas refait ---
+    const cleBpm = f => f.n + '|' + (f.s || 0);
+    function bpmFichier(f) {   // une correction faite à la main dans les Platines passe avant
+        const c = window.MIXPLAT && MIXPLAT.fichiers()[cleBpm(f)];
+        return c && c[4] && c[0] > 0 ? c[0] : f.b > 0 ? f.b : 0;
+    }
+    let ouvrierBpm = null, bpmEnCours = false, bpmStop = false;
+    const bpmRates = new Set();
+    function analyser(donnees, sr) {
+        if (!ouvrierBpm) {
+            const src = document.getElementById('platSource').textContent.replaceAll('<@', '<'), a = src.indexOf('function analyse(x, sr)');
+            ouvrierBpm = new Worker(URL.createObjectURL(new Blob([src.slice(a, src.indexOf("'use strict';", a)) + ';onmessage=e=>{const r=analyse(e.data.x,e.data.sr);postMessage({bpm:r.bpm,off:r.off})}'], { type: 'text/javascript' })));
+        }
+        return new Promise((ok, ko) => { ouvrierBpm.onmessage = e => ok(e.data); ouvrierBpm.onerror = e => { ouvrierBpm = null; ko(e); }; ouvrierBpm.postMessage({ x: donnees, sr }, [donnees.buffer]); });
+    }
+    async function analyserSon(blob) {
+        const b = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer()), x = new Float32Array(b.length);
+        for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
+        return analyser(x, b.sampleRate);
+    }
+    // Les titres des listes (fichiers et pads) : ce qui reste à analyser, et le total analysable
+    function bilanBpm() {
+        const sons = [E.act, ...E.listes].flatMap(y => y.sons), fichiers = new Map(), pads = new Set();
+        sons.forEach(x => { if (x.f) { const k = cleBpm(x.f), l = fichiers.get(k); l ? l.push(x.f) : fichiers.set(k, [x.f]); } else if (soundBoardPads[x.id]) pads.add(x.id); });
+        const reste = [];
+        let total = 0, faits = 0;
+        fichiers.forEach((refs, k) => {
+            if (refs.some(r => r.b)) { total++; faits++; const b = refs.find(r => r.b).b; refs.forEach(r => { r.b = b; }); return; }
+            const f = fichierDe(refs[0]); if (mort(f)) return;
+            total++; if (bpmRates.has(k)) faits++; else reste.push({ k, refs, f });
+        });
+        pads.forEach(id => {
+            if (soundBoardPads[id].mixGrille) { total++; faits++; return; }
+            if (!window.MIXPLAT || !MIXPLAT.aEtudier(id)) return;
+            total++; if (bpmRates.has(id)) faits++; else reste.push({ k: id, id });
+        });
+        return { reste, total, faits };
+    }
+    function barreBpm(b) {
+        let el = $('lpBpm');
+        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpLignes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        if (!b) { el.style.display = 'none'; return; }
+        el.style.display = '';
+        if (!el.firstChild) el.innerHTML = '<span></span><button type="button" aria-label="Arrêter le calcul des BPM">✕</button><i><u></u></i>';
+        el.querySelector('span').textContent = 'BPM : ' + b.faits + ' sur ' + b.total;
+        el.querySelector('u').style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
+    }
+    async function lancerBpm() {
+        if (bpmEnCours || !bilanBpm().reste.length) return;
+        bpmEnCours = true; bpmStop = false;
+        let neufs = 0, dernier = performance.now();
+        try {
+            for (;;) {
+                while (document.hidden && !bpmStop) await new Promise(r => setTimeout(r, 1500));
+                const b = bilanBpm(), x = b.reste[0];
+                if (!x || bpmStop) break;
+                barreBpm(b);
+                await new Promise(r => setTimeout(r, 80));
+                try {
+                    if (x.id) {
+                        const a = await MIXPLAT.charger(x.id, true), m = new Float32Array(a.length);
+                        for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[i] / a.numberOfChannels; }
+                        const r = await analyser(m, a.sampleRate); MIXPLAT.noter(x.id, r.bpm || -1, r.off);
+                    } else {
+                        const blob = await (await fetch(x.f.url)).blob();
+                        const r = blob.size > 6e7 ? { bpm: 0 } : await analyserSon(blob);   // très long enregistrement : laissé de côté
+                        const v = r.bpm > 0 ? +r.bpm.toFixed(2) : -1; x.refs.forEach(y => { y.b = v; }); neufs++;
+                    }
+                } catch (e) { bpmRates.add(x.k); }
+                if (x.id) bpmRates.add(x.id);
+                if (neufs >= 25) { neufs = 0; garderListes(); }
+                if (vue() && performance.now() - dernier > 2500) { dernier = performance.now(); dessiner(); }
+            }
+        } finally {
+            bpmEnCours = false; barreBpm(null); garderListes(); if (vue()) dessiner();
+        }
+    }
+    // « Modifier le BPM » : le titre est mis dans une platine, réglage du BPM et de la grille ouvert
+    async function modifierBpm(x) {
+        let cible = { id: x.id };
+        if (!x.id) {
+            const r = courante().sons.find(y => y.u === x.u), f = r && fichierDe(r.f);
+            if (mort(f)) return showAppNotice('Réassigne d’abord ce fichier.', 'warning');
+            cible = { k: cleBpm(r.f), nom: r.f.n, blob: await (await fetch(f.url)).blob() };
+        }
+        const bouton = document.querySelector('.nav-tabs-row .nav-btn[onclick*="mix"]'); if (bouton) bouton.click();
+        MIX.editerBpm(cible);
+    }
+
     // --- « Mes pads » : les pads par catégorie, avec les mêmes lignes que les listes ---
     const TRIS_P = [['cat', 'Par catégorie'], ['name', 'Nom A → Z'], ['plays', 'Les plus joués'], ['recent', 'Dernière lecture']];
     const TYPES_P = [['all', 'Tous les pads'], ['web', 'Seulement le Web'], ['local', 'Seulement les fichiers']];
@@ -23487,7 +23634,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             const src = c === 'all' ? 'pads' : 'cat:' + c, on = L.cur === x.id && (L.src === src || L.src === 'pads' || L.src === 'cat:' + x.cat);
             const abs = absent(x.pad), d = dureePad(x.pad);
             return `${tete}<div class="lp-li ${on ? 'cur' : ''} ${abs ? 'abs' : ''}" data-u="${esc(x.id)}" style="--c:${plCatColor(x.cat)}">
-                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
+                <button type="button" class="lp-de" data-e="pde"><b>${esc(x.name)}</b><small>${d ? formatTime(d) : '--:--'} <em>${x.web ? 'Web' : 'Fichier'}</em>${x.pad.mixBpm > 0 ? ` <em class="bpmv">${Math.round(x.pad.mixBpm)} BPM</em>` : ''}${x.pad.playCount ? ' · lu ' + x.pad.playCount + ' fois' : ''}${abs ? ' <strong>à relier</strong>' : ''}</small></button>
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
@@ -23495,6 +23642,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const p = soundBoardPads[id]; if (!p) return;
         feuille(nomPad(p), [
             [IC.plus, 'Ajouter à la liste « ' + courante().nom + ' »', () => { ajouter(id); R.sel = courante().id; }],
+            [IC.reg, 'Modifier le BPM', () => modifierBpm({ id })],
             [IC.corb, 'Supprimer ce pad', () => { if (L.cur === id) E.arreter(300); plRemovePad({ closest: () => ({ dataset: { id } }) }); dessiner(); }, 'rouge']]);
     }
 
@@ -23582,6 +23730,7 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
             if (activeLibAudio && activeLibAudioId === x.f.id) { activeLibAudio.dataset.cue = String(x.f.cue); applyAudioSink(activeLibAudio, getAudioDeviceForCueState(x.f.cue)); }
             saveData(); dessiner();
         }]);
+        if (x.id || !x.abs) ch.push([IC.reg, 'Modifier le BPM', () => modifierBpm(x)]);
         ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
         feuille(x.nom, ch);
     }
@@ -23640,14 +23789,15 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         importer: () => feuille('Importer', [
             [IC.fich, 'Des fichiers', () => inFichiers.click()],
             [IC.doss, 'Un dossier', () => inDossier.click()],
-            [IC.plus, 'Des pads', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }]]),
+            [IC.plus, 'Des pads', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }],
+            [R.bpm !== false ? '☑' : '☐', 'Calculer les BPM', () => { R.bpm = R.bpm === false; garder(); if (R.bpm !== false) lancerBpm(); ACT.importer(); }, R.bpm !== false ? 'on' : '']]),
         enreg: () => {
             const s = courante();
             feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); s.auto = false; delete s.dossier; change(); }]], s.nom);
         },
         neuve: nouvelleListe,
         plein: () => { plein = !plein; },
-        trier: () => { const s = courante(); feuille('Trier « ' + s.nom + ' »', TRIS.map(([k, t]) => [IC.tri, t, () => { s.tri = k; change(); }, s.tri === k ? 'on' : ''])); },
+        trier: () => { const s = courante(); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t]) => [IC.tri, t, () => { s.tri = k; change(); }, s.tri === k ? 'on' : '']), ...(R.bpm === false ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
         vider: () => {
             const s = courante();
             if (s === E.act && !E.listes.length && vierge(s)) return showAppNotice('La liste est déjà vide.', 'info');
@@ -23674,6 +23824,34 @@ return{besoin,sortie,parler,stopPlatines,rafraichir:()=>{if(sharedAudioCtx)appli
         const b = e.target.closest('[data-e]'); if (!b || b.disabled) return;
         ACT[b.dataset.e](b, e); garder(); dessiner();
     };
+    // --- Faire glisser l'avancée du morceau : sur le lecteur (en partant de la boule) et sur la barre du mini-lecteur ---
+    const allerA = r => { const t = temps(); if (L.el && t.d) { L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, r)) * t.d * t.k; afficherTemps(); } };
+    let fil = null, avaleClic = 0;
+    const suivreFil = (zone, prise) => {
+        zone.addEventListener('pointerdown', e => {
+            if (e.button || !L.el) return;
+            const b = prise(e); if (b) fil = { b, x: e.clientX, id: e.pointerId, tire: false };
+        });
+    };
+    suivreFil(lec, e => {
+        const b = e.target.closest('.lp-bar'); if (!b) return null;
+        const r = b.getBoundingClientRect(), t = temps();
+        return t.d && Math.abs(e.clientX - (r.left + r.width * Math.min(1, t.p / t.d))) <= 30 ? b : null;
+    });
+    suivreFil(mini, e => !e.target.closest('.ench-b') && e.clientY >= mini.getBoundingClientRect().bottom - 15 ? mini : null);
+    const posFil = e => { const r = fil.b.getBoundingClientRect(); allerA((e.clientX - r.left) / r.width); };
+    window.addEventListener('pointermove', e => {
+        if (!fil || e.pointerId !== fil.id || (!fil.tire && Math.abs(e.clientX - fil.x) < 6)) return;
+        fil.tire = true; posFil(e);
+    });
+    const finFil = e => {
+        if (!fil || e.pointerId !== fil.id) return;
+        // Un simple appui sur la barre du mini-lecteur avance le morceau, sans ouvrir le grand lecteur
+        if (e.type === 'pointerup' && (fil.tire || fil.b === mini)) { if (!fil.tire) posFil(e); avaleClic = Date.now() + 400; }
+        fil = null;
+    };
+    window.addEventListener('pointerup', finFil); window.addEventListener('pointercancel', finFil);
+    [lec, mini].forEach(z => z.addEventListener('click', e => { if (Date.now() < avaleClic) { avaleClic = 0; e.stopPropagation(); e.preventDefault(); } }, true));
     [page, pads, lec, reg, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
     $('enchChoix').addEventListener('input', e => { if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); } });
 
