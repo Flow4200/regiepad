@@ -11,7 +11,7 @@
        Mix : calcul des BPM en pause autour d'une transition, recalage sans saut (contre les coupures).
        Lignes sans « Fichier / Pad » : fichiers en couleur neutre, pads dans la couleur de leur catégorie.
   V112 26 décembre 2026, 14 h 25
-       Réassignation : coche « Continuer en arrière-plan » (barre fine au dégradé tout en bas), scan plus rapide, BPM calculés après le scan.
+       Réassignation : coche « Continuer en arrière-plan » (barre au dégradé de 4 px tout en bas, aussi pendant le calcul des BPM), scan plus rapide, BPM calculés après le scan.
        Téléphone : le BPM est juste après la durée dans les listes, il n'est plus coupé.
   V111 26 décembre 2026, 8 h 47
        Téléphone : « Sonopad » ouvre le menu, maison pour la page start, son en un bouton (appui long : volume).
@@ -3749,13 +3749,13 @@
         .lp .lp-bar i { width: 100%; clip-path: inset(0 100% 0 0); }
         .lp-bas { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px; font-size: 0.75rem; color: #e9feff; text-shadow: 0 1px 3px #000c; font-variant-numeric: tabular-nums; }
         .lp-bas span { min-width: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-t2 { text-align: right; }
-        /* scan en arrière-plan : la coche dans la fenêtre, puis une barre de 2 px tout en bas, qui décale le reste */
+        /* scan en arrière-plan : la coche dans la fenêtre, puis une barre de 4 px tout en bas, sur toute la largeur, qui décale le reste (scan des fichiers et calcul des BPM) */
         .scan-fond-choix { display: none; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; }
         .scan-fond-choix input { width: 18px; height: 18px; margin: 0; accent-color: var(--da-1); }
-        #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 13000; pointer-events: none; }
+        #scanFond { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 13000; pointer-events: none; }
         #scanFond u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); box-shadow: 0 0 6px 1px var(--da-1), 0 0 10px 1px color-mix(in srgb, var(--da-2) 70%, transparent); filter: blur(0.4px) saturate(1.4); transition: width 0.3s linear; }
-        html.scan-fond #scanFond { display: block; }
-        html.scan-fond body { padding-bottom: 12px; }
+        html:is(.scan-fond, .bpm-fond) #scanFond { display: block; }
+        html:is(.scan-fond, .bpm-fond) body { padding-bottom: 12px; }
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
@@ -11213,13 +11213,17 @@ recevoir(H.recu());appliquer();badger();
             document.getElementById('quickScanModal').style.display = 'none';
             syncScanModalsWithBackgroundState();
         }
-        function majBarreScan(aVoir) {
+        function barreDuBas() {
             let barre = document.getElementById('scanFond');
             if (!barre) { barre = document.createElement('div'); barre.id = 'scanFond'; barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-label', 'Scan des fichiers'); barre.innerHTML = '<u></u>'; document.body.appendChild(barre); }
+            return barre;
+        }
+        function majBarreScan(aVoir) {
+            const barre = barreDuBas();
             const ouverte = ['autoScanModal', 'quickScanModal'].some(id => document.getElementById(id).style.display === 'flex');
             document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte);
             // part réelle quand le téléphone a donné la liste des fichiers, estimée sinon
-            barre.firstChild.style.width = (aVoir ? Math.min(100, bgScanState.foundCount / aVoir * 100) : bgScanState.percent) + '%';
+            if (bgScanState.running) barre.firstChild.style.width = (aVoir ? Math.min(100, bgScanState.foundCount / aVoir * 100) : bgScanState.percent) + '%';
             document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
         }
 
@@ -24053,7 +24057,9 @@ return{besoin,sortie,parler,stopPlatines,
     }
     function barreBpm(b) {
         let el = $('lpBpm');
-        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        document.documentElement.classList.toggle('bpm-fond', !!b);
+        if (b) barreDuBas().firstChild.style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
         if (!b) { el.style.display = 'none'; return; }
         el.style.display = '';
         if (!el.firstChild) el.innerHTML = '<span></span><button type="button" aria-label="Arrêter le calcul des BPM">✕</button><i><u></u></i>';
