@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V139, enregistrée le 26 décembre 2026, 19 h 47 (heure de Paris)
+  CE FICHIER : V140, enregistrée le 26 décembre 2026, 19 h 57 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V140 26 décembre 2026, 19 h 57
+       Mix automatique, réglages du lecteur : BPM du morceau suivant (libre, stable, crescendo, vague) et style (libre, même style, de style en style).
   V139 26 décembre 2026, 19 h 47
        Mix automatique : « Suivant » fait toujours une transition mixée (le morceau se charge d'abord, puis 32 temps en moyenne). « Mix égaliseur » s'appelle « Mix DJ ».
   V138 26 décembre 2026, 19 h 36
@@ -8217,7 +8219,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V139 · 26 décembre 2026, 19 h 47</div>
+            <div class="hb-version" id="hbVersion">Version V140 · 26 décembre 2026, 19 h 57</div>
         </div>
     </div>
 
@@ -23568,7 +23570,61 @@ return{besoin,sortie,parler,stopPlatines,
     const L = { src: null, cur: null, etat: '', el: null, auto: false, tir: [], fini: false, rates: 0, montee: null, fonds: new Set(), ignore: new Set(), horloge: 0 };
     E.etat = () => ({ src: L.src, cur: L.cur, etat: L.etat, auto: L.auto });
 
+    // --- Mix automatique : le morceau suivant choisi selon le BPM et les styles ---
+    // BPM : stable (environ ± 10), crescendo, ou vague (monte puis redescend). Styles : même style, ou de style en style par les morceaux qui en ont plusieurs.
+    // L'ordre est prévu 60 morceaux à l'avance, puis prolongé ; il ne bouge plus tant qu'on n'intervient pas.
+    const malin = () => mixte() && (/fixe|monte|vague/.test(R.ordBpm) || /meme|glisse/.test(R.ordSty));
+    function prevoir(S, l, fin) {
+        const pris = new Set(S.tir), reste = l.filter(x => !pris.has(x.u)), n = l.length;
+        const b = l.map(x => x.bpm).filter(v => v > 0).sort((x, y) => x - y), bas = b[Math.floor(b.length * 0.05)] || 0, haut = b[Math.ceil(b.length * 0.95) - 1] || 0, large = haut - bas || 1;
+        const pas = 1 / Math.max(3, Math.min(30, R.ordBpm === 'vague' ? n / 2 : n - 1));   // montée complète en 30 morceaux au plus
+        const rang = new Map(l.map((x, i) => [x.u, i])), g = S.etat;
+        if (!g.pret) {   // on part du morceau en cours
+            const d = g.av; g.pret = true; g.i0 = d ? rang.get(d.u) || 0 : 0; g.stable = d && d.bpm || 0; g.ph = d && d.bpm ? Math.min(1, Math.max(0, (d.bpm - bas) / large)) : -pas; g.sty = '';
+            if (g.sens === undefined) g.sens = 1;
+        }
+        while (reste.length && S.tir.length < fin) {
+            let cible = 0, remonte = false;
+            if (R.ordBpm === 'monte') { g.ph += pas; if (g.ph > 1 + pas / 2) { g.ph = 0; remonte = true; } cible = bas + large * Math.min(1, g.ph); }
+            else if (R.ordBpm === 'vague') { g.ph += pas * g.sens; if (g.ph >= 1) { g.ph = 1; g.sens = -1; } else if (g.ph <= 0) { g.ph = 0; g.sens = 1; } cible = bas + large * g.ph; }
+            const p = g.av, combien = new Map(); let mieux = 0, note = Infinity;
+            if (R.ordSty === 'meme' || R.ordSty === 'glisse') reste.forEach(x => x.tags.forEach(t => combien.set(t, (combien.get(t) || 0) + 1)));
+            // « Même style » : le style du morceau en cours qui a le plus de morceaux, gardé jusqu'au dernier ; ensuite on repart d'un autre
+            if (R.ordSty === 'meme' && !combien.has(g.sty)) g.sty = (p ? p.tags : []).filter(t => combien.has(t)).sort((x, y) => combien.get(y) - combien.get(x))[0] || '';
+            reste.forEach((x, k) => {
+                let c = R.has ? Math.random() * 0.8 : (rang.get(x.u) - g.i0 + n) % n / n * 0.3;
+                if (cible) {
+                    c += x.bpm ? Math.abs(x.bpm - cible) / 4 : 60;
+                    if (R.ordBpm === 'monte' && p && p.bpm && x.bpm && !remonte && x.bpm < p.bpm - 0.5) c += 2 + (p.bpm - x.bpm) / 4;
+                } else if (R.ordBpm === 'fixe' && g.stable) { const e = Math.abs(x.bpm - g.stable); c += !x.bpm ? 60 : e <= 10 ? 0 : 3 + e / 5; }
+                if (R.ordBpm !== 'libre' && R.ordBpm && !remonte && p && p.bpm && x.bpm && Math.min(...[1, 2, 0.5].map(m => Math.abs(Math.log2(p.bpm / (x.bpm * m))))) >= 0.17) c += 2;   // trop loin pour être calé en rythme
+                if (R.ordSty === 'meme' && g.sty && !x.tags.includes(g.sty)) c += 100;
+                if (R.ordSty === 'glisse' && p && p.tags.length) { const m = x.tags.filter(t => p.tags.includes(t)).length; c += !m ? 4 : m === x.tags.length && m === p.tags.length ? 0.5 : 0; if (!x.tags.some(t => combien.get(t) > 1)) c += 1.5; }   // sans suite possible : plus tard
+                if (c < note) { note = c; mieux = k; }
+            });
+            const x = reste.splice(mieux, 1)[0]; S.tir.push(x.u); g.av = x;
+            if (!g.stable && x.bpm) g.stable = x.bpm;
+        }
+        S.prevus = S.tir.length; S.ordre = S.tir.concat(reste.map(x => x.u));
+    }
+    function ordreMalin() {
+        const l = lignes(L.src).filter(x => !x.abs), par = new Map(l.map(x => [x.u, x])), cle = [L.src, R.ordBpm, R.ordSty, R.has].join('|'), sig = l.map(x => x.u + ':' + Math.round(x.bpm || 0) + ':' + x.tags.join(',')).join('|');
+        let S = L.malin; const meme = S && S.cle === cle, i0 = meme ? S.ordre.indexOf(S.cur) : -1, i = meme ? S.ordre.indexOf(L.cur) : -1;
+        const saut = meme && L.cur !== S.cur && !(S.cur && Math.abs(i - i0) === 1 || !S.cur && i === 0);
+        if (!meme || saut || S.sig !== sig) {
+            const vus = (S && S.src === L.src ? S.vus : []).filter(u => par.has(u) && u !== L.cur), cur = L.cur && par.has(L.cur) ? [L.cur] : [];
+            const suite = meme && !saut && i >= 0 && par.has(S.ordre[i + 1]) ? [S.ordre[i + 1]] : [];   // un BPM trouvé entre-temps ne change pas le morceau déjà annoncé
+            const debut = vus.length + cur.length >= l.length ? [] : vus;   // toute la liste est passée : on recommence
+            const tir = [...new Set([...debut.filter(u => u !== suite[0]), ...cur, ...suite])];
+            S = L.malin = { cle, sig, src: L.src, cur: L.cur, vus: debut, tir, etat: { av: par.get(suite[0] || cur[0]) || null, sens: meme ? S.etat.sens : undefined } };
+            prevoir(S, l, tir.length + 60);
+        }
+        if (L.cur) { S.vus = S.vus.filter(u => u !== L.cur); S.vus.push(L.cur); } S.cur = L.cur;
+        if (S.ordre.indexOf(L.cur) > S.prevus - 10 && S.prevus < S.ordre.length) prevoir(S, l, S.prevus + 60);
+        return S.ordre;
+    }
     function ordre() {
+        if (malin()) return ordreMalin();
         const l = lignes(L.src).filter(x => !x.abs).map(x => x.u);
         if (!R.has) return l;
         const la = new Set(l), deja = new Set(L.tir = L.tir.filter(u => la.has(u)));
@@ -23846,7 +23902,7 @@ return{besoin,sortie,parler,stopPlatines,
         }
         L.el = null;
     }
-    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = null; L.etat = ''; L.auto = false; L.tir = []; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
+    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = null; L.etat = ''; L.auto = false; L.tir = []; L.malin = null; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
     E.arreter = (ms = 1000) => { couper(ms); vider(); };
     E.stopNet = () => { if (X.T) finMix(); L.fonds.forEach(f => { clearInterval(f.t); f.a.pause(); }); L.fonds.clear(); if (L.src !== null) vider(); };
 
@@ -23948,7 +24004,7 @@ return{besoin,sortie,parler,stopPlatines,
     }
     // Au hasard et en répétant : la liste est remélangée à chaque tour
     function retour(n, o) {
-        if (!R.has || R.rep !== 1 || n !== o[0] || o.length < 2 || o.indexOf(L.cur) !== o.length - 1) return n;
+        if (malin() || !R.has || R.rep !== 1 || n !== o[0] || o.length < 2 || o.indexOf(L.cur) !== o.length - 1) return n;
         const dernier = L.cur; L.cur = null; melanger();
         if (L.tir[0] === dernier) L.tir.push(L.tir.shift());
         return L.tir[0];
@@ -24373,7 +24429,7 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : suite(L.src).nom + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length + (X.dit ? ' · ' + X.dit : '')) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
