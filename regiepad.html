@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V98, enregistrée le 26 décembre 2026, 1 h 51 (heure de Paris)
+  CE FICHIER : V99, enregistrée le 26 décembre 2026, 3 h 48 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V99  26 décembre 2026, 3 h 48
+       Téléphone : « Sonopad » ouvre le menu, maison pour la page start, son en un bouton (appui long : volume).
   V98  26 décembre 2026, 1 h 51
        Sonopad : nouvelles icônes (onglet, téléphone, aperçu du lien) et nom de la page.
        PC : « Sonopad » ouvre le menu à sa largeur ; une maison ouvre la page start.
@@ -5249,6 +5251,18 @@
         .sn-nom .sn-s { width: 26px; height: 26px; flex: none; margin-right: 2.7px; fill: initial; stroke: none; }
         .sn-nom .sn-mot { flex: none; width: 124.4px; height: 17.44px; margin-top: 8.33px; fill: initial; stroke: none; stroke-width: 0; }
         html:not(.phone-device):not([data-entete="ancien"]) #homeHeaderBtn { display: flex; margin-left: 12px; }
+        /* ===== Téléphone (V99) : « Sonopad » ouvre le menu, la maison ouvre la page start, le son devient un bouton (appui long : volume). ===== */
+        html.phone-device:not([data-entete="ancien"]) :is(#appTitle, #logoBtn > svg, .header-title-clean .t-chev, #masterSlider) { display: none; }
+        html.phone-device:not([data-entete="ancien"]) #logoBtn { width: auto; height: 36px; margin: 0; padding: 0 2px; display: flex; align-items: center; background: transparent; filter: none; }
+        html.phone-device:not([data-entete="ancien"]) .sn-nom { display: flex; align-items: flex-start; height: 26px; }
+        html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { display: flex; margin-left: 4px; }
+        @media (max-width: 385px) { html.phone-device:not([data-entete="ancien"]) .sn-nom { zoom: 0.88; } html.phone-device:not([data-entete="ancien"]) #homeHeaderBtn { margin-left: 0; } }
+        .hb-plein { display: none; }
+        html.phone-device .hb-plein { display: block; margin-bottom: 8px; }
+        html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
+        #volPop i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, rgba(0,255,102,0.35), rgba(0,255,102,0.8)); }
+        #volPop b { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 700 12px system-ui; color: #fff; text-shadow: 0 1px 3px #000; }
     </style>
 </head>
 <body>
@@ -5285,7 +5299,7 @@
                 <svg class="lg-new" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--da-1)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--da-1) 45%, var(--da-bleu))"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--da-bleu) 80%, #7fb4ff)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--da-bleu) 45%, #3f63ff)"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--da-2-clair)"/><stop offset="1" style="stop-color:var(--da-2)"/></linearGradient></defs><rect x="2.5" y="2.5" width="12.500" height="12.500" rx="2.300" fill="url(#lgA)"/><rect x="17" y="2.500" width="11.700" height="12.500" rx="2.300" fill="url(#lgB)"/><rect x="2.500" y="17" width="12.500" height="12.500" rx="2.300" fill="url(#lgC)"/><path d="M18.700 18.200v10.100l10.400-5.050z" style="fill:var(--da-3);stroke:var(--da-3)" stroke-width="2.400" stroke-linejoin="round"/></svg>
             </button>
             <h1 id="appTitle" onclick="toggleFullscreenTitle()" title="Plein écran">RÉGIE PAD</h1>
-            <button type="button" class="undo-header-btn has-history pc-only" id="homeHeaderBtn" onclick="window.__rpGoStart && window.__rpGoStart()" title="Page start" aria-label="Page start">
+            <button type="button" class="undo-header-btn has-history" id="homeHeaderBtn" onclick="window.__rpGoStart && window.__rpGoStart()" title="Page start" aria-label="Page start">
                 <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5.5 9.5V20h13V9.5"/></svg>
             </button>
             <button type="button" class="undo-header-btn" id="undoHeaderBtn" onclick="performUndo()" title="Annuler la dernière modification">
@@ -7873,9 +7887,10 @@ recevoir(H.recu());appliquer();badger();
                 </div>
             </details>
 
+            <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V98 · 26 décembre 2026, 1 h 51</div>
+            <div class="hb-version" id="hbVersion">Version V99 · 26 décembre 2026, 3 h 48</div>
         </div>
     </div>
 
@@ -8025,7 +8040,7 @@ recevoir(H.recu());appliquer();badger();
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title" style="color: var(--da-1);">🖥️ Mode grand écran</div>
             <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5;">
-                <span class="fsi-direct">En haut, le nom de l’application est fait de deux boutons :<br><b>RÉGIE</b> ouvre la page start.<br><b>PAD</b> met en plein écran, ou en sort.</span>
+                <span class="fsi-direct">En haut, <b>Sonopad</b> ouvre le menu et la <b>maison</b> ouvre la page start.<br>Le plein écran est dans le menu.</span>
                 <span class="fsi-pc">Pour quitter ou retrouver le plein écran, clique sur l’icône aux deux flèches, à droite du nom de l’application.</span>
                 <span class="fsi-rapide">Pour quitter ou retrouver le plein écran, ouvre le menu tout en haut à gauche, puis choisis « Fenêtre » ou « Plein écran ».</span>
             </div>
@@ -24330,6 +24345,37 @@ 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
+</script>
+<script>
+/* V99, téléphone : appui long sur le bouton son = curseur vertical ; le doigt qui descend baisse le son. */
+(function () {
+    const btn = document.getElementById('masterBtnLed'), sl = document.getElementById('masterSlider');
+    if (!btn || !sl) return;
+    const tel = () => document.documentElement.classList.contains('phone-device') && !document.documentElement.matches('[data-entete="ancien"]');
+    let pop = null, minuteur = 0, long = false, y0 = 0, v0 = 1, ferme = 0;
+    const peindre = () => { if (!pop) return; const p = Math.round(+sl.value * 100); pop.firstChild.style.height = p + '%'; pop.lastChild.textContent = p + ' %'; };
+    const regler = v => { v = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; sl.value = v; sl.dispatchEvent(new Event('input', { bubbles: true })); peindre(); };
+    const fermer = () => { clearTimeout(ferme); if (pop) pop.remove(); pop = null; };
+    const plusTard = () => { clearTimeout(ferme); ferme = setTimeout(fermer, 2500); };
+    function ouvrir() {
+        fermer(); long = true;
+        const r = btn.getBoundingClientRect();
+        pop = document.createElement('div'); pop.id = 'volPop'; pop.innerHTML = '<i></i><b></b>';
+        pop.style.left = Math.max(6, Math.min(innerWidth - 52, r.left + r.width / 2 - 23)) + 'px'; pop.style.top = (r.bottom + 8) + 'px';
+        document.body.appendChild(pop); peindre(); v0 = +sl.value;
+        const poser = e => { const b = pop.getBoundingClientRect(); regler(1 - (e.clientY - b.top) / b.height); };
+        pop.addEventListener('pointerdown', e => { e.preventDefault(); clearTimeout(ferme); pop.setPointerCapture(e.pointerId); poser(e); });
+        pop.addEventListener('pointermove', e => { if (pop.hasPointerCapture(e.pointerId)) poser(e); });
+        pop.addEventListener('pointerup', plusTard);
+    }
+    btn.addEventListener('pointerdown', e => { long = false; if (!tel()) return; y0 = e.clientY; clearTimeout(minuteur); try { btn.setPointerCapture(e.pointerId); } catch (x) {} minuteur = setTimeout(ouvrir, 420); });
+    btn.addEventListener('pointermove', e => { if (long && pop && e.buttons) regler(v0 - (e.clientY - y0) / 180); });
+    ['pointerup', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { clearTimeout(minuteur); if (long) plusTard(); }));
+    btn.addEventListener('contextmenu', e => { if (tel()) e.preventDefault(); });
+    /* après un appui long, le relâchement ne doit pas couper le son */
+    window.addEventListener('click', e => { if (long && btn.contains(e.target)) { long = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) fermer(); }, true);
+})();
 </script>
 </body>
 </html>
