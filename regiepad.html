@@ -20658,16 +20658,17 @@ recevoir(H.recu());appliquer();badger();
             const sm = x => x * x * (3 - 2 * x);
             let state = 'boot', idleT0 = 0, idleLast = { tw: 0, wa: 0 }, playT0 = 0, bg0 = performance.now(), raf = 0, goAt = 0, goMax = 0, fsWait = false, pinned = 0, goAsk = 0, rzAtGo = false, rzAt = 0, ema = 3, lastDraw = 0;
 
+            let iconeT0 = 0, iconeDuree = 1400;
             // L'icône recule (elle rétrécit et monte en même temps) et se pose sur le S de Sonopad pile au sommet du pic
             function depuisIcone(now) {
                 if (!root.classList.contains('pwa-icone')) return;
                 const ps = $('pwaSplash');
                 if (state === 'done' || state === 'bgonly') { root.classList.remove('pwa-icone'); return; }
-                if (state !== 'play') return;
-                const t = Math.max(0, now - playT0) / 1000, k = Math.min(1, t / Math.max(0.6, eng.pic()));
+                if (!iconeT0) return;
+                const t = Math.max(0, now - iconeT0) / 1000, k = Math.min(1, (now - iconeT0) / iconeDuree);
                 if (k >= 1) { root.classList.remove('pwa-icone'); return; }
                 ps.classList.add('go');
-                const p = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+                const p = (1 - Math.cos(Math.PI * k)) / 2; // départ et arrivée en douceur
                 const fondu = String(Math.max(0, 1 - t / 0.35));
                 ps.querySelector('.ps-fond').style.opacity = fondu; ps.querySelector('.ps-q').style.opacity = fondu;
                 const c = $('iLogo').getBoundingClientRect(), x0 = root.clientWidth / 2, y0 = root.clientHeight / 2 + 4;
@@ -20990,7 +20991,9 @@ recevoir(H.recu());appliquer();badger();
                     eng.level(lvl());
                     if (state === 'wait' && !gliding && (now >= goMax || (now >= goAt && !fsWait && now - rzAt >= 200))) {
                         // écran stable : s'il reste un écart (fenêtre non agrandie, plein écran refusé…), on glisse d'abord
-                        const d = keepOnScreen(true); gliding = now + INTRO_SON.partir(eng.pic(), d > 2 ? 420 : 0); eng.glide(d > 2 ? 400 : 900);
+                        const d = keepOnScreen(true), depuis = root.classList.contains('pwa-icone'); gliding = now + INTRO_SON.partir(eng.pic(), depuis ? 750 : d > 2 ? 420 : 0);
+                        // depuis l'icône : elle part tout de suite, pendant que le son prend son élan, et arrive sur le pic
+                        if (depuis) { iconeT0 = now; iconeDuree = gliding - now + eng.pic() * 1000; } eng.glide(d > 2 ? 400 : 900);
                     }
                     if (state === 'wait' && gliding && now >= gliding) { eng.base(idleLast.wa, idleLast.tw); playT0 = now; state = 'play'; INTRO_SON.rattraper(now, eng.pic()); }
                     if (state === 'wait' && pinned && --pinned) { /* image figée affichée */ }
