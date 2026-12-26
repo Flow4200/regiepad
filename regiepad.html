@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V135, enregistrée le 26 décembre 2026, 19 h 05 (heure de Paris)
+  CE FICHIER : V136, enregistrée le 26 décembre 2026, 19 h 11 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V136 26 décembre 2026, 19 h 11
+       « Partager Sonopad » joint une phrase d'invitation, en français ou en anglais selon l'appareil.
   V135 26 décembre 2026, 19 h 05
        Page start : rien ne bouge à la fin du démarrage, ligne de sauvegarde réservée, boutons qui montent légèrement, icônes menu et son plus blanches et centrées.
   V134 26 décembre 2026, 18 h 52
@@ -8208,7 +8210,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V135 · 26 décembre 2026, 19 h 05</div>
+            <div class="hb-version" id="hbVersion">Version V136 · 26 décembre 2026, 19 h 11</div>
         </div>
     </div>
 
@@ -11580,10 +11582,13 @@ recevoir(H.recu());appliquer();badger();
         async function partagerSonopad() {
             closeHamburgerMenu();
             const url = 'https://flow4200.github.io/regiepad/regiepad.html?installer';
+            const text = /^fr/i.test(navigator.language || '')
+                ? 'Tiens, essaie Sonopad, l’application audio tout-en-un : tes pads, playlists et mix partout !'
+                : 'Hey, try Sonopad, the all-in-one audio app: your pads, playlists and mixes everywhere!';
             try {
-                if (navigator.share) { await navigator.share({ title: 'Sonopad', text: 'Pads, Playlist & Mix everywhere', url }); return; }
+                if (navigator.share) { await navigator.share({ title: 'Sonopad', text, url }); return; }
             } catch (e) { if (e && e.name === 'AbortError') return; console.warn(e); }
-            try { await navigator.clipboard.writeText(url); showAppNotice('Lien copié : colle-le dans un message.', 'success'); }
+            try { await navigator.clipboard.writeText(text + '\n' + url); showAppNotice('Message et lien copiés : colle-les où tu veux.', 'success'); }
             catch (e) { showAppNotice('Copie impossible. Le lien : ' + url, 'warning'); }
         }
         function closeHamburgerMenu() { DA.fermerRapide(); document.getElementById('hamburgerModal').style.display = 'none'; }
