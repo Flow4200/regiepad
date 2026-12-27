@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V150, enregistrée le 27 décembre 2026, 1 h 40 (heure de Paris)
+  CE FICHIER : V151, enregistrée le 27 décembre 2026, 14 h 00 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V151 27 décembre 2026, 14 h 00
+       Le petit chapeau pour remonter en haut des listes est au milieu de l’écran sur téléphone.
   V150 27 décembre 2026, 1 h 40
        Reprendre où tu étais (pendant 6 heures) : catégorie, onglet, bouton « Reprendre » sur la page start, playlist et lecteur, pistes du Mix, tout à l'arrêt.
   V149 27 décembre 2026, 1 h 25
@@ -8257,7 +8259,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V150 · 27 décembre 2026, 1 h 40</div>
+            <div class="hb-version" id="hbVersion">Version V151 · 27 décembre 2026, 14 h 00</div>
         </div>
     </div>
 
@@ -25891,14 +25893,15 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     const cacher = () => { b.classList.remove('on'); liste = null; clearInterval(veille); veille = 0; };
     function placer() {
         if (!liste || !liste.isConnected || liste.scrollTop < 120) return cacher();
-        const r = liste.getBoundingClientRect(), x = r.left + r.width / 2;
+        const r = liste.getBoundingClientRect(), mil = innerWidth / 2;
+        const x = document.documentElement.classList.contains('phone-device') && r.left < mil && r.right > mil ? mil : r.left + r.width / 2; // téléphone : au milieu de l’écran
         if (r.height < 120 || r.right <= 0 || r.left >= innerWidth) return cacher();
         let bas = Math.min(r.bottom, innerHeight);
         document.querySelectorAll('body > .rapide-bar, #enchMini').forEach(e => { const q = e.getBoundingClientRect(); if (q.height && q.top > r.top && q.left < x + 23 && q.right > x - 23) bas = Math.min(bas, q.top); });
         // une fenêtre ou un autre écran par-dessus la liste : pas de triangle
         const racine = liste.getRootNode(), dessus = document.elementFromPoint(x, Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2);
         if (!dessus || !(racine === document ? liste.contains(dessus) : racine.host.contains(dessus))) return cacher();
-        b.style.left = (x - 23 + (document.documentElement.classList.contains('phone-device') ? 3 : 0)) + 'px'; b.style.top = (bas - 40) + 'px'; // téléphone : 3 px à droite, au-dessus du bouton Android
+        b.style.left = (x - 23) + 'px'; b.style.top = (bas - 40) + 'px';
     }
     function suivre(ev) {
         const e = ev.target;
