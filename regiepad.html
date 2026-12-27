@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V151, enregistrée le 27 décembre 2026, 14 h 00 (heure de Paris)
+  CE FICHIER : V152, enregistrée le 27 décembre 2026, 14 h 08 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V152 27 décembre 2026, 14 h 08
+       Plein écran du lecteur et des pads : les bandeaux reviennent sans saut. Une croix en haut à droite de chaque fenêtre et petit menu.
   V151 27 décembre 2026, 14 h 00
        Le petit chapeau pour remonter en haut des listes est au milieu de l’écran sur téléphone.
   V150 27 décembre 2026, 1 h 40
@@ -8259,7 +8261,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V151 · 27 décembre 2026, 14 h 00</div>
+            <div class="hb-version" id="hbVersion">Version V152 · 27 décembre 2026, 14 h 08</div>
         </div>
     </div>
 
@@ -25398,6 +25400,17 @@ return{besoin,sortie,parler,stopPlatines,
     const zone = $('view-library');
     const bandeaux = () => [document.querySelector('header'), document.querySelector('.main-nav'), zone.querySelector(':scope > .pl-tabs')].filter(Boolean);
     let replie = false, finAnim = 0;
+    // Replie (on) ou déplie les bandeaux. Leur hauteur est mesurée dépliée et sans animation, marges comprises
+    function replier(l, classe, on, page) {
+        const poser = v => l.forEach((x, i) => { x.style.maxHeight = v ? v(i) : ''; });
+        l.forEach(x => x.classList.remove('lp-anime'));
+        html.classList.remove(classe); poser();
+        const h = l.map(x => x.getBoundingClientRect().height);
+        if (on) poser(i => h[i] + 'px'); else { html.classList.add(classe); }
+        void page.offsetHeight;
+        l.forEach(x => x.classList.add('lp-anime')); void page.offsetHeight;
+        if (on) html.classList.add(classe); else { poser(() => '0px'); void page.offsetHeight; html.classList.remove(classe); poser(i => h[i] + 'px'); }
+    }
     const majPlein = () => {
         const on = plein && tel() && !!vue();
         const b = lec.querySelector('.lp-plein-b'), t = on ? 'Sortir du plein écran' : 'Plein écran';
@@ -25405,14 +25418,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (on === replie) return;
         replie = on;
         const l = bandeaux();
-        html.classList.remove('lp-plein');
-        l.forEach(x => { x.classList.add('lp-anime'); x.style.maxHeight = ''; });
-        const h = l.map(x => x.offsetHeight);   // hauteur dépliée
-        if (on) { l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; }); void zone.offsetHeight; html.classList.add('lp-plein'); }
-        else {
-            l.forEach(x => { x.style.maxHeight = '0px'; }); void zone.offsetHeight;
-            l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; });
-        }
+        replier(l, 'lp-plein', on, zone);
         clearTimeout(finAnim);
         finAnim = setTimeout(() => l.forEach(x => { x.classList.remove('lp-anime'); x.style.maxHeight = ''; }), 320);
     };
@@ -25440,11 +25446,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (on === padsPlein) return;
         padsPlein = on;
         const l = [document.querySelector('header'), document.querySelector('.main-nav'), $('categoriesWrapper')].filter(Boolean);
-        html.classList.remove('pads-plein');
-        l.forEach(x => { x.classList.add('lp-anime'); x.style.maxHeight = ''; });
-        const h = l.map(x => x.offsetHeight);
-        if (on) { l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; }); void vp.offsetHeight; html.classList.add('pads-plein'); }
-        else { l.forEach(x => { x.style.maxHeight = '0px'; }); void vp.offsetHeight; l.forEach((x, i) => { x.style.maxHeight = h[i] + 'px'; }); }
+        replier(l, 'pads-plein', on, vp);
         clearTimeout(finP);
         finP = setTimeout(() => l.forEach(x => { x.classList.remove('lp-anime'); x.style.maxHeight = ''; }), 320);
     }
@@ -25916,6 +25918,47 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     if (mix && mix.shadowRoot) mix.shadowRoot.addEventListener('scroll', suivre, { capture: true, passive: true });
     document.addEventListener('click', () => requestAnimationFrame(placer), true);
     b.addEventListener('click', () => { if (liste) liste.scrollTo({ top: 0, behavior: 'instant' }); cacher(); });
+})();
+</script>
+<style>
+    /* La même croix sobre en haut à droite de chaque fenêtre et petit menu ; elle reste visible quand on fait défiler */
+    .mx-tenue { position: sticky; top: 0; height: 0; z-index: 20; flex: none; align-self: stretch; grid-column: 1 / -1; text-align: right; overflow: visible; }
+    .modal-content .mx-tenue button.mx, .lp-boite .mx-tenue button.mx, .mx-tenue button.mx { position: absolute; top: -6px; right: -6px; width: 32px; min-width: 0; height: 32px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: rgba(10, 16, 30, 0.82); box-shadow: none; color: #a9b7cf; font-size: 0.95rem; line-height: 1; cursor: pointer; }
+    .mx-tenue button.mx:hover { color: #fff; } .mx-tenue button.mx:active { transform: scale(0.85); }
+    .a-croix > .modal-title, .a-croix > h3, .a-croix > b { padding-left: 30px; padding-right: 30px; }
+</style>
+<script>
+/* La croix appuie sur le bouton de fermeture qui existe déjà (Fermer, Annuler…) : rien ne change dans ce que fait la fermeture. */
+(function () {
+    const FIN = /^\W*(fermer|annuler|plus tard|terminé|ok\b|continuer sans)/i;
+    const bouton = boite => {
+        const l = [...boite.querySelectorAll('button')].filter(b => !b.classList.contains('mx') && (b.classList.contains('modal-close-btn') || FIN.test(b.textContent.trim())));
+        return l.filter(b => b.offsetParent).pop() || l.pop() || null;
+    };
+    function poser(fond) {
+        const boite = fond.id === 'lpFeuille' ? fond.querySelector('.lp-boite') : fond.firstElementChild;
+        if (!boite || getComputedStyle(fond).display === 'none' || boite.querySelector(':scope > .mx-tenue')) return;
+        if (fond.id !== 'lpFeuille' && !bouton(boite)) return;
+        const tenue = document.createElement('div'); tenue.className = 'mx-tenue';
+        tenue.innerHTML = '<button type="button" class="mx" title="Fermer" aria-label="Fermer">✕</button>';
+        boite.classList.add('a-croix'); boite.prepend(tenue);
+        const ecart = parseFloat(getComputedStyle(boite).rowGap) || 0;
+        if (ecart) tenue.style.marginBottom = -ecart + 'px';
+        tenue.firstChild.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            if (fond.id === 'lpFeuille') return fond.classList.remove('on');
+            const b = bouton(boite); if (b) b.click();
+        });
+    }
+    const suivis = new WeakSet();
+    function suivre(fond) {
+        if (suivis.has(fond)) return; suivis.add(fond);
+        new MutationObserver(() => poser(fond)).observe(fond, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true });
+        poser(fond);
+    }
+    const chercher = () => document.querySelectorAll('.modal-overlay, #lpFeuille').forEach(suivre);
+    chercher();
+    new MutationObserver(chercher).observe(document.body, { childList: true });
 })();
 </script>
 </body>
