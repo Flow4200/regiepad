@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V152, enregistrée le 27 décembre 2026, 14 h 08 (heure de Paris)
+  CE FICHIER : V153, enregistrée le 27 décembre 2026, 14 h 15 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V153 27 décembre 2026, 14 h 15
+       Retour Android ferme les menus, deux appuis pour quitter. Démarrage : réassociation automatique, case dans le menu. Pistes A et B du Mix retrouvées. Plus de bouton « Fermer » en bas sur téléphone.
   V152 27 décembre 2026, 14 h 08
        Plein écran du lecteur et des pads : les bandeaux reviennent sans saut. Une croix en haut à droite de chaque fenêtre et petit menu.
   V151 27 décembre 2026, 14 h 00
@@ -7763,16 +7765,22 @@ function synchro(){
 setInterval(synchro,250);synchro();
 /* BPM des pads branchés sur un fichier de l'appareil : cherchés un par un, en arrière-plan, puis retenus avec le pad */
 const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));if(!H.vu()||document.hidden||pads.some(p=>p.charge_))continue;const p=pads.find(p=>p.id&&p.vide&&!ratesB.has(p.id)&&H.aEtudier(p.id));if(!p)continue;ratesB.add(p.id);try{const i=await etude(await H.charger(p.id,true));if(p.vide){p.inf={bpm:i.bpm,off:i.off};H.noter(p.id,i.bpm||-1,i.off);if(i.bpm){sigA='';synchro()}}}catch(e){}}})();
-window.LIEN={async bpm(c){try{const a=audio();let p,d;
+window.LIEN={retour(){if($('mm')){fermerMenu();return true}if($('clav').classList.contains('on')){fermerClav();return true}if($('pick').classList.contains('on')){fermer();return true}if($('rempl').offsetParent){$('rn').click();return true}if(document.body.classList.contains('reg')){menuAff(false);return true}return false},async bpm(c){try{const a=audio();let p,d;
   if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
   if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const oct=await c.blob.arrayBuffer(),deb=H.silence(oct),b=await a.decodeAudioData(oct),i=await etude(b),c0=cale(c.k,grilleSue(c.k,c.nom,b.duration),deb);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
   if(p.desk!=d){if(!d.joue())d.sons.slice().forEach(x=>poser(x,null));await deposer(p,d)}
   if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}garderDesks()},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
+/* Retour Android : le premier toucher dans les Platines arme aussi la protection */
+addEventListener('pointerdown',()=>{try{parent.RETOUR&&parent.RETOUR.armer()}catch(e){}},true);
+/* Téléphone : une croix en haut, pas de bouton « Fermer » en bas */
+if(parent.document.documentElement.classList.contains('phone-device')){const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:8px;z-index:3';b.onclick=()=>fermer();const pn=$('pick').querySelector('.pn');pn.style.position='relative';pn.append(b);$('px').style.display='none'}
 /* ---------- Reprise : les morceaux des desks et leur place, gardés sur cet appareil ---------- */
 let attendus={},occupeR=false;const remis=new Set;
-attendus=(parent.lireReprise('repriseDesks')||{}).d||{};
+{let g=null;try{g=JSON.parse(parent.localStorage.getItem('repriseDesks'))}catch(e){}attendus=g&&g.d||{};
+  /* Les morceaux sont gardés sans limite, leur place seulement 6 h */
+  if(g&&Date.now()-g.t>parent.REPRISE_DUREE)for(const L of Object.values(attendus))L.forEach(x=>x.at=0)}
 function garderDesks(){const o={};
   for(const l in desks){const d=desks[l],L=d.sons.map(p=>({id:p.id||null,k:p.id?null:p.exp&&p.exp.k,nom:p.nom,at:+(p.pos()||0).toFixed(2),main:p==d.main})).filter(x=>x.id||x.k);
     const reste=attendus[l]||[];if(L.length||reste.length)o[l]=[...L,...reste]}
@@ -7783,7 +7791,7 @@ async function reprendreDesks(){if(occupeR)return;occupeR=true;try{
   for(const l in attendus){const d=desks[l],L=attendus[l];if(!d||!Array.isArray(L)||d.sons.some(x=>!remis.has(x))){delete attendus[l];continue} // desk rempli à la main : on n'y ajoute plus rien
     for(const x of L.slice()){let q=null;
       if(x.id){const p=pads.find(p=>p.id==x.id);if(!p||manque(p)||p.desk)continue;remis.add(p);await poser(p,d);if(p.desk==d)q=p}
-      else{const t=trouverPiste(x.k);if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
+      else{const f=parent.DESK_FICHIERS.get(x.k),t=trouverPiste(x.k)||f&&{...piste(f.name,{f}),k:x.k};if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
       const i=L.indexOf(x);if(i>=0)L.splice(i,1); // chargé, ou illisible : on n'insiste pas
       if(q&&q.desk==d&&!q.joue){q.aller(x.at);if(x.main&&d.main!=q)d.principal(q);rendre()}}
     if(!L.length)delete attendus[l]}
@@ -8038,6 +8046,10 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     <button class="modal-cat-btn" style="background: rgba(0,168,255,0.15); border-color: #00a8ff; color: #00a8ff;" onclick="hbOpenSub('autoScanModal', openAutoScanModal)" title="Réassociation des sons">⚡ Réassocier</button>
                     <button class="modal-cat-btn" style="background: rgba(255,165,2,0.15); border-color: #ffa502; color: #ffa502;" onclick="hbOpenSub('addCategoryModal', openAddCategoryModal)">➕ Catégorie</button>
                 </div>
+                <label class="hb-row" style="cursor:pointer;">
+                    <span class="compressor-toggle-label">Scan automatique au démarrage</span>
+                    <input type="checkbox" class="sw-chk" id="scanAutoChk" onchange="try { localStorage.setItem('scanAuto', this.checked ? '1' : '0'); } catch (e) {}">
+                </label>
             </details>
 
             <details class="hb-section" open>
@@ -8261,7 +8273,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V152 · 27 décembre 2026, 14 h 08</div>
+            <div class="hb-version" id="hbVersion">Version V153 · 27 décembre 2026, 14 h 15</div>
         </div>
     </div>
 
@@ -8594,7 +8606,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         </div>
     </div>
 
-    <div class="modal-overlay" id="editCategoryModal" onclick="closeEditCategoryModal()">
+    <div class="modal-overlay" id="editCategoryModal" onclick="fermerEnGardant(this.id)">
         <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 390px;">
             <div class="modal-title" id="editCategoryModalTitle">Modifier la catégorie</div>
             <label for="editCategoryNameInput" style="display:block; color:#8b9bb4; font-size:0.72rem; font-weight:800; margin-top:8px;">NOM</label>
@@ -8668,7 +8680,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         </div>
     </div>
 
-    <div class="modal-overlay" id="padCategoriesModal" onclick="closePadCategoriesModal()">
+    <div class="modal-overlay" id="padCategoriesModal" onclick="fermerEnGardant(this.id)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title">Copier dans d’autres catégories</div>
             <div class="modal-cat-grid" id="padCatGrid"></div>
@@ -9378,6 +9390,15 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         window.REPRISE_DUREE = 6 * 3600000;
         window.lireReprise = k => { try { const g = JSON.parse(localStorage.getItem(k)); return g && Date.now() - g.t < REPRISE_DUREE ? g : null; } catch (e) { return null; } };
         window.REPRISE_NAV = lireReprise('repriseNav') || {};
+        window.scanAutoOn = () => { try { return localStorage.getItem('scanAuto') !== '0'; } catch (e) { return true; } };
+        document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('scanAutoChk'); if (c) c.checked = scanAutoOn(); });
+        // Sons des pistes du Mix venus d'un dossier : la réassociation les met de côté pour les Platines
+        window.DESK_FICHIERS = new Map();
+        window.deskVoulus = () => {
+            const k = new Set();
+            try { Object.values(JSON.parse(localStorage.getItem('repriseDesks')).d).forEach(l => l.forEach(x => { if (x.k) k.add(x.k); })); } catch (e) {}
+            return k;
+        };
         let activeCategory = Math.max(0, Math.min(categories.length - 1, parseInt(REPRISE_NAV.cat, 10) || 0));
         let isSearchMode = false;
         let globalSearchQuery = "";
@@ -13052,6 +13073,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
 
         // Ce que la réassignation va chercher : les pads, les fichiers des listes, ou les deux (coché par défaut)
         function reassocQuoi() {
+            if (bgScanState.tout) return { pads: true, fichiers: true };   // depuis la page start : toujours les deux
             try { return { pads: true, fichiers: true, ...JSON.parse(localStorage.getItem('reassocQuoi') || '{}') }; } catch (e) { return { pads: true, fichiers: true }; }
         }
         function reassocChoixHtml() {
@@ -13194,6 +13216,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             async function processAudioFile(file) {
                 if (!file || scanStopRequested) return;
                 if (fileObjectsMap.tous) fileObjectsMap.tous.push(file);
+                { const k = file.name + '|' + file.size; if (bgScanState.desks && bgScanState.desks.has(k)) DESK_FICHIERS.set(k, file); }
                 if ((file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)) {
                     const cleanDiskName = normalizeMatchKey(file.name);
                     if (cleanDiskName && !fileObjectsMap.has(cleanDiskName)) {
@@ -13315,7 +13338,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             bgScanState.statusText = "Scan en cours...";
             bgScanState.summaryHtml = "";
             bgScanState.unassignedList = [];
-            bgScanState.fileObjectsMap = new Map(); bgScanState.fileObjectsMap.tous = []; bgScanState.fichiersOk = bgScanState.fichiersTotal = 0;
+            bgScanState.fileObjectsMap = new Map(); bgScanState.fileObjectsMap.tous = []; bgScanState.fichiersOk = bgScanState.fichiersTotal = 0; bgScanState.desks = deskVoulus();
 
             scanStopRequested = false;
             visualProgressBoost = 0;
@@ -15804,6 +15827,17 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         function resetCategoryColor() {
             document.getElementById('editCategoryColorInput').value = DEFAULT_CATEGORY_COLOR;
             updateCategoryColorSelection();
+        }
+
+        // Fermer (croix, à côté, Retour) enregistre les choix ; « Annuler » les abandonne
+        function fermerEnGardant(id) {
+            if (id === 'padCategoriesModal') { savePadCategoriesChanges(); return true; }
+            if (id !== 'editCategoryModal') return false;
+            const i = editingCategoryIndex, nom = document.getElementById('editCategoryNameInput').value.trim();
+            const c = (normalizeCategoryColor(document.getElementById('editCategoryColorInput').value) || '').toLowerCase();
+            const avant = (normalizeCategoryColor(categoryColors[i]) || DEFAULT_CATEGORY_COLOR).toLowerCase();
+            if (i === null || !nom || nom === categories[i] && (!c || c === avant)) closeEditCategoryModal(); else saveCategoryEdits();
+            return true;
         }
 
         function saveCategoryEdits() {
@@ -20987,8 +21021,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 h += hm.wait.map(n => '<div class="hm-fo off"><span>' + FLD + ' ' + esc(n) + ' · à autoriser</span><div class="hm-fa">' + etoileDossier(n) + croixDossier(n) + '</div></div>').join('');
                 h += off.map(n => '<div class="hm-fo off"><span>' + FLD + ' ' + esc(n) + ' · à rechoisir</span><div class="hm-fa">' + etoileDossier(n) + '<button type="button" class="hm-up" data-rc="' + esc(n) + '" title="Rechoisir ce dossier">' + ARW + '</button>' + croixDossier(n) + '</div></div>').join('');
                 if (hm.wait.length) h += '<div class="hm-pt">Ton navigateur demande ton accord pour relire ' + (hm.wait.length > 1 ? 'ces dossiers' : 'ce dossier') + '.</div><div class="hm-row"><button type="button" class="hm-sm pri" data-ask="1">Autoriser et lancer</button></div>';
-                else if (f.conn.length) h += '<div class="hm-row"><button type="button" class="hm-sm pri" data-run="1">Lancer la réassociation</button></div>';
-                return h + reassocChoixHtml() + '</div>';
+                return h + '</div>';
             }
             function hmTick() {
                 const bar = $('hmBar'), pt = $('hmPt');
@@ -21002,20 +21035,23 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const hmBusy = () => !!folderPickerPendingName || hm.prep || (bgScanState.running && !bgScanState.foundCount); // premier fichier reçu : la barre avance, le spinner s'arrête
             const hmIcon = () => '<span class="hm-ic" id="hmIc">' + (hmBusy() ? '<i class="hm-spin" role="status" aria-label="Chargement"></i>' : '🔗') + '</span>';
             async function hmRun() {
-                if (hm.prep || bgScanState.running) return;
+                if (hm.prep || bgScanState.running) { hm.encore = true; return; }   // un dossier arrivé pendant le scan : on recommencera
+                bgScanState.tout = true;
                 hm.replie = false; hm.scan = hm.prep = true; bgScanState.summaryHtml = ''; bgScanState.percent = 0; bgScanState.aVoir = 0; buildHomeMenu();
                 // le début du scan bloque la page : on laisse d'abord le spinner s'afficher, il continue ensuite de tourner tout seul
                 await new Promise(ok => { const t = setTimeout(ok, 300); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); setTimeout(ok, 60); })); });
                 hm.prep = false;
                 try { const p = runBackgroundScanTask(null); hmTick(); await p; } catch (e) { console.error(e); }
+                bgScanState.tout = false;
                 hmTick();
+                if (hm.encore) { hm.encore = false; await hmRun(); }
             }
             // Reprend les dossiers mémorisés puis lance le scan ; sinon la liste dit quoi faire
             async function hmReassoc(appui) {
                 if (hmBusy() || bgScanState.running) return;
                 hm.wait = await restoreFolderHandles(true);
                 const f = hmFolders();
-                if (f.conn.length && !f.off.length) { hm.re = false; await hmRun(); }
+                if (f.conn.length) { hm.re = f.off.length > 0; await hmRun(); }   // les dossiers déjà ouverts sont scannés sans attendre
                 else {
                     hm.scan = false; hm.re = true; buildHomeMenu();
                     // Appui sur « Réassocier » : le dossier seul, ou le favori, s'ouvre tout de suite (un appui de moins)
@@ -21029,8 +21065,9 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             // Après la connexion : la version en ligne d'abord (elle remplace les pads), le scan ensuite
             async function hmAfterLogin() {
+                if (!scanAutoOn()) return;
                 for (let i = 0; i < 200 && cloudStartupLoadPending && !cloudConflict && cloudAlertKind !== 'load' && !isProjectDetached(); i++) await new Promise(r => setTimeout(r, 100));
-                if (getLocalPadCounts().total || (ENCH.aRelier && ENCH.aRelier())) await hmReassoc();
+                if (getLocalPadCounts().total || deskVoulus().size || (ENCH.aRelier && ENCH.aRelier())) await hmReassoc();
             }
             // Chargement auto décoché : on compare avec la version en ligne, et on propose de la charger si elle est différente
             const autoLoadOff = () => localStorage.getItem(CLOUD_LOAD_AT_STARTUP_KEY) === 'false';
@@ -21085,8 +21122,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             // Dossier rechoisi depuis ce menu et plus aucun en attente : le scan part tout seul
             function hmPicked() {
                 const f = hmFolders();
-                if (!hm.pick || f.wait || !f.conn.length || f.off.length) return;
-                hm.pick = false; hm.re = false; hmRun();
+                if (!hm.pick || f.wait || !f.conn.length) return;
+                hm.pick = false; hm.re = f.off.length > 0; hmRun();
             }
             // Les deux champs remplis (à la main ou par le navigateur) : le bouton pulse jusqu'à l'envoi
             function hmWatchForm() {
@@ -21109,15 +21146,14 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 try { if (kind === 'signup') await signUpToCloud(); else await signInToCloud(); } catch (e) { console.error(e); }
                 hm.busy = false; cp.value = '';
                 const st = $('cloudSyncStatus'), s = homeSession();
-                if (s) { hm.mode = null; hm.re = false; hm.scan = bgScanState.running; hm.note = ''; hm.offer = null; buildHomeMenu(); if (kind === 'signup') { try { openCloudSyncModal(); } catch (e) {} } else hmAfterLogin().catch(e => console.error(e)); }
+                if (s) { hm.autoFait = true; hm.mode = null; hm.re = false; hm.scan = bgScanState.running; hm.note = ''; hm.offer = null; buildHomeMenu(); if (kind === 'signup') { try { openCloudSyncModal(); } catch (e) {} } else hmAfterLogin().catch(e => console.error(e)); }
                 else hmNote((st && st.textContent) || 'Échec.', !st || st.dataset.state === 'error');
             }
             function buildHomeMenu() {
                 styleTag('pvHomeCss', HOME_CSS);
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
-                const avant = ['library', 'web', 'mix'].indexOf(REPRISE_NAV.vue) + 1;   // 0 : les Pads, rien à proposer
-                m.innerHTML = (avant ? '<button type="button" data-a="rep">Reprendre : ' + ['Playlist', 'Web', 'Mix'][avant - 1] + ' <span aria-hidden="true">▸</span></button>' : '') + (s
+                m.innerHTML = (s
                     ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes sons</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
@@ -21131,8 +21167,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); hmSubmit(hm.mode); } ev.stopPropagation(); }));
                 m.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', ev => {
                     ev.stopPropagation(); const a = b.dataset.a;
-                    if (a === 'rep') { if (state === 'done') eng.ouvre(avant); }
-                    else if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
+                    if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
                     else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc(true).catch(e => console.error(e)); }
                     else if (a === 'acct') { try { openCloudSyncModal(); } catch (e) { console.error(e); } }
                 }));
@@ -21141,7 +21176,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 m.querySelectorAll('.hm-x').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmOublier(b.dataset.rm).catch(e => console.error(e)); }));
                 m.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmReassoc().catch(e => console.error(e)); }));
                 m.querySelectorAll('[data-ld]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmLoadOnline(b.dataset.ld === 'always'); }));
-                m.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmRun(); }));
+                // Déjà connecté à l'ouverture : la réassociation part toute seule
+                if (s && !hm.autoFait) { hm.autoFait = true; hmAfterLogin().catch(e => console.error(e)); }
             }
             document.addEventListener('click', ev => {
                 if (ev.target.closest && ev.target.closest('.pv-continue')) { if (state === 'done') eng.ouvre(0); }
@@ -22572,6 +22608,7 @@ const stopPlatines=()=>{try{if(platLu)plat.contentWindow.LIEN.stop()}catch(e){}}
 
 
 return{besoin,sortie,parler,stopPlatines,
+  retour(){if(!visible())return false;if(ouvert){fermer();return true}if(cho.page=='plat'&&platLu)try{return plat.contentWindow.LIEN.retour()}catch(e){}return false},
   editerBpm(c){allerPage('plat');let n=0;const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.bpm){clearInterval(t);w.LIEN.bpm(c)}else if(++n>100)clearInterval(t)},100)},rafraichir:()=>{if(sharedAudioCtx)appliquer()},
   ouvrir(){if(sharedAudioCtx)appliquer();catP=null;tout();if(cho.page=='plat')ouvrirPlatines();else demarrer()},
   entrer(){const e=un('#seg button.on');if(e)e.focus();return true},
@@ -25926,6 +25963,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     .modal-content .mx-tenue button.mx, .lp-boite .mx-tenue button.mx, .mx-tenue button.mx { position: absolute; top: -6px; right: -6px; width: 32px; min-width: 0; height: 32px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: rgba(10, 16, 30, 0.82); box-shadow: none; color: #a9b7cf; font-size: 0.95rem; line-height: 1; cursor: pointer; }
     .mx-tenue button.mx:hover { color: #fff; } .mx-tenue button.mx:active { transform: scale(0.85); }
     .a-croix > .modal-title, .a-croix > h3, .a-croix > b { padding-left: 30px; padding-right: 30px; }
+    html.phone-device body .a-croix button.mf-bas.mf-bas.mf-bas { display: none !important; }
 </style>
 <script>
 /* La croix appuie sur le bouton de fermeture qui existe déjà (Fermer, Annuler…) : rien ne change dans ce que fait la fermeture. */
@@ -25937,6 +25975,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     };
     function poser(fond) {
         const boite = fond.id === 'lpFeuille' ? fond.querySelector('.lp-boite') : fond.firstElementChild;
+        if (boite) boite.querySelectorAll('button:not(.mx)').forEach(b => { if (/^\W*fermer$/i.test(b.textContent.trim()) && !b.classList.contains('mf-bas')) b.classList.add('mf-bas'); });   // ajoutée une seule fois : sinon l'observateur rappelle sans fin
         if (!boite || getComputedStyle(fond).display === 'none' || boite.querySelector(':scope > .mx-tenue')) return;
         if (fond.id !== 'lpFeuille' && !bouton(boite)) return;
         const tenue = document.createElement('div'); tenue.className = 'mx-tenue';
@@ -25947,6 +25986,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         tenue.firstChild.addEventListener('click', e => {
             e.preventDefault(); e.stopPropagation();
             if (fond.id === 'lpFeuille') return fond.classList.remove('on');
+            if (window.fermerEnGardant && fermerEnGardant(fond.id)) return;
             const b = bouton(boite); if (b) b.click();
         });
     }
@@ -25959,6 +25999,47 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     const chercher = () => document.querySelectorAll('.modal-overlay, #lpFeuille').forEach(suivre);
     chercher();
     new MutationObserver(chercher).observe(document.body, { childList: true });
+})();
+</script>
+<script>
+/* Téléphone et tablette : Retour ferme ce qui est ouvert ; sinon il faut appuyer deux fois pour quitter. */
+(function () {
+    const html = document.documentElement;
+    if (!html.classList.contains('phone-device')) return;
+    let arme = false, attente = 0;
+    const armer = () => {
+        if (arme || Date.now() < attente) return;
+        try { history.pushState({ sonopad: 1 }, ''); arme = true; } catch (e) {}
+    };
+    window.RETOUR = { armer };
+    addEventListener('pointerdown', armer, true);
+    addEventListener('keydown', armer, true);
+    const vu = m => { const c = getComputedStyle(m); return c.display !== 'none' && c.visibility !== 'hidden' && !m.classList.contains('pv-closing'); };
+    function fermerUn() {
+        const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+        const feuille = document.querySelector('#lpFeuille.on');
+        if (feuille) { feuille.classList.remove('on'); return true; }
+        const f = [...document.querySelectorAll('.modal-overlay, .app-confirm-overlay')].filter(vu).reduce((a, m) => !a || z(m) >= z(a) ? m : a, null);
+        if (f) {
+            const x = f.querySelector('.mx');
+            if (f.id === 'appConfirmOverlay') resolveAppConfirm(false); else if (x) x.click(); else f.click();
+            return true;
+        }
+        if (MIX && MIX.retour && MIX.retour()) return true;
+        if (html.classList.contains('lp-plein')) { const b = document.querySelector('.lp-plein-b'); if (b) { b.click(); return true; } }
+        if (isSearchMode && !html.classList.contains('pv-home')) { toggleSearchMode(); return true; }
+        return false;
+    }
+    addEventListener('popstate', () => {
+        if (!arme) return;
+        arme = false;
+        let ferme = false;
+        try { ferme = fermerUn(); } catch (e) { console.error(e); }
+        if (ferme) return armer();
+        attente = Date.now() + 2500;
+        showAppNotice('Appuie encore sur Retour pour quitter', 'info');
+        setTimeout(armer, 2600);
+    });
 })();
 </script>
 </body>
