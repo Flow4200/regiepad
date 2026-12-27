@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V149, enregistrée le 27 décembre 2026, 1 h 25 (heure de Paris)
+  CE FICHIER : V150, enregistrée le 27 décembre 2026, 1 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V150 27 décembre 2026, 1 h 40
+       Reprendre où tu étais (pendant 6 heures) : catégorie, onglet, bouton « Reprendre » sur la page start, playlist et lecteur, pistes du Mix, tout à l'arrêt.
   V149 27 décembre 2026, 1 h 25
        Lecture automatique d'une liste : un morceau du même nom (rangé dans plusieurs styles) n'est plus rejoué.
   V148 26 décembre 2026, 21 h 20
@@ -7762,8 +7764,27 @@ window.LIEN={async bpm(c){try{const a=audio();let p,d;
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
   if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const oct=await c.blob.arrayBuffer(),deb=H.silence(oct),b=await a.decodeAudioData(oct),i=await etude(b),c0=cale(c.k,grilleSue(c.k,c.nom,b.duration),deb);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
   if(p.desk!=d){if(!d.joue())d.sons.slice().forEach(x=>poser(x,null));await deposer(p,d)}
-  if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
+  if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}garderDesks()},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
+/* ---------- Reprise : les morceaux des desks et leur place, gardés sur cet appareil ---------- */
+let attendus={},occupeR=false;const remis=new Set;
+attendus=(parent.lireReprise('repriseDesks')||{}).d||{};
+function garderDesks(){const o={};
+  for(const l in desks){const d=desks[l],L=d.sons.map(p=>({id:p.id||null,k:p.id?null:p.exp&&p.exp.k,nom:p.nom,at:+(p.pos()||0).toFixed(2),main:p==d.main})).filter(x=>x.id||x.k);
+    const reste=attendus[l]||[];if(L.length||reste.length)o[l]=[...L,...reste]}
+  try{parent.localStorage.setItem('repriseDesks',JSON.stringify({t:Date.now(),d:o}))}catch(e){}}
+const trouverPiste=k=>{let t=null;const va=n=>{if(t||n.attente)return;t=n.pistes.find(p=>p.k==k)||null;n.sub.forEach(va)};DOS.forEach(va);return t};
+/* Un son dont le dossier n'est pas encore relié reste attendu : il revient dès qu'il est là */
+async function reprendreDesks(){if(occupeR)return;occupeR=true;try{
+  for(const l in attendus){const d=desks[l],L=attendus[l];if(!d||!Array.isArray(L)||d.sons.some(x=>!remis.has(x))){delete attendus[l];continue} // desk rempli à la main : on n'y ajoute plus rien
+    for(const x of L.slice()){let q=null;
+      if(x.id){const p=pads.find(p=>p.id==x.id);if(!p||manque(p)||p.desk)continue;remis.add(p);await poser(p,d);if(p.desk==d)q=p}
+      else{const t=trouverPiste(x.k);if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
+      const i=L.indexOf(x);if(i>=0)L.splice(i,1); // chargé, ou illisible : on n'insiste pas
+      if(q&&q.desk==d&&!q.joue){q.aller(x.at);if(x.main&&d.main!=q)d.principal(q);rendre()}}
+    if(!L.length)delete attendus[l]}
+}finally{occupeR=false}}
+setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden||pads.some(p=>p.joue))garderDesks();reprendreDesks()},2000)},800);
 
 <@/script></body></html>
 </script>
@@ -8236,7 +8257,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V149 · 27 décembre 2026, 1 h 25</div>
+            <div class="hb-version" id="hbVersion">Version V150 · 27 décembre 2026, 1 h 40</div>
         </div>
     </div>
 
@@ -9348,7 +9369,12 @@ recevoir(H.recu());appliquer();badger();
             if (storedNames) rememberedFolderNames = JSON.parse(storedNames);
         } catch(e) {}
 
-        let activeCategory = 0;
+        // Reprise : la page, la catégorie et l'onglet d'avant, gardés sur cet appareil
+        // Les positions sont oubliées après REPRISE_DUREE : elles servent après une coupure, pas le lendemain.
+        window.REPRISE_DUREE = 6 * 3600000;
+        window.lireReprise = k => { try { const g = JSON.parse(localStorage.getItem(k)); return g && Date.now() - g.t < REPRISE_DUREE ? g : null; } catch (e) { return null; } };
+        window.REPRISE_NAV = lireReprise('repriseNav') || {};
+        let activeCategory = Math.max(0, Math.min(categories.length - 1, parseInt(REPRISE_NAV.cat, 10) || 0));
         let isSearchMode = false;
         let globalSearchQuery = "";
         let masterVolume = 1.0;
@@ -19715,7 +19741,21 @@ recevoir(H.recu());appliquer();badger();
         setTimeout(() => { checkFirstStartupAlert(); }, 250);
         if (cloudSyncEnabled || cloudStartupLoadPending) setTimeout(resumeCloudSync, 0);
         // ===== PLAYLIST : onglets Importer / Liste actuelle + tableau de bord =====
-        const PL = { mode: 'import', cat: 'all', type: 'all', sort: 'cat', q: '' };
+        const PL = { mode: REPRISE_NAV.mode === 'current' ? 'current' : 'import', cat: Number.isInteger(REPRISE_NAV.pl) ? REPRISE_NAV.pl : 'all', type: 'all', sort: 'cat', q: '' };
+        // Reprise : noté seulement une fois la page start fermée, pour ne pas écraser la page d'avant
+        function garderNav() {
+            const r = document.documentElement.classList, v = document.querySelector('.view-section.active');
+            if (!v || r.contains('pv-home') || r.contains('intro-run') || r.contains('pv-start')) return;
+            try { localStorage.setItem('repriseNav', JSON.stringify({ t: Date.now(), vue: v.id.slice(5), cat: activeCategory, mode: PL.mode, pl: PL.cat === 'all' ? 'all' : +PL.cat })); } catch (e) {}
+        }
+        // Sans page start (animation coupée) : on rouvre directement la page d'avant
+        if (!document.documentElement.classList.contains('intro-run')) addEventListener('load', () => {
+            const i = ['library', 'web', 'mix'].indexOf(REPRISE_NAV.vue) + 1, b = i && document.querySelectorAll('.nav-tabs-row .nav-btn')[i];
+            if (b) b.click();
+        });
+        setInterval(() => { if (!document.hidden) garderNav(); }, 1000);
+        addEventListener('pagehide', () => { if (!document.hidden) garderNav(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) garderNav(); });
         let plAudio = null, plAudioId = null, plSaveTimer = null, plRefreshTimer = null;
 
         function plEsc(s) {
@@ -21072,7 +21112,8 @@ recevoir(H.recu());appliquer();badger();
                 styleTag('pvHomeCss', HOME_CSS);
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
-                m.innerHTML = (s
+                const avant = ['library', 'web', 'mix'].indexOf(REPRISE_NAV.vue) + 1;   // 0 : les Pads, rien à proposer
+                m.innerHTML = (avant ? '<button type="button" data-a="rep">Reprendre : ' + ['Playlist', 'Web', 'Mix'][avant - 1] + ' <span aria-hidden="true">▸</span></button>' : '') + (s
                     ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes sons</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
@@ -21086,7 +21127,8 @@ recevoir(H.recu());appliquer();badger();
                 m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); hmSubmit(hm.mode); } ev.stopPropagation(); }));
                 m.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', ev => {
                     ev.stopPropagation(); const a = b.dataset.a;
-                    if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
+                    if (a === 'rep') { if (state === 'done') eng.ouvre(avant); }
+                    else if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
                     else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc(true).catch(e => console.error(e)); }
                     else if (a === 'acct') { try { openCloudSyncModal(); } catch (e) { console.error(e); } }
                 }));
@@ -24074,12 +24116,12 @@ return{besoin,sortie,parler,stopPlatines,
         }
         L.el = null;
     }
-    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = L.noms = null; L.etat = ''; L.auto = false; L.tir = []; L.malin = null; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
+    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = L.noms = null; L.reprise = null; L.etat = ''; L.auto = false; L.tir = []; L.malin = null; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
     E.arreter = (ms = 1000) => { couper(ms); vider(); };
     E.stopNet = () => { if (X.T) finMix(); L.fonds.forEach(f => { clearInterval(f.t); f.a.pause(); }); L.fonds.clear(); if (L.src !== null) vider(); };
 
     // --- Lancer un son de la liste ---
-    function jouer(u, fondu, mix) {
+    function jouer(u, fondu, mix, ou) {   // ou : reprise à cet endroit (secondes)
         const x = trouver(L.src, u);
         if (!x) return E.arreter(300);
         const sort = mix && L.el;
@@ -24087,7 +24129,7 @@ return{besoin,sortie,parler,stopPlatines,
         else couper(fondu ? fondu * 1000 : 60, x.id);
         L.force = null; X.plan = null; X.retour = null; X.dit = '';
         retenirNom(u, L.cur !== u);
-        L.cur = u; L.auto = false; L.fini = false; L.montee = null; E.montee = 1;
+        L.cur = u; L.auto = false; L.fini = false; L.montee = null; E.montee = 1; L.reprise = null;
         E.depart = true;
         try {
             if (!x.id) {
@@ -24098,10 +24140,11 @@ return{besoin,sortie,parler,stopPlatines,
                 const el = L.el = activeLibAudio;
                 L.deb = 0; if (mix) { mix(sort, el); L.deb = X.T ? X.T.p.e : 0; } else if (el.playbackRate !== 1) el.playbackRate = 1;
                 if (R.entre === 'eq' || el.eqMix) brancherEq(el);
+                if (ou > 0) { const aller = () => { try { el.currentTime = ou; } catch (e) {} }; aller(); if (el.addEventListener) el.addEventListener('loadedmetadata', aller, { once: true }); }
                 el.onended = () => { if (E.lib && L.el === el && L.etat === 'joue') fin(); };
             } else {
                 E.lib = false; E.id = x.id; E.boucle = x.b; E.siens.add(x.id);
-                triggerPad(x.id, soundBoardPads[x.id].sourceUrl, false, null, fondu || 0);
+                triggerPad(x.id, soundBoardPads[x.id].sourceUrl, false, ou > 0 ? ou : null, fondu || 0);
                 L.el = activeAudioElements[x.id] || null;
             }
         } finally { E.depart = false; }
@@ -24124,6 +24167,7 @@ return{besoin,sortie,parler,stopPlatines,
     E.depuis = (src, u) => {
         const x = u && trouver(src, u);
         if (x && x.abs) return showAppNotice('« ' + x.nom + ' » est à réassocier : touche « Importer » et rechoisis son fichier ou son dossier.', 'warning');
+        L.reprise = null;
         if (L.src !== src) { couper(300); L.src = src; L.cur = null; L.tir = []; }
         L.rates = 0;
         if (u) L.cur = u;
@@ -24135,6 +24179,11 @@ return{besoin,sortie,parler,stopPlatines,
     };
     function lireOuPause() {
         if (!L.src || !trouver(L.src, L.cur)) return E.depuis(vue() === 'current' ? catChoisie() : courante().id);
+        if (L.reprise) {   // premier appui après une reprise : on repart où on en était
+            const x = trouver(L.src, L.cur);
+            if (x.abs) return showAppNotice('« ' + x.nom + ' » est à réassocier : touche « Importer » et rechoisis son fichier ou son dossier.', 'warning');
+            ignorerActuels(); return jouer(L.cur, 0, null, L.reprise.at);
+        }
         L.etat === 'joue' ? pauser() : reprendre();
         L.auto = false; dessiner();
     }
@@ -24207,7 +24256,7 @@ return{besoin,sortie,parler,stopPlatines,
     // --- Position du son en cours ---
     function temps() {
         const a = L.el, p = E.id && soundBoardPads[E.id];
-        if (!a || !L.src) return { p: 0, d: 0, k: 1, deb: 0 };
+        if (!a || !L.src) return L.src && L.reprise ? { p: L.reprise.p, d: L.reprise.d, k: 1, deb: 0 } : { p: 0, d: 0, k: 1, deb: 0 };
         const deb = p ? p.trimStart || 0 : 0, f = p && p.trimEnd > 0 ? p.trimEnd : Number.isFinite(a.duration) && a.duration || (p ? p.duration : (fichier(activeLibAudioId) || {}).duration) || 0, k = a.playbackRate || 1;
         return { p: Math.max(0, (a.currentTime || 0) - deb) / k, d: Math.max(0, f - deb) / k, k, deb };
     }
@@ -24323,6 +24372,24 @@ return{besoin,sortie,parler,stopPlatines,
         b.style.display = DODO.fin ? '' : 'none';
         const x = b.querySelector('text'); x.textContent = t; x.style.fontSize = t.length > 5 ? '9.5px' : '11px';
     }
+
+    // --- Reprise : la liste en cours, son ordre, le morceau et l'endroit, gardés sur cet appareil ---
+    function garderLecture() {
+        if (!L.src || !L.cur || L.reprise) return;   // rien de lancé : on garde ce qui était noté
+        const t = temps();
+        try { localStorage.setItem('repriseLecture', JSON.stringify({ t: Date.now(), src: L.src, cur: L.cur, at: L.el ? L.el.currentTime || 0 : 0, p: t.p, d: t.d, tir: L.tir, malin: L.malin })); } catch (e) {}
+    }
+    setInterval(() => { if (!document.hidden || L.etat === 'joue') garderLecture(); }, 2000);
+    addEventListener('pagehide', () => { if (!document.hidden) garderLecture(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) garderLecture(); });
+    setTimeout(() => {   // à l'ouverture : tout revient, à l'arrêt
+        if (L.src) return;
+        const g = lireReprise('repriseLecture');
+        if (!g || !g.src || !suite(g.src) || !trouver(g.src, g.cur)) return;
+        L.src = g.src; L.cur = g.cur; L.tir = Array.isArray(g.tir) ? g.tir : []; L.malin = g.malin || null;
+        L.reprise = { at: +g.at || 0, p: +g.p || 0, d: +g.d || 0 };
+        dessiner();
+    }, 600);
 
     // --- La page ---
     const vue = () => plViewActive() ? PL.mode : '';
