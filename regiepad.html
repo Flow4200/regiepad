@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V148, enregistrée le 26 décembre 2026, 21 h 20 (heure de Paris)
+  CE FICHIER : V149, enregistrée le 27 décembre 2026, 1 h 25 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V149 27 décembre 2026, 1 h 25
+       Lecture automatique d'une liste : un morceau du même nom (rangé dans plusieurs styles) n'est plus rejoué.
   V148 26 décembre 2026, 21 h 20
        Rapport des dernières transitions. Option « Mix 2/3 ». Grands écarts de BPM en 64 à 128 temps. Le crescendo ne retombe plus d'un coup. Un peu de hasard dans le choix du morceau.
   V147 26 décembre 2026, 21 h 02
@@ -8234,7 +8236,7 @@ recevoir(H.recu());appliquer();badger();
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V148 · 26 décembre 2026, 21 h 20</div>
+            <div class="hb-version" id="hbVersion">Version V149 · 27 décembre 2026, 1 h 25</div>
         </div>
     </div>
 
@@ -23711,8 +23713,22 @@ return{besoin,sortie,parler,stopPlatines,
     function apres() {
         if (L.force && L.force.u !== L.cur && trouver(L.src, L.force.u)) return L.force.u;
         if (R.rep === 2 && L.cur && trouver(L.src, L.cur)) return L.cur;
-        const o = ordre(), i = o.indexOf(L.cur);
-        return o[i + 1] || (R.rep === 1 ? o[0] : null) || null;
+        const o = ordre(); let i = o.indexOf(L.cur) + 1;
+        while (i < o.length && dejaJoue(o[i])) i++;
+        return o[i] || (R.rep === 1 ? o[0] : null) || null;
+    }
+    // Le même morceau rangé dans plusieurs styles (fichiers différents, même nom) : joué une seule fois. Il reste dans la liste, et un appui dessus le lance toujours.
+    const cleNom = u => {
+        const x = trouver(L.src, u); if (!x || x.id) return '';   // les pads ne sont pas concernés
+        return x.nom.replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?|webm|wma)$/i, '').replace(/^(\s*\[[^\]]*\])+/, '').replace(/\s*(\(\d\)|- ?copie( \(\d+\))?)\s*$/i, '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    };
+    function dejaJoue(u) { if (!L.noms || L.noms.src !== L.src) return false; const v = L.noms.m.get(cleNom(u)); return !!v && v !== u; }
+    function retenirNom(u, neuf) {
+        const k = cleNom(u); if (!k) return;
+        if (!L.noms || L.noms.src !== L.src) L.noms = { src: L.src, m: new Map() };
+        if (neuf && R.rep === 1 && L.noms.m.get(k) === u) L.noms.m.clear();   // la liste recommence : nouveau tour
+        L.noms.m.set(k, u);
     }
 
     // --- Mix automatique : les morceaux s'enchaînent en rythme ---
@@ -24058,7 +24074,7 @@ return{besoin,sortie,parler,stopPlatines,
         }
         L.el = null;
     }
-    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = null; L.etat = ''; L.auto = false; L.tir = []; L.malin = null; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
+    function vider() { if (X.T) finMix(); X.plan = L.force = null; X.dit = ''; L.src = L.cur = L.noms = null; L.etat = ''; L.auto = false; L.tir = []; L.malin = null; L.montee = null; L.rates = 0; E.id = null; E.boucle = null; E.lib = false; E.montee = 1; dessiner(); }
     E.arreter = (ms = 1000) => { couper(ms); vider(); };
     E.stopNet = () => { if (X.T) finMix(); L.fonds.forEach(f => { clearInterval(f.t); f.a.pause(); }); L.fonds.clear(); if (L.src !== null) vider(); };
 
@@ -24070,6 +24086,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (mix) { sort.ontimeupdate = sort.onended = sort.onloadedmetadata = null; activeLibAudio = null; activeLibAudioId = null; }   // l'ancien continue, le mix le fera sortir
         else couper(fondu ? fondu * 1000 : 60, x.id);
         L.force = null; X.plan = null; X.retour = null; X.dit = '';
+        retenirNom(u, L.cur !== u);
         L.cur = u; L.auto = false; L.fini = false; L.montee = null; E.montee = 1;
         E.depart = true;
         try {
@@ -24160,7 +24177,7 @@ return{besoin,sortie,parler,stopPlatines,
     }
     // Au hasard et en répétant : la liste est remélangée à chaque tour
     function retour(n, o) {
-        if (malin() || !R.has || R.rep !== 1 || n !== o[0] || o.length < 2 || o.indexOf(L.cur) !== o.length - 1) return n;
+        if (malin() || !R.has || R.rep !== 1 || n !== o[0] || o.length < 2 || o.slice(o.indexOf(L.cur) + 1).some(u => !dejaJoue(u))) return n;
         const dernier = L.cur; L.cur = null; melanger();
         if (L.tir[0] === dernier) L.tir.push(L.tir.shift());
         return L.tir[0];
@@ -24181,6 +24198,7 @@ return{besoin,sortie,parler,stopPlatines,
     function rate() {
         const x = trouver(L.src, L.cur);
         showAppNotice('« ' + (x ? x.nom : '') + ' » ne peut pas être lu' + (E.lib ? ' : importe-le de nouveau.' : '.'), 'warning');
+        if (L.noms) L.noms.m.delete(cleNom(L.cur));   // illisible : l'autre fichier du même nom peut prendre sa place
         const total = lignes(L.src).filter(y => !y.abs).length + 1;
         if (++L.rates >= total || R.rep === 2) return E.arreter(1);
         fin();
