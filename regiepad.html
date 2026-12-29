@@ -24056,6 +24056,95 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const rapide = () => mixte() && R.long === 'rapide';   // « Mix rapide » (Megamix) : on change environ toutes les minutes
     const sonMix = u => { const x = u && trouver(L.src, u); const y = x && suite(L.src).sons.find(z => z.u === u); return x && x.f && !x.id && !x.abs && x.f.url && y ? { f: x.f, ref: y.f } : null; };
     const peutMixer = u => mixte() && L.etat === 'joue' && E.lib && !!L.el && u !== L.cur && !!sonMix(u) && !!sonMix(L.cur);
+    // --- Voix : où ça chante, pour éviter deux chants l'un sur l'autre pendant le mix (réglage « Voix ») ---
+    // Détection légère, apprise sur quelques morceaux : elle se trompe parfois. Elle ne fait que départager des endroits presque aussi bons.
+    /* Traits d'un morceau, une ligne par demi-seconde. mid, side : son à 22050 Hz */
+    function voixTraits(mid, side) {
+        const SR = 22050, W = 1024, H = 512, B = 32, K = W / 2 + 1;
+        const win = new Float32Array(W), cs = new Float32Array(W / 2), sn = new Float32Array(W / 2), rv = new Uint16Array(W);
+        for (let i = 0; i < W; i++) { win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (W - 1)); let r = 0; for (let b = 0; b < 10; b++) r |= (i >> b & 1) << (9 - b); rv[i] = r; }
+        for (let i = 0; i < W / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / W); sn[i] = -Math.sin(2 * Math.PI * i / W); }
+        const hz = f => 2595 * Math.log10(1 + f / 700), zh = m => 700 * (Math.pow(10, m / 2595) - 1), pt = [];
+        for (let i = 0; i < B + 2; i++) pt.push(zh(hz(80) + (hz(8000) - hz(80)) * i / (B + 1)));
+        const mel = [];
+        for (let b = 0; b < B; b++) { const l = []; for (let k = 0; k < K; k++) { const f = k * SR / W, v = Math.min((f - pt[b]) / (pt[b + 1] - pt[b]), (pt[b + 2] - f) / (pt[b + 2] - pt[b + 1])); if (v > 0) l.push([k, v]); } mel.push(l); }
+        const re = new Float32Array(W), im = new Float32Array(W), mag = new Float32Array(K);
+        function spectre(x, o) {
+            for (let i = 0; i < W; i++) { re[rv[i]] = x[o + i] * win[i]; im[i] = 0; }
+            for (let n = 2; n <= W; n *= 2) { const h = n / 2, s = W / n; for (let a = 0; a < W; a += n) for (let j = 0; j < h; j++) { const c = cs[j * s], d = sn[j * s], p = a + j, q = p + h, tr = re[q] * c - im[q] * d, ti = re[q] * d + im[q] * c; re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; } }
+            for (let k = 0; k < K; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+        }
+        const nf = Math.max(0, 1 + Math.floor((mid.length - W) / H)), S = new Float32Array(nf * B), D = new Float32Array(nf * B), flat = new Float32Array(nf), cen = new Float32Array(nf);
+        const k0 = Math.floor(200 * W / SR), k1 = Math.floor(4000 * W / SR);
+        for (let t = 0; t < nf; t++) {
+            spectre(mid, t * H);
+            for (let b = 0; b < B; b++) { let v = 0; for (const [k, w] of mel[b]) v += mag[k] * w; S[t * B + b] = v; }
+            let lg = 0, so = 0, num = 0, den = 0; for (let k = k0; k < k1; k++) { lg += Math.log(mag[k] + 1e-6); so += mag[k]; } for (let k = 0; k < K; k++) { num += mag[k] * k; den += mag[k]; }
+            flat[t] = Math.exp(lg / (k1 - k0)) / (so / (k1 - k0) + 1e-6); cen[t] = num / (den + 1e-6) / 100;
+            spectre(side, t * H);
+            for (let b = 0; b < B; b++) { let v = 0; for (const [k, w] of mel[b]) v += mag[k] * w; D[t * B + b] = v; }
+        }
+        // partie tenue (harmonique) du son : ce qui dure dans le temps, sans les coups
+        const LH = new Float32Array(nf * B), tt = new Float32Array(9), ff = new Float32Array(5);
+        for (let t = 0; t < nf; t++) for (let b = 0; b < B; b++) {
+            for (let i = -4; i <= 4; i++) tt[i + 4] = S[Math.min(nf - 1, Math.max(0, t + i)) * B + b];
+            for (let i = -2; i <= 2; i++) ff[i + 2] = S[t * B + Math.min(B - 1, Math.max(0, b + i))];
+            tt.sort(); ff.sort(); const h = tt[4] * tt[4], p = ff[2] * ff[2];
+            LH[t * B + b] = Math.log1p(10 * S[t * B + b] * h / (h + p + 1e-9));
+        }
+        const fr = SR * 0.5 / H, N = Math.floor(nf / fr), P = 5 * B + 4, F = new Float32Array(N * P);
+        for (let n = 0; n < N; n++) {
+            const a = Math.floor(n * fr), z = Math.min(nf, Math.floor((n + 1) * fr)), c = z - a, o = n * P;
+            for (let b = 0; b < B; b++) {
+                let l = 0, m = 0, m2 = 0, d = 0, ds = 0;
+                for (let t = a; t < z; t++) { const v = LH[t * B + b]; l += Math.log1p(10 * S[t * B + b]); m += v; m2 += v * v; ds += Math.log1p(10 * D[t * B + b]); if (t) d += Math.abs(v - LH[(t - 1) * B + b]); }
+                F[o + b] = l / c; F[o + B + b] = m / c; F[o + 2 * B + b] = Math.sqrt(Math.max(0, m2 / c - m / c * m / c)); F[o + 3 * B + b] = d / c; F[o + 4 * B + b] = (m - ds) / c;
+            }
+            let f = 0, f2 = 0, g = 0, g2 = 0; for (let t = a; t < z; t++) { f += flat[t]; f2 += flat[t] * flat[t]; g += cen[t]; g2 += cen[t] * cen[t]; }
+            F.set([f / c, Math.sqrt(Math.max(0, f2 / c - f / c * f / c)), g / c, Math.sqrt(Math.max(0, g2 / c - g / c * g / c))], o + 5 * B);
+        }
+        for (let j = 0; j < P; j++) {   // chaque trait est ramené à l'échelle du morceau
+            let m = 0, v = 0; for (let n = 0; n < N; n++) m += F[n * P + j]; m /= N || 1; for (let n = 0; n < N; n++) v += (F[n * P + j] - m) ** 2; const s = Math.sqrt(v / (N || 1)) + 1e-6;
+            for (let n = 0; n < N; n++) F[n * P + j] = (F[n * P + j] - m) / s;
+        }
+        const X = new Float32Array(N * P * 2);   // chaque trait, puis sa moyenne sur 2,5 s
+        for (let n = 0; n < N; n++) for (let j = 0; j < P; j++) { let s = 0; for (let e = -2; e <= 2; e++) if (n + e >= 0 && n + e < N) s += F[(n + e) * P + j]; X[n * 2 * P + j] = F[n * P + j]; X[n * 2 * P + P + j] = s / 5; }
+        return X;
+    }
+    const VOIX_POIDS = [0.1024,0.0402,0.0812,0.2104,0.1112,0.117,0.0561,0.0317,0.0573,0.0759,0.0841,-0.0349,0.0548,0.0033,0.0318,0.0101,-0.1161,-0.0717,0.0088,0.0105,0.011,0.0803,0.0716,0.077,0.022,0.0567,0.0664,0.0482,0.051,0.133,0.13,0.0805,0.0876,0.0929,-0.0544,0.132,0.0409,0.1812,0.0683,0.0542,0.0975,0.1174,0.0668,-0.0697,-0.0231,0.0314,0.0045,-0.0558,-0.1099,-0.1213,-0.0377,0.0231,0.0454,0.0143,0.0516,0.1161,-0.0062,0.0435,0.0224,0.0203,0.023,0.1613,0.1527,0.1061,0.1152,0.0412,0.1367,0.0341,0.0031,0.1822,0.0719,-0.0444,0.0559,-0.0819,0.0783,-0.1512,-0.0618,0.1335,0.0588,-0.0484,0.117,-0.0978,0.0003,-0.0012,-0.0107,0.0311,-0.1011,-0.0175,0.056,0.0185,0.1461,0.175,0.0302,0.1401,0.1919,0.1654,-0.0357,0.0847,0.0495,0.116,0.0567,-0.0754,0.0087,-0.0329,-0.0677,-0.0004,0.0994,-0.0569,-0.0283,-0.0152,-0.1844,-0.1001,-0.0026,0.0378,-0.0633,-0.1009,0.1314,-0.0401,-0.0039,0.0555,0.1272,0.0191,0.1013,-0.0226,-0.0135,0.0,0.0452,-0.1428,-0.1363,0.1662,0.0034,0.0902,0.0039,0.1353,0.1609,-0.108,0.0246,-0.1218,0.0424,-0.0478,-0.0451,-0.1439,-0.1724,-0.0392,-0.056,0.0856,0.0325,0.0105,-0.0107,0.0943,0.0436,0.083,-0.0447,0.0172,0.1113,0.0205,0.071,0.1862,0.1457,0.1663,-0.2008,-0.1401,0.145,0.0243,0.0344,-0.0122,-0.0199,0.1677,0.1078,0.1271,0.118,0.0373,0.0296,0.014,-0.0446,-0.0328,0.0302,0.0417,-0.0134,-0.0468,-0.0889,-0.1074,-0.0194,-0.043,-0.0029,0.0059,0.0553,0.03,-0.0327,-0.0157,-0.0423,-0.0221,0.0075,0.067,0.0637,0.0936,-0.0482,-0.0594,-0.0377,-0.0089,0.1304,0.2013,0.1803,-0.0118,0.0069,0.0584,-0.0038,-0.0763,-0.0043,-0.0233,-0.0618,-0.0034,-0.1346,-0.1038,-0.0467,-0.0008,-0.0096,0.0324,0.0139,0.0337,-0.0356,-0.0418,-0.0126,-0.0701,-0.0284,0.0811,0.1348,0.0692,0.0062,0.1826,0.2098,0.2967,-0.1155,0.1277,0.1195,-0.0433,-0.0493,-0.2194,0.0481,0.0013,0.0537,0.2761,0.1786,-0.0216,0.2372,0.0041,-0.103,-0.1529,-0.0417,-0.032,-0.009,0.0259,0.1435,-0.0037,0.2331,0.1639,0.1037,0.1636,0.2337,0.2037,-0.3082,0.1664,0.134,0.1788,0.0357,-0.1419,-0.0499,-0.1585,-0.2073,-0.1299,0.0755,-0.045,-0.1732,-0.1548,-0.2245,-0.1757,-0.0008,-0.1392,-0.0865,-0.1481,0.1093,-0.1095,-0.1133,0.0218,0.0743,-0.0016,0.1063,-0.0522,0.0349,-0.0937,0.0508,-0.176,-0.2413,-0.0116,0.0561,0.0458,0.2364,0.208,0.2391,-0.1281,-0.03,-0.0782,-0.1876,-0.0693,-0.0764,-0.1532,-0.2444,-0.0796,-0.1686,0.0292,0.0491,-0.0896,-0.0454,0.1378,0.0016,0.0376,-0.0914,-0.0434,0.1356,0.0478,0.0763,0.1753,0.1939,0.1332,-0.1975,-0.2938,0.1189,0.0532,-0.056];
+    let voixW = null, voixN = 0; const voixAttente = new Map();
+    // Une chance de voix (0 à 1) par demi-seconde, calculée à côté pour ne pas faire craquer le son
+    function voixDe(mid, side) {
+        if (!voixW) {
+            const code = voixTraits.toString() + ';onmessage=e=>{const{id,mid,side,W}=e.data;try{const X=voixTraits(mid,side),d=W.length-1,N=X.length/d,p=new Float32Array(N),q=new Float32Array(N);for(let n=0;n<N;n++){let z=W[d];for(let j=0;j<d;j++)z+=W[j]*X[n*d+j];p[n]=1/(1+Math.exp(-z))}for(let n=0;n<N;n++){let s=0;for(let k=-2;k<=2;k++)s+=p[n+k]||0;q[n]=s/5}postMessage({id,q},[q.buffer])}catch(x){postMessage({id,q:null})}}';
+            voixW = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+            voixW.onmessage = e => { const f = voixAttente.get(e.data.id); voixAttente.delete(e.data.id); if (f) f(e.data.q); };
+            voixW.onerror = () => { voixAttente.forEach(f => f(null)); voixAttente.clear(); voixW = null; };
+        }
+        return new Promise(ok => { const id = ++voixN; voixAttente.set(id, ok); voixW.postMessage({ id, mid, side, W: VOIX_POIDS }, [mid.buffer, side.buffer]); });
+    }
+    async function voixSon(url) {
+        const blob = await (await fetch(url)).blob(); if (blob.size > 6e7) return null;
+        const b = await new OfflineAudioContext(2, 1, 22050).decodeAudioData(await blob.arrayBuffer()), g = b.getChannelData(0), d = b.getChannelData(b.numberOfChannels > 1 ? 1 : 0);
+        const mid = new Float32Array(b.length), side = new Float32Array(b.length);
+        for (let i = 0; i < b.length; i++) { mid[i] = (g[i] + d[i]) / 2; side[i] = (g[i] - d[i]) / 2; }
+        return voixDe(mid, side);
+    }
+    // Les mesures qui chantent : au moins la moitié de la mesure avec des voix
+    function mesuresVoix(i, q) {
+        if (!q || !i || !i.t) return i;
+        i.V = i.t.map(a => { let n = 0, c = 0; for (let k = Math.round(a * 2), z = Math.max(k + 1, Math.round((a + i.per) * 2)); k < z && k < q.length; k++, c++) if (q[k] > 0.5) n++; return c > 0 && n >= c / 2; });
+        return i;
+    }
+    // Pour une sortie à la mesure a, sur q mesures : part du mélange où les deux chantent, et « la voix de B arrive après celle de A »
+    function voixNote(i, B, a, q, kb, g) {
+        let deux = 0, finA = -1, debB = -1;
+        for (let k = 0; k < q; k++) {
+            const va = !!i.V[a + k], vb = !!B.V[kb + Math.floor(k / g)];
+            if (va) finA = k; if (vb && debB < 0) debB = k; if (va && vb) deux++;
+        }
+        return { deux: q ? deux / q : 0, note: (finA >= 0 && debB > finA ? 1 : 0) - 4 * (q ? deux / q : 0) };
+    }
     function infoMix(x) {
         const k = cleBpm(x.ref);
         if (!X.infos.has(k)) {
@@ -24075,7 +24164,10 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (c && c[4] === 2 && c[0] > 0) { c = [c[0], +r.d.toFixed(1), i.n, +(r.off || 0).toFixed(4), 1, 4, 1]; MIXPLAT.noterFichier(k, c); }
             if (c && c[5] === 3) c = MIXPLAT.caler(k, c, r.deb);
             if (!(c && c[4] && c[0] > 0)) { const b = r.bpm > 0 ? +MIXPLAT.tempo(i.n, r.bpm).toFixed(3) : 0; if (!b) return { d: r.d, bpm: 0 }; c = [b, +r.d.toFixed(1), i.n, +r.off.toFixed(4), 0, 4]; MIXPLAT.noterFichier(k, c); }
-            return mesures(r, c[0], c[3]);
+            const M = mesures(r, c[0], c[3]);
+            if (R.voix !== 'oui') return M;
+            if (!i.voix) i.voix = voixSon(x.f.url).catch(() => null);
+            return i.voix.then(q => mesuresVoix(M, q));
         });
     }
     // Son trop lourd ou pas encore analysé : le BPM et le temps 1 déjà enregistrés suffisent pour caler
@@ -24142,12 +24234,17 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 if (gr && i.K.length) { const m = a + Math.round(q / 2); if (!i.K[m] && !i.K[m + 1]) note += 2; }   // grand écart : basculer pendant un creux de A
                 if (vite) note -= (a - premier) * 0.15;
                 if (i.K[a] === false) note -= 1;   // le sortant est déjà dans un break : on préfère partir quand il tape
-                essais.push({ note, s: i.t[a], N, tombe: Math.max(dA, dB, cA, cB) === 2 });
+                essais.push({ note, a, s: i.t[a], N, tombe: Math.max(dA, dB, cA, cB) === 2 });
                 if (vite && a - premier >= 4) break;
             }
         }
         if (!essais.length) return null;
         essais.sort((x, y) => y.note - x.note);
+        if (i.V && B && B.V) {   // voix : on ne départage que des endroits presque aussi bons, sans changer la durée
+            const top = essais[0];
+            for (const x of essais) if (x.N === top.N && x.note >= top.note - 2) x.note += voixNote(i, B, x.a, Math.round(x.N * 60 / bA / i.per), kb, g).note;
+            essais.sort((x, y) => y.note - x.note);
+        }
         if (!z || !z.hasard) return essais[0];
         const deja = x => z.vu && z.memeEntree && Math.abs(x.s - z.vu[0]) < i.per * 1.5, bons = essais.filter(x => x.note >= essais[0].note - (vite ? 0.4 : 0.8)), neufs = bons.filter(x => !deja(x)), l = neufs.length ? neufs : bons;
         return l[Math.floor(z.r * Math.min(6, l.length))];
@@ -24253,7 +24350,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const u = apres(), de = L.cur, a = sonMix(de), b = sonMix(u), el = L.el, f = L.force;
         if (X.T) { X.plan = null; return; }   // mélange en cours : on s'en occupe juste après
         if (!a || !b || u === de || X.T) { X.plan = null; if (X.dit) { X.dit = ''; dessiner(); } return; }
-        const nom = de + '>' + u + '|' + R.entre + temps32() + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
+        const nom = de + '>' + u + '|' + R.entre + temps32() + (R.voix === 'oui' ? 'x' : '') + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
         if (X.calcul === nom || X.plan && X.plan.nom === nom && el.currentTime < X.plan.s + 0.5) return;
         X.calcul = nom; X.plan = null;
         if (!X.dit) { X.dit = 'mix en préparation'; dessiner(); }
@@ -24305,6 +24402,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (!p.cale) p.eq = p.N >= 32;   // BPM introuvable : rien à caler ; paliers doux, basses d'un seul morceau à la fois
             if (p.eq) { brancherEq(el); brancherEq(c); }
             p.raison = f && f.vite ? 'bouton Suivant' : vif ? 'Mix rapide' : p.N < 48 && base >= 64 ? 'raccourci : plus assez de place avant la fin' : p.large ? 'grand écart de BPM' : p.doux ? 'mix doux' : p.N !== base ? 'ajusté pour finir sur un drop ou un break' : 'durée réglée';
+            if (A.V && B.V && p.cale) p.raison += ', deux voix sur ' + Math.round(100 * voixNote(A, B, Math.max(0, A.t.findIndex(v => v >= p.s - 0.05)), Math.round(p.N * 60 / bA / A.per), kb, g).deux) + ' % du mélange';
             p.info = [A, B].map((x, i) => ({ bpm: x.bpm || 0, grille: origine([a, b][i].ref, x) }));
             X.plan = p; X.dit = direMix(p); dessiner();
         } finally { if (X.calcul === nom) X.calcul = ''; }
@@ -25162,7 +25260,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Voix : éviter deux chants en même temps</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
