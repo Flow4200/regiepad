@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V154, enregistrée le 29 décembre 2026, 22 h 52 (heure de Paris)
+  CE FICHIER : V155, enregistrée le 29 décembre 2026, 22 h 59 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V155 29 décembre 2026, 22 h 59
+       Retour Android : retrouve l'onglet d'avant, puis prévient avant de quitter. Messages en bas, à balayer. Réglages du lecteur au complet sur PC. Styles « Tout dérouler ». Minuteur : fondu de 10 secondes. « Réassocier » fermé à l'ouverture.
   V154 29 décembre 2026, 22 h 52
        Mode slam (menu, ou bouton « Slam » des listes) : des mots au hasard en grand toutes les 8, 16, 32 ou 64 temps, au tempo du morceau. Enregistrement de la voix, puis analyse : temps, contre-temps, rimes, multisyllabiques.
   V153 27 décembre 2026, 14 h 15
@@ -668,9 +670,9 @@
 
         .app-notice {
             position: fixed;
-            top: max(14px, env(safe-area-inset-top));
+            bottom: calc(14px + env(safe-area-inset-bottom));
             left: 50%;
-            transform: translate(-50%, -8px);
+            transform: translate(-50%, 8px);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -694,6 +696,11 @@
             visibility: visible;
             transform: translate(-50%, 0);
         }
+        html.rapide-bas .app-notice { bottom: calc(74px + env(safe-area-inset-bottom)); }
+        html.rapide-deux .app-notice { bottom: calc(122px + env(safe-area-inset-bottom)); }
+        .undo-toast.visible ~ .app-notice { margin-bottom: 38px; }
+        .app-notice.visible, .undo-toast.visible, .cloud-alert { touch-action: none; }
+        .undo-toast.visible { pointer-events: auto; }
         .app-notice[data-type="success"] {
             border-color: rgba(0, 255, 102, 0.55);
             color: #a9ffca;
@@ -3902,6 +3909,8 @@
         #lpBpm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 0.8rem; color: var(--da-1); font-variant-numeric: tabular-nums; }
         #lpBpm span { flex: 1; } #lpBpm button { border: 0; background: none; color: #8d9bb2; cursor: pointer; padding: 2px 6px; }
         #lpBpm i { display: block; flex-basis: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; } #lpBpm u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); }
+        html #view-library.active > .lp-reg { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* les réglages défilent sous le lecteur, qui ne bouge pas */
+        .lp-reg > .lp-note { opacity: 0.75; font-style: italic; }
         .lp-reg { margin-bottom: 8px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--da-2) 45%, transparent); background: var(--panel-color); }
         .lp-reg small { display: block; font-size: 0.78rem; color: #c3d0e2; margin-bottom: 4px; }
         .lp-seg { display: flex; gap: 4px; margin-bottom: 8px; } .lp-seg:last-child { margin-bottom: 0; }
@@ -7775,7 +7784,7 @@ window.LIEN={retour(){if($('mm')){fermerMenu();return true}if($('clav').classLis
   if(d.main!=p)d.principal(p);activer(d.id);const e=$('d'+d.id);if(!e.classList.contains('tools'))d.q('.bpm').click();toast('Règle le BPM de '+titre(p.nom).t+' : ÷2, ×2, TAP ou ± 0,1.',6000)}catch(e){toast(e&&e.dit||'Impossible d’ouvrir ce morceau.')}},aucunSon:()=>Object.values(desks).every(d=>!d.sons.length),vite(){for(const p of pads)if(p.tG){clearTimeout(p.tG);p.tGf()}garderDesks()},touche(c,bas,rep){const t=touches[c];if(!t||document.querySelector('#pick.on,#clav.on'))return false;if(!bas){if(/\.ro$/.test(t.c))dispatchEvent(new PointerEvent('pointerup'))}else if(!rep)executer(t.c);return true},stop(){for(const p of pads)if(p.id?p._j:p.joue)p.fondu()},reglages(R){recevoir(R);reprendre();appliquer();badger()},menu(){menuAff()},taille(){dispatchEvent(new Event('resize'));badger()}};
 recevoir(H.recu());appliquer();badger();
 /* Retour Android : le premier toucher dans les Platines arme aussi la protection */
-addEventListener('pointerdown',()=>{try{parent.RETOUR&&parent.RETOUR.armer()}catch(e){}},true);
+addEventListener('pointerup',()=>{try{parent.RETOUR&&parent.RETOUR.armer()}catch(e){}},true);
 /* Téléphone : une croix en haut, pas de bouton « Fermer » en bas */
 if(parent.document.documentElement.classList.contains('phone-device')){const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:8px;z-index:3';b.onclick=()=>fermer();const pn=$('pick').querySelector('.pn');pn.style.position='relative';pn.append(b);$('px').style.display='none'}
 /* ---------- Reprise : les morceaux des desks et leur place, gardés sur cet appareil ---------- */
@@ -8276,7 +8285,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V154 · 29 décembre 2026, 22 h 52</div>
+            <div class="hb-version" id="hbVersion">Version V155 · 29 décembre 2026, 22 h 59</div>
         </div>
     </div>
 
@@ -8482,7 +8491,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="scanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="unassignedContainer" style="display:none; margin-top:4px;">
-                    <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleUnassignedList()">▼ Voir les fichiers non assignés (<span id="unassignedCountBadge">0</span>)</button>
+                    <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleUnassignedList()">▼ Voir les pads non réassignés (<span id="unassignedCountBadge">0</span>)</button>
                     <div id="unassignedListContent" style="display:none; max-height:90px; overflow-y:auto; font-size:0.7rem; color:#ff88aa; background:rgba(255,0,85,0.05); padding:6px; border-radius:4px; margin-top:4px; font-family:monospace;"></div>
                 </div>
             </div>
@@ -8517,7 +8526,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <label class="scan-fond-choix"><input type="checkbox" onchange="scanEnFond(this)">Continuer en arrière-plan</label>
                 <div id="quickScanResultSummary" style="font-size:0.75rem; color:#fff; display:none; margin-top:4px; line-height: 1.4;"></div>
                 <div id="quickUnassignedContainer" style="display:none; margin-top:4px;">
-                    <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleQuickUnassignedList()">▼ Voir les fichiers non assignés (<span id="quickUnassignedCountBadge">0</span>)</button>
+                    <button class="mb-dan btn-sci" style="width:100%; background:rgba(255,0,85,0.15); border-color:#ff0055; color:#ff0055; font-size:0.7rem;" onclick="toggleQuickUnassignedList()">▼ Voir les pads non réassignés (<span id="quickUnassignedCountBadge">0</span>)</button>
                     <div id="quickUnassignedListContent" style="display:none; max-height:90px; overflow-y:auto; font-size:0.7rem; color:#ff88aa; background:rgba(255,0,85,0.05); padding:6px; border-radius:4px; margin-top:4px; font-family:monospace;"></div>
                 </div>
             </div>
@@ -9043,6 +9052,33 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             if (appNoticeTimer) clearTimeout(appNoticeTimer);
             appNoticeTimer = setTimeout(dismissAppNotice, noticeType === 'error' ? 8000 : 5000);
         }
+
+        // Un message se ferme en le balayant : sur le côté ou vers le bas (la sauvegarde en ligne, elle, se réduit)
+        (function balayer() {
+            let el = null, x = 0, y = 0, dx = 0, dy = 0, pris = false;
+            const remettre = () => { if (el) { el.style.translate = ''; el.style.opacity = ''; } el = null; };
+            addEventListener('pointerdown', e => {
+                const c = e.composedPath()[0];
+                el = c && c.closest ? c.closest('.app-notice, .undo-toast, .cloud-alert:not(.is-min), #toast') : null;
+                x = e.clientX; y = e.clientY; dx = dy = 0; pris = false;
+            }, true);
+            addEventListener('pointermove', e => {
+                if (!el) return;
+                dx = e.clientX - x; dy = Math.max(0, e.clientY - y);
+                if (!pris && Math.abs(dx) < 8 && dy < 8) return;
+                pris = true;
+                el.style.translate = dx + 'px ' + dy + 'px'; el.style.opacity = Math.max(0.2, 1 - (Math.abs(dx) + dy) / 200);
+            }, true);
+            addEventListener('pointercancel', remettre, true);
+            addEventListener('pointerup', () => {
+                if (!el || !pris || (Math.abs(dx) < 60 && dy < 30)) return remettre();
+                const m = el; el = null;
+                if (m.classList.contains('cloud-alert')) m.querySelector('.cloud-alert-min').click();
+                else if (m.id === 'appNotice') dismissAppNotice();
+                else m.classList.remove('visible', 'on');
+                setTimeout(() => { m.style.translate = ''; m.style.opacity = ''; }, 220);
+            }, true);
+        })();
 
         function dismissAppNotice() {
             const notice = document.getElementById('appNotice');
@@ -11517,7 +11553,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         function majBarreScan(aVoir) {
             const barre = barreDuBas();
             const ouverte = ['autoScanModal', 'quickScanModal'].some(id => document.getElementById(id).style.display === 'flex');
-            document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte);
+            const accueil = document.documentElement.classList.contains('pv-home') && !!document.getElementById('hmScan');   // la page start montre déjà sa barre
+            document.documentElement.classList.toggle('scan-fond', bgScanState.running && !ouverte && !accueil);
             if (bgScanState.running) barre.firstChild.style.width = bgScanState.percent + '%';
             document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
         }
@@ -21054,15 +21091,15 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 if (hmBusy() || bgScanState.running) return;
                 hm.wait = await restoreFolderHandles(true);
                 const f = hmFolders();
-                if (f.conn.length) { hm.re = f.off.length > 0; await hmRun(); }   // les dossiers déjà ouverts sont scannés sans attendre
+                if (f.conn.length) { hm.re = false; hm.lance = true; await hmRun(); }   // les dossiers déjà ouverts sont scannés sans attendre
                 else {
-                    hm.scan = false; hm.re = true; buildHomeMenu();
+                    hm.scan = false; hm.re = !!appui; buildHomeMenu();   // à l'arrivée, le bloc reste fermé
                     // Appui sur « Réassocier » : le dossier seul, ou le favori, s'ouvre tout de suite (un appui de moins)
                     const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
                     if (appui && nom && f.off.includes(nom) && !hm.wait.includes(nom) && navigator.userActivation && navigator.userActivation.isActive) {
                         await reconnectFolder(nom);
                         const g = hmFolders();
-                        if (g.conn.includes(nom)) { hm.re = g.off.length > 0; await hmRun(); } else buildHomeMenu();
+                        if (g.conn.includes(nom)) { hm.re = false; hm.lance = true; await hmRun(); } else buildHomeMenu();
                     }
                 }
             }
@@ -21171,7 +21208,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 m.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', ev => {
                     ev.stopPropagation(); const a = b.dataset.a;
                     if (a === 'signup' || a === 'login') { if (hm.mode === a) hmSubmit(a); else { hm.mode = a; hm.note = ''; buildHomeMenu(); const e = $('hmEmail'); if (e) e.focus(); } }
-                    else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else hmReassoc(true).catch(e => console.error(e)); }
+                    else if (a === 're') { if (hmBusy()) return; if (bgScanState.running) { hm.scan = true; hm.replie = !hm.replie; buildHomeMenu(); return; } hm.replie = false; if (hm.re) { hm.re = false; buildHomeMenu(); } else if (hm.lance && hmFolders().off.length) { hm.re = true; buildHomeMenu(); } else hmReassoc(true).catch(e => console.error(e)); }
                     else if (a === 'acct') { try { openCloudSyncModal(); } catch (e) { console.error(e); } }
                 }));
                 m.querySelectorAll('.hm-up').forEach(b => b.addEventListener('click', async ev => { ev.stopPropagation(); hm.pick = true; try { await reconnectFolder(b.dataset.rc); } catch (e) { console.error(e); } buildHomeMenu(); hmPicked(); }));
@@ -22292,7 +22329,7 @@ kbd{font:700 11px ui-monospace,Consolas,monospace;color:#fff;border:1px solid rg
 .fi-p{height:22px;border-radius:5px;background:#1c2233;overflow:hidden;cursor:pointer}.fi-p i{display:block;height:100%;width:var(--p,0%);background:var(--c,var(--g))}
 .ct{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}.ct button.on{background:#e8eef6;color:var(--da-s0)}
 .jo{display:flex;gap:5px;flex-wrap:wrap}.jo button{border-left:4px solid var(--c);max-width:49%;min-height:38px;display:flex;gap:6px;align-items:center}.jo .nm{font-size:12px}
-#toast{position:absolute;left:50%;top:92px;transform:translate(-50%,8px);background:#e8eef6;color:var(--da-s0);font-weight:700;font-size:13px;padding:9px 14px;border-radius:7px;opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:92%;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:absolute;left:50%;bottom:14px;transform:translate(-50%,8px);background:#e8eef6;color:var(--da-s0);font-weight:700;font-size:13px;padding:9px 14px;border-radius:7px;opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:92%;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;touch-action:none}
 #bulle{position:fixed;left:0;top:0;z-index:20;max-width:270px;background:#e8eef6;color:var(--da-s0);font-size:12.5px;line-height:1.35;padding:8px 10px;border-radius:7px;box-shadow:0 6px 22px #000;pointer-events:none;opacity:0;transition:opacity .12s}#bulle.on{opacity:1}#bulle b{display:block;font-size:13px}
 #aide.on{background:var(--A);color:#012}#ap.aide{box-shadow:inset 0 0 0 2px var(--A)}#ap.aide *{cursor:help}
 /* PC */
@@ -24407,13 +24444,13 @@ return{besoin,sortie,parler,stopPlatines,
         if (!DODO.fin || Date.now() < DODO.fin) return;
         clearInterval(DODO.t); DODO.fin = 0; DODO.t = 0;
         if (L.etat !== 'joue') return dessiner();
-        if (!E.lib) { E.arreter(3000); }
-        else {   // le son baisse en 3 secondes puis se met en pause : on peut reprendre ensuite
+        if (!E.lib) { E.arreter(10000); }
+        else {   // le son baisse en 10 secondes puis se met en pause : on peut reprendre ensuite
             if (X.T) finMix();
             const a = L.el, t0 = Date.now();
             const f = setInterval(() => {
                 if (L.el !== a) return clearInterval(f);
-                E.montee = Math.max(0, 1 - (Date.now() - t0) / 3000); volumes();
+                E.montee = Math.max(0, 1 - (Date.now() - t0) / 10000); volumes();
                 if (E.montee <= 0) { clearInterval(f); pauser(); E.montee = 1; dessiner(); }
             }, 100);
         }
@@ -24732,7 +24769,7 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() ? `<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard dans ce choix (BPM ou style)</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange</small>${seg('mixT', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard dans ce choix (BPM ou style)</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
@@ -25242,11 +25279,18 @@ return{besoin,sortie,parler,stopPlatines,
         const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         actions = [[0, 0, v => { motsStyle(v).forEach(t => changer(t, true)); refaire(); }], [0, 0, () => {}], ...x.tags.map(t => [0, 0, () => { changer(t, false); refaire(); }]), ...autres.map(t => [0, 0, () => { changer(t, true); refaire(); }])];
         const puce = (t, i, on) => `<button type="button" class="lp-puce${on ? ' on' : ''}" data-i="${i}" aria-label="${on ? 'Enlever' : 'Ajouter'} le style ${esc(t)}">${esc(t)}${on ? ' ✕' : ''}</button>`;
-        feuilleEl.innerHTML = `<div class="lp-boite lp-sty" role="dialog" aria-label="Styles"><b>${esc(x.nom)}</b><small>${x.tags.length ? 'Ses styles (toucher pour enlever)' : 'Aucun style pour ce morceau'}</small><div>${x.tags.map((t, i) => puce(t, i + 2, true)).join('')}</div>`
+        feuilleEl.innerHTML = `<div class="lp-boite lp-sty" role="dialog" aria-label="Styles"><b>${esc(x.nom)}</b><small>${x.tags.length ? 'Styles associés (toucher pour enlever)' : 'Aucun style pour ce morceau'}</small><div>${x.tags.map((t, i) => puce(t, i + 2, true)).join('')}</div>`
             + `<div class="lp-aj"><input type="text" maxlength="60" placeholder="Nouveau style, ex. Acid Techno" aria-label="Nouveau style" autocomplete="off" spellcheck="false"><button type="button" data-i="0">Ajouter</button></div>`
-            + (autres.length ? `<small>Styles déjà utilisés (toucher pour ajouter)</small><div class="lp-aut">${autres.map((t, i) => puce(t, i + 2 + x.tags.length)).join('')}</div>` : '') + `<button type="button" data-i="1" class="lp-fin">Terminé</button></div>`;
+            + (autres.length ? `<small>Styles existants (toucher pour ajouter)</small><div class="lp-aut">${autres.map((t, i) => puce(t, i + 2 + x.tags.length)).join('')}</div>${autres.length > 8 ? '<button type="button" class="lp-puce lp-tout-sty"></button>' : ''}` : '') + `<button type="button" data-i="1" class="lp-fin">Terminé</button></div>`;
         feuilleEl.classList.add('on');
-        const champ = feuilleEl.querySelector('input'), trier = () => { let n = 0; feuilleEl.querySelectorAll('.lp-aut button').forEach((b, i) => { b.hidden = !(norm(autres[i]).includes(norm(champ.value.trim())) && ++n <= 16); }); };
+        // Les plus utilisés d'abord (8), « Tout dérouler » pour les autres ; en écrivant, on voit tous ceux qui correspondent
+        let tout = false;
+        const champ = feuilleEl.querySelector('input'), plus = feuilleEl.querySelector('.lp-tout-sty'), trier = () => {
+            const q = norm(champ.value.trim()); let n = 0;
+            feuilleEl.querySelectorAll('.lp-aut button').forEach((b, i) => { b.hidden = !(norm(autres[i]).includes(q) && (++n <= 8 || tout || q)); });
+            if (plus) { plus.hidden = !!q; plus.textContent = tout ? 'Replier ▴' : 'Tout dérouler (' + autres.length + ') ▾'; }
+        };
+        if (plus) plus.onclick = e => { e.stopPropagation(); tout = !tout; trier(); };
         champ.oninput = trier; trier();
         champ.onkeydown = e => { if (e.key === 'Enter' && champ.value.trim()) feuilleEl.querySelector('[data-i="0"]').click(); };
         if (!tel()) champ.focus();
@@ -26016,18 +26060,38 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
 })();
 </script>
 <script>
-/* Téléphone et tablette : Retour ferme ce qui est ouvert ; sinon il faut appuyer deux fois pour quitter. */
+/* Téléphone et tablette : Retour ferme ce qui est ouvert, puis revient à l'onglet d'avant (30 secondes), sinon deux appuis pour quitter.
+   Android saute les « pages » ajoutées sans que l'écran soit touché : on en prépare donc plusieurs d'avance, à chaque toucher. */
 (function () {
     const html = document.documentElement;
     if (!html.classList.contains('phone-device')) return;
-    let arme = false, attente = 0;
+    const PROF = 8, CLE = 'sonopadPages';
+    const prof = () => (history.state && history.state.sonopad) || 0;
+    let ici = prof(), quitte = 0, ignore = false, retour = false;
     const armer = () => {
-        if (arme || Date.now() < attente) return;
-        try { history.pushState({ sonopad: 1 }, ''); arme = true; } catch (e) {}
+        if (quitte) return;
+        try { for (let n = prof(); n < PROF; n++) history.pushState({ sonopad: n + 1 }, ''); ici = prof(); } catch (e) {}
     };
     window.RETOUR = { armer };
-    addEventListener('pointerdown', armer, true);
-    addEventListener('keydown', armer, true);
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, e => { if (e.isTrusted) armer(); }, true));   // pas les clics faits par l'appli
+    /* Les 5 derniers changements d'onglet, gardés sur cet appareil */
+    const pages = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) { return []; } };
+    const noter = l => { try { localStorage.setItem(CLE, JSON.stringify(l.slice(-5))); } catch (e) {} };
+    const vueActive = () => { const v = document.querySelector('.view-section.active'); return v ? v.id.slice(5) : 'pads'; };
+    noter([]);
+    const changer = window.switchView;
+    window.switchView = function (nom, evt) {
+        const avant = vueActive();
+        changer(nom, evt);
+        if (!retour && nom !== avant) noter([...pages(), { de: avant, a: nom, t: Date.now() }]);
+    };
+    function pagePrecedente() {
+        const l = pages(), d = l.pop(), b = d && document.querySelectorAll('.nav-tabs-row .nav-btn')[['pads', 'library', 'web', 'mix'].indexOf(d.de)];
+        if (!b || d.a !== vueActive() || Date.now() - d.t >= 30000 || html.classList.contains('pv-home')) return false;
+        noter(l); retour = true;
+        try { b.click(); } finally { retour = false; }
+        return true;
+    }
     const vu = m => { const c = getComputedStyle(m); return c.display !== 'none' && c.visibility !== 'hidden' && !m.classList.contains('pv-closing'); };
     function fermerUn() {
         if (window.SLAM && SLAM.retour()) return true;
@@ -26046,14 +26110,16 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         return false;
     }
     addEventListener('popstate', () => {
-        if (!arme) return;
-        arme = false;
-        let ferme = false;
-        try { ferme = fermerUn(); } catch (e) { console.error(e); }
-        if (ferme) return armer();
-        attente = Date.now() + 2500;
+        const d = prof();
+        if (ignore) { ignore = false; ici = d; return; }
+        if (d >= ici) { ici = d; return; }
+        ici = d;
+        let fait = false;
+        try { fait = fermerUn() || pagePrecedente(); } catch (e) { console.error(e); }
+        if (fait) { if (!d) armer(); return; }
         showAppNotice('Appuie encore sur Retour pour quitter', 'info');
-        setTimeout(armer, 2600);
+        if (d) { ignore = true; history.go(-d); }   // on se place tout au début : le Retour suivant quitte
+        quitte = setTimeout(() => { quitte = 0; if (d) { ignore = true; history.go(d); } else armer(); }, 2500);
     });
 })();
 </script>
