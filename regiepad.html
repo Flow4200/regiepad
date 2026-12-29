@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V153, enregistrée le 27 décembre 2026, 14 h 15 (heure de Paris)
+  CE FICHIER : V154, enregistrée le 29 décembre 2026, 22 h 52 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V154 29 décembre 2026, 22 h 52
+       Mode slam (menu, ou bouton « Slam » des listes) : des mots au hasard en grand toutes les 8, 16, 32 ou 64 temps, au tempo du morceau. Enregistrement de la voix, puis analyse : temps, contre-temps, rimes, multisyllabiques.
   V153 27 décembre 2026, 14 h 15
        Retour Android ferme les menus, deux appuis pour quitter. Démarrage : réassociation automatique, case dans le menu. Pistes A et B du Mix retrouvées. Plus de bouton « Fermer » en bas sur téléphone.
   V152 27 décembre 2026, 14 h 08
@@ -8054,6 +8056,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
 
             <details class="hb-section" open>
                 <summary>🔊 Audio</summary>
+                <div class="hb-grid"><button class="modal-cat-btn" style="background: color-mix(in srgb, var(--da-2) 15%, transparent); border-color: var(--da-2); color: var(--da-2-pale);" onclick="closeHamburgerMenu(); SLAM.ouvrir()">🎤 Mode slam</button></div>
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Compresseur</span>
                     <button type="button" class="compressor-state-btn" id="globalCompressorBtn" onclick="toggleGlobalCompressor()">ON</button>
@@ -8273,7 +8276,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V153 · 27 décembre 2026, 14 h 15</div>
+            <div class="hb-version" id="hbVersion">Version V154 · 29 décembre 2026, 22 h 52</div>
         </div>
     </div>
 
@@ -23709,6 +23712,16 @@ return{besoin,sortie,parler,stopPlatines,
     // --- Ce qui est en lecture : etat = '', 'joue' ou 'pause' ---
     const L = { src: null, cur: null, etat: '', el: null, auto: false, tir: [], fini: false, rates: 0, montee: null, fonds: new Set(), ignore: new Set(), horloge: 0, deb: 0 };
     E.etat = () => ({ src: L.src, cur: L.cur, etat: L.etat, auto: L.auto });
+    // Pour le slam : le morceau qui joue, son tempo et un temps 1 (grille enregistrée, sinon celle de la vague)
+    E.tempo = () => {
+        if (L.etat !== 'joue' || !L.el || L.el.paused) return null;
+        const x = trouver(L.src, L.cur); if (!x) return null;
+        let bpm = x.bpm || 0, off = null;
+        if (x.pad) { if (x.pad.mixBpm > 0) off = x.pad.mixTemps || 0; }
+        else { const y = suite(L.src).sons.find(z => z.u === L.cur), c = y && y.f && MIXPLAT.fichiers()[cleBpm(y.f)]; if (c && c[0] > 0) { bpm = bpm || c[0]; off = +c[3] || 0; } }
+        if (off === null || !bpm) { const m = mesure(); if (m && m.k.t.length) { bpm = bpm || m.k.bpm; if (off === null) off = m.k.t[0]; } }
+        return bpm ? { el: L.el, bpm, off: off || 0, nom: x.nom, url: L.el.src } : null;
+    };
 
     // --- Mix automatique : le morceau suivant choisi selon le BPM et les styles ---
     // BPM : stable (environ ± 10), crescendo, ou vague (monte puis redescend). Styles : même style, ou de style en style par les morceaux qui en ont plusieurs.
@@ -24845,7 +24858,7 @@ return{besoin,sortie,parler,stopPlatines,
         const s = courante(), l = lignes(s.id);
         if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
-        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge'));
+        met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge') + outil('slam', '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', 'Slam'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
@@ -25318,6 +25331,7 @@ return{besoin,sortie,parler,stopPlatines,
             E.depuis(catChoisie(), u);
         },
         fini: () => { delete E.cible; },
+        slam: () => { if (window.SLAM) SLAM.ouvrir(); },
         chercher: () => { const d = $('lpRech'), i = $('lpRechIn'); d.hidden = !d.hidden; if (d.hidden) i.value = ''; else setTimeout(() => i.focus(), 0); },
         rechmenu: () => { const m = $('lpRechMenu'); if (m.style.display === 'none') { menuRech(); m.style.display = 'flex'; m.style.position = 'absolute'; m.style.left = m.style.top = m.style.right = ''; const d = m.getBoundingClientRect(); m.style.position = 'fixed'; m.style.right = 'auto'; m.style.left = d.left + 'px'; m.style.top = Math.max(8, Math.min(d.top, innerHeight - m.offsetHeight - 8)) + 'px'; } else m.style.display = 'none'; },
         rechliste: () => { $('lpRechMenu').style.display = 'none'; garderRech(); },
@@ -26016,6 +26030,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     addEventListener('keydown', armer, true);
     const vu = m => { const c = getComputedStyle(m); return c.display !== 'none' && c.visibility !== 'hidden' && !m.classList.contains('pv-closing'); };
     function fermerUn() {
+        if (window.SLAM && SLAM.retour()) return true;
         const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
         const feuille = document.querySelector('#lpFeuille.on');
         if (feuille) { feuille.classList.remove('on'); return true; }
@@ -26040,6 +26055,614 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         showAppNotice('Appuie encore sur Retour pour quitter', 'info');
         setTimeout(armer, 2600);
     });
+})();
+</script>
+<style>
+    /* ===== Mode slam (V154) : mots au tempo, enregistrement, analyse ===== */
+    #slam { position: fixed; inset: 0; z-index: 99000; display: none; flex-direction: column; background: radial-gradient(120% 90% at 50% 0%, #131b3a 0%, #070913 60%, #030308 100%); color: #eef4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; touch-action: manipulation; }
+    #slam.on { display: flex; }
+    #slam [hidden] { display: none !important; }
+    #slam button, #slam select, #slam input { font: inherit; color: inherit; }
+    #slam button { min-height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--da-1, #00f3ff) 35%, transparent); background: rgba(255,255,255,.05); cursor: pointer; }
+    #slam button:active { transform: scale(.96); }
+    #slam button.on { background: linear-gradient(135deg, color-mix(in srgb, var(--da-1, #00f3ff) 35%, transparent), color-mix(in srgb, var(--da-2, #8f5cff) 35%, transparent)); border-color: var(--da-1, #00f3ff); }
+    #slam button.rec.on { background: #b3123c; border-color: #ff4d6d; }
+    #slam .sl-tete { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 6px; }
+    #slam .sl-tete b { font-size: 18px; letter-spacing: .18em; }
+    #slam .sl-tempo { margin-right: auto; font-size: 13px; opacity: .75; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+    #slam .sl-x { border: 0; background: none; font-size: 22px; min-width: 42px; padding: 0; }
+    #slam .sl-scene { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 0 12px; text-align: center; overflow: hidden; }
+    #slam .sl-mot { font-weight: 900; line-height: 1.05; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(44px, 13vw, 190px); text-shadow: 0 0 30px color-mix(in srgb, var(--da-1, #00f3ff) 55%, transparent); }
+    #slam .sl-mot.neuf { animation: slMot .35s ease-out; }
+    @keyframes slMot { from { transform: scale(1.35); opacity: .2; } }
+    #slam .sl-apres { font-size: clamp(15px, 3vw, 26px); opacity: .5; min-height: 1.4em; }
+    #slam .sl-temps { display: grid; gap: 6px 4px; width: min(720px, 100%); grid-template-columns: repeat(16, 1fr); }
+    #slam .sl-temps.huit { grid-template-columns: repeat(8, 1fr); width: min(420px, 100%); }
+    #slam .sl-temps i { height: 12px; border-radius: 3px; background: rgba(255,255,255,.12); }
+    #slam .sl-temps i:nth-child(4n+1) { background: rgba(255,255,255,.3); }
+    #slam .sl-temps i.fait { background: color-mix(in srgb, var(--da-2, #8f5cff) 70%, transparent); }
+    #slam .sl-temps i.ici { background: var(--da-1, #00f3ff); box-shadow: 0 0 10px var(--da-1, #00f3ff); }
+    #slam .sl-temps i:nth-child(4n) { margin-right: 4px; }
+    #slam .sl-compte { font-size: 14px; opacity: .7; min-height: 1.4em; }
+    #slam .sl-dit { font-size: 15px; opacity: .65; min-height: 1.4em; max-width: 90%; overflow: hidden; white-space: nowrap; direction: rtl; }
+    #slam .sl-bas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #slam .sl-volet { position: absolute; left: 50%; transform: translateX(-50%); bottom: 72px; width: min(460px, calc(100% - 16px)); max-height: calc(100% - 140px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: #0d1228; border: 1px solid color-mix(in srgb, var(--da-1, #00f3ff) 40%, transparent); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+    #slam .sl-volet small, #slam .sl-ana h4 { display: block; margin: 10px 0 5px; opacity: .7; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    #slam .sl-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    #slam .sl-seg button { min-height: 36px; flex: 1; padding: 0 8px; font-size: 14px; }
+    #slam .sl-ana { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 20px; }
+    #slam .sl-ana > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
+    #slam .sl-volet, #slam .sl-ana { scrollbar-color: auto; scrollbar-width: auto; }
+    #slam ::-webkit-scrollbar { width: 8px; height: 8px; } #slam ::-webkit-scrollbar-track { background: transparent; }
+    #slam ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--da-1, #00f3ff), var(--da-2, #8f5cff)); border-radius: 4px; }
+    #slam .sl-ligne { position: relative; margin-bottom: 8px; cursor: pointer; border-radius: 10px; background: rgba(255,255,255,.035); }
+    #slam .sl-ligne canvas { display: block; width: 100%; height: 108px; }
+    #slam .sl-ligne i { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; display: none; pointer-events: none; }
+    #slam .sl-barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    #slam .sl-carte { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 14px; line-height: 1.55; }
+    #slam .sl-carte b.m { font-size: 19px; }
+    #slam .sl-carte span { opacity: .6; }
+    #slam .sl-rech { display: flex; gap: 6px; }
+    #slam .sl-rech input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); }
+    @media (max-height: 520px) { #slam .sl-mot { font-size: clamp(36px, 18vh, 120px); } #slam .sl-scene { gap: 1vh; } #slam .sl-temps i { height: 8px; } }
+</style>
+<script>
+/* Mode slam : des mots au hasard toutes les N pulsations, au tempo du morceau qui joue (ou au tempo réglé à la main).
+   Le micro est propre au slam : il n'enregistre que la voix, rien du son de l'application. */
+(function () {
+    'use strict';
+    // --- Le dictionnaire du slam, rangé par idées (la même ligne = des mots de sens proche) ---
+    const RAP = [
+        'flow beat mic punchline freestyle rime couplet refrain texte plume cahier stylo scène studio micro platine vinyle sample loop kick basse instru morceau album clash crew squad feat show rappeur beatmaker lyriciste phrase verbe vers prose parole voix souffle rythme tempo mesure cadence vibe ambiance concert tournée disque mixtape single clip',
+        'rue quartier béton bitume bloc cité tour barre hall escalier cave toit trottoir ruelle banlieue ghetto hood street zone secteur coin banc parking métro gare bus périph tunnel pont grillage mur graffiti tag bombe fresque lampadaire sirène gyrophare',
+        'argent cash money billet liasse monnaie pièce oseille blé thune fortune richesse biz affaire deal boulot taf salaire loyer dette crédit banque coffre butin magot gain profit mise pari jackpot diamant or platine lingot bijou chaîne montre caillou brillant drip luxe',
+        'respect honneur loyauté fierté orgueil gloire succès victoire trophée couronne trône king queen boss chef patron légende héros modèle idole étoile sommet podium record niveau level classe style game swag charisme talent don génie maîtrise',
+        'frère frérot soeur famille mère père daron daronne fils fille enfant petit grand ancien pote poto ami copain équipe gang bande clan tribu voisin proche allié complice mentor gardien',
+        'ennemi rival traître jaloux hypocrite serpent vautour requin loup guerre combat bataille duel beef embrouille bagarre coup gifle trahison mensonge piège ruse complot menace vengeance rancune haine colère rage violence',
+        'police keuf condé contrôle garde cellule prison parloir juge tribunal procès avocat peine sursis bracelet menottes loi justice injustice preuve témoin suspect fuite cavale planque',
+        'voiture caisse moto scooter bolide moteur pneu volant vitesse virage autoroute route chemin trajet frein accident course départ arrivée retour aller voyage valise billet avion aéroport train quai port bateau',
+        'casquette capuche jogging basket sneaker paire survêt maillot veste cuir jean lunettes sape marque vitrine boutique collection couture'
+    ];
+    const COURANT = [
+        'mer océan vague marée plage sable rivage île côte falaise port phare voile navire marin capitaine ancre boussole tempête naufrage radeau récif écume corail poisson baleine dauphin mouette horizon large courant rivière fleuve torrent cascade source fontaine lac étang marais goutte flaque',
+        'ciel nuage pluie orage éclair tonnerre foudre vent brise rafale ouragan cyclone neige flocon glace gel givre brouillard brume rosée arc-en-ciel soleil rayon aurore aube crépuscule canicule chaleur fraîcheur saison printemps été automne hiver',
+        'nuit lune étoile comète planète galaxie univers cosmos espace fusée satellite orbite éclipse minuit ombre obscurité ténèbres lueur lumière clarté flamme feu braise cendre fumée étincelle bougie lanterne flambeau incendie volcan lave',
+        'forêt bois arbre feuille branche racine tronc écorce fleur rose pétale épine herbe prairie champ moisson graine germe fruit pomme cerise raisin vigne olivier chêne sapin palmier roseau lierre mousse champignon jardin verger',
+        'montagne colline vallée sommet pente rocher pierre caillou grotte désert dune oasis mirage steppe jungle savane plaine plateau glacier avalanche séisme terre boue poussière argile marbre granit',
+        'lion tigre panthère jaguar loup renard ours cerf biche cheval étalon taureau bélier chèvre mouton chien chat rat souris corbeau aigle faucon hibou colombe pigeon moineau hirondelle cygne paon serpent vipère cobra lézard crocodile tortue grenouille araignée abeille guêpe fourmi papillon mouche dragon phénix licorne',
+        'coeur amour passion désir tendresse caresse baiser promesse serment alliance mariage rupture manque absence adieu rencontre regard sourire charme flamme tourment jalousie pardon regret remords chagrin peine larme sanglot blessure cicatrice douleur',
+        'joie bonheur plaisir fête rire espoir rêve envie ivresse extase paix calme sérénité silence patience courage audace force volonté sagesse raison folie délire doute peur angoisse terreur panique honte ennui fatigue sommeil insomnie cauchemar solitude tristesse mélancolie nostalgie souvenir mémoire oubli',
+        'corps tête crâne cerveau front visage yeux regard paupière nez bouche lèvre langue dent gorge cou épaule bras coude poignet main paume poing doigt ongle dos poitrine ventre hanche jambe genou cheville pied talon peau chair sang veine nerf os squelette souffle haleine',
+        'temps instant seconde minute heure journée semaine année siècle époque ère passé présent avenir futur demain hier matin midi soir veille lendemain début milieu fin naissance enfance jeunesse vieillesse mort destin hasard chance sort présage miracle prodige éternité horloge sablier aiguille calendrier',
+        'âme esprit conscience pensée idée songe chimère illusion vérité mystère secret énigme réponse question savoir science leçon école classe cahier livre page chapitre roman poème conte fable récit histoire mythe dictionnaire alphabet lettre message courrier encre papier',
+        'maison foyer toit porte fenêtre volet rideau serrure clé seuil couloir salon cuisine chambre lit drap oreiller miroir armoire tiroir table chaise fauteuil tapis lampe ampoule cheminée grenier cave balcon terrasse cour portail clôture',
+        'pain sel sucre miel lait café thé vin bière rhum eau jus soupe viande fromage beurre farine huile poivre piment épice gâteau bonbon chocolat citron orange banane fraise assiette verre bouteille couteau fourchette cuillère casserole',
+        'peuple nation monde pays patrie drapeau frontière exil racine origine héritage liberté égalité fraternité pouvoir état président ministre vote urne grève manif révolte révolution émeute crise chômage misère pauvreté faim soif droit devoir choix combat progrès',
+        'machine robot écran clavier téléphone réseau signal antenne radio télé caméra photo image film pixel code données virus programme logiciel batterie courant prise câble moteur engrenage ressort levier outil marteau enclume forge acier fer cuivre bronze',
+        'couleur rouge bleu vert jaune noir blanc gris violet pourpre azur indigo écarlate ivoire ébène argenté doré transparent reflet teinte nuance contraste',
+        'guerrier soldat chevalier épée bouclier armure lance flèche arc canon trêve conquête empire royaume château donjon rempart fossé prince princesse roi reine valet bouffon sorcier magie potion grimoire talisman totem prophète pèlerin nomade pirate corsaire trésor carte',
+        'art peinture toile pinceau palette sculpture danse ballet théâtre rideau masque acteur rôle musique chanson note gamme accord mélodie harmonie tambour trompette guitare piano violon flûte orchestre chorale écho résonance vacarme murmure cri hurlement chuchotement'
+    ];
+    const enMots = l => l.map(t => t.split(' '));
+    const THEMES = enMots([...RAP, ...COURANT]);
+    const uniques = l => [...new Set(l.flat())];
+    const UNIVERS = { rap: uniques(enMots(RAP)), courant: uniques(enMots(COURANT)), tout: uniques(THEMES) };
+    // Pour les rimes seulement : verbes et adjectifs qui aident à finir une phrase
+    const EN_PLUS = 'avancer lâcher lancer chercher trouver rêver crever lever tomber monter briller crier prier plier oublier parier voler sauver garder marcher courir partir mourir finir grandir choisir trahir fuir dire lire écrire rire conduire détruire construire savoir pouvoir vouloir devoir voir croire boire revoir prendre rendre vendre attendre comprendre apprendre défendre descendre battre abattre mettre promettre connaître naître paraître tenir venir devenir revenir souvenir maintenir sentir mentir sortir dormir servir offrir ouvrir souffrir couvrir éteindre peindre craindre atteindre rejoindre fort mort tort port bord dehors encore alors décor record accord effort confort ressort passeport réconfort libre vivre ivre suivre givre cuivre pur sûr dur mur obscur futur blessure rupture aventure nature culture armure brûlure morsure figure mesure allure posture dorure fêlure sincère mystère colère poussière lumière frontière prière rivière carrière barrière manière dernière première entière fière hier enfer éclair désert concert envers travers revers amer ouvert offert couvert lucide solide rapide timide avide livide aride limpide candide perfide splendide bitume volume costume écume coutume amertume plume enclume légume fatal brutal total vital natal idéal métal cristal signal journal festival tribunal capital carnaval royal loyal banal égal moral violence silence absence présence patience conscience confiance distance enfance naissance puissance souffrance balance avance chance danse transe errance vengeance élégance arrogance ignorance insouciance'.split(' ');
+    const TOUS = [...new Set([...UNIVERS.tout, ...EN_PLUS])];
+    // --- Comment se prononce un mot (règles du français, approximatives) : sert aux rimes ---
+    const SONS = (() => {
+        const EXC = { flow: 'flo', beat: 'bit', beatmaker: 'bitmEkER', freestyle: 'fRistajl', punchline: 'p2nSlajn', crew: 'kRu', hood: 'ud', cash: 'kaS', game: 'gEm', clash: 'klaS', mic: 'majk', beef: 'bif', street: 'stRit', money: 'mOnE', gang: 'g@g', gangsta: 'g@gsta', drip: 'dRip', ghetto: 'gEto', show: 'So', kick: 'kik', sample: 's@pl', loop: 'lup', top: 'tOp', boss: 'bOs', king: 'kiN', queen: 'kwin', deal: 'dil', feat: 'fit', show_: 'So', hustle: '2s2l', vibe: 'vajb', squad: 'skwad', ville: 'vil', villes: 'vil', mille: 'mil', tranquille: 'tR@kil', fils: 'fis', femme: 'fam', monsieur: 'm2sj2', sept: 'sEt', six: 'sis', dix: 'dis', huit: '8it', cinq: '5k', hiver: 'ivER', mer: 'mER', fer: 'fER', ver: 'vER', hier: 'jER', cher: 'SER', enfer: '@fER', amer: 'amER', super: 'sypER', respect: 'REspE', nerf: 'nER', clef: 'kle', pied: 'pje', doigt: 'dwa', automne: 'otOn', seconde: 's2g§d', yeux: 'j2', oeil: '2j', pays: 'pei', paysage: 'peizaZ', abbaye: 'abei', tabac: 'taba', blanc: 'bl@', banc: 'b@', flanc: 'fl@', franc: 'fR@', porc: 'pOR', estomac: 'EstOma', outil: 'uti', fusil: 'fyzi', sourcil: 'suRsi', gentil: 'Z@ti', nez: 'ne', chez: 'Se', et: 'e', est: 'E', les: 'le', des: 'de', mes: 'me', tes: 'te', ses: 'se', ces: 'se', amour: 'amuR', orgueil: 'ORg2j', accueil: 'ak2j', cercueil: 'sERk2j', sud: 'syd', but: 'byt', net: 'nEt', ouest: 'wEst', direct: 'diREkt', correct: 'kOREkt', album: 'albOm', rhum: 'ROm', zen: 'zEn', gaz: 'gaz', bus: 'bys', virus: 'viRys', os: 'Os', as: 'as', mars: 'maRs', ours: 'uRs', sens: 's@s', tennis: 'tEnis', oasis: 'oazis', jazz: 'dZaz', rap: 'rap', club: 'kl2b', job: 'dZOb' };
+        const VOY = 'aiuyoOeE2@5§';
+        const cache = new Map();
+        function phon(mot) {
+            let w = String(mot).toLowerCase().replace(/œ/g, 'oe').replace(/[^a-zàâäéèêëîïôöùûüç]/g, '');
+            if (cache.has(w)) return cache.get(w);
+            const cle = w;
+            let p = EXC[w] || (w.endsWith('s') && EXC[w.slice(0, -1)]);
+            if (!p) {
+                let muet = false;
+                if (/[^aeiouéèê]es$/.test(w) && w.length > 3) w = w.slice(0, -1);
+                if (w.length > 3 && /(er|ez)$/.test(w)) w = w.slice(0, -2) + 'é';
+                else if (w.length > 2 && /et$/.test(w)) w = w.slice(0, -2) + 'è';
+                else if (/ied$/.test(w)) w = w.slice(0, -1);
+                if (w.length > 2 && /e$/.test(w)) { w = w.slice(0, -1); muet = true; }
+                else {
+                    if (w.length > 2) w = w.replace(/[sxz]$/, '');
+                    if (w.length > 2) w = w.replace(/(ng)$/, 'n').replace(/(mp|nt|nd|rd|rt)$/, m => m[0]);
+                    if (w.length > 2) w = w.replace(/([aàâiîouûeé])[tdp]$/, '$1');
+                    if (w.length > 2) w = w.replace(/nc$/, 'n');
+                }
+                const v = c => !!c && 'aàâäeéèêëiîïoôöuùûüy'.includes(c);
+                p = '';
+                for (let i = 0; i < w.length;) {
+                    const r = w.slice(i), a = w[i - 1], c = w[i], s = w[i + 1];
+                    const nas = n => r.length >= n && !(v(w[i + n]) || w[i + n] === 'n' || w[i + n] === 'm') && !(muet && i + n === w.length);
+                    let m;
+                    const pose = (son, n) => { p += son; i += n; };
+                    if (r.startsWith('eau')) pose('o', 3);
+                    else if (r.startsWith('oin') && nas(3)) pose('w5', 3);
+                    else if (/^(ain|aim|ein)/.test(r) && nas(3)) pose('5', 3);
+                    else if (r.startsWith('ien') && nas(3)) pose('j5', 3);
+                    else if (/^(an|am|en|em)/.test(r) && nas(2)) pose('@', 2);
+                    else if (/^(in|im|yn|ym|un|um)/.test(r) && nas(2)) pose('5', 2);
+                    else if (/^(on|om)/.test(r) && nas(2)) pose('§', 2);
+                    else if (/^(ueil)/.test(r)) pose('2j', r.startsWith('ueill') ? 5 : 4);
+                    else if ((m = /^(euil|oeil)(l)?/.exec(r))) pose('2j', m[0].length);
+                    else if ((m = /^(ouil)(l)?/.exec(r)) && (m[2] || i + 4 === w.length)) pose('uj', m[0].length);
+                    else if ((m = /^(ail|aî?ll)/.exec(r)) && (/^ail(l|$)/.test(r))) pose('aj', r[3] === 'l' ? 4 : 3);
+                    else if (/^eil(l|$)/.test(r)) pose('Ej', r[3] === 'l' ? 4 : 3);
+                    else if (r.startsWith('ill') && i > 0) pose(v(a) && !(a === 'u' && /[qg]/.test(w[i - 2])) ? 'j' : 'ij', 3);
+                    else if (/^(au|ô)/.test(r)) pose('o', c === 'ô' ? 1 : 2);
+                    else if (/^(ou|où|oû)/.test(r)) pose(v(w[i + 2]) ? 'w' : 'u', 2);
+                    else if (/^(oi|oî)/.test(r)) pose('wa', 2);
+                    else if (/^(oe?u)/.test(r)) pose('2', r[1] === 'e' ? 3 : 2);
+                    else if (/^eu/.test(r)) pose('2', 2);
+                    else if (/^(ai|aî|ei)/.test(r)) pose('E', 2);
+                    else if (r.startsWith('ay') && v(w[i + 2])) pose('Ej', 2);
+                    else if (r.startsWith('oy') && v(w[i + 2])) pose('waj', 2);
+                    else if (r.startsWith('uy') && v(w[i + 2])) pose('8ij', 2);
+                    else if (r.startsWith('tion') && a !== 's') pose('sj', 2);
+                    else if (/^ch[rl]/.test(r)) pose('k', 2);
+                    else if (r.startsWith('sch')) pose('S', 3);
+                    else if (r.startsWith('ch') || r.startsWith('sh')) pose('S', 2);
+                    else if (r.startsWith('ph')) pose('f', 2);
+                    else if (/^ge[aâo]/.test(r)) pose('Z', 2);
+                    else if (/^en/.test(r) && a === 'y' && nas(2)) pose('5', 2);
+                    else if (r.startsWith('gn')) pose('N', 2);
+                    else if (r.startsWith('qu')) pose('k', 2);
+                    else if (c === 'q') pose('k', 1);
+                    else if (r.startsWith('gu') && /[eéèêiîy]/.test(w[i + 2] || '')) pose('g', 2);
+                    else if (c === 'g') pose(/[eéèêiîy]/.test(s || (muet ? 'e' : '')) ? 'Z' : 'g', 1);
+                    else if (c === 'c') pose(/[eéèêiîy]/.test(s || (muet ? 'e' : '')) ? 's' : 'k', s === 'c' && !/[eéèiy]/.test(w[i + 2] || '') ? 2 : 1);
+                    else if (c === 'ç') pose('s', 1);
+                    else if (c === 'j') pose('Z', 1);
+                    else if (c === 'h') pose('', 1);
+                    else if (c === 's') { if (s === 's') pose('s', 2); else pose(v(a) && (v(s) || (muet && !s)) ? 'z' : 's', 1); }
+                    else if (c === 'x') pose(i === 1 && a === 'e' && v(s) ? 'gz' : 'ks', 1);
+                    else if (c === 'y') pose(v(s) || (v(a) && s) ? 'j' : 'i', 1);
+                    else if (c === 'w') pose('w', 1);
+                    else if (c === 'é') pose('e', 1);
+                    else if (/[èêë]/.test(c)) pose('E', 1);
+                    else if (c === 'e') {
+                        const fin = i === w.length - 1;
+                        if (fin) pose(muet ? '2' : 'E', 1);
+                        else if (!v(s) && (!w[i + 2] || (!v(w[i + 2]) && !/^[rl]$/.test(w[i + 2])) || s === w[i + 2])) pose('E', 1);
+                        else pose('2', 1);
+                    }
+                    else if (/[iîï]/.test(c)) pose(v(s) && c === 'i' && !/[pbtdkgfv][rl]$/.test(w.slice(0, i)) ? 'j' : 'i', 1);
+                    else if (/[uùûü]/.test(c)) pose(v(s) && c === 'u' ? '8' : 'y', 1);
+                    else if (/[oö]/.test(c)) pose('o', 1);
+                    else if (/[aàâä]/.test(c)) pose('a', 1);
+                    else if (c === 'r') pose('R', s === 'r' ? 2 : 1);
+                    else pose(c, s === c ? 2 : 1);
+                }
+                p = p || w;
+            }
+            cache.set(cle, p); return p;
+        }
+        const norm = p => p.replace(/E/g, 'e').replace(/O/g, 'o');
+        const voyelles = p => [...p].filter(c => VOY.includes(c));
+        const dernier = p => { for (let i = p.length - 1; i >= 0; i--) if (VOY.includes(p[i])) return i; return 0; };
+        const queue = p => p.slice(dernier(p));
+        const commun = (a, b) => { let n = 0; while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) n++; return n; };
+        const melange = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+        function proposer(mot, dico, themes) {
+            const m = mot.toLowerCase(), p = norm(phon(m)), q = queue(p), V = voyelles(p), C = p.replace(new RegExp('[' + VOY + 'jw8]', 'g'), '')[0] || '';
+            const multi = [], rimes = [], asson = [], allit = [];
+            const meme = new Set([m, m + 's', m.replace(/s$/, '')]);
+            for (const x of dico) {
+                if (meme.has(x)) continue;
+                const px = norm(phon(x)), X = voyelles(px), v = commun(V, X);
+                if (queue(px) === q) {
+                    if (v >= 2) multi.push([v * 10 + commun(p, px), x]); else rimes.push([commun(p, px) + Math.random() * 0.5, x]);
+                } else if (V.length >= 2 && v >= 2) asson.push(x);
+                if (C && px[0] === C && p[0] === C && px[1] === p[1]) allit.push(x);
+            }
+            const tri = l => l.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+            const M = tri(multi), Ri = tri(rimes);
+            const theme = themes.find(t => t.includes(m) || t.includes(m.replace(/s$/, '')));
+            return { multi: M.slice(0, 10), rimes: Ri.slice(0, 14), sens: theme ? melange(theme.filter(x => !meme.has(x))).slice(0, 8) : [], asson: melange(asson).slice(0, 8), allit: melange(allit).slice(0, 8) };
+        }
+        return { phon, queue, proposer };
+    })();
+    const $ = q => boite.querySelector(q);
+    const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
+    const poser = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const android = /Android/i.test(navigator.userAgent);
+    const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const R = Object.assign({ temps: 16, univers: 'tout', apres: true, compte: 1, bpm: 90, clic: false, casque: false, reco: !android, retard: 0.12 }, lire('slamReglages', {}));
+    const garder = () => poser('slamReglages', R);
+
+    // --- Tirage des mots : aucun ne revient tant que tous ne sont pas sortis (gardé d'une fois à l'autre) ---
+    let sortis = new Set(lire('slamSortis', []));
+    function tirer() {
+        const l = UNIVERS[R.univers] || UNIVERS.tout;
+        let reste = l.filter(m => !sortis.has(m));
+        if (!reste.length) { l.forEach(m => sortis.delete(m)); reste = l; }
+        const m = reste[Math.floor(Math.random() * reste.length)];
+        sortis.add(m); poser('slamSortis', [...sortis]);
+        return m;
+    }
+
+    // --- La fenêtre ---
+    let boite = null, ouvert = false;
+    function construire() {
+        boite = document.createElement('div'); boite.id = 'slam'; boite.setAttribute('role', 'dialog'); boite.setAttribute('aria-label', 'Mode slam');
+        boite.innerHTML = `<div class="sl-tete"><b>SLAM</b><span class="sl-tempo"></span><button type="button" class="sl-x" data-s="fermer" aria-label="Fermer">✕</button></div>
+            <div class="sl-scene"><div class="sl-mot">Prêt ?</div><div class="sl-apres">Lance ta musique, puis « Lancer les mots ».</div><div class="sl-temps"></div><div class="sl-compte"></div><div class="sl-dit"></div></div>
+            <div class="sl-ana" hidden></div>
+            <div class="sl-volet" hidden></div>
+            <div class="sl-bas"><button type="button" data-s="mots">Lancer les mots</button><button type="button" class="rec" data-s="rec">● Enregistrer</button><button type="button" data-s="analyse" hidden>Analyse</button><button type="button" data-s="reglages">Réglages</button></div>`;
+        document.body.appendChild(boite);
+        boite.addEventListener('click', clic);
+        // rien ne doit passer à l'application derrière (glissements d'onglet, raccourcis clavier)
+        ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'wheel', 'click', 'dblclick', 'contextmenu'].forEach(t => boite.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+    }
+    window.addEventListener('keydown', e => {
+        if (!ouvert) return;
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') { e.preventDefault(); retour(); }
+    }, true);
+
+    // --- Le tempo : celui du morceau du lecteur (mix compris), sinon le tempo réglé à la main ---
+    let t0 = performance.now();
+    function source() {
+        const e = window.ENCH && ENCH.tempo && ENCH.tempo();
+        if (e && e.bpm > 0 && e.el) {
+            const taux = e.el.playbackRate || 1, per = 60 / e.bpm * (1 / R.compte);
+            return { auto: true, pos: (e.el.currentTime - e.off) / per, dur: per / taux, bpm: e.bpm * taux * R.compte, cle: e.url, url: e.url, ici: e.el.currentTime, taux, nom: e.nom };
+        }
+        const per = 60 / (R.bpm * R.compte);
+        return { auto: false, pos: (performance.now() - t0) / 1000 / per, dur: per, bpm: R.bpm * R.compte, cle: 'main' };
+    }
+
+    // --- Le défilement des mots ---
+    let jeu = null, mot = '', suivant = '', boucle = 0, dernierTemps = null, derniereCle = null, ctx = null;
+    function montrerMot(m) {
+        mot = m; const z = $('.sl-mot'); z.textContent = m; z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
+        $('.sl-apres').textContent = R.apres ? 'ensuite : ' + suivant : '';
+    }
+    function lancerMots() {
+        const s = source();
+        jeu = { depart: Math.ceil(s.pos / 4 - 0.05) * 4, bloc: -1 };
+        suivant = tirer(); const premier = suivant; suivant = tirer(); montrerMot(premier);
+        if (rec) rec.mots.push({ t: maintenant(), w: premier });
+        $('[data-s="mots"]').textContent = 'Arrêter les mots'; $('[data-s="mots"]').classList.add('on');
+    }
+    function arreterMots() {
+        jeu = null; $('[data-s="mots"]').textContent = 'Lancer les mots'; $('[data-s="mots"]').classList.remove('on');
+        $('.sl-compte').textContent = '';
+    }
+    function bip(fort) {
+        try {
+            ctx = ctx || new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
+            const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+            o.frequency.value = fort ? 1500 : 900; g.gain.setValueAtTime(fort ? 0.25 : 0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.07);
+        } catch (e) {}
+    }
+    let caseN = 0;
+    function dessinerCases(n) {
+        const z = $('.sl-temps'); if (caseN === n) return;
+        caseN = n; z.classList.toggle('huit', n === 8); z.innerHTML = '<i></i>'.repeat(n);
+    }
+    function battement() {
+        if (!ouvert) return;
+        const s = source(), n = Math.floor(s.pos), N = R.temps;
+        const t = $('.sl-tempo'), txt = Math.round(s.bpm) + ' BPM · ' + (s.auto ? 'calé sur « ' + s.nom + ' »' : 'tempo à la main');
+        if (t.textContent !== txt) t.textContent = txt;
+        // autre morceau ou retour en arrière : on recale sur la prochaine mesure, le mot reste
+        const saute = derniereCle !== null && (s.cle !== derniereCle || (dernierTemps !== null && (n < dernierTemps - 1 || n > dernierTemps + 8)));
+        if (jeu && saute) { jeu.depart = Math.ceil(s.pos / 4) * 4; jeu.bloc = -1; }
+        if (rec && (!rec.seg || saute || s.cle !== rec.seg.cle || (s.auto && Math.abs(rec.seg.pos + (maintenant() - rec.seg.t) * rec.seg.taux - s.ici) > 0.4))) {
+            rec.seg = { t: maintenant(), cle: s.cle, url: s.url || '', pos: s.ici || 0, taux: s.taux || 1 }; rec.segs.push(rec.seg);
+        }
+        const nouveau = n !== dernierTemps || saute;
+        dernierTemps = n; derniereCle = s.cle;
+        dessinerCases(N);
+        if (nouveau) {
+            if (R.clic && !s.auto && (jeu || rec)) bip(((n % 4) + 4) % 4 === 0);
+            if (rec) rec.temps.push({ t: maintenant() - (s.pos - n) * s.dur, un: ((n % 4) + 4) % 4 === 0 });
+            let dans = ((n % N) + N) % N;
+            if (jeu) {
+                const d = n - jeu.depart;
+                if (d >= 0) {
+                    const bloc = Math.floor(d / N); dans = d % N;
+                    if (bloc !== jeu.bloc) {
+                        if (bloc > 0 && jeu.bloc >= 0) { const m = suivant; suivant = tirer(); montrerMot(m); if (rec) rec.mots.push({ t: maintenant() - (s.pos - n) * s.dur, w: m }); }
+                        jeu.bloc = bloc;
+                    }
+                    $('.sl-compte').textContent = 'Temps ' + (dans + 1) + ' sur ' + N + ' · mesure ' + (Math.floor(dans / 4) + 1);
+                } else { dans = -1; $('.sl-compte').textContent = 'Départ dans ' + (-d) + (d === -1 ? ' temps' : ' temps'); }
+            }
+            const cases = $('.sl-temps').children;
+            for (let i = 0; i < cases.length; i++) cases[i].className = i < dans ? 'fait' : i === dans ? 'ici' : '';
+        }
+    }
+
+    // --- L'enregistrement de la voix (micro propre au slam) ---
+    let rec = null, prise = null, reco = null, verrou = null, enCours = false;
+    const maintenant = () => rec ? (performance.now() - rec.t0) / 1000 : 0;
+    async function veille(oui) {
+        try { if (oui && navigator.wakeLock && !verrou) verrou = await navigator.wakeLock.request('screen'); else if (!oui && verrou) { await verrou.release(); verrou = null; } } catch (e) { verrou = null; }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && ouvert) { verrou = null; veille(true); } });
+    async function enregistrer() {
+        if (enCours) return;
+        enCours = true;
+        try {
+            const micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !R.casque, noiseSuppression: !R.casque, autoGainControl: true } });
+            if (!ouvert) { micro.getTracks().forEach(t => t.stop()); return; }
+            const mr = new MediaRecorder(micro), morceaux = [];
+            const r = { t0: performance.now(), temps: [], mots: [], segs: [], seg: null, dits: [], mr, micro };
+            mr.ondataavailable = e => { if (e.data.size) morceaux.push(e.data); };
+            mr.onstart = () => { r.t0 = performance.now(); r.temps = []; r.seg = null; r.segs = []; r.mots = jeu ? [{ t: 0, w: mot }] : []; rec = r; };
+            mr.onstop = () => {
+                micro.getTracks().forEach(t => t.stop());
+                if (!morceaux.length) return;
+                prise = { blob: new Blob(morceaux, { type: mr.mimeType }), temps: r.temps, mots: r.mots, segs: r.segs, dits: r.dits, date: new Date(), buf: null };
+                if (ouvert) { $('[data-s="analyse"]').hidden = false; analyser(); }
+            };
+            mr.start(1000);
+            const b = $('[data-s="rec"]'); b.textContent = '■ Arrêter'; b.classList.add('on');
+            if (R.reco && Reco) ecouter(r);
+        } catch (e) {
+            console.error(e);
+            showAppNotice('Micro indisponible : autorise le micro pour ce site, puis réessaie.', 'warning');
+        } finally { enCours = false; }
+    }
+    function finEnregistrement() {
+        const r = rec; if (!r) return;
+        rec = null; arreterMots();
+        if (reco) { const x = reco; reco = null; try { x.stop(); } catch (e) {} }
+        try { r.mr.stop(); } catch (e) { r.micro.getTracks().forEach(t => t.stop()); }
+        const b = $('[data-s="rec"]'); b.textContent = '● Enregistrer'; b.classList.remove('on');
+        $('.sl-dit').textContent = '';
+    }
+    // La reconnaissance des mots dépend du navigateur ; l'heure d'un mot est celle de sa première apparition (approximative)
+    function ecouter(r) {
+        const x = new Reco(); x.lang = 'fr-FR'; x.continuous = true; x.interimResults = true;
+        let vus = new Map(), rates = 0;
+        x.onresult = e => {
+            if (rec !== r) return;
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                const mots = e.results[i][0].transcript.trim().split(/\s+/).filter(Boolean);
+                const l = vus.get(i) || []; vus.set(i, l);
+                mots.forEach((w, j) => { if (l[j]) l[j].w = w; else { l[j] = { t: Math.max(0, maintenant() - 0.6), w }; r.dits.push(l[j]); } });
+                while (l.length > mots.length) { const o = l.pop(); r.dits.splice(r.dits.indexOf(o), 1); }
+            }
+            $('.sl-dit').textContent = '\u200e' + r.dits.slice(-12).map(d => d.w).join(' ');
+        };
+        x.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') { rates++; if (rec === r) $('.sl-dit').textContent = 'Reconnaissance des mots indisponible ici (' + e.error + ').'; } };
+        x.onend = () => { if (rec === r && reco === x && rates < 3) { vus = new Map(); try { x.start(); } catch (e) {} } };
+        reco = x; try { x.start(); } catch (e) {}
+    }
+
+    // --- L'analyse : la voix posée sur la grille des temps ---
+    let lecture = null;
+    async function decoder(p) {
+        if (p.buf) return p.buf;
+        const c = new AudioContext();
+        try { p.buf = await c.decodeAudioData(await p.blob.arrayBuffer()); } finally { c.close(); }
+        const x = p.buf.getChannelData(0), pas = Math.round(p.buf.sampleRate / 100), env = [];
+        for (let i = 0; i < x.length; i += pas) { let s = 0, k = 0; for (let j = i; j < i + pas && j < x.length; j += 4, k++) s += x[j] * x[j]; env.push(Math.sqrt(s / k)); }
+        const tri = [...env].sort((a, b) => a - b), haut = tri[Math.floor(tri.length * 0.98)] || 1e-6, bas = tri[Math.floor(tri.length * 0.2)] || 0;
+        p.env = env.map(v => Math.min(1, v / Math.max(haut, 0.01)));
+        // les attaques : là où la voix monte d'un coup (au moins 120 ms entre deux)
+        const seuil = Math.max(0.12, bas / Math.max(haut, 0.01) * 2.5); p.att = [];
+        for (let i = 3, der = -99; i < p.env.length; i++) {
+            if (p.env[i] > seuil && p.env[i] - Math.min(p.env[i - 1], p.env[i - 2], p.env[i - 3]) > 0.14 && i - der > 12) { p.att.push(i / 100); der = i; }
+        }
+        return p.buf;
+    }
+    // Position d'un moment de l'enregistrement sur la grille : numéro du temps, fraction
+    function surGrille(p, t) {
+        const g = p.temps; if (g.length < 2) return null;
+        let a = 0, z = g.length; while (a < z) { const m = (a + z) >> 1; if (g[m].t <= t) a = m + 1; else z = m; }
+        const i = Math.max(0, Math.min(g.length - 2, a - 1)), f = (t - g[i].t) / Math.max(0.05, g[i + 1].t - g[i].t);
+        return { i, f };
+    }
+    function place(p, t) {
+        const q = surGrille(p, t); if (!q) return 'entre';
+        const f = ((q.f % 1) + 1) % 1;
+        return f < 0.17 || f > 0.83 ? 'temps' : Math.abs(f - 0.5) < 0.17 ? 'contre' : 'entre';
+    }
+    const COUL = { temps: '#3dff9a', contre: '#ffb02e', entre: '#b9a4ff' };
+    function dessinerLigne(p, L, cv) {
+        const w = cv.clientWidth, h = 108, d = devicePixelRatio || 1;
+        cv.width = w * d; cv.height = h * d; const g = cv.getContext('2d'); g.scale(d, d);
+        const X = t => (t - L.a) / (L.b - L.a) * w, r = R.retard;
+        L.temps.forEach(b => {
+            const x = X(b.t); g.fillStyle = b.un ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.18)'; g.fillRect(x, 16, b.un ? 2 : 1, h - 34);
+        });
+        g.fillStyle = 'rgba(0,243,255,.45)';
+        for (let x = 0; x < w; x += 2) { const i = Math.round((L.a + x / w * (L.b - L.a) + r) * 100), v = (p.env[i] || 0) * 30; g.fillRect(x, 57 - v, 1.5, v * 2 + 0.5); }
+        p.att.forEach(t0 => { const t = t0 - r; if (t < L.a || t >= L.b) return; g.fillStyle = COUL[place(p, t)]; g.beginPath(); g.arc(X(t), 93 - 4, 3.2, 0, 7); g.fill(); });
+        g.textBaseline = 'top'; g.font = '800 13px system-ui'; g.fillStyle = '#fff';
+        p.mots.filter(m => m.t >= L.a - 0.05 && m.t < L.b - 0.05).forEach(m => g.fillText('▼ ' + m.w, Math.max(1, X(m.t)), 2));
+        g.font = '11px system-ui'; let fin = [-9, -9];
+        p.dits.forEach(m => {
+            const t = m.t; if (t < L.a || t >= L.b) return;
+            const x = Math.min(X(t), w - g.measureText(m.w).width - 1), k = x > fin[0] + 4 ? 0 : 1;
+            g.fillStyle = COUL[place(p, t)]; g.fillText(m.w, x, k ? 94 : 82 + 11); fin[k] = x + g.measureText(m.w).width;
+        });
+    }
+    function lignesDe(p) {
+        const g = p.temps, l = [];
+        if (g.length < 2) return [{ a: 0, b: Math.max(1, p.buf.duration), temps: g }];
+        const per = g[g.length - 1].t - g[g.length - 2].t, deb = Math.max(0, g.findIndex(b => b.un));
+        for (let i = deb ? deb - 4 : 0; i < g.length; i += 16) {
+            const lot = g.slice(Math.max(0, i), Math.max(0, i + 16)); if (!lot.length) continue;
+            const a = i < 0 ? g[0].t - (-i) * per : lot[0].t;
+            l.push({ a, b: g[i + 16] ? g[i + 16].t : a + 16 * per, temps: lot });
+        }
+        return l;
+    }
+    const liste = (titre, l) => l.length ? `<br><span>${titre} :</span> ${l.map(esc).join(', ')}` : '';
+    function carte(m, extra = '') {
+        const s = SONS.proposer(m, TOUS, THEMES);
+        const corps = liste('Multisyllabiques', s.multi) + liste('Rimes', s.rimes) + liste('Même idée', s.sens) + liste('Assonances', s.asson) + liste('Allitérations', s.allit);
+        return `<div class="sl-carte"><b class="m">${esc(m)}</b>${extra}${corps || '<br><span>Rien trouvé dans mon dictionnaire.</span>'}</div>`;
+    }
+    const net = m => m.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/s$/, '');
+    async function analyser() {
+        if (!prise || !ouvert) return;
+        const p = prise, z = $('.sl-ana');
+        arreterEcoute(); $('.sl-volet').hidden = true; $('.sl-scene').hidden = true; z.hidden = false; $('[data-s="analyse"]').textContent = 'Retour aux mots';
+        z.innerHTML = '<div class="sl-carte">J’analyse ta prise…</div>';
+        try { await decoder(p); } catch (e) { console.error(e); z.innerHTML = '<div class="sl-carte">Impossible de relire cet enregistrement sur cet appareil.</div><div class="sl-barre"><button type="button" data-s="garder">Enregistrer le fichier</button></div>'; return; }
+        if (prise !== p || z.hidden) return;
+        const r = R.retard, n = { temps: 0, contre: 0, entre: 0 };
+        p.att.forEach(t => n[place(p, t - r)]++);
+        const pc = k => p.att.length ? Math.round(100 * n[k] / p.att.length) : 0;
+        const lignes = lignesDe(p);
+        // pour chaque mot proposé : l'a-t-on entendu, et où dans la mesure
+        const places = p.mots.map((m, i) => {
+            const fin = p.mots[i + 1] ? p.mots[i + 1].t : 1e9, cle = net(m.w);
+            const d = p.dits.find(x => x.t >= m.t - 1 && x.t < fin + 1 && net(x.w) === cle);
+            if (!d) return p.dits.length ? '<br><span>Je ne l’ai pas entendu dans ta prise.</span>' : '';
+            const q = surGrille(p, d.t); if (!q) return '';
+            const un = p.temps.findIndex(b => b.un), dans = ((Math.round(q.i + q.f) - un) % 4 + 4) % 4 + 1;
+            return `<br><span>Posé vers le temps ${dans} de la mesure,</span> <b style="color:${COUL[place(p, d.t)]}">${{ temps: 'dans les temps', contre: 'à contre-temps', entre: 'entre deux' }[place(p, d.t)]}</b>`;
+        });
+        // les fins de phrases entendues (le dernier mot de chaque mesure de 4 temps) : d'autres rimes possibles
+        const fins = [];
+        lignes.forEach(L => L.temps.filter(b => b.un).forEach((b, i, t) => {
+            const a = b.t, z2 = t[i + 1] ? t[i + 1].t : L.b, d = p.dits.filter(x => x.t >= a && x.t < z2).pop();
+            if (d && net(d.w).length > 2 && !fins.includes(d.w.toLowerCase())) fins.push(d.w.toLowerCase());
+        }));
+        z.innerHTML = `<div class="sl-barre"><button type="button" data-s="jouer">▶ Écouter</button><button type="button" data-s="garder">Enregistrer la voix</button><button type="button" data-s="retard" data-v="-0.02">Voix plus tard</button><button type="button" data-s="retard" data-v="0.02">Voix plus tôt</button><span style="opacity:.6;font-size:13px">recalage ${Math.round(r * 1000)} ms</span></div>
+            <div class="sl-carte">${p.att.length} attaques de voix : <b style="color:${COUL.temps}">${pc('temps')} % sur le temps</b>, <b style="color:${COUL.contre}">${pc('contre')} % à contre-temps</b>, <b style="color:${COUL.entre}">${pc('entre')} % entre les deux</b>.<br><span>Une ligne = 4 mesures (16 temps), le trait épais est le temps 1. Touche une ligne pour écouter de là. Sans casque, la musique captée par le micro fausse les points.</span></div>
+            <div class="sl-lignes">${lignes.map(() => '<div class="sl-ligne"><canvas></canvas><i></i></div>').join('')}</div>
+            ${p.mots.length ? '<h4>Les mots proposés : ce que tu aurais pu dire</h4>' + p.mots.map((m, i) => carte(m.w, places[i])).join('') : ''}
+            ${fins.length ? '<h4>Tes fins de mesure (mots reconnus)</h4>' + fins.slice(0, 20).map(m => carte(m)).join('') : ''}
+            ${p.dits.length ? '<h4>Ce que j’ai compris</h4><div class="sl-carte">' + esc(p.dits.map(d => d.w).join(' ')) + '</div>' : ''}
+            <h4>Chercher des rimes pour un mot</h4><div class="sl-rech"><input type="text" placeholder="Un mot" autocomplete="off" enterkeyhint="search"><button type="button" data-s="chercher">Chercher</button></div><div class="sl-res"></div>`;
+        p.lignes = lignes;
+        [...z.querySelectorAll('.sl-ligne canvas')].forEach((cv, i) => dessinerLigne(p, lignes[i], cv));
+        z.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') { actionAnalyse('chercher'); e.target.blur(); } });
+    }
+    addEventListener('resize', () => { if (ouvert && prise && prise.lignes && !$('.sl-ana').hidden) [...boite.querySelectorAll('.sl-ligne canvas')].forEach((cv, i) => dessinerLigne(prise, prise.lignes[i], cv)); });
+    // Réécoute : ta voix, avec le morceau qui jouait replacé au même endroit
+    function ecouterPrise(depuis) {
+        arreterEcoute();
+        const p = prise; if (!p || !p.buf) return;
+        const c = new AudioContext(), src = c.createBufferSource(); src.buffer = p.buf; src.connect(c.destination);
+        const l = lecture = { c, src, instru: null, seg: null, depuis, t0: c.currentTime + 0.05 };
+        src.start(l.t0, Math.max(0, Math.min(p.buf.duration - 0.05, depuis + R.retard)));
+        src.onended = () => { if (lecture === l) arreterEcoute(); };
+        const b = $('[data-s="jouer"]'); if (b) b.textContent = '■ Arrêter';
+        l.horloge = setInterval(() => {
+            const t = l.depuis + Math.max(0, c.currentTime - l.t0);
+            const seg = p.segs.filter(s => s.t <= t + 0.05).pop();
+            if (seg !== l.seg) {
+                l.seg = seg; if (l.instru) l.instru.pause(); l.instru = null;
+                if (seg && seg.url) {
+                    const a = l.instru = new Audio(seg.url); a.volume = 0.7; a.playbackRate = seg.taux;
+                    a.addEventListener('loadedmetadata', () => { a.currentTime = seg.pos + (l.depuis + Math.max(0, c.currentTime - l.t0) - seg.t) * seg.taux; a.play().catch(() => {}); }, { once: true });
+                }
+            }
+            boite.querySelectorAll('.sl-ligne').forEach((el, i) => {
+                const L = p.lignes[i], cur = el.lastElementChild, dedans = L && t >= L.a && t < L.b;
+                cur.style.display = dedans ? 'block' : 'none';
+                if (dedans) cur.style.left = (t - L.a) / (L.b - L.a) * 100 + '%';
+            });
+        }, 40);
+    }
+    function arreterEcoute() {
+        const l = lecture; if (!l) return;
+        lecture = null; clearInterval(l.horloge); try { l.src.stop(); } catch (e) {} l.c.close(); if (l.instru) l.instru.pause();
+        if (boite) { boite.querySelectorAll('.sl-ligne i').forEach(i => { i.style.display = 'none'; }); const b = $('[data-s="jouer"]'); if (b) b.textContent = '▶ Écouter'; }
+    }
+    function ecouterDepuis(el, e) {
+        const i = [...boite.querySelectorAll('.sl-ligne')].indexOf(el), L = prise && prise.lignes && prise.lignes[i]; if (!L) return;
+        const r = el.getBoundingClientRect();
+        if (window.ENCH && ENCH.tempo && ENCH.tempo()) showAppNotice('Mets ton morceau en pause pour bien entendre ta prise.', 'info');
+        ecouterPrise(Math.max(0, L.a + (e.clientX - r.left) / r.width * (L.b - L.a)));
+    }
+    function actionAnalyse(a, b) {
+        if (a === 'jouer') { if (lecture) arreterEcoute(); else ecouterPrise(0); }
+        else if (a === 'retard') { R.retard = Math.max(-0.2, Math.min(0.6, Math.round((R.retard + +b.dataset.v) * 100) / 100)); garder(); const z = $('.sl-ana'), y = z.scrollTop; analyser().then(() => { z.scrollTop = y; }); }
+        else if (a === 'chercher') { const m = $('.sl-rech input').value.trim().split(/\s+/).pop(); $('.sl-res').innerHTML = m ? carte(m.toLowerCase()) : ''; }
+        else if (a === 'garder' && prise) {
+            const x = document.createElement('a'), d = prise.date, deux = n => String(n).padStart(2, '0');
+            x.href = URL.createObjectURL(prise.blob);
+            x.download = 'slam_' + d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()) + '_' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (/mp4/.test(prise.blob.type) ? '.m4a' : /ogg/.test(prise.blob.type) ? '.ogg' : '.webm');
+            boite.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 10000);
+        }
+    }
+
+    // --- Réglages ---
+    function volet() {
+        const z = $('.sl-volet');
+        const seg = (k, l) => `<div class="sl-seg">${l.map(([v, n]) => `<button type="button" data-s="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+        const ouiNon = [[true, 'Oui'], [false, 'Non']];
+        z.innerHTML = `<small>Un nouveau mot tous les</small>${seg('temps', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']])}
+            <small>Les mots</small>${seg('univers', [['tout', 'Tout'], ['rap', 'Univers rap'], ['courant', 'Mots courants']])}
+            <small>Voir le mot suivant</small>${seg('apres', ouiNon)}
+            <small>Compter les temps (si l’instru paraît deux fois trop rapide ou lente)</small>${seg('compte', [[0.5, '÷ 2'], [1, 'Normal'], [2, '× 2']])}
+            <small>Tempo à la main, quand aucun morceau du lecteur ne joue : <b>${R.bpm} BPM</b></small><div class="sl-seg"><button type="button" data-s="bpm" data-v="-1">−</button><button type="button" data-s="bpm" data-v="1">+</button><button type="button" data-s="tap">Taper le tempo</button></div>
+            <small>Clic du métronome (tempo à la main)</small>${seg('clic', ouiNon)}
+            <small>J’ai un casque ou des écouteurs</small>${seg('casque', ouiNon)}
+            <small>Reconnaître mes mots (essai)</small>${Reco ? seg('reco', ouiNon) + '<small style="text-transform:none;letter-spacing:0">Le navigateur envoie alors ta voix à son service de reconnaissance (Google dans Chrome). ' + (android ? 'Sur Android, cela peut bloquer l’enregistrement.' : '') + '</small>' : '<small style="text-transform:none;letter-spacing:0">Ce navigateur ne sait pas le faire.</small>'}`;
+    }
+    let taps = [];
+    function regler(b) {
+        const k = b.dataset.k, v = b.dataset.v;
+        R[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; garder(); volet();
+        if (k === 'temps') { caseN = 0; if (jeu) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } dernierTemps = null; }
+        if (k === 'compte') { dernierTemps = null; if (jeu) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } }
+        if (k === 'univers' && jeu) suivant = tirer();
+        if (k === 'apres') $('.sl-apres').textContent = R.apres && jeu ? 'ensuite : ' + suivant : '';
+    }
+    function tap() {
+        const t = performance.now(); taps = taps.filter(x => t - x < 8000);
+        if (taps.length && t - taps[taps.length - 1] > 2000) taps = [];
+        taps.push(t);
+        if (taps.length > 3) R.bpm = Math.max(40, Math.min(220, Math.round(60000 * (taps.length - 1) / (t - taps[0]))));
+        t0 = t; dernierTemps = null; if (jeu) { jeu.depart = 0; jeu.bloc = -1; }
+        garder(); volet();
+    }
+
+    function clic(e) {
+        const b = e.target.closest('[data-s]');
+        if (!b) { const l = e.target.closest('.sl-ligne'); if (l) ecouterDepuis(l, e); else if (!e.target.closest('.sl-volet')) $('.sl-volet').hidden = true; return; }
+        const a = b.dataset.s;
+        if (a === 'fermer') fermer();
+        else if (a === 'mots') { if (jeu) arreterMots(); else { $('.sl-volet').hidden = true; voirScene(); lancerMots(); } }
+        else if (a === 'rec') { if (rec) finEnregistrement(); else { $('.sl-volet').hidden = true; arreterEcoute(); voirScene(); enregistrer(); } }
+        else if (a === 'reglages') { const z = $('.sl-volet'); if (z.hidden) volet(); z.hidden = !z.hidden; }
+        else if (a === 'regle') regler(b);
+        else if (a === 'bpm') { R.bpm = Math.max(40, Math.min(220, R.bpm + +b.dataset.v)); garder(); volet(); dernierTemps = null; }
+        else if (a === 'tap') tap();
+        else if (a === 'analyse') { if ($('.sl-ana').hidden) analyser(); else voirScene(); }
+        else actionAnalyse(a, b);
+    }
+    function voirScene() { arreterEcoute(); $('.sl-ana').hidden = true; $('.sl-scene').hidden = false; $('[data-s="analyse"]').textContent = 'Analyse'; }
+
+    function ouvrir() {
+        if (!boite) construire();
+        ouvert = true; boite.classList.add('on'); dernierTemps = null; derniereCle = null; caseN = 0;
+        $('[data-s="analyse"]').hidden = !prise;
+        clearInterval(boucle); boucle = setInterval(battement, 25); battement(); veille(true);
+        if (window.RETOUR) RETOUR.armer();
+    }
+    function fermer() {
+        if (!ouvert) return;
+        finEnregistrement(); arreterMots(); arreterEcoute();
+        ouvert = false; boite.classList.remove('on'); $('.sl-volet').hidden = true; voirScene();
+        clearInterval(boucle); veille(false);
+    }
+    function retour() {
+        if (!ouvert) return false;
+        if (!$('.sl-volet').hidden) $('.sl-volet').hidden = true;
+        else if (!$('.sl-ana').hidden) voirScene();
+        else fermer();
+        return true;
+    }
+    window.SLAM = { ouvrir, fermer, retour, sons: SONS };
 })();
 </script>
 </body>
