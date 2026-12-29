@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V163, enregistrée le 30 décembre 2026, 0 h 13 (heure de Paris)
+  CE FICHIER : V165, enregistrée le 30 décembre 2026, 0 h 55 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V165 30 décembre 2026, 0 h 55
+       PC : lancement rapide en bas de l'écran, comme sur téléphone. Molette sur les onglets du haut et des listes. Loupe et fusée dans le style du micro.
   V164 30 décembre 2026, 0 h 27
        Application en français, anglais et espagnol : langue détectée au démarrage, choix avec drapeaux dans le menu. Traductions dans langues.js.
   V163 30 décembre 2026, 0 h 13
@@ -8436,7 +8438,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V164 · 30 décembre 2026, 0 h 27</div>
+            <div class="hb-version" id="hbVersion">Version V165 · 30 décembre 2026, 0 h 55</div>
         </div>
     </div>
 
@@ -23310,7 +23312,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             $('headerMid').removeAttribute('aria-hidden'); $('headerBars').setAttribute('aria-hidden', 'true');
             const bouton = (p, n, plus = '') => `<button type="button" class="rq ${p ? (absent(p) ? 'absent' : '') : 'vide'} ${p && joue(p.instanceId) ? 'joue' : ''} ${plus}" data-n="${n}" title="${p ? esc(nom(p)) + (tactile() ? '' : ' (clic : lancer, clic droit : arrêter, glisser dehors : mettre en attente)') : 'Place libre'}"><b>${n}</b><span>${p ? esc(nom(p)) : 'Libre'}</span><i></i></button>`;
             function placer() {
-                const tel = html.classList.contains('phone-device'), haut = !tel && $('headerMid').clientWidth >= 330;
+                const tel = html.classList.contains('phone-device'), haut = false;   // toujours en bas, sur PC comme sur téléphone
                 const ou = haut ? $('headerMid') : document.body;
                 if (barre.parentNode !== ou || (!haut && document.body.lastElementChild !== barre && !barre.isConnected)) ou.appendChild(barre);
                 html.classList.toggle('rapide-bas', !haut && barre.classList.contains('on'));
@@ -23680,7 +23682,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const t = document.createElement('button');
                 t.type = 'button'; t.id = 'rapideTab'; t.className = 'rapide-tab-btn'; t.title = 'Lancement rapide';
                 t.setAttribute('aria-label', 'Lancement rapide'); t.setAttribute('aria-expanded', 'false');
-                t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>';
+                t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(1 -1) rotate(45 12 12)"><path class="f" d="M12 0c3.200 2.400 4.500 5.800 4.500 9.500V15h-9V9.500C7.500 5.800 8.800 2.400 12 0z"/><path class="f" d="M7.500 9.500 4 13.500V17l3.500-2zM16.500 9.500 20 13.500V17l-3.500-2z"/><path d="M12 19.500v5M7.500 20v2.500M16.500 20v2.500"/></g></svg>';
                 t.onclick = () => { if (categoryMoveSourceIndex === null) R.ouvert ? fermer() : ouvrir(); };
                 $('searchTabBtn').after(t);
             }
@@ -27351,5 +27353,34 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
             .hb-sous > summary:hover { filter: brightness(1.3); }
         }
     </style>
+<script>
+/* Molette de la souris : sur les onglets du haut, on passe au suivant ou au précédent ; sur les onglets de listes, on les fait défiler */
+(() => {
+    const haut = document.querySelector('.nav-tabs-row');
+    let dernier = 0;
+    if (haut) haut.addEventListener('wheel', e => {
+        const d = Math.sign(Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX); if (!d || e.ctrlKey) return;
+        e.preventDefault();
+        if (performance.now() - dernier < 250) return;
+        const b = [...haut.querySelectorAll('.nav-btn')], n = b.findIndex(x => x.classList.contains('active')) + d;
+        if (b[n]) { dernier = performance.now(); b[n].click(); }
+    }, { passive: false });
+    document.addEventListener('wheel', e => {
+        const l = e.target.closest && e.target.closest('#lpOnglets');
+        if (!l || e.ctrlKey || l.scrollWidth <= l.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault(); l.scrollLeft += e.deltaY;
+    }, { passive: false });
+})();
+</script>
+<style id="rp-v165">
+/* V165 : loupe et fusée dans le style du micro, côte à côte et arrondies */
+html .categories-wrapper #searchTabBtn, html .categories-wrapper #rapideTab { flex: 0 0 42px; width: 42px; height: 34px; min-height: 0; padding: 0; align-self: center; box-sizing: border-box; display: grid; place-items: center; border: 1px solid var(--da-1); color: #fff; box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), 0 0 8px color-mix(in srgb, var(--da-1) 28%, transparent); }
+html .categories-wrapper #searchTabBtn:not(.active), html .categories-wrapper #rapideTab:not(.active) { background: linear-gradient(135deg, var(--da-mic) 0%, var(--da-bleu-fonce) 82%, var(--da-mic-fin) 100%); }
+html .categories-wrapper #searchTabBtn { border-radius: 10px 0 0 10px; margin: 0 1px 0 4px; }
+html .categories-wrapper #rapideTab { border-radius: 0 10px 10px 0; margin: 0 4px 0 0; }
+html .categories-wrapper #rapideTab svg { width: 22px; height: 22px; stroke-width: 2.2; }
+html .categories-wrapper #rapideTab svg .f { fill: currentColor; }
+html .categories-wrapper.scroll-left::before { left: 94px; }
+</style>
 </body>
 </html>
