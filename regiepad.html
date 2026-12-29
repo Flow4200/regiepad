@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V165, enregistrée le 30 décembre 2026, 0 h 55 (heure de Paris)
+  CE FICHIER : V166, enregistrée le 30 décembre 2026, 0 h 52 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V166 30 décembre 2026, 0 h 52
+       Les pads retrouvent leur réactivité. Moins de craquements attendus au changement de desk et pendant les mélanges automatiques.
   V165 30 décembre 2026, 0 h 55
        PC : lancement rapide en bas de l'écran, comme sur téléphone. Molette sur les onglets du haut et des listes. Loupe et fusée dans le style du micro.
   V164 30 décembre 2026, 0 h 27
@@ -6981,11 +6983,14 @@ let volA=1,sortA=null,sortC=null,salle,mono,bus,busOut,hp,hpA,ecoute=false,volCa
 const garderCas=()=>{try{parent.COMPTE.poser('platines-casque',JSON.stringify(cas))}catch(e){}};
 function sorties(){salle=ctx.createGain();salle.gain.value=.79*(volA=H.vol()); /* 2 dB de marge : deux kicks calés s'additionnent sans saturer */ master.connect(salle);bus=ctx.createDynamicsCompressor();for(const k of['threshold','knee','ratio','attack','release'])bus[k].value=master[k].value;busOut=ctx.createGain();bus.connect(busOut);
   hp=ctx.createGain();hpA=ctx.createAnalyser();hp.connect(hpA);brancherCasque()}
-function brancherCasque(){if(!ctx)return;const t=ctx.currentTime,mode=H.casque()=='gd'?1:cas.mode;sortA=H.bus('master');sortC=H.bus('cue');salle.disconnect();busOut.disconnect();hp.disconnect();vu=null;(mono||[]).forEach(n=>n.disconnect());
+function casques(t){for(const d of Object.values(desks))if(d.pf)d.pf.gain.setTargetAtTime(ecoute&&d.casque?1:0,t,.012)}
+let route=[];
+function brancherCasque(){if(!ctx)return;const t=ctx.currentTime,mode=H.casque()=='gd'?1:cas.mode;sortA=H.bus('master');sortC=H.bus('cue');
+  const voulu=[salle,sortA,sortC,ecoute,mode,cas.mix,volCas];if(voulu.every((v,i)=>v===route[i]))return casques(t);route=voulu;salle.disconnect();busOut.disconnect();hp.disconnect();vu=null;(mono||[]).forEach(n=>n.disconnect());
   const G=v=>{const g=ctx.createGain();g.gain.value=v;mono.push(g);return g},cotes=(a,b,z)=>{const m=ctx.createChannelMerger(2);mono.push(m);[a,b].forEach((n,i)=>{const g=G(1);g.channelCount=1;g.channelCountMode='explicit';n.connect(g).connect(m,0,i)});m.connect(z)};mono=[];
   busOut.gain.value=1;hp.gain.value=volCas;hp.connect(hpA);
   salle.connect(sortA);if(ecoute){hp.connect(sortC);if(mode==1)busOut.connect(hp);else if(mode==2)cotes(salle,busOut,hp);else{salle.connect(G(Math.sqrt(cas.mix))).connect(hp);busOut.connect(G(Math.sqrt(1-cas.mix))).connect(hp)}}
-  for(const d of Object.values(desks))if(d.pf)d.pf.gain.setTargetAtTime(ecoute&&d.casque?1:0,t,.012)}
+  casques(t)}
 parent.COMPTE.suivre('platines-casque',v=>{Object.assign(cas,JSON.parse(v));brancherCasque();role()});
 function reglerCas(o){Object.assign(cas,o);garderCas();brancherCasque();role()}
 function drawCas(){const b=(v,t,a)=>`<button data-v="${v}" class="${cas.mode==v?'on':''}" aria-label="${a}">${t}</button>`;
@@ -8438,7 +8443,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V165 · 30 décembre 2026, 0 h 55</div>
+            <div class="hb-version" id="hbVersion">Version V166 · 30 décembre 2026, 0 h 52</div>
         </div>
     </div>
 
@@ -9915,7 +9920,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return null;
             if (!sharedAudioCtx) {
-                sharedAudioCtx = new Ctx(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? { latencyHint: 'balanced' } : undefined);
+                sharedAudioCtx = new Ctx();
             }
             if (sharedAudioCtx.state === 'suspended') {
                 sharedAudioCtx.resume().catch(() => {});
@@ -24566,7 +24571,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (L.etat !== 'joue') return;
         if (X.retour) {   // le nouveau morceau retrouve sa vitesse en 32 temps
             const r = X.retour, k = Math.min(1, Math.max(0, (a.currentTime - r.t) / r.d));
-            if (r.a !== a) X.retour = null; else { if (r.n < 1) { E.montee = r.n + (1 - r.n) * k; volumes(); } const v = r.v + (1 - r.v) * k; if (Math.abs(a.playbackRate - v) > 0.0008 || k >= 1) tourner(a, k >= 1 ? 1 : v); if (k >= 1) X.retour = null; }
+            if (r.a !== a) X.retour = null; else { if (r.n < 1) { E.montee = r.n + (1 - r.n) * k; volumes(); } const v = r.v + (1 - r.v) * k; if (k >= 1 || Math.abs(a.playbackRate - v) > 0.0008 && now - (r.vit || 0) > 200) { r.vit = now; tourner(a, k >= 1 ? 1 : v); } if (k >= 1) X.retour = null; }
         }
         if (now - X.vu > 1000) { X.vu = now; if (mixte()) preparerMix(); }
         const p = X.plan; if (!p || p.a !== a || !(p.s < Infinity)) return;
@@ -24598,7 +24603,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (p.cale && b.readyState > 2 && !b.seeking) {
             const e = b.currentTime - (p.e + Math.max(0, t) * 60 / p.bB); T.err = T.err === null ? e : T.err + (e - T.err) * 0.2;
             if (Math.abs(e) > 0.35 && now - T.saut > 700 && t > 0.3) { /* saut seulement pour un gros retard : il s’entend */ T.saut = now; T.err = null; b.currentTime = p.e + (t + 0.03 * p.bA / 60) * 60 / p.bB; }
-            else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008) tourner(b, v); }
+            else { const m = t < 8 ? 0.06 : 0.012, v = p.rB * (1 - (Math.abs(T.err) < 0.003 ? 0 : Math.max(-m, Math.min(m, T.err * 1.6)))); if (Math.abs(b.playbackRate - v) > 0.0008 && now - (T.vit || 0) > 200) { T.vit = now; tourner(b, v); } }
         }
         if (p.cale && t > 8 && T.err !== null) T.max = Math.max(T.max || 0, Math.abs(T.err));
         const pas = Math.min(N, Math.max(0, Math.floor(t / 4) * 4));   // où en est le mélange, à l'écran
