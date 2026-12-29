@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V155, enregistrée le 29 décembre 2026, 22 h 59 (heure de Paris)
+  CE FICHIER : V156, enregistrée le 29 décembre 2026, 23 h 03 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V156 29 décembre 2026, 23 h 03
+       Listes : « Assigner » à un pad ou à une liste, balayer toute la liste, styles trouvés en tête, « Analyser le BPM ». PC : grand écran à la molette ou par l'icône, colonnes réglables, plein écran au premier clic de l'appli installée. Clavier : « OK » valide. Recherche gardée. « Reprendre » sur la page start. Retoucher l'icône ne devrait plus recharger l'appli.
   V155 29 décembre 2026, 22 h 59
        Retour Android : retrouve l'onglet d'avant, puis prévient avant de quitter. Messages en bas, à balayer. Réglages du lecteur au complet sur PC. Styles « Tout dérouler ». Minuteur : fondu de 10 secondes. « Réassocier » fermé à l'ouverture.
   V154 29 décembre 2026, 22 h 52
@@ -3819,7 +3821,7 @@
         .lp .lp-gros svg { width: 31px; height: 31px; } .lp-gros:disabled { background: #00c853; box-shadow: 0 0 0 4px #06161e; cursor: default; }
         .lp-gros.joue { background: #3dff90; box-shadow: 0 0 0 4px rgba(6, 22, 30, 0.75), 0 0 calc(18px + 30px * var(--k, 0)) calc(9px * var(--k, 0)) rgba(0, 255, 102, 0.75); }
         .lp > .lp-plein-b { position: absolute; z-index: 2; top: 3px; right: 4px; width: 30px; height: 28px; padding: 0; border: 0; background: none; color: #c3d0e2; display: none; place-items: center; }
-        html.phone-device .lp > .lp-plein-b { display: grid; } .lp .lp-plein-b svg { width: 18px; height: 18px; }
+        .lp > .lp-plein-b { display: grid; cursor: pointer; } .lp .lp-plein-b svg { width: 18px; height: 18px; }
         html.phone-device .lp { background-color: #101728; }
         html #view-library.active[data-pl-mode] { display: flex; flex-direction: column; overflow: hidden; position: relative; }
         #view-library > #lpLec { flex: none; margin-top: 0; }
@@ -3839,12 +3841,19 @@
         html:not(.phone-device) #view-library > :is(#lpLec, .lp-reg, .pl-tabs), html:not(.phone-device) #view-library #lpZone > *, html:not(.phone-device) #view-library #lpCol2 > * { max-width: none; }
         html:not(.phone-device) #view-library > #lpLec { padding: 34px 28px 18px; }
         html:not(.phone-device) #lpLec :is(.lp-bar, .lp-bas) { max-width: 844px; margin-left: auto; margin-right: auto; }
-        html.lp-duo #view-library #lpZone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 10px; align-content: start; }
+        html.lp-duo #view-library #lpZone { display: grid; grid-template-columns: minmax(0, var(--lpg, 1fr)) 14px minmax(0, var(--lpd, 1fr)); grid-template-rows: auto auto auto 1fr; column-gap: 0; align-content: start; }
+        #lpTrait { display: none; }
+        html.lp-duo #lpZone > #lpTrait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; grid-column: 2; grid-row: 1; cursor: col-resize; position: relative; touch-action: none; }
+        #lpTrait::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 6px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, var(--da-1), var(--da-2)); opacity: 0.45; }
+        #lpTrait button { position: relative; width: 14px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: var(--panel-color); color: var(--da-1); font-size: 9px; line-height: 1; cursor: pointer; }
+        #lpTrait button[hidden] { display: none; }
+        #lpTrait .lp-remise { width: 14px; height: auto; padding: 8px 0; writing-mode: vertical-rl; font: 700 10px/14px system-ui, sans-serif; color: #c3d0e2; }
+        html.lp-duo #lpZone[data-replie="g"] > #lpPage, html.lp-duo #lpZone[data-replie="d"] > #lpCol2 { visibility: hidden; overflow: hidden; }
         #lpCol2 { display: contents; }
         /* Deux colonnes : chacune défile seule, et les deux titres tiennent sur une ligne */
         html.lp-duo #view-library #lpZone { grid-template-rows: minmax(0, 1fr); align-content: stretch; overflow: hidden; padding-bottom: 0; }
         html.lp-duo #lpZone > #lpPage, html.lp-duo #lpZone > #lpCol2 { grid-row: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-        html.lp-duo #lpZone > #lpPage { grid-column: 1; } html.lp-duo #lpZone > #lpCol2 { display: block; grid-column: 2; }
+        html.lp-duo #lpZone > #lpPage { grid-column: 1; } html.lp-duo #lpZone > #lpCol2 { display: block; grid-column: 3; }
         html.lp-duo.rapide-bas #lpZone > * { padding-bottom: 68px; } html.lp-duo.rapide-deux #lpZone > * { padding-bottom: 116px; }
         html.lp-duo[data-pl] #view-library > .pl-tabs > .pl-tab { height: 40px !important; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; }
         html.lp-duo #view-library > .pl-tabs .pl-tx { display: flex; align-items: baseline; gap: 10px; }
@@ -3895,6 +3904,7 @@
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
+        html #lpStyles .pl-chip.vise { border-color: var(--da-1) !important; box-shadow: 0 0 7px var(--da-1); color: #fff; }
         .lp-sttous { flex: 1 0 100%; border: 0; background: none; color: #c3d0e2; font-size: 0.8rem; text-align: left; padding: 6px 4px; cursor: pointer; }
         .lp-suite { flex: none; border: 0; background: none; color: var(--da-1); font-size: 0.8rem; padding: 6px 8px; cursor: pointer; } .lp-rendre { opacity: 0.75; }
         .lp-col { position: relative; min-width: 0; } .lp-col button { width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -3911,6 +3921,12 @@
         #lpBpm i { display: block; flex-basis: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; } #lpBpm u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--da-1), var(--da-2)); }
         html #view-library.active > .lp-reg { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* les réglages défilent sous le lecteur, qui ne bouge pas */
         .lp-reg > .lp-note { opacity: 0.75; font-style: italic; }
+        #padsCat { display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 2400; max-width: 60vw; margin: 0; padding: 0 18px 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid rgba(255, 255, 255, 0.75); border-top: 0; border-radius: 0 0 10px 10px; background: color-mix(in srgb, var(--panel-color) 55%, transparent); font: 700 0.68rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+        html.pads-plein #padsCat { display: block; }
+        #assignVers, #assignListes { display: none; }
+        #categoryModal.avec-listes #assignVers { display: flex; gap: 8px; } #assignVers > button { flex: 1; justify-content: center; }
+        #categoryModal.vers-liste #assignListes { display: flex; flex-direction: column; gap: 8px; }
+        #categoryModal.vers-liste :is(#modalCatGrid, .assign-yt, #assignRenameBox) { display: none !important; }
         .lp-reg { margin-bottom: 8px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--da-2) 45%, transparent); background: var(--panel-color); }
         .lp-reg small { display: block; font-size: 0.78rem; color: #c3d0e2; margin-bottom: 4px; }
         .lp-seg { display: flex; gap: 4px; margin-bottom: 8px; } .lp-seg:last-child { margin-bottom: 0; }
@@ -3963,6 +3979,8 @@
         .lp-info2 { font-size: 0.8rem; color: #ff9db6; padding: 2px 4px 8px; }
         #lpFeuille { display: none; position: fixed; inset: 0; z-index: 12000; background: rgba(0, 0, 0, 0.65); align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
         #lpFeuille.on { display: flex; }
+        html.kb-open #lpFeuille { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); align-items: flex-end; padding: 8px; }
+        html.kb-open #lpFeuille .lp-boite { max-height: calc(var(--kb-visible, 100dvh) - 16px); overflow-y: auto; }
         .lp-boite { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 12px; border-radius: 16px; border: 1px solid var(--da-1); background: var(--bg-color, #101728); background-color: #101728; }
         .lp-boite > b { display: block; color: #fff; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lp-boite input { width: 100%; box-sizing: border-box; height: 42px; margin-bottom: 8px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: #060b14; color: #fff; font-size: 1rem; }
@@ -8285,7 +8303,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V155 · 29 décembre 2026, 22 h 59</div>
+            <div class="hb-version" id="hbVersion">Version V156 · 29 décembre 2026, 23 h 03</div>
         </div>
     </div>
 
@@ -14144,6 +14162,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             if (ytIdDe(url)) cleanName = name.trim();   // un titre n'a pas d'extension à enlever
             pendingAssignItem = { name: cleanName, url: url, isRemote: isRemote, duration: knownDuration, cue };
             ytPreparerFenetre();
+            document.getElementById('categoryModal').classList.remove('avec-listes', 'vers-liste');
             selectedCategoryIndices = [];
             perCategoryCustomNames = {};
             if (activeCategory >= 0 && activeCategory < categories.length) {
@@ -14246,6 +14265,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         }
 
         function confirmMultiAssign() {
+            if (pendingAssignItem && window.__rpVersListes && __rpVersListes()) return;
             if (!pendingAssignItem || selectedCategoryIndices.length === 0) {
                 showAppNotice("Veuillez sélectionner au moins une catégorie.", 'warning');
                 return;
@@ -21194,7 +21214,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 const m = $('iHomeMenu'); if (!m) return;
                 const s = homeSession();
                 m.innerHTML = (s
-                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes sons</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ Commencer</button>'
+                    ? '<div class="hm-st"><i class="hm-dot"></i>Connecté' + (s.user.email ? ' · ' + esc(s.user.email) : '') + '</div><div id="hmSv"></div><div id="hmRg"></div><button type="button" class="pri" data-a="re">' + hmIcon() + ' Réassocier mes sons</button>' + (hm.scan && !hm.replie ? '<div class="hm-re" id="hmScan">' + hmProgHtml() + '</div>' : '') + (hm.re ? reassocHtml() : '') + offerHtml() + '<button type="button" data-a="acct">☁️ Compte et synchronisation</button><button type="button" class="pv-continue">▶ ' + (localStorage.getItem('repriseNav') ? 'Reprendre' : 'Commencer') + '</button>'
                     : '<div class="hm-st"><i class="hm-dot off"></i>Non connecté</div><button type="button" class="pri" data-a="signup">' + NEUF + ' Créer un compte</button>' + (hm.mode === 'signup' ? FORM : '') + '<button type="button" data-a="login">' + CLE + ' Se connecter</button>' + (hm.mode === 'login' ? FORM : '') + '<button type="button" class="pv-continue">Continuer sans compte</button>');
                 clearInterval(hmTm); hmTm = 0;
                 if (s && hm.scan) hmTm = setInterval(hmTick, 150);
@@ -21220,7 +21240,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 if (s && !hm.autoFait) { hm.autoFait = true; hmAfterLogin().catch(e => console.error(e)); }
             }
             document.addEventListener('click', ev => {
-                if (ev.target.closest && ev.target.closest('.pv-continue')) { if (state === 'done') eng.ouvre(0); }
+                if (ev.target.closest && ev.target.closest('.pv-continue')) {
+                    if (state !== 'done') return;
+                    let vue = ''; try { if (homeSession()) vue = JSON.parse(localStorage.getItem('repriseNav')).vue; } catch (e) {}
+                    eng.ouvre(Math.max(0, ['pads', 'library', 'web', 'mix'].indexOf(vue)));   // « Reprendre » : l'onglet d'avant
+                }
                 else if (ev.target.closest && ev.target.closest('.cat-tab,#searchTabBtn,#rapideTab,.pad,.nav-tabs-row .nav-btn')) { if (state === 'play' || state === 'done') eng.dismissHome(); }
             }, true);
 
@@ -21406,7 +21430,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const field = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color)$/.test(a.type))) ? a : null; };
             let tm = 0;
             function show() {
-                const f = field(), box = f && f.closest('.modal-content, #iHome');
+                const f = field(), box = f && f.closest('.modal-content, #iHome, .lp-boite');
                 if (box) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
                 // champ dans une page : seulement si le clavier le cache
                 const r = f && f.getBoundingClientRect();
@@ -21422,7 +21446,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             vv.addEventListener('resize', () => { update(); clearTimeout(tm); tm = setTimeout(show, 220); });
             vv.addEventListener('scroll', update);
-            document.addEventListener('focusin', () => { update(); });
+            document.addEventListener('focusin', e => {
+                // la touche du clavier dit « OK » et vaut Entrée, partout où rien d'autre n'est demandé
+                const c = e.target; if (c.tagName === 'INPUT' && /^(text|)$/.test(c.getAttribute('type') || '') && !c.getAttribute('enterkeyhint')) c.setAttribute('enterkeyhint', 'done');
+                update();
+            });
             document.addEventListener('focusout', () => setTimeout(update, 60));
         })();
 
@@ -21525,6 +21553,14 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             function phoneDeviceActive() { return document.documentElement.classList.contains('phone-device'); }
             requestAnimationFrame(frame);
+        })();
+
+        // Application installée sur PC : le premier clic passe en plein écran (le navigateur interdit de le faire sans clic)
+        (function pleinAuPremierClic() {
+            const h = document.documentElement;
+            if (h.classList.contains('phone-device') || !matchMedia('(display-mode: standalone)').matches || !h.requestFullscreen) return;
+            const aller = e => { if (!e.isTrusted) return; removeEventListener('click', aller, true); if (!document.fullscreenElement) h.requestFullscreen().catch(() => {}); };
+            addEventListener('click', aller, true);
         })();
 
         // Clic sur le titre RÉGIE PAD : bascule plein écran / fenêtré (mobile uniquement)
@@ -23695,10 +23731,11 @@ return{besoin,sortie,parler,stopPlatines,
     // Plusieurs styles : le morceau doit les avoir tous ; option décochée (R.stOu) : au moins un
     const garde = x => { const c = [...filtre.set]; return R.stOu ? c.some(t => x.tags.includes(t)) : c.every(t => x.tags.includes(t)); };
     let stylesTous = false, D_OTES = null;
-    const cleStyle = r => MIXPLAT.cle(r.pad && r.pad.fileName || r.nom);   // le même morceau en pad ou en fichier partage ses styles
+    const cleStyle = r => MIXPLAT.cle(r.pad && r.pad.fileName || r.fich || r.nom);   // le même morceau en pad ou en fichier partage ses styles
     function ligne(x) {
         const r = brute(x); if (!r) return r;
         Object.assign(r, piste(r.nom));
+        if (r.fich && r.fich !== r.nom) { const o = piste(r.fich); r.tags = o.tags; r.st = o.st; }   // renommé dans la liste : les styles restent ceux du fichier
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
         const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
         r.note = MIXPLAT.note(k);
@@ -23714,7 +23751,7 @@ return{besoin,sortie,parler,stopPlatines,
         }
         const f = fichierDe(x.f);
         if (f && f.duration && !x.f.d) x.f.d = f.duration;
-        return { u: x.u, id: null, bpm: bpmFichier(x.f), lib: f ? f.id : null, nom: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
+        return { u: x.u, id: null, bpm: bpmFichier(x.f), lib: f ? f.id : null, nom: x.nom || x.f.n, fich: x.f.n, d: f && f.duration || x.f.d || 0, b: false, abs: mort(f), f, ajout: f && f.added || x.f.a || 0, modif: f ? f.lastModified || 0 : 0, dos: f && f.dossier || x.f.o || '' };
     }
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     const triGarde = new Map();
@@ -24482,6 +24519,28 @@ return{besoin,sortie,parler,stopPlatines,
         dessiner();
     }, 600);
 
+    // La recherche et les styles cochés : gardés sur cet appareil, pour retrouver la même liste
+    let rechPrete = false;
+    function garderFiltres() {
+        if (!rechPrete) return;
+        const i = $('lpRechIn'), c = $('lpCherche'); if (!i || !c) return;
+        try { localStorage.setItem('repriseRecherche', JSON.stringify({ ouvert: !$('lpRech').hidden, q: i.value, liste: filtre.id, styles: [...filtre.set], tous: stylesTous, pads: c.value })); } catch (e) {}
+    }
+    setInterval(() => { if (!document.hidden) garderFiltres(); }, 2000);
+    addEventListener('pagehide', garderFiltres);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) garderFiltres(); });
+    setTimeout(() => {
+        try {
+            const g = JSON.parse(localStorage.getItem('repriseRecherche'));
+            if (g && !$('lpRechIn').value && !filtre.set.size) {
+                $('lpRechIn').value = g.q || ''; $('lpRech').hidden = !g.ouvert; filtre.id = g.liste; (g.styles || []).forEach(t => filtre.set.add(t)); stylesTous = !!g.tous;
+                const c = $('lpCherche'); if (g.pads) { c.value = g.pads; c.dispatchEvent(new Event('input', { bubbles: true })); }
+                dessiner();
+            }
+        } catch (e) {}
+        rechPrete = true;
+    }, 700);
+
     // --- La page ---
     const vue = () => plViewActive() ? PL.mode : '';
     const duo = () => !tel() && innerWidth >= 1000;
@@ -24509,6 +24568,38 @@ return{besoin,sortie,parler,stopPlatines,
     $('plDashboard').before(lec, reg, defil);   // les réglages restent sous le lecteur, hors de la zone qui défile
     const col2 = document.createElement('div'); col2.id = 'lpCol2';
     col2.append(dash, $('plDashboard'), pads); defil.append(page, col2);
+    // Deux colonnes (PC) : on règle la largeur en glissant le trait, les petits triangles replient un côté. Gardé sur cet appareil.
+    let duoR = { p: 0.5, c: '' };
+    try { Object.assign(duoR, JSON.parse(localStorage.getItem('lpDuo'))); } catch (e) {}
+    const trait = document.createElement('div'); trait.id = 'lpTrait';
+    trait.innerHTML = '<button type="button" data-c="g" aria-label="Replier les listes">◀</button><button type="button" data-c="d" aria-label="Replier les pads">▶</button><button type="button" data-c="0" class="lp-remise">Remise par défaut</button>';
+    trait.title = 'Glisse pour changer la largeur des deux colonnes';
+    defil.append(trait);
+    function poserDuo() {
+        const p = Math.max(0.2, Math.min(0.8, +duoR.p || 0.5));
+        defil.style.setProperty('--lpg', duoR.c === 'g' ? '0px' : duoR.c === 'd' ? '1fr' : p + 'fr');
+        defil.style.setProperty('--lpd', duoR.c === 'd' ? '0px' : duoR.c === 'g' ? '1fr' : (1 - p) + 'fr');
+        defil.dataset.replie = duoR.c;
+        const [g, d, z] = trait.children;
+        g.hidden = duoR.c === 'g'; d.hidden = duoR.c === 'd'; z.hidden = !duoR.c && Math.abs(p - 0.5) < 0.005;
+        try { localStorage.setItem('lpDuo', JSON.stringify(duoR)); } catch (e) {}
+    }
+    poserDuo();
+    trait.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        e.stopPropagation();
+        const c = b.dataset.c;
+        if (c === '0') duoR = { p: 0.5, c: '' };
+        else duoR.c = duoR.c ? '' : c;   // un côté replié : n'importe quel triangle le rouvre
+        poserDuo(); dessiner();
+    });
+    trait.addEventListener('pointerdown', e => {
+        if (e.button || e.target.closest('button') || duoR.c) return;
+        e.preventDefault(); trait.setPointerCapture(e.pointerId);
+        const r = defil.getBoundingClientRect(), bouge = v => { duoR.p = Math.max(0.2, Math.min(0.8, (v.clientX - r.left) / r.width)); poserDuo(); };
+        const fin = () => { trait.removeEventListener('pointermove', bouge); trait.removeEventListener('pointerup', fin); trait.removeEventListener('pointercancel', fin); dessiner(); };
+        trait.addEventListener('pointermove', bouge); trait.addEventListener('pointerup', fin); trait.addEventListener('pointercancel', fin);
+    });
     // Deux colonnes : celle que la souris survole allume son onglet
     let survol = null;
     const allumer = () => { if (!survol || !html.classList.contains('lp-duo')) return; $('plTabImport').classList.toggle('active', survol === 'g'); $('plTabCurrent').classList.toggle('active', survol === 'd'); };
@@ -24532,7 +24623,7 @@ return{besoin,sortie,parler,stopPlatines,
     const mini = document.createElement('div'); mini.id = 'enchMini'; document.body.appendChild(mini);
     document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="enchChoix"><div class="modal-content"><div class="modal-title">Ajouter des pads</div><div class="ench-choix"></div><button type="button" class="modal-close-btn" style="margin-top:10px;" data-e="fermer">Terminé</button></div></div><div id="lpFeuille"></div>');
     const feuilleEl = $('lpFeuille');
-    let cat = 'all', q = '', ouvert = false, tire = null, tireO = null, plein = false;
+    let cat = 'all', q = '', ouvert = false, tire = null, tireO = null, plein = false, pleinPC = false;
 
     // Petit menu par-dessus la page : [icône, texte, action, classe]
     let actions = [];
@@ -24540,7 +24631,7 @@ return{besoin,sortie,parler,stopPlatines,
         actions = choix;
         feuilleEl.innerHTML = `<div class="lp-boite" role="dialog" aria-label="${esc(titre)}"><b>${esc(titre)}</b>${saisie !== undefined ? `<input type="text" maxlength="40" aria-label="Nom" autocomplete="off" value="${esc(saisie)}">` : ''}${choix.map((c, i) => `<button type="button" data-i="${i}" class="${c[3] || ''}">${c[0]}<span>${esc(c[1])}</span></button>`).join('')}</div>`;
         feuilleEl.classList.add('on');
-        const i = feuilleEl.querySelector('input'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') feuilleEl.querySelector('button').click(); }; }
+        const i = feuilleEl.querySelector('input'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') feuilleEl.querySelector('button[data-i="0"]').click(); }; }
     }
     feuilleEl.addEventListener('click', e => {
         const b = e.target.closest('button'), i = feuilleEl.querySelector('input'), v = i ? i.value.trim() : '';
@@ -24903,9 +24994,11 @@ return{besoin,sortie,parler,stopPlatines,
         // Après un premier style, seuls restent les styles des morceaux encore affichés, avec leur nombre
         coches.forEach(t => compte.set(t, 0));
         (coches.size && !R.stOu ? tout.filter(garde) : tout).forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
-        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => coches.has(b[0]) - coches.has(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
-        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || coches.size && !R.stOu ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t));
-        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` + (coches.size ? `<button type="button" class="lp-sttous" data-e="stylesou" role="checkbox" aria-checked="${!R.stOu}">${R.stOu ? '☐' : '☑'} Seulement les morceaux qui ont tous les styles choisis</button>` : '') : '');
+        const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const mots = sansAccent(texteRech()).split(/[\s()"]+/).filter(m => m.length > 1 && !/^(et|ou|bpm|note|\d+)$/.test(m) && m[0] !== '-'), vise = t => mots.some(m => sansAccent(t).includes(m));
+        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => coches.has(b[0]) - coches.has(a[0]) || vise(b[0]) - vise(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
+        const forts = toutes.filter(([, n]) => n >= 10), voir = stylesTous || coches.size && !R.stOu ? toutes : toutes.filter(([t, n]) => n >= (forts.length < 3 ? 2 : 10) || coches.has(t) || vise(t));
+        met($('lpStyles'), toutes.length || otes.size && stylesTous ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''} ${vise(t) ? 'vise' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` + (coches.size ? `<button type="button" class="lp-sttous" data-e="stylesou" role="checkbox" aria-checked="${!R.stOu}">${R.stOu ? '☐' : '☑'} Seulement les morceaux qui ont tous les styles choisis</button>` : '') : '');
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || voir.length < toutes.length || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
@@ -24916,7 +25009,7 @@ return{besoin,sortie,parler,stopPlatines,
         const cle = s.id + '|' + racine; if (cle !== lvCle) { lvCle = cle; lvA = 0; }
         if (appui) aRefaire = true;
         else if (!tire) fenetre();
-        if (R.bpm !== false) lancerBpm();
+        if (R.bpm === true) lancerBpm();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à réassocier : choisis leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à réassocier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
@@ -25146,6 +25239,25 @@ return{besoin,sortie,parler,stopPlatines,
         return l;
     }
     // « Régler le BPM dans le Mix » : le titre est mis dans une platine, réglage du BPM et de la grille ouvert
+    // Un seul morceau sans BPM, à la demande
+    async function analyserLigne(x) {
+        showAppNotice('Analyse du BPM de « ' + x.nom + ' »…', 'info');
+        try {
+            let v = 0;
+            if (x.id) {
+                const a = await MIXPLAT.charger(x.id, true), m = new Float32Array(a.length);
+                for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[i] / a.numberOfChannels; }
+                const res = await analyser(m, a.sampleRate); v = res.bpm; MIXPLAT.noter(x.id, v || -1, res.off);
+            } else {
+                const y = [E.act, ...E.listes].flatMap(s => s.sons).find(z => z.u === x.u), f = y && fichierDe(y.f);
+                if (mort(f)) return showAppNotice('Réassocie d’abord ce son.', 'warning');
+                const res = await analyserSon(await (await fetch(f.url)).blob());
+                if (res.bpm > 0) { v = +MIXPLAT.tempo(y.f.n, res.bpm).toFixed(2); const k = cleBpm(y.f); [E.act, ...E.listes].flatMap(s => s.sons).forEach(z => { if (z.f && cleBpm(z.f) === k) z.f.b = v; }); garderListes(); }
+            }
+            showAppNotice(v > 0 ? 'BPM de « ' + x.nom + ' » : ' + Math.round(v) : 'Aucun BPM trouvé pour « ' + x.nom + ' ».', v > 0 ? 'success' : 'info');
+        } catch (e) { console.error(e); showAppNotice('Analyse impossible pour ce morceau.', 'warning'); }
+        dessiner();
+    }
     async function modifierBpm(x) {
         let cible = { id: x.id };
         if (!x.id) {
@@ -25184,11 +25296,55 @@ return{besoin,sortie,parler,stopPlatines,
                 <button type="button" class="lp-pts" data-e="pmenu" title="Actions" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
         }).join('') || '<div class="pl-empty">Aucun pad.</div>');
     }
+    let versL = null;   // la fenêtre « Assigner un fichier » ouverte depuis une liste
+    function proposerListes(u) {
+        const s = courante(), y = s.sons.find(z => z.u === u), x = trouver(s.id, u), m = $('categoryModal'); if (!y || !x) return;
+        let bloc = $('assignListes');
+        if (!bloc) {
+            m.querySelector('.modal-title').insertAdjacentHTML('afterend', '<div id="assignVers"><button type="button" class="modal-cat-btn" data-v="pad">À un pad</button><button type="button" class="modal-cat-btn" data-v="liste">À une liste</button></div><div id="assignListes"><div class="modal-cat-grid"></div><div class="assign-rename-box"><div class="assign-rename-label">✏️ Renommer le fichier</div><input type="text" maxlength="100" aria-label="Nom dans la liste" autocomplete="off" spellcheck="false"></div></div>');
+            bloc = $('assignListes');
+            bloc.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmMultiAssign(); } });
+            $('assignVers').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) montrer(b.dataset.v === 'liste'); });
+        }
+        versL = { y, nom: x.nom, choix: new Set(), source: s.id };
+        bloc.querySelector('input').value = x.nom;
+        m.classList.add('avec-listes'); montrer(false); dessinerListes();
+    }
+    function montrer(liste) {
+        $('categoryModal').classList.toggle('vers-liste', liste);
+        $('assignVers').querySelectorAll('[data-v]').forEach(b => b.classList.toggle('selected', (b.dataset.v === 'liste') === liste));
+    }
+    function dessinerListes() {
+        const g = $('assignListes').querySelector('.modal-cat-grid');
+        const l = [...onglets().filter(y => y.id !== versL.source && !(y === E.act && vierge(y))), { id: '+', nom: '+ Nouvelle liste' }];
+        g.innerHTML = l.map(y => `<div class="modal-cat-btn ${versL.choix.has(y.id) ? 'selected' : ''}" data-l="${esc(y.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(y.nom)}</span> <span>${versL.choix.has(y.id) ? '✔' : '○'}</span></div>`).join('');
+        g.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { const k = b.dataset.l; if (!versL.choix.delete(k)) versL.choix.add(k); dessinerListes(); }; });
+    }
+    // Rend true quand la fenêtre assigne à des listes (et non à des pads)
+    window.__rpVersListes = () => {
+        if (!versL || !$('categoryModal').classList.contains('vers-liste')) return false;
+        if (!versL.choix.size) { showAppNotice('Choisis au moins une liste.', 'warning'); return true; }
+        const nom = $('assignListes').querySelector('input').value.trim(), y = versL.y;
+        recordUndoSnapshot('Ajout à une liste');
+        let n = 0;
+        versL.choix.forEach(k => {
+            let but = k === '+' ? null : suite(k);
+            if (!but) { let i = 1, t = 'Nouvelle liste'; while (onglets().some(o => o.nom === t)) t = 'Nouvelle liste ' + (++i); but = ajouterListe(t); }
+            if (but.sons.some(z => z.f && cleRef(z.f) === cleRef(y.f))) return;
+            const neuf = { ...y, u: cle('l'), f: { ...y.f } };
+            if (nom && nom !== versL.nom) neuf.nom = nom;
+            but.sons.push(neuf); n++;
+        });
+        garderListes(); closeModal(); dessiner();
+        showAppNotice(n ? 'Ajouté à ' + n + (n > 1 ? ' listes.' : ' liste.') : 'Ce morceau y est déjà.', n ? 'success' : 'info');
+        return true;
+    };
     function menuPad(id) {
         const p = soundBoardPads[id]; if (!p) return;
         feuille(nomPad(p), [
             [IC.plus, 'Ajouter à la liste « ' + courante().nom + ' »', () => { ajouter(id); R.sel = courante().id; }],
             ...choixBpm({ id, pad: p, bpm: p.mixBpm > 0 ? p.mixBpm : 0 }),
+            ...(p.mixBpm > 0 ? [] : [[IC.reg, 'Analyser le BPM', () => analyserLigne({ id, nom: nomPad(p) })]]),
             [IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm({ id })],
             [IC.corb, 'Supprimer ce pad', () => { if (L.cur === id) E.arreter(300); plRemovePad({ closest: () => ({ dataset: { id } }) }); dessiner(); }, 'rouge']]);
     }
@@ -25307,6 +25463,7 @@ return{besoin,sortie,parler,stopPlatines,
             saveData(); dessiner();
         }]);
         ch.push(...choixBpm(x));
+        if (!x.bpm && !x.abs) ch.push([IC.reg, 'Analyser le BPM', () => analyserLigne(x)]);
         if (x.id || !x.abs) ch.push([IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm(x)]);
         ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
         feuille(x.nom, ch);
@@ -25356,6 +25513,7 @@ return{besoin,sortie,parler,stopPlatines,
         pad: b => {
             const x = trouver(courante().id, uDe(b)); if (!x || !x.f) return;
             openMultiAssignModal(x.nom, x.f.url, false, x.d, x.f.cue !== false);
+            proposerListes(x.u);
             if (E.cible !== undefined && categories[E.cible] !== undefined) { selectedCategoryIndices = [E.cible]; renderModalCategories(); refreshAssignSingleCatDropdown(); }
         },
         menu: b => menu(uDe(b)),
@@ -25384,13 +25542,13 @@ return{besoin,sortie,parler,stopPlatines,
             [IC.doss, 'Un dossier', () => inDossier.click()],
             [IC.plus, 'Des pads', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }],
             [IC.reg, 'BPM de Virtual DJ (database.xml)', () => inVdj.click()],
-            [R.bpm !== false ? '☑' : '☐', 'Calculer les BPM', () => { R.bpm = R.bpm === false; garder(); if (R.bpm !== false) lancerBpm(); ACT.importer(); }, R.bpm !== false ? 'on' : '']]),
+            [R.bpm === true ? '☑' : '☐', 'Calculer les BPM', () => { R.bpm = R.bpm !== true; garder(); if (R.bpm === true) lancerBpm(); ACT.importer(); }, R.bpm === true ? 'on' : '']]),
         enreg: () => {
             const s = courante();
             feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); s.auto = false; delete s.dossier; change(); }]], s.nom);
         },
         neuve: nouvelleListe,
-        plein: () => { plein = !plein; },
+        plein: () => { if (tel()) plein = !plein; else pleinPC = !pleinPC; },
         col: b => {   // un clic : A → Z, deuxième : Z → A, troisième : mon ordre
             const s = courante(), k = b.dataset.v;
             if (s.tri !== k) { s.tri = k; s.sens = 1; } else if (s.sens !== -1) s.sens = -1; else { s.tri = 'manuel'; s.sens = 1; }
@@ -25400,7 +25558,7 @@ return{besoin,sortie,parler,stopPlatines,
         style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); } if (!v) filtre.set.clear(); else if (!filtre.set.delete(v)) filtre.set.add(v); },
         stylesplus: () => { stylesTous = !stylesTous; },
         rendrestyles: () => { MIXPLAT.rendreStyles(); },
-        trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpm === false ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
+        trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpm !== true ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
         vider: () => {
             const s = courante();
             if (s === E.act && !E.listes.length && vierge(s)) return showAppNotice('La liste est déjà vide.', 'info');
@@ -25507,7 +25665,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (on) html.classList.add(classe); else { poser(() => '0px'); void page.offsetHeight; html.classList.remove(classe); poser(i => h[i] + 'px'); }
     }
     const majPlein = () => {
-        const on = plein && tel() && !!vue();
+        const on = (tel() ? plein : pleinPC) && !!vue();
         const b = lec.querySelector('.lp-plein-b'), t = on ? 'Sortir du plein écran' : 'Plein écran';
         if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); b.innerHTML = on ? IC.reduire : IC.agrandir; }
         if (on === replie) return;
@@ -25536,10 +25694,34 @@ return{besoin,sortie,parler,stopPlatines,
     }, { passive: false });
     // « Mes pads » (page des pads) : le même geste cache ou remet les trois bandeaux
     const vp = $('view-pads');
-    let padsPlein = false, gesteP = null, finP = 0;
+    let padsPlein = false, gesteP = null, finP = 0, catT = 0;
+    // En grand écran, la catégorie reste écrite dans un petit onglet tout en haut ; le toucher en sort
+    const onglet1 = document.createElement('button'); onglet1.type = 'button'; onglet1.id = 'padsCat'; onglet1.title = 'Sortir du grand écran'; document.body.appendChild(onglet1);
+    onglet1.addEventListener('click', () => majPads(false));
+    function nommer() {
+        const n = isSearchMode ? 'Recherche' : categories[activeCategory] || '', c = isSearchMode ? '#fff' : normalizeCategoryColor(categoryColors[activeCategory]) || 'var(--da-1)';
+        if (onglet1.textContent !== n) onglet1.textContent = n;
+        onglet1.style.color = c;
+    }
+    // PC : la molette vers le haut, quand on est déjà tout en haut, passe en grand écran ; pareil pour en sortir
+    function molette(racine, defileurs, bascule) {
+        let vu = 0, enTete = false, somme = 0, fait = false;
+        racine.addEventListener('wheel', e => {
+            if (tel() || e.ctrlKey || e.target.closest('input, textarea, select, .lp-reg, .rapide-bar, .lp-ong')) return;
+            const t = performance.now();
+            if (t - vu > 300) { enTete = enHaut(e.target, racine) && defileurs().every(el => !el || el.scrollTop <= 2); somme = 0; fait = false; }
+            vu = t;
+            if (!enTete || fait || e.deltaY >= 0) return;
+            somme -= e.deltaY;
+            if (somme > 60) { fait = true; bascule(); }
+        }, { passive: true });
+    }
+    molette(zone, () => html.classList.contains('lp-duo') ? [] : [$('lpZone')], () => { if (vue()) { pleinPC = !pleinPC; majPlein(); } });
+    molette(vp, () => [], () => majPads(!padsPlein));
     function majPads(on) {
         if (on === padsPlein) return;
         padsPlein = on;
+        clearInterval(catT); if (on) { nommer(); catT = setInterval(nommer, 250); }
         const l = [document.querySelector('header'), document.querySelector('.main-nav'), $('categoriesWrapper')].filter(Boolean);
         replier(l, 'pads-plein', on, vp);
         clearTimeout(finP);
@@ -25558,7 +25740,7 @@ return{besoin,sortie,parler,stopPlatines,
     let cote = null;
     const zl = $('lpZone');
     zl.addEventListener('touchstart', e => {
-        cote = e.touches.length === 1 && vue() === 'import' && (!tel() || html.classList.contains('lp-plein')) && !e.target.closest('.lp-poi, .lp-ong, .pl-chips, input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        cote = e.touches.length === 1 && vue() === 'import' && (!html.classList.contains('lp-duo') || e.target.closest('#lpPage')) && !e.target.closest('.lp-poi, .lp-ong, input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     }, { passive: true });
     zl.addEventListener('touchend', e => {
         if (!cote || tire || tireO) return;
@@ -25576,6 +25758,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (!tel() || e.touches.length !== 1 || html.classList.contains('lp-plein') || html.classList.contains('mix-max')) return;
         const chemin = e.composedPath(), v = chemin.find(x => x.classList && x.classList.contains('view-section'));
         if (!v || v.id === 'view-pads') return;
+        if (vue() === 'import' && chemin.includes($(html.classList.contains('lp-duo') ? 'lpPage' : 'lpZone'))) return;   // sur les listes, le geste change de liste
         for (const x of chemin) {   // un curseur, une courbe ou une rangée qui défile de côté gardent leur geste
             if (x === v) break;
             if (!(x instanceof Element)) continue;
