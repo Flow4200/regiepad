@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V160, enregistrée le 29 décembre 2026, 23 h 55 (heure de Paris)
+  CE FICHIER : V161, enregistrée le 29 décembre 2026, 23 h 25 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V161 29 décembre 2026, 23 h 25
+       Mix automatique sur les Platines A et B (réglages du lecteur), avec les crossfaders qui bougent seuls à chaque palier et la main laissée au DJ. Listes de la Playlist dans les Platines, avec le morceau en cours et le suivant. Grille : demi-temps et « Gros kick ». Réparé : un desk pouvait jouer sans son dès que Key s'allumait. Morceaux de plus de 6 min : entrée au 2e ou 3e drop, jamais vers la fin.
   V160 29 décembre 2026, 23 h 55
        Survol visible (Playlist, lecteur, menus), arrondis harmonisés, sous-parties dans le menu Affichage, nouveaux boutons en haut du Mix avec Slam, icône de l'application un peu plus grande.
   V159 29 décembre 2026, 23 h 15
@@ -6033,7 +6035,7 @@ h3{margin:0;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#0
 .fx{display:flex;flex-wrap:wrap;gap:4px}.fx button{min-height:28px;font-size:11.5px;padding:0 8px;border-radius:14px}
 .fx button.new{border-style:dashed}.fx button.on{background:var(--k);color:#050508;border-color:var(--k);border-style:solid}
 .fx button.new,.fx .plus~button{display:none}.tout .fx button.new,.tout .fx .plus~button{display:block}.fx .plus{color:var(--k)}
-.bo{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700}.bo span{margin-right:2px}.bo button{flex:1 1 24px;padding:0 2px;min-height:30px}.bo button.on{background:var(--k);color:#050508;border-color:var(--k)}.bo :is(.sl2,.sl3){min-width:32px}.bo .un{flex-grow:3;border-color:var(--k);color:var(--k)}.bo .ro{flex-grow:2;border-color:var(--k);color:var(--k);touch-action:none}
+.bo{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700}.bo span{margin-right:2px}.bo button{flex:1 1 24px;padding:0 2px;min-height:30px}.bo button.on{background:var(--k);color:#050508;border-color:var(--k)}.bo :is(.sl2,.sl3){min-width:32px}.bo .gk{flex-grow:2}.bo .un{flex-grow:3;border-color:var(--k);color:var(--k)}.bo .ro{flex-grow:2;border-color:var(--k);color:var(--k);touch-action:none}
 .fl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;font-weight:700}
 /* Curseurs maison : identiques sous Chrome, Firefox et Safari */
 .sl{position:relative;height:30px;touch-action:none;cursor:pointer;border-radius:6px;--v:50%}
@@ -6144,7 +6146,7 @@ kbd{font:inherit;font-weight:800;display:inline-block;min-width:30px;padding:3px
 #exp{position:relative}#stage>#exp{height:var(--eh,300px);margin-top:8px}#stage [hidden]{display:none!important}#exi{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px}#exl{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#3a435c transparent}
 #exg{position:absolute;z-index:3;touch-action:none}#mix #exg{display:none}#stage>#exp #exg{left:0;right:0;bottom:-7px;height:12px;cursor:ns-resize}:is(#exg,.gm,.sep,#rg1,#rd1,#rb1,#rb2):is(:hover,.on,:focus-visible){outline:none;background:rgba(0,243,255,.45);border-radius:4px}
 .eh{display:flex;gap:6px;flex-wrap:wrap}.eh button{flex:1 1 150px;border-color:var(--A);color:var(--A);white-space:nowrap}.eh input{flex:1 1 90px;font:inherit;font-size:13px;min-height:30px;padding:0 8px;border-radius:5px;border:1px solid var(--line);background:#151e38;color:#fff;user-select:text;-webkit-user-select:text}
-.et{display:flex;justify-content:space-between;gap:6px}.et button{min-height:24px;font-size:11px;padding:0 7px}#exs{border:0;color:#a9b7cb;background:none;font-variant-numeric:tabular-nums}
+.esg{display:flex;gap:4px}.esg button.on,.lis button.on{background:rgba(0,243,255,.14);border-color:var(--A);color:var(--A)}.lis{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}.lis button{min-height:26px;padding:0 8px;font-size:12px}.lis small{color:#93a0b8;margin-left:4px}.lg.cur{background:rgba(0,255,102,.13);box-shadow:inset 3px 0 var(--g)}.lg.cur .n b{color:var(--g)!important}.lg.suiv{box-shadow:inset 3px 0 var(--A)}.lg i.ec,.lg i.nt{width:auto;height:auto;background:none;border:0;padding:0;margin-left:6px;font-style:normal;font-size:10px;font-weight:800;color:var(--g)}.lg.suiv i.ec{color:var(--A)}.lg i.nt{color:#ffc65c}#exl.un{display:block!important;overflow:auto!important}#exl,#exl .col{scrollbar-width:auto!important;scrollbar-color:auto!important}#exl::-webkit-scrollbar,#exl .col::-webkit-scrollbar{width:8px;height:8px}#exl::-webkit-scrollbar-track,#exl .col::-webkit-scrollbar-track{background:transparent}#exl::-webkit-scrollbar-thumb,#exl .col::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--A),var(--B));border-radius:4px}.et{display:flex;justify-content:space-between;gap:6px}.et button{min-height:24px;font-size:11px;padding:0 7px}#exs{border:0;color:#a9b7cb;background:none;font-variant-numeric:tabular-nums}
 #exl h4{margin:6px 0 3px;font-size:11px;font-weight:700;color:#93a0b8}#exl .vide{padding:3px 0 6px}
 .do2{position:relative;padding-left:calc(min(var(--n),1)*10px)}.dt{display:flex;width:100%;align-items:center;gap:6px;text-align:left;min-height:30px;border-color:transparent;background:rgba(255,255,255,.05);margin-bottom:2px}.dt b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#fff}.dt small{font-size:11px;color:#93a0b8}.dt.att small{color:var(--A)}.do2>.ret{position:absolute;right:0;top:0;min-height:30px;width:26px;padding:0;border:0;background:none;color:#93a0b8}.do2:has(>.ret)>.dt{padding-right:30px}.fl2{width:10px;color:#93a0b8}
 .lg{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 3px 0 8px;border-radius:4px;cursor:grab;font-size:12.5px;content-visibility:auto;contain-intrinsic-height:28px;touch-action:pan-y}.lg:hover{background:rgba(0,243,255,.09)}.lg .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg .n b{color:#e6edf5;font-weight:650}.lg .n em{font-style:normal;color:#93a0b8;margin-left:4px}.lg.mis .n b{color:#93a0b8}
@@ -6241,7 +6243,7 @@ html,body{background:transparent}body:not(.reg) #opt{display:none!important}body
    <div id="fxp" class="pn"><button class="pog" data-b="fxp" aria-label="Déplacer le bloc Effets"><svg viewBox="0 0 12 18" width="10" height="15" fill="currentColor"><circle cx="3" cy="3" r="1.600"/><circle cx="9" cy="3" r="1.600"/><circle cx="3" cy="9" r="1.600"/><circle cx="9" cy="9" r="1.600"/><circle cx="3" cy="15" r="1.600"/><circle cx="9" cy="15" r="1.600"/></svg></button><h3>Effets</h3><div id="fxg"></div><div id="fxd"></div></div>
   </div>
  </div>
- <div id="exp" class="pn" hidden><button class="pog" data-b="exp" aria-label="Déplacer le bloc Morceaux"><svg viewBox="0 0 12 18" width="10" height="15" fill="currentColor"><circle cx="3" cy="3" r="1.600"/><circle cx="9" cy="3" r="1.600"/><circle cx="3" cy="9" r="1.600"/><circle cx="9" cy="9" r="1.600"/><circle cx="3" cy="15" r="1.600"/><circle cx="9" cy="15" r="1.600"/></svg></button><div id="exi"><div class="eh"><button id="exc">+ Connecter un dossier</button><input id="exq" type="search" placeholder="Chercher" aria-label="Chercher un morceau"></div><div class="et"><button id="exs" hidden></button></div><div id="exl"></div></div><div id="exg"></div></div>
+ <div id="exp" class="pn" hidden><button class="pog" data-b="exp" aria-label="Déplacer le bloc Morceaux"><svg viewBox="0 0 12 18" width="10" height="15" fill="currentColor"><circle cx="3" cy="3" r="1.600"/><circle cx="9" cy="3" r="1.600"/><circle cx="3" cy="9" r="1.600"/><circle cx="9" cy="9" r="1.600"/><circle cx="3" cy="15" r="1.600"/><circle cx="9" cy="15" r="1.600"/></svg></button><div id="exi"><div class="eh"><button id="exc">+ Connecter un dossier</button><input id="exq" type="search" placeholder="Chercher" aria-label="Chercher un morceau"></div><div class="et"><span class="esg"><button data-m="dos" class="on">Dossiers</button><button data-m="lis">Listes</button></span><button id="exs" hidden></button></div><div id="exl"></div></div><div id="exg"></div></div>
  <div id="ges" class="pn" hidden><button class="pog" data-b="ges" aria-label="Déplacer le bloc Pads"><svg viewBox="0 0 12 18" width="10" height="15" fill="currentColor"><circle cx="3" cy="3" r="1.600"/><circle cx="9" cy="3" r="1.600"/><circle cx="3" cy="9" r="1.600"/><circle cx="9" cy="9" r="1.600"/><circle cx="3" cy="15" r="1.600"/><circle cx="9" cy="15" r="1.600"/></svg></button><div id="gei"><div id="gec"></div><div id="geg"></div></div></div>
 </div>
 <div id="cale"></div>
@@ -6579,11 +6581,10 @@ function registerWorkletProcessor(Module, audioNodeKey) {
 							let channelBuffer = audioBuffer[c%audioBuffer.length];
 							buffer.subarray(blockSamples).set(channelBuffer.subarray(startIndex, startIndex + count));
 						});
-						audioSamples += count;
 						blockSamples += count;
-					} else { // we're already past this buffer - skip it
-						audioSamples += audioBuffer[0].length;
+						inputSamples += count;
 					}
+					audioSamples += audioBuffer[0].length; // modifié : le morceau arrive par tranches ; l'ancien calcul recopiait trop et coupait le son du desk
 					++audioBufferIndex;
 				}
 				if (blockSamples < this.bufferLength) {
@@ -7063,7 +7064,7 @@ class Pad{
   /* Niveau automatique : chaque morceau est ramené à -14 LUFS, le même repère pour tous. On ne monte jamais au point de saturer : 1,2 laisse passer les 2 dB de marge de la sortie (salle). Le volume réglé à la main s'ajoute par-dessus. */
   autoOn(){return this.nivo===undefined?cho.n!=2:this.nivo}
   autoDb(){const n=this.niv;if(!n||n.l<-60)return 0;let d=clamp(-14-n.l,-14,12);if(d>0)d=Math.min(d,Math.max(0,20*Math.log10(1.2/n.c)));return d}
-  gainAuto(){return this.autoOn()&&!this.brut?10**(this.autoDb()/20):1}
+  gainAuto(){return(this.autoOn()&&!this.brut?10**(this.autoDb()/20):1)*(this.mg===undefined?1:this.mg)}
   /* En lecture, le niveau glisse en une seconde environ, sans saut */
   reglerNiveau(){if(!this.ag)return;const g=this.ag.gain,t=ctx.currentTime,v=this.gainAuto();g.cancelScheduledValues(t);if(this.joue)g.setTargetAtTime(v,t,.35);else g.setValueAtTime(v,t)}
   basculerNiveau(){this.nivo=!this.autoOn();this.reglerNiveau();rendre()}
@@ -7230,12 +7231,12 @@ class Desk{
     const e=$('d'+this.id);e.innerHTML=`<div class="vs pit"><button class="p0" aria-label="Pitch, revenir à 0">Pitch<i>↺ 0</i></button><div class="sl"></div><span class="pv"></span><button class="rg"></button><button class="cle">♪ Key</button></div>
     <div class="in"><div class="dh"><button class="bd" aria-label="Platine ${this.id}, rendre active">${this.id}<small></small></button><div class="t"><b></b><span></span></div><button class="bpm"><b></b><small></small></button></div>
     <div class="vum vud"></div>
-    <div class="bt"><b class="tit">BPM et beatgrid</b><button data-a="d2" class="x2">÷ 2</button><button data-a="tap">TAP</button><button data-a="m2" class="x2">× 2</button><button data-a="m">− 0,1</button><output class="ob"></output><button data-a="p">+ 0,1</button><button data-a="g-" aria-label="Grille plus tôt">◀ 5 ms</button><output class="og"></output><button data-a="g+" aria-label="Grille plus tard">5 ms ▶</button><button data-a="f-">◀ 1 temps</button><button data-a="un">1 ICI</button><button data-a="f+">1 temps ▶</button><span class="zn"></span><button data-a="auto" class="au">↺ Refaire l’analyse</button><button data-a="ed" class="au">Fermer</button></div>
+    <div class="bt"><b class="tit">BPM et beatgrid</b><button data-a="d2" class="x2">÷ 2</button><button data-a="tap">TAP</button><button data-a="m2" class="x2">× 2</button><button data-a="m">− 0,1</button><output class="ob"></output><button data-a="p">+ 0,1</button><button data-a="g-" aria-label="Grille plus tôt">◀ 5 ms</button><output class="og"></output><button data-a="g+" aria-label="Grille plus tard">5 ms ▶</button><button data-a="f-">◀ 1 temps</button><button data-a="un">1 ICI</button><button data-a="f+">1 temps ▶</button><button data-a="h-" aria-label="Grille un demi-temps plus tôt">◀ ½ temps</button><button data-a="gk" aria-label="Poser le temps 1 sur le gros kick">Gros kick</button><button data-a="h+" aria-label="Grille un demi-temps plus tard">½ temps ▶</button><span class="zn"></span><button data-a="auto" class="au">↺ Refaire l’analyse</button><button data-a="ed" class="au">Fermer</button></div>
     <div class="ph"><button class="rg2"></button><div class="sl"></div><button class="pv2 p0" aria-label="Pitch, revenir à 0"></button><button class="cle2" aria-label="Key Lock">♪</button></div><div class="ph vh"><span>Vol</span><div class="sl"></div><span class="vv2"></span></div>
     <div class="sons"></div><button class="add">+<span> Glisser un pad ici, ou cliquer</span></button>
     <div class="tr"><button data-a="cue">${IC.cue}</button><button data-a="play" class="pl"></button><button data-a="stop">${IC.stop}</button><button class="cas" aria-label="Écouter ce desk au casque">${IC.cas}</button><button data-a="sync" class="sy">SYNC</button><button data-a="eg" class="eg" aria-label="Même BPM, sans caler"><i>=</i> BPM</button><button data-a="j-">−1</button><button data-a="j+">+1</button></div>
     <div class="bo"><span>Boucle</span><button data-a="in">IN</button><button data-a="out">OUT</button>${[[.25,'¼'],[.5,'½'],[1,'1'],[2,'2'],[4,'4'],[8,'8']].map(([n,t])=>`<button data-b="${n}" class="lp">${t}</button>`).join('')}<button data-a="slip" class="sl2">Slip</button><button data-a="over" class="sl3">Over</button><button class="ro">Répète</button></div>
-    <div class="bo"><span>Temps fort</span><button data-a="f-">◀</button><button data-a="f1" class="un">1 ICI</button><button data-a="f+">▶</button></div>
+    <div class="bo"><span>Temps fort</span><button data-a="f-">◀</button><button data-a="f1" class="un">1 ICI</button><button data-a="f+">▶</button><button data-a="h+" aria-label="Décaler la grille d’un demi-temps">+½</button><button data-a="gk" class="gk" aria-label="Poser le temps 1 sur le gros kick">Kick</button></div>
     <div class="fl"><span>Filtre</span><div class="sl fi"></div><span class="fv"></span></div>
     <div class="fx">${[...FXB,...FXN].map(([k,n],i)=>`<button data-f="${k}" class="${i>7?'new':''}">${n}</button>`+(i==7?'<button data-a="plus" class="plus"></button>':'')).join('')}<button data-a="frein">Frein</button></div>
     <div class="fl do"><span>Dosage</span><div class="sl ds"></div><span class="dv"></span></div></div>
@@ -7266,9 +7267,9 @@ class Desk{
       if(a=='frein')this.frein();if(a=='ed')return q('.bpm').click();
       if(a=='auto'&&m)return refaire(m)
       if(i){if(a=='d2'&&i.bpm)i.bpm/=2;if(a=='m2'&&i.bpm)i.bpm*=2;if(a=='m'&&i.bpm)i.bpm-=.1;if(a=='p'&&i.bpm)i.bpm+=.1;
-        if(a=='un'){i.off=m.pos();i.dec=0;fort(m,0)}if(a=='g-'||a=='g+'){if(!i.bpm)return toast('Ce son n’a pas de tempo. Tape-le avec TAP.');const x=a=='g+'?.005:-.005;i.off+=x;i.dec=(i.dec||0)+x;fort(m,0)}if(/2$/.test(a)&&i.bpm)fort(m,0);
+        if(a=='h-'||a=='h+'){if(!i.bpm)return toast('Ce son n’a pas de tempo. Tape-le avec TAP.');const x=(a=='h+'?30:-30)/i.bpm;i.off+=x;i.dec=(i.dec||0)+x;fort(m,0)}if(a=='gk'&&!surKick(m))return;if(a=='un'){i.off=m.pos();i.dec=0;fort(m,0)}if(a=='g-'||a=='g+'){if(!i.bpm)return toast('Ce son n’a pas de tempo. Tape-le avec TAP.');const x=a=='g+'?.005:-.005;i.off+=x;i.dec=(i.dec||0)+x;fort(m,0)}if(/2$/.test(a)&&i.bpm)fort(m,0);
         if(a=='tap'){const t=performance.now();this.taps=this.taps.filter(x=>t-x<6000&&(!this.taps.length||t-this.taps[this.taps.length-1]<2000));this.taps.push(t);const k=this.taps.length;if(k>3){i.bpm=60000*(k-1)/(t-this.taps[0])/m.taux();i.off=m.pos()%(60/i.bpm)}else toast('Continue à taper sur chaque temps ('+k+' sur 4)')}
-        if(/d2|m2|^m$|^p$|tap/.test(a)&&this.suit)this.suit=false;if(/^(d2|m2|m|p|tap|un|g.|f.)$/.test(a)&&i.bpm)corrige(m)}
+        if(/d2|m2|^m$|^p$|tap/.test(a)&&this.suit)this.suit=false;if(/^(d2|m2|m|p|tap|un|g.|f.|h.)$/.test(a)&&i.bpm)corrige(m)}
       this.lire()});
   }
   /* Frein vinyle. 1er appui : le morceau ralentit jusqu'à l'arrêt. 2e appui, avant ou après l'arrêt : il se relance et retombe,
@@ -7338,6 +7339,13 @@ function menuMorceau(e,q,x){e.preventDefault();e.stopPropagation();fermerMenu();
 const fermerMenu=()=>{const m=$('mm');if(m)m.remove()};
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#mm'))fermerMenu()},true);addEventListener('blur',fermerMenu);addEventListener('keydown',e=>{if(e.key=='Escape')fermerMenu()});
 function fort(m,n,t){const b=60/m.inf.bpm;if(t!==undefined)n=Math.round((t-m.inf.off)/b);m.inf.off+=n*b;while(m.inf.off>=4*b-1e-6)m.inf.off-=4*b;while(m.inf.off<-.05*b)m.inf.off+=4*b}
+/* Poser le temps 1 sur le vrai gros kick : on part du « 1 » le plus proche de la ligne blanche ; un gros kick juste avant (moins d'un temps) l'emporte, sinon celui juste après. */
+function surKick(m){const i=m.inf;if(!i.bpm){toast('Ce son n’a pas de tempo. Tape-le avec TAP.');return false}if(!i.low)return false;
+  const b=60/i.bpm,K=relief(i),fr=i.fr,t1=i.off+Math.round((m.pos()-i.off)/(4*b))*4*b,L=[],z=Math.min(K.length-2,Math.ceil((t1+b*1.02)*fr));
+  for(let q=Math.max(1,Math.floor((t1-b*1.02)*fr));q<=z;q++)if(K[q]>.45&&K[q]>=K[q-1]&&K[q]>K[q+1]){let a=q;while(a>1&&K[a-1]<K[a]&&K[a]>.25*K[q])a--;const t=a/fr,d=L[L.length-1];if(d&&t-d.t<.12){if(K[q]>d.v){d.t=Math.min(d.t,t);d.v=K[q]}}else L.push({t,v:K[q]})}
+  if(L.some(k=>Math.abs(k.t-t1)<.014)){toast('Le temps 1 est déjà sur un gros kick. Pour changer de temps : ◀ ou ▶.');return false}
+  const av=L.filter(k=>k.t<t1),k=av[av.length-1]||L.find(k=>k.t>t1);if(!k){toast('Pas de gros kick près d’ici : avance jusqu’à un passage où il tape.',5000);return false}
+  const x=k.t-t1;i.off+=x;i.dec=(i.dec||0)+x;fort(m,0);toast('Temps 1 posé sur le gros kick, '+Math.round(Math.abs(x)*1000)+' ms '+(x<0?'plus tôt':'plus tard')+'.');return true}
 /* Place d'un son dans la mesure (0 à 3), puis décalage en temps pour mettre les « 1 » ensemble */
 const place=(p,t)=>{const x=(p.pos(t)-p.inf.off)*p.inf.bpm/60;return ((x%4)+4)%4};
 function ecartMesure(m,n,t){if(t===undefined&&ctx)t=ctx.currentTime;const k=m.bpm()/n.bpm();if(Math.abs(k-1)>.02)return 0;const e=place(n,t)-place(m,t);return e-4*Math.round(e/4)}
@@ -7639,7 +7647,22 @@ const bpmDe=p=>p.pad&&p.pad.inf?p.pad.inf.bpm||0:p.bpm||0,durDe=p=>p.pad?p.pad.d
 const proche=b=>{const m=desks[actif].bpm();if(!b||!m)return false;return[1,2,.5].some(k=>Math.abs(b*k/m-1)<=.06)};
 function trier(L){const f={nom:p=>0,art:p=>0,bpm:p=>bpmDe(p)||999,dur:p=>durDe(p)||1e9}[trie];if(trie=='art')return L.slice().sort((a,b)=>(titre(a.nom).a||'￿').localeCompare(titre(b.nom).a||'￿','fr',{numeric:true})||titre(a.nom).t.localeCompare(titre(b.nom).t,'fr',{numeric:true}));return L.slice().sort((a,b)=>f(a)-f(b)||titre(a.nom).t.localeCompare(titre(b.nom).t,'fr',{numeric:true}))}
 const garde=p=>!cherche||p.nom.toLowerCase().includes(cherche);
-function remplir(e,p){if(p.pad&&manque(p.pad)){e.className='lg abs';e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}"><b>${esc(titre(p.nom).t)}</b><em>${esc(titre(p.nom).a||'')}</em></span>${boutonRe(0)}`;return}const x=titre(p.nom),b=bpmDe(p),d=durDe(p);e.className='lg'+(p.pad&&p.pad.desk?' mis':'');e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}"><b>${esc(x.t)}</b><em>${esc(x.a||'')}</em></span><span class="du">${d?temps(d):''}</span><span class="bp ${proche(b)?'pr':''}">${p.ko?'illisible':b?(+b.toFixed(1)).toLocaleString('fr'):p.vu||p.pad?NOBPM:p.enCours?'…':''}</span>${p.pad&&p.pad.desk?`<i style="--k:var(--${p.pad.desk.id})">${p.pad.desk.id}</i>`:''}${qui().filter(l=>!(p.pad&&p.pad.desk&&p.pad.desk.id==l)).map(l=>`<button data-x="${l}" style="--k:var(--${l})">${l}</button>`).join('')}`}
+/* ---------- Listes de la Playlist, avec le morceau en cours et le suivant ---------- */
+let modeE='dos',lisE=null,trieL='',tousL=false,sigL='',curL='';const LP=new Map();try{modeE=localStorage.getItem('platines-expl')==='lis'?'lis':'dos'}catch(e){}
+const estListe=()=>modeE=='lis';
+/* Un morceau de liste devient une ligne comme celles des dossiers : mêmes boutons A et B, même glissé */
+function pisteListe(x){let p;if(x.id){const o=pads.find(o=>o.id==x.id);if(!o)return null;p=o.li||(o.li={nom:o.nom,pad:o})}
+  else{p=LP.get(x.k);if(!p||p.url!=x.url){const q=p?p.pad:null;p={fic:x.fic,k:x.k,url:x.url,dossier:'Mes listes',vu:true,pad:q};if(q&&q.exp)q.exp=p;p.h={getFile:async()=>new File([await(await fetch(p.url)).blob()],x.fic)};LP.set(x.k,p)}p.nom=x.nom.replace(SONS,'');p.bpm=x.bpm;p.dur=x.d;p.abs=x.abs}
+  p.note=x.note;p.st=x.st;return p}
+function drawListes(x){const y=x.firstChild?x.firstChild.scrollTop:0,ys=x.scrollTop,G=H.listes(lisE),c=document.createElement('div');c.className='col';$('exi').classList.remove('deux');x.classList.add('un');x.style.gridTemplateColumns='';
+  const b=document.createElement('div');b.className='lis';for(const o of G.tous){const e=document.createElement('button');e.className=o.id==G.id?'on':'';e.innerHTML=(o.joue?'▶ ':'')+esc(o.nom)+'<small>'+o.n+'</small>';e.onclick=()=>{lisE=o.id;tousL=false;curL='';drawExp()};b.append(e)}c.append(b);
+  let T=G.sons.map(pisteListe).filter(p=>p&&garde(p));if(trieL){const t=trie;trie=trieL;T=trier(T);trie=t}
+  if(T.length)c.append(entete(c,2));else{const v=document.createElement('div');v.className='vide';v.textContent=cherche?'Rien ici.':'Cette liste est vide.';c.append(v)}
+  const i=T.findIndex(p=>p.st=='cur'),a=tousL||T.length<=300?0:Math.max(0,Math.min(i-20,T.length-300)),z=tousL?T.length:a+300;T.slice(a,z).forEach(p=>c.append(ligne(p)));
+  if(z-a<T.length){const e=document.createElement('button');e.className='plusl';e.textContent='Voir les '+(T.length-z+a)+' autres';e.onclick=()=>{tousL=true;drawExp()};c.append(e)}
+  x.replaceChildren(c);largeurs(c,2);x.scrollTop=ys;const e=c.querySelector('.lg.cur'),k=i>=0?G.id+T[i].nom:'';if(e&&k!=curL)e.scrollIntoView({block:'center'});curL=k;$('exs').hidden=true}
+for(const b of document.querySelectorAll('.esg button'))b.onclick=()=>{modeE=b.dataset.m;try{localStorage.setItem('platines-expl',modeE)}catch(e){}curL='';for(const p of pads)if(p.li)p.li.st='';drawExp()};
+function remplir(e,p){if(p.abs&&!p.pad){e.className='lg abs';e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}"><b>${esc(titre(p.nom).t)}</b><em>${esc(titre(p.nom).a||'')}</em></span><span class="du">à réassocier</span>`;return}if(p.pad&&manque(p.pad)){e.className='lg abs';e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}"><b>${esc(titre(p.nom).t)}</b><em>${esc(titre(p.nom).a||'')}</em></span>${boutonRe(0)}`;return}const x=titre(p.nom),b=bpmDe(p),d=durDe(p);const st=estListe()?p.st||'':'';e.className='lg'+(p.pad&&p.pad.desk?' mis':'')+(st?' '+st:'');e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}"><b>${st?`<i class="ec" style="margin:0 6px 0 0">${st=='cur'?'▶ EN COURS':'SUIVANT'}</i>`:''}${esc(x.t)}${estListe()&&p.note?`<i class="nt">★ ${p.note}</i>`:''}</b><em>${esc(x.a||'')}</em></span><span class="du">${d?temps(d):''}</span><span class="bp ${proche(b)?'pr':''}">${p.ko?'illisible':b?(+b.toFixed(1)).toLocaleString('fr'):p.vu||p.pad?NOBPM:p.enCours?'…':''}</span>${p.pad&&p.pad.desk?`<i style="--k:var(--${p.pad.desk.id})">${p.pad.desk.id}</i>`:''}${qui().filter(l=>!(p.pad&&p.pad.desk&&p.pad.desk.id==l)).map(l=>`<button data-x="${l}" style="--k:var(--${l})">${l}</button>`).join('')}`}
 function ligne(p){const e=document.createElement('div');p.el=e;remplir(e,p);e.onclick=v=>{const b=v.target.closest('[data-x]');if(b||p.pad&&manque(p.pad))charger(p,b&&desks[b.dataset.x])};
   e.ondblclick=v=>{if(v.target.closest('button'))return;charger(p,desks[actif=='A'?'B':'A'])};e.oncontextmenu=v=>menuMorceau(v,p.pad,p.pad&&!p.pad.exp?null:p);tirable(e,p.nom,()=>p.pad,c=>deposer(p.pad,c.d,c.i,p.pad?null:()=>charger(p,c.d,true)));return e}
 const majLigne=p=>{if(p.el&&p.el.isConnected)remplir(p.el,p)};
@@ -7653,7 +7676,7 @@ const fermes={}; // catégories ouvertes
 const qx=()=>22*qui().length+6*(qui().length+3)+34+40+14;
 function largeurs(c,k){const l=(cho.cl=cho.cl||{})[k]||{},w=Math.max(110,c.clientWidth-qx()),t=l.t||Math.round(w*.6),a=l.a||Math.max(50,w-t);c.style.setProperty('--ct',t+'px');c.style.setProperty('--ca',a+'px');c.style.setProperty('--lx',t+a+qx()+'px');return{t,a}}
 function entete(c,k){const e=document.createElement('div');e.className='ent';e.innerHTML='<button data-tri="nom">Titre</button><i class="gl" data-g="t"></i><button data-tri="art">Artiste</button><i class="gl" data-g="a"></i><button data-tri="dur" class="du">Durée</button><button data-tri="bpm" class="bp">BPM</button>';
-  for(const b of e.querySelectorAll('[data-tri]')){b.classList.toggle('on',b.dataset.tri==trie);b.onclick=()=>{trie=b.dataset.tri;drawExp()}}
+  for(const b of e.querySelectorAll('[data-tri]')){b.classList.toggle('on',b.dataset.tri==(k==2?trieL:trie));b.onclick=()=>{if(k==2)trieL=trieL==b.dataset.tri?'':b.dataset.tri;else trie=b.dataset.tri;drawExp()}}
   for(const g of e.querySelectorAll('.gl')){const n=g.dataset.g;g.setAttribute('aria-label',n=='t'?'Largeur des titres':'Largeur des artistes');reglette(g,()=>{const v=largeurs(c,k)[n];return dx=>{(cho.cl[k]=cho.cl[k]||{})[n]=Math.round(clamp(v+dx,50,900));largeurs(c,k)}},()=>{if(cho.cl&&cho.cl[k])delete cho.cl[k][n]})}
   return e}
 /* Catégories de l'appli : repliées au départ quand le bloc Pads est ouvert, il montre les mêmes pads */
@@ -7661,7 +7684,7 @@ const plie=()=>cho.ec===undefined?libre()&&!cache('ges'):!!cho.ec;
 const barE=document.createElement('div');barE.className='sepx';barE.setAttribute('aria-label','Largeur de Mes dossiers');
 function placerExl(){const x=$('exl'),d=$('exi').classList.contains('deux'),v=clamp(cho.er||.6,.2,.85);x.style.gridTemplateColumns=!d?'':plie()?'minmax(0,1fr) 30px':`minmax(0,${v}fr) 8px minmax(0,${1-v}fr)`;[...x.querySelectorAll('.col')].forEach((c,k)=>largeurs(c,k))}
 reglette(barE,()=>{const c=$('exl').firstChild,w=c.offsetWidth,W=$('exl').clientWidth-8;return dx=>{cho.er=clamp((w+dx)/W,.2,.85);placerExl()}},()=>delete cho.er);
-function drawExp(){if(!expVu()||$('exl').querySelector('.gl.on,.sepx.on'))return;const C={};for(const p of pads)if(!p.exp)(C[p.cat]=C[p.cat]||[]).push(p.li||(p.li={nom:p.nom,pad:p}));for(const p of pads)if(p.li)p.li.nom=p.nom;
+function drawExp(){if(!expVu()||$('exl').querySelector('.gl.on,.sepx.on'))return;for(const b of document.querySelectorAll('.esg button'))b.classList.toggle('on',b.dataset.m==modeE);$('exc').style.display=estListe()?'none':'';if(estListe())return drawListes($('exl'));$('exl').classList.remove('un');const C={};for(const p of pads)if(!p.exp)(C[p.cat]=C[p.cat]||[]).push(p.li||(p.li={nom:p.nom,pad:p}));for(const p of pads)if(p.li)p.li.nom=p.nom;
   const x=$('exl'),ys=[...x.querySelectorAll('.col')].map(e=>[e.scrollTop,e.scrollLeft]),y=x.scrollTop,F=plie(),d=$('exi').clientWidth>=500,cols=[0,1].map(()=>{const e=document.createElement('div');e.className='col';return e});$('exi').classList.toggle('deux',d);
   const D=DOS.map(n=>dossier(n,0)).filter(Boolean),h=document.createElement('h4');h.textContent='Mes dossiers';cols[0].append(h);if(D.length)cols[0].append(entete(cols[0],0),...D);else{const v=document.createElement('div');v.className='vide';v.textContent=cherche?'Rien ici.':'Connecte un dossier de ton PC.';cols[0].append(v)}
   const b=document.createElement('button');b.className='pli';b.setAttribute('aria-expanded',!F);b.innerHTML=`<span>${d?F?'◂':'▸':F?'▸':'▾'}</span>Catégories de l’appli`;b.onclick=()=>{cho.ec=!F;garder();drawExp()};cols[1].append(b);cols[1].classList.toggle('plie',F);
@@ -7849,11 +7872,33 @@ function synchro(){
   const R=H.recents(),rs=R.join();if(rs!=recA){recA=rs;const X=R.map(i=>pads.find(p=>p.id==i)).filter(Boolean);recents=[...X,...recents.filter(p=>!X.includes(p))].slice(0,4)}
   const s=JSON.stringify(L.map(o=>[o.id,o.nom,o.cat,o.c,o.bpm,o.loop,o.absent]))+pads.filter(p=>p.id&&p.joue).map(p=>p.id)+rs;if(s!=sigA){sigA=s;rendre()}
   if(ctx){const v=H.vol();if(v!=volA){volA=v;salle.gain.setTargetAtTime(.79*v,ctx.currentTime,.015)}if(ecoute&&!H.casque()){ecoute=false;brancherCasque();role()}else if(H.bus('master')!==sortA||H.bus('cue')!==sortC)brancherCasque()}
-  H.actif(pads.some(p=>p.id?p._j:p.joue))}
+  const J=pads.filter(p=>p.id?p._j:p.joue);H.actif(J.length>0,J.some(p=>!p.auto))}
 setInterval(synchro,250);synchro();
+setInterval(()=>{if(!estListe()||!expVu()||!H.vu()||document.hidden||enMain)return;const s=H.listeSig(lisE);if(s!=sigL){sigL=s;drawExp()}},500);
 /* BPM des pads branchés sur un fichier de l'appareil : cherchés un par un, en arrière-plan, puis retenus avec le pad */
 const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));if(!H.vu()||document.hidden||pads.some(p=>p.charge_))continue;const p=pads.find(p=>p.id&&p.vide&&!ratesB.has(p.id)&&H.aEtudier(p.id));if(!p)continue;ratesB.add(p.id);try{const i=await etude(await H.charger(p.id,true));if(p.vide){p.inf={bpm:i.bpm,off:i.off};H.noter(p.id,i.bpm||-1,i.off);if(i.bpm){sigA='';synchro()}}}catch(e){}}})();
-window.LIEN={retour(){if($('mm')){fermerMenu();return true}if($('clav').classList.contains('on')){fermerClav();return true}if($('pick').classList.contains('on')){fermer();return true}if($('rempl').offsetParent){$('rn').click();return true}if(document.body.classList.contains('reg')){menuAff(false);return true}return false},async bpm(c){try{const a=audio();let p,d;
+/* ---------- Mix automatique des listes, joué sur les platines A et B ----------
+   Le lecteur des listes décide (quand, où, quels paliers) ; ici on charge, on joue et on bouge les crossfaders.
+   Un crossfader n'est touché qu'au moment d'un palier : entre deux, il est au DJ. Tenu au doigt pendant un palier, il reste au DJ jusqu'au palier suivant. */
+const MA={der:[],
+  async charger(x,pris,force){audio();const t=pisteListe(x);if(!t||t.pad&&t.pad.joue)return null;
+    let d=t.pad&&t.pad.desk;if(d&&(d.id=='C'||pris.includes(d.id)))d=null;if(!d)d=['A','B'].filter(l=>!pris.includes(l)).map(l=>desks[l]).sort((a,b)=>a.joue()-b.joue())[0];if(!d)return null;
+    if(d.joue()&&!(t.pad&&t.pad.desk==d)){if(!force)return null;d.sons.forEach(p=>p.joue&&p.couper(.3))}
+    for(const p of d.sons.slice())if(p!=t.pad&&!p.joue)await poser(p,null);
+    recents=recents.filter(p=>!p.auto||p.desk||p.joue);for(const p of pads.slice())if(p.auto&&p.exp&&!p.desk&&!p.joue&&p!=t.pad){p.rendreCle();pads.splice(pads.indexOf(p),1);p.exp.pad=null;try{p.out&&p.out.disconnect()}catch(e){}} // la mémoire d'abord : un morceau décodé est lourd
+    const p=t.pad&&t.pad.desk==d?t.pad:await charger(t,d);if(!p)return false;if(p.desk!=d)return null;if(d.main!=p)d.principal(p);p.auto=true;d.suit=false;if(d.v<.05)d.sv.set(1);d.lire();return MA.poignee(p,d)},
+  poignee:(p,d)=>{let lu=0;return{desk:d.id,dur:p.dur,vivant:()=>p.desk==d,joue:()=>p.joue,gel:()=>!!d.gel,
+    /* En boucle ou pendant un frein : la place où le morceau en serait. Le mix continue donc d'avancer. */
+    pos(t){const f=p.fant();if(f!==null)return f;if(p.loop&&p.fan&&p.joue)return Math.min(p.dur,p.fantome(t===undefined?ctx.currentTime:t));return p.pos(t)},
+    aller(v){if(p.loop||p.over)d.finBoucle();p.aller(v)},jouer(){audio();if(!p.joue)p.lance()},pause(){if(d.gel)d.degeler();if(p.joue)p.pause()},
+    taux:()=>1+d.pitch,vitesse(v){if(d.main!=p||Math.abs(v-1-d.pitch)<1e-5)return;d.retour=0;d.suit=false;d.pitch=v-1;d.etendre();d.sp.set(d.pitch,1);d.regler();const n=performance.now();if(n-lu>250||v==1){lu=n;d.lire()}},
+    cle(v){if(d.cle==v)return;d.cle=v;d.q('.cle').classList.toggle('on',v);d.sons.forEach(p=>{p.accorder();p.prechauffer()});d.lire()},
+    niveau(k){if(Math.abs((p.mg===undefined?1:p.mg)-k)<.003)return;p.mg=k;if(p.ag){const g=p.ag.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(p.gainAuto(),t,.03)}},
+    /* Départ exact : les deux morceaux partagent la même horloge, B tombe pile sur le temps de A */
+    caler(o,ps,pe,k){const T=bloc(ctx.currentTime+.08);p.aller(Math.max(0,pe+(o.pos(T)-ps)*k),T)}}},
+  /* h, m, g : part du nouveau morceau (0 à 1) dans les aigus, médiums, basses ; x : au crossfader. cote : son desk. */
+  faders(cote,h,m,g,x,force){const s=v=>cote=='B'?v:1-v;[g,m,h,x].forEach((v,i)=>{v=s(v);if(!force&&MA.der[i]!==undefined&&Math.abs(MA.der[i]-v)<1e-4)return;MA.der[i]=v;const el=i<3?$('e'+i):$('sx');if(el.onpointermove){if(!force)return;el.onpointermove=null}if(i==3)auto=null;(i<3?se[i]:sx).set(v)})}};
+window.LIEN={mix:MA,retour(){if($('mm')){fermerMenu();return true}if($('clav').classList.contains('on')){fermerClav();return true}if($('pick').classList.contains('on')){fermer();return true}if($('rempl').offsetParent){$('rn').click();return true}if(document.body.classList.contains('reg')){menuAff(false);return true}return false},async bpm(c){try{const a=audio();let p,d;
   if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
   if(!p){toast('Je charge '+titre(c.nom).t+'…',60000);const oct=await c.blob.arrayBuffer(),deb=H.silence(oct),b=await a.decodeAudioData(oct),i=await etude(b),c0=cale(c.k,grilleSue(c.k,c.nom,b.duration),deb);i.bpm=H.tempo(c.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]){i.bpm=c0[0];i.off=c0[3];i.main=true}p=new Pad(c.nom,'Mes sons','#c77dff',b,i,true);p.exp={k:c.k,nom:c.nom}}
@@ -8369,7 +8414,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V160 · 29 décembre 2026, 23 h 55</div>
+            <div class="hb-version" id="hbVersion">Version V161 · 29 décembre 2026, 23 h 25</div>
         </div>
     </div>
 
@@ -18100,6 +18145,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         // Un second ne sert que pendant un fondu, quand le premier joue encore.
         const lecteursImportes = [];
         function lecteurImporte(url) {
+            const p = ENCH.platine && ENCH.platine(url); if (p) return p;   // mix automatique sur les Platines
             let a = lecteursImportes.find(x => x.paused && x.dataset.pret === url);
             if (a) { delete a.dataset.pret; a.onended = a.ontimeupdate = a.onloadedmetadata = null; return a; }   // déjà chargé par le mix automatique
             a = lecteursImportes.find(x => x.paused || x.ended);
@@ -22723,7 +22769,7 @@ window.MIXPLAT={
   reassocier:()=>reassocier(),relier:id=>choisirFichier(id),
   /* Morceaux des dossiers de l'appareil : BPM et beatgrid gardés avec le compte (les 1 500 derniers) */
   bpmListes:(k,b)=>{if(window.ENCH&&ENCH.bpmListes)ENCH.bpmListes(k,b)},
-  fichiers:()=>D().fichiers||{},noterFichier:(k,v)=>{const F=D().fichiers||(D().fichiers={});if(!v||JSON.stringify(F[k])===JSON.stringify(v))return;D().v=1;delete F[k];F[k]=v.slice();const L=Object.keys(F);for(let i=0;i<L.length-6000;i++)delete F[L[i]];bientot()},
+  fichiers:()=>D().fichiers||{},noterFichier:(k,v)=>{const F=D().fichiers||(D().fichiers={});if(!v||JSON.stringify(F[k])===JSON.stringify(v))return;D().v=1;delete F[k];F[k]=v.slice();if(v[4]&&ENCH.grille)ENCH.grille(k);const L=Object.keys(F);for(let i=0;i<L.length-6000;i++)delete F[L[i]];bientot()},
   /* Base Virtual DJ importée : mixData.virtualdj.base, une ligne « nom | BPM | temps 1 » par fichier, retrouvée par le nom sans dossier ni extension */
   cle:n=>String(n||'').split(/[\\/]/).pop().normalize('NFC').toLowerCase().replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/,'').trim(),
   vdj(nom){const B=(D().virtualdj||{}).base;if(!B)return null;if(vdjLu!==B){vdjLu=B;vdjPar=new Map();for(const l of [...(B.pads||[]),...(B.listes||[]),...(B.autres_fichiers||[])]){const m=/^(.*) \| ([\d.]+) \| (-?[\d.]+)$/.exec(l);if(m)vdjPar.set(MIXPLAT.cle(m[1]),[+m[2],+m[3]])}}return vdjPar.get(MIXPLAT.cle(nom))||null},
@@ -22746,7 +22792,8 @@ window.MIXPLAT={
   repere:(id,k)=>{const L=id?(soundBoardPads[id]||{}).mixCues:(D().reperes||{})[k],c=Array.isArray(L)&&L.find(x=>x&&x.n===0);return c&&c.t>0?c.t:0},
   noterRepere:(id,k,t)=>{const p=id&&soundBoardPads[id];if(id?!p:!k)return;const R=id?null:D().reperes||(D().reperes={}),A=id?p.mixCues:R[k],L=(Array.isArray(A)?A:[]).filter(x=>x&&x.n!==0);if(t>0)L.unshift({n:0,t:+t.toFixed(3)});
     if(id){if(L.length)p.mixCues=L;else delete p.mixCues}else{D().v=1;delete R[k];if(L.length)R[k]=L;const C=Object.keys(R);for(let i=0;i<C.length-1500;i++)delete R[C[i]]}bientot()},
-  max:on=>plein(on),ligne:()=>!tel(),vu:()=>visible()&&cho.page=='plat',actif:on=>{document.getElementById('view-mix').classList.toggle('mix-joue',on);$('ap').classList.toggle('garde',on)}};
+  listes:id=>ENCH.pourPlatines(id),listeSig:id=>ENCH.sigPlatines(id),
+  max:on=>plein(on),ligne:()=>!tel(),vu:()=>visible()&&cho.page=='plat',actif:(on,main)=>{document.getElementById('view-mix').classList.toggle('mix-joue',on);document.getElementById('view-mix').classList.toggle('mix-main',on&&main!==false);$('ap').classList.toggle('garde',on)}};
 let volT=0,bpmT=0,vdjLu=null,vdjPar=new Map();
 /* BPM, beatgrid et repères : écrits 4 s après le dernier changement, ou tout de suite si la page se ferme ou passe à l'arrière-plan */
 function bientot(){clearTimeout(bpmT);bpmT=setTimeout(()=>{bpmT=0;saveData()},4000)}
@@ -22760,7 +22807,9 @@ function ouvrirPlatines(){if(!platLu){platLu=true;plat.srcdoc=document.getElemen
 const stopPlatines=()=>{try{if(platLu)plat.contentWindow.LIEN.stop()}catch(e){}};
 
 
-return{besoin,sortie,parler,stopPlatines,
+let platPret=null;
+const platines=()=>platPret||(platPret=new Promise(ok=>{const v=document.getElementById('view-mix'),av=document.activeElement;v.classList.add('mix-joue');$('ap').classList.add('garde');const vu=visible()&&cho.page=='plat';ouvrirPlatines();const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.mix){clearInterval(t);if(!vu&&av&&av.focus)av.focus({preventScroll:true});ok(w.LIEN.mix)}},60)}));
+return{besoin,sortie,parler,stopPlatines,platines,
   retour(){if(!visible())return false;if(ouvert){fermer();return true}if(cho.page=='plat'&&platLu)try{return plat.contentWindow.LIEN.retour()}catch(e){}return false},
   editerBpm(c){allerPage('plat');let n=0;const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.bpm){clearInterval(t);w.LIEN.bpm(c)}else if(++n>100)clearInterval(t)},100)},rafraichir:()=>{if(sharedAudioCtx)appliquer()},
   ouvrir(){if(sharedAudioCtx)appliquer();catP=null;tout();if(cho.page=='plat')ouvrirPlatines();else demarrer()},
@@ -24108,16 +24157,18 @@ return{besoin,sortie,parler,stopPlatines,
         for (const [g, f] of [[0.8, 0.8], [0.6, 0.65], [0, 0.5]]) { for (let j = 0; j < n && place(j); j++) if (plein(j, g, f)) { k = j; break; } if (k >= 0) break; }
         return Math.max(0, k);
     }
-    // Entrée du nouveau. Morceau court : son premier vrai drop (parfois le suivant, au hasard). Morceau long (5 min, ou 3 min 30 en Mix rapide) : son 2e gros drop,
-    // car le premier est souvent léger. Long et sans drop (minimal, trance) en Mix rapide : vers le tiers du morceau. Il reste toujours de quoi l'écouter.
+    // Entrée du nouveau. Moins de 6 min : son premier vrai drop (parfois le suivant, au hasard). Plus de 6 min : le 2e drop, parfois le 3e, sans dépasser 40 % du morceau
+    // (45 % en Mix rapide). Si une longue montée repousse le premier gros drop au-delà, on entre avant, là où le kick tape déjà. Long et sans drop, en Mix rapide : vers le tiers.
     function entreeMix(i, N, z) {
         const k0 = premierDrop(i, N), vif = rapide(); if (!i.K.length) return k0;
-        const long = i.d >= (vif ? 210 : 300), bout = vif ? Math.min(0.65 * i.d, i.d - 85 - N * 60 / i.bpm) : 0.5 * i.d;
+        const long = i.d >= 360, bout = Math.min((vif ? 0.45 : 0.4) * i.d, i.d - 85 - N * 60 / i.bpm), r = z && z.hasard ? z.re : 0;
         const drops = [k0]; for (let k = k0 + 8; k < i.t.length && i.t[k] <= bout; k++) if (dropA(i, k) && i.G[k] >= 0.6 && i.F[k] >= 0.65 && k - drops[drops.length - 1] >= 8) drops.push(k);
-        const r = z && z.hasard ? z.re : 0;
+        // Le dernier début de phrase, avant « max », où le kick tape
+        const kickAvant = max => { let m = -1; for (let k = phrase(i); k < i.t.length && i.t[k] <= max; k += 4) if (i.K[k] && i.K[k + 1] && i.K[k + 2]) m = k; return m; };
         let choix;   // du préféré au moins bon
-        if (long && drops.length > 1) choix = drops.slice(1);
-        else if (long && vif) { const v = Math.ceil(i.t.length * (0.3 + 0.12 * r)); let k = v + ((phrase(i) - v) % 4 + 4) % 4; while (k < i.t.length && i.t[k] <= bout && !(i.K[k] && i.F[k] >= 0.65)) k += 4; choix = [i.t[k] <= bout ? Math.max(k0, k) : k0]; }
+        if (long && i.t[k0] > bout) { const k = kickAvant((0.3 + 0.12 * r) * i.d); choix = [k >= 0 ? k : k0]; }
+        else if (long && drops.length > 1) choix = drops.slice(1, 3);
+        else if (long && vif) { const k = kickAvant((0.3 + 0.12 * r) * i.d); choix = [Math.max(k0, k)]; }
         else choix = drops.filter((k, j) => !j || i.t[k] <= 0.35 * i.d);
         if (z && z.vu && choix.length > 1) { const v = choix.filter(k => Math.abs(i.t[k] - z.vu[1]) > i.per); if (v.length < choix.length && r > 0.3) choix = v; }
         return choix[r < 0.65 ? 0 : Math.floor((r - 0.65) / 0.35 * choix.length)];
@@ -24249,6 +24300,98 @@ return{besoin,sortie,parler,stopPlatines,
         showAppNotice(!vite ? n + ' sera le prochain, à la fin du morceau en cours.' : court ? n + ' entrera avec un mix plus court.' : X.T ? n + ' entrera en mix juste après le mélange en cours.' : n + ' se prépare et entre en mix dans quelques secondes.', 'info');
         horlogeOn(); preparerMix();
     }
+    // --- Mix automatique sur les Platines : le même mix, mais chaque morceau joue sur un desk (A, puis B, puis A…) ---
+    // PlatineAudio se comporte comme un lecteur audio ordinaire ; derrière, c'est un desk des Platines. Le DJ garde la main dessus.
+    const surPlatines = () => R.plat === 'oui' && mixte();
+    let PLS = [];
+    class PlatineAudio extends EventTarget {
+        constructor(url) {
+            super(); this.src = url; this.dataset = {}; this.platine = true; this.h = null; this.arr = true; this.p0 = 0; this.r = 1; this.tonal = true; this.vol = 1; this.fini = false; this.error = null; this.sinkId = ''; this.seeking = false; this.der = 0; this.vide = 0;
+            this.onended = this.ontimeupdate = this.onloadedmetadata = null; this.suivi = setInterval(() => this.suivre(), 150); this.charger();
+        }
+        dire(t) { const f = this['on' + t]; if (typeof f === 'function') f.call(this); this.dispatchEvent(new Event(t)); }
+        async charger() {
+            if (this.enCharge) return; this.enCharge = true;
+            try {
+                const f = libraryFiles.find(y => y && y.url === this.src) || {}, M = await MIX.platines(), n = String(f.name || 'Sans nom');
+                while (!this.h && !this.mort) {
+                    const pris = PLS.filter(a => a !== this && a.h && (!a.paused || a === L.el)).map(a => a.h.desk);
+                    const h = await M.charger({ u: 'mix:' + n + '|' + (f.size || 0), nom: n, fic: n, k: n + '|' + (f.size || 0), url: this.src, d: f.duration || 0, bpm: 0 }, pris, !this.arr);
+                    if (h === false) { this.error = { code: 4 }; this.dire('error'); return; }
+                    if (h) this.h = h; else await new Promise(ok => setTimeout(ok, 700));   // les deux desks jouent : on attend qu'un des deux se libère
+                }
+                if (!this.h || this.mort) return;
+                this.h.cle(this.tonal); if (this.p0 > 0.01) this.h.aller(this.p0); if (this.r !== 1) this.h.vitesse(this.r); this.h.niveau(this.vol);
+                ['loadedmetadata', 'durationchange', 'canplay'].forEach(t => this.dire(t));
+                if (!this.arr) this.partir();
+            } finally { this.enCharge = false; }
+        }
+        partir() { this.vide = 0; this.fini = false; if (!X.T) poserFaders(this); this.h.jouer(); this.der = this.h.pos(); this.dire('play'); this.dire('playing'); }
+        play() {
+            this.arr = false;
+            if (this.h && !this.h.vivant()) { this.p0 = 0; this.h = null; }
+            if (this.h) this.partir(); else this.charger();
+            return Promise.resolve();
+        }
+        pause() { const j = !this.arr; this.arr = true; if (this.h && this.h.vivant()) this.h.pause(); if (j) this.dire('pause'); }
+        suivre() {   // ce que le DJ fait sur le desk : pause, lecture, morceau retiré, fin du morceau
+            const h = this.h; if (!h || this.mort) { if (this.mort) clearInterval(this.suivi); return; }
+            const j = h.vivant() && (h.joue() || h.gel());
+            if (this.arr) { if (j && h.joue()) { this.arr = false; this.fini = false; this.vide = 0; this.der = h.pos(); this.dire('play'); } return; }
+            if (j) { this.vide = 0; this.der = h.pos(); this.dire('timeupdate'); return; }
+            if (h.vivant() && this.der > h.dur - 1.5) { this.fini = true; this.arr = true; this.dire('ended'); return; }
+            if (++this.vide >= 2) { this.arr = true; this.dire('pause'); }
+        }
+        get paused() { return this.arr; }
+        get ended() { return this.fini; }
+        get readyState() { return this.h ? 4 : 0; }
+        get duration() { return this.h ? this.h.dur : NaN; }
+        get currentTime() { return this.fini ? this.h.dur : this.h ? this.h.pos() : this.p0; }
+        set currentTime(v) { this.p0 = v; this.fini = false; if (this.h && this.h.vivant()) this.h.aller(v); }
+        get playbackRate() { return this.h ? this.h.taux() : this.r; }
+        set playbackRate(v) { this.r = v; if (this.h) this.h.vitesse(v); }
+        get preservesPitch() { return this.tonal; }
+        set preservesPitch(v) { this.tonal = v; if (this.h) this.h.cle(v); }
+        get volume() { return this.vol0 === undefined ? 1 : this.vol0; }
+        set volume(v) { this.vol0 = v; const b = masterVolume * RAPIDE.baisse; this.vol = b > 0.001 ? Math.min(1, v / b) : 1; if (this.h) this.h.niveau(this.vol); }   // le volume général est déjà appliqué par les Platines
+        async setSinkId(v) { this.sinkId = v; }
+    }
+    // Hors mélange : tout est du côté du morceau qui joue, crossfader au milieu en Mix DJ
+    function poserFaders(a) { if (!a || !a.h) return; MIX.platines().then(M => { if (!X.T && L.el === a) R.entre === 'mix' ? M.faders(a.h.desk, 0.5, 0.5, 0.5, 1, true) : M.faders(a.h.desk, 1, 1, 1, 0.5, true); }); }
+    let mixPlat = null;
+    E.platine = url => {
+        if (!surPlatines()) return null;
+        if (!mixPlat) MIX.platines().then(M => { mixPlat = M; });
+        let a = PLS.find(x => x.src === url && x !== L.el && !x.mort && !x.error && !(X.T && X.T.a === x));
+        if (a && a.dataset.pret === url) { delete a.dataset.pret; a.onended = a.ontimeupdate = a.onloadedmetadata = null; return a; }
+        if (!a) { a = new PlatineAudio(url); PLS.push(a); E.brancher(a); }
+        else { if (a.h && !a.h.vivant()) { a.h = null; a.charger(); } a.currentTime = 0; a.playbackRate = 1; }
+        a.onended = a.ontimeupdate = a.onloadedmetadata = null;
+        PLS = PLS.filter(x => x === a || x === L.el || X.T && (X.T.a === x || X.T.b === x) || !x.paused || !(x.mort = true));
+        return a;
+    };
+    // Réglage changé pendant la lecture : le morceau en cours passe sur un desk (ou en revient) sans s'arrêter
+    async function basculerPlatines() {
+        const el = L.el, u = L.cur, on = surPlatines(); X.plan = null;
+        if (L.etat !== 'joue' || !E.lib || !el || X.T || !!el.platine === on) return;
+        const c = await charger(el.src, el.currentTime); for (let i = 0; i < 150 && !prete(c) && !c.error; i++) await new Promise(ok => setTimeout(ok, 200));
+        if (!prete(c) || L.el !== el || L.cur !== u || L.etat !== 'joue' || X.T || surPlatines() !== on || c === el) return;
+        const deb = L.deb; c.dataset.pret = el.src; X.plan = null;
+        jouer(u, 0, (s, n) => { n.currentTime = s.currentTime + 0.05; const v0 = s.volume; let k = 0; const t = setInterval(() => { s.volume = v0 * Math.max(0, 1 - ++k / 5); if (k >= 5) { clearInterval(t); s.pause(); tourner(s, 1); } }, 20); });
+        L.deb = deb; E.montee = 1; volumes();
+    }
+    // Une grille corrigée dans les Platines : la prochaine transition est recalculée
+    E.grille = k => { const s = L.src && suite(L.src); if (!s || !X.plan || !X.plan.paire) return; if (X.plan.paire.split('>').includes(k)) { X.plan = null; X.vu = 0; } };
+    // La liste montrée dans l'explorateur des Platines : par défaut, celle qui joue
+    let suivCache = { t: 0 };
+    const suivVu = () => { if (!L.src || !L.cur) return null; const c = suivCache, n = performance.now(); if (c.cur !== L.cur || c.force !== L.force || n - c.t > 4000) suivCache = { t: n, cur: L.cur, force: L.force, u: apres() }; return suivCache.u; };
+    const choixListe = id => { const l = onglets(), j = L.src && suite(L.src); return id && (l.find(s => s.id === id) || j && j.id === id && j) || j || courante(); };
+    E.sigPlatines = id => { const s = choixListe(id); return [s.id, s.sons.length, L.src, L.cur, L.etat, suivVu(), onglets().map(o => o.nom + o.sons.length).join(), s.sons.reduce((n, x) => n + (x.f && MIXPLAT.fichiers()[cleBpm(x.f)] ? 1 : 0), 0), [...filtre.set].join()].join('|'); };
+    E.pourPlatines = id => {
+        const s = choixListe(id), l = onglets(), j = L.src && suite(L.src), ref = new Map(s.sons.map(x => [x.u, x.f])), su = suivVu(); if (j && !l.some(o => o.id === j.id)) l.unshift(j);
+        return { id: s.id, tous: l.map(o => ({ id: o.id, nom: o.nom, n: o.sons.length, joue: L.src === o.id && L.etat === 'joue' })),
+            sons: lignes(s.id).map(x => { const r = ref.get(x.u); return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: r ? cleBpm(r) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: L.src !== s.id ? '' : x.u === L.cur ? 'cur' : x.u === su ? 'suiv' : '' }; }) };
+    };
     // Un clic sur un autre morceau pendant le mix automatique : on demande, pour ne pas casser le mélange
     // Un morceau réanalysé dans les Platines : son BPM revient aussitôt dans les listes
     E.bpmListes = (k, b) => { for (const s of [E.act, ...E.listes]) for (const y of s.sons) if (y.f && cleBpm(y.f) === k) y.f.b = b; garderListes(); dessiner(); };
@@ -24262,6 +24405,7 @@ return{besoin,sortie,parler,stopPlatines,
     // Égaliseur à 3 bandes, sur le chemin du son des deux lecteurs. Au repos il ne change rien.
     function brancherEq(a) {
         const ctx = getSharedAudioContext(); if (!ctx || !a) return;
+        if (a.platine) { a.eqMix = true; return; }
         if (!a.eqMix) {
             if (ctx.state !== 'running') return;   // moteur endormi : on garde le chemin direct, le mélange se fait au volume
             const f = (type, hz, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = hz; if (q) n.Q.value = q; return n; };
@@ -24272,7 +24416,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (a.eqMix.vers !== sortieSon) { try { a.eqMix.h.disconnect(); } catch (e) {} a.eqMix.h.connect(sortieSon); a.eqMix.vers = sortieSon; }
     }
     function regler(a, b, m, h) {
-        if (!a || !a.eqMix) return;
+        if (!a || !a.eqMix || a.platine) return;
         const t = getSharedAudioContext().currentTime, d = v => Math.max(-40, 20 * Math.log10(Math.max(0.001, v)));
         a.eqMix.b.gain.setTargetAtTime(d(b), t, 0.015); a.eqMix.m.gain.setTargetAtTime(d(m), t, 0.015); a.eqMix.h.gain.setTargetAtTime(d(h), t, 0.015);
     }
@@ -24306,7 +24450,7 @@ return{besoin,sortie,parler,stopPlatines,
         if (t >= p.s - 0.03 * a.playbackRate) jouer(p.vers, 0, (sort, el) => {
             if (Math.abs(el.currentTime - p.e) > 0.05) el.currentTime = p.e;
             tourner(sort, p.rA); tourner(el, p.rB);
-            X.T = { p, a: sort, b: el, err: null, saut: 0 }; X.dit = 'mix en cours';
+            X.T = { p, a: sort, b: el, err: null, saut: 0 }; X.dit = 'mix en cours'; if (el.platine && el.h && mixPlat) { mixPlat.faders(el.h.desk, R.entre === 'mix' ? 0.5 : 0, R.entre === 'mix' ? 0.5 : 0, R.entre === 'mix' ? 0.5 : 0, R.entre === 'mix' ? 0 : 0.5, true); if (sort.platine && sort.h && p.cale) el.h.caler(sort.h, p.s, p.e, p.bA / p.bB); }
             E.montee = 0; el.volume = 0; if (p.eq && sort.eqMix && el.eqMix) { X.T.eq = true; if (p.N >= 32) regler(el, 0, 0, 0); else regler(el, 0, 0.5, 0.25); }
         });
     }
@@ -24314,9 +24458,10 @@ return{besoin,sortie,parler,stopPlatines,
     function melange(now) {
         const T = X.T, { p, a, b } = T;
         if (L.el !== b) return finMix();
-        if (L.etat === 'pause') { if (!a.paused) a.pause(); return; }
+        if (L.etat === 'pause') { if (!a.paused) a.pause(); T.pause = true; return; }
         if (a.ended) return finMix(true);
-        if (a.paused) a.play().catch(() => {});
+        if (a.paused) { if (a.platine && !T.pause) return finMix(true); a.play().catch(() => {}); }   // desk du sortant arrêté par le DJ : le mélange est fini
+        T.pause = false;
         const t = (a.currentTime - p.s) * p.bA / 60, N = p.N, q = (x, d) => Math.min(1, Math.max(0, x / d)), c = w => Math.cos(w * Math.PI / 2), s = w => Math.sin(w * Math.PI / 2);
         // Le nouveau est tenu sur le temps de l'ancien : petites retouches de vitesse, inaudibles
         if (p.cale && b.readyState > 2 && !b.seeking) {
@@ -24327,20 +24472,21 @@ return{besoin,sortie,parler,stopPlatines,
         if (p.cale && t > 8 && T.err !== null) T.max = Math.max(T.max || 0, Math.abs(T.err));
         const pas = Math.min(N, Math.max(0, Math.floor(t / 4) * 4));   // où en est le mélange, à l'écran
         if (T.pas !== pas) { T.pas = pas; X.dit = 'mix en cours : ' + pas + ' / ' + Math.round(N) + ' temps'; const i = lec.querySelector('.lp-info'); if (i && i.textContent.startsWith('mix en cours')) i.textContent = i.textContent.replace(/^mix en cours[^·]*/, X.dit + ' '); }
-        let fin = N;
+        let fin = N, F = null;
         if (T.eq && N >= 32) {   // chaque bande avance par paliers, sur les temps 1 (aigus, puis basses, puis médiums)
-            const P = p.pal || (p.pal = paliers(p, { t: [], K: [] })), palier = l => l.reduce((v, [x, c, w]) => v + c * q(t - x, w), 0), h = palier(P.h), g = palier(P.g), m = palier(P.m);
+            const P = p.pal || (p.pal = paliers(p, { t: [], K: [] })), palier = l => l.reduce((v, [x, c, w]) => v + c * q(t - x, w), 0), h = palier(P.h), g = palier(P.g), m = palier(P.m); F = [h, m, P.seul ? +(g > 0.5) : g, 0.5];
             regler(a, c(P.seul ? Math.min(1, 2 * g) : g), c(m), c(h)); regler(b, s(P.seul ? Math.max(0, 2 * g - 1) : g), s(m), s(h));
             E.montee = q(t + 0.05, 1); T.va = 1 - q(t - N + 0.5, 0.5);
         } else if (T.eq) {   // aigus à la moitié, basses aux trois quarts, médiums à la fin
             let h = 0.25 + 0.75 * q(t - Math.round(N / 8) * 4, NET), g = q(t - Math.round(N * 0.1875) * 4, 0.5), m = 0.5 + 0.5 * q(t - N, NET);
             fin = N + 1;
-            const doux = 0.5 * q(t, 4); regler(a, c(g), c(m > 0.5 ? m : doux), c(h > 0.5 ? h : Math.min(h, doux))); regler(b, s(g), s(m), s(h));
+            F = [h, m, g, 0.5]; const doux = 0.5 * q(t, 4); regler(a, c(g), c(m > 0.5 ? m : doux), c(h > 0.5 ? h : Math.min(h, doux))); regler(b, s(g), s(m), s(h));
             E.montee = q(t + 0.05, 1); T.va = 1 - q(t - fin + 0.3, 0.3);
         } else {   // le nouveau monte avant que l'ancien ne baisse : on l'entend dès le premier quart
-            const x = s(q(t, N * 0.6)), y = c(0.75 * q(t - N * 0.4, N * 0.5)), z = Math.max(1, Math.hypot(x, y)); E.montee = x / z; T.va = y / z * (1 - q(t - N + NET, NET));   // les derniers 25 % de l'ancien partent d'un coup, à la fin
+            F = [0.5, 0.5, 0.5, 0.75 * q(t, N * 0.9)]; const x = s(q(t, N * 0.6)), y = c(0.75 * q(t - N * 0.4, N * 0.5)), z = Math.max(1, Math.hypot(x, y)); E.montee = x / z; T.va = y / z * (1 - q(t - N + NET, NET));   // les derniers 25 % de l'ancien partent d'un coup, à la fin
         }
         E.montee *= p.nB; T.va *= 1 + (p.nA - 1) * q(t, N / 4);
+        if (b.platine) { if (b.h && mixPlat) mixPlat.faders(b.h.desk, ...F); E.montee = 1; if (a.platine) T.va = 1; }   // sur les Platines, ce sont les crossfaders qui bougent (et le niveau est déjà réglé par morceau)
         volumes();
         if (t >= fin) finMix(true);
     }
@@ -24349,8 +24495,8 @@ return{besoin,sortie,parler,stopPlatines,
         const T = X.T; X.T = null; if (!T) return;
         try { retenirMix(T.p); rapporter(T, !!doux); } catch (e) { console.warn('rapport du mix', e); }
         T.a.pause(); tourner(T.a, 1); regler(T.a, 1, 1, 1); regler(T.b, 1, 1, 1);
-        E.montee = 1; X.dit = '';
-        if (doux) { X.retour = { a: T.b, v: T.p.rB, t: T.b.currentTime, d: (T.p.doux || T.p.ecart ? 64 : 32) * 60 / T.p.bB, n: T.p.nB }; tourner(T.b, T.p.rB); E.montee = T.p.nB; volumes(); dessiner(); }
+        E.montee = 1; X.dit = ''; if (T.b.platine) poserFaders(T.b);
+        if (doux) { X.retour = { a: T.b, v: T.p.rB, t: T.b.currentTime, d: (T.p.doux || T.p.ecart ? 64 : 32) * 60 / T.p.bB, n: T.b.platine ? 1 : T.p.nB }; tourner(T.b, T.p.rB); E.montee = T.b.platine ? 1 : T.p.nB; volumes(); dessiner(); }
         else tourner(T.b, 1);
     }
 
@@ -24529,7 +24675,7 @@ return{besoin,sortie,parler,stopPlatines,
             if (a && p && id !== E.id && !E.siens.has(id) && a.dataset.stopping !== '1' && !autreCasque(p)) s.set(a, !!p.loop);
         }
         if (ytPlayers.some(p => { try { return p.player && p.player.getPlayerState && p.player.getPlayerState() === 1; } catch (e) { return false; } })) s.set('yt', false);
-        if ($('view-mix').classList.contains('mix-joue')) s.set('platines', false);
+        if ($('view-mix').classList.contains('mix-main')) s.set('platines', false);   // les morceaux que le mix automatique joue sur les platines ne comptent pas
         return s;
     }
     // Ce qui jouait déjà au moment où l'on appuie sur lecture ne gêne pas la playlist
@@ -24992,7 +25138,7 @@ return{besoin,sortie,parler,stopPlatines,
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
@@ -25624,6 +25770,8 @@ return{besoin,sortie,parler,stopPlatines,
         regle: b => {
             const k = b.dataset.k, v = b.dataset.v; R[k] = isNaN(v) ? v : +v;
             if (k === 'key') [L.el, X.T && X.T.a].forEach(a => { if (a && E.lib) tourner(a, a.playbackRate); });   // tout de suite, pour comparer à l'oreille
+            if (k === 'plat' || k === 'entre') setTimeout(basculerPlatines);
+            if (k === 'plat' && v === 'oui') showAppNotice(mixte() ? 'Le mix automatique joue sur les Platines : ouvre l’onglet Mix pour ajouter effets et boucles. Garde l’écran allumé.' : 'Choisis Mix simple ou Mix DJ pour l’utiliser.', 'info');
             if (k !== 'entre' && k !== 'mixT' && k !== 'mixTs' && k !== 'long' && k !== 'tiers' && k !== 'hasard' && k !== 'maxMin') return;
             X.plan = null; X.vu = 0;
             if (!mixte()) { X.dit = ''; return; }
