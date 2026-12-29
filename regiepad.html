@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V159, enregistrée le 29 décembre 2026, 23 h 15 (heure de Paris)
+  CE FICHIER : V160, enregistrée le 29 décembre 2026, 23 h 55 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V160 29 décembre 2026, 23 h 55
+       Survol visible (Playlist, lecteur, menus), arrondis harmonisés, sous-parties dans le menu Affichage, nouveaux boutons en haut du Mix avec Slam, icône de l'application un peu plus grande.
   V159 29 décembre 2026, 23 h 15
        BPM gardé dans la liste après « Réanalyser », mini lecteur à gauche du lancement rapide dans Mix, moins de craquements sur téléphone, nombre de sons trouvés par la recherche et leurs styles en tête, coches bleu cyan, icône dossier alignée, vagues plus serrées sur grand écran, barres de l'en-tête sur la Playlist, maison centrée, page start PC (menu, retour, son), pourcentage du volume sur téléphone.
   V158 29 décembre 2026, 23 h 12
@@ -5190,7 +5192,48 @@
             const flottant = () => !phone() && entete() !== 'ancien' && st.menus !== 'ancien';
             const sansBarre = () => { const o = $('osTrack'); if (o) o.classList.remove('on'); };
             let fixe = false, dernier = null, etats = null;
+            // les sous-parties (Affichage) : une deuxième boîte à droite, avec le même petit passage
+            let sous = null;
+            function fermerSous() {
+                if (!sous) return; const m = $('daRapide');
+                sous.d.appendChild(sous.c); sous.d.classList.remove('ici'); sous = null;
+                if (m) { m.querySelector('.mnv2').classList.remove('on'); $('daPont2').style.display = 'none'; }
+            }
+            function ouvrirSous(d) {
+                const m = $('daRapide'); if (!m || (sous && sous.d === d)) return; fermerSous();
+                const c = d.querySelector('.hb-sous-corps'), v2 = m.querySelector('.mnv2');
+                sous = { d, c }; d.classList.add('ici'); v2.appendChild(c); v2.classList.add('on'); v2.scrollTop = 0; placerSous();
+            }
+            function placerSous() {
+                const m = $('daRapide'); if (!m || !sous) return;
+                const v = m.querySelector('.mnv'), v2 = m.querySelector('.mnv2'), p = $('daPont2'), t = sous.d.querySelector('summary');
+                const c = m.getBoundingClientRect(), r = v.getBoundingClientRect(), l = t.getBoundingClientRect(), haut = document.querySelector('header').getBoundingClientRect().bottom + 4;
+                v2.style.maxHeight = (window.innerHeight - 12 - haut) + 'px';
+                const x = Math.min(r.right + 4, window.innerWidth - v2.offsetWidth - 8), h = v2.offsetHeight;
+                const y = Math.max(haut, Math.min(l.top + l.height / 2 - h / 2, window.innerHeight - 12 - h));
+                v2.style.left = (x - c.left) + 'px'; v2.style.top = (y - c.top) + 'px';
+                const a = 5, ht = Math.round(l.height) + 2 * a, q = ht - a, bord = `M.5 0Q.5 ${a} 3 ${a}Q5.5 ${a} 5.5 0M.5 ${ht}Q.5 ${q} 3 ${q}Q5.5 ${q} 5.5 ${ht}`;
+                p.innerHTML = `<svg width="6" height="${ht}" viewBox="0 0 6 ${ht}"><path class="fond" d="M0 0H1Q1 ${a} 3 ${a}Q5 ${a} 5 0H6V${ht}H5Q5 ${q} 3 ${q}Q1 ${q} 1 ${ht}H0Z"/><path class="trait" d="${bord}"/></svg>`;
+                Object.assign(p.style, { display: x >= r.right ? 'block' : 'none', left: (r.right - c.left - 1) + 'px', width: '6px', height: ht + 'px', top: (l.top - a - c.top) + 'px' });
+            }
+            function brancherSous(m) {
+                const volet = m.querySelector('.mnv'); let att = 0, vise = null;
+                volet.addEventListener('click', e => { const t = e.target.closest('.hb-sous > summary'); if (!t) return; e.preventDefault(); ouvrirSous(t.parentNode); });
+                volet.addEventListener('pointermove', e => {
+                    if (e.pointerType !== 'mouse') return; const t = e.target.closest('.hb-sous > summary');
+                    const d = t ? t.parentNode : null; if (d === vise) return; vise = d; clearTimeout(att);
+                    if (d && !(sous && sous.d === d)) att = setTimeout(() => ouvrirSous(d), sous ? 100 : 20);
+                });
+                volet.addEventListener('pointerleave', () => { clearTimeout(att); vise = null; });
+                volet.addEventListener('scroll', placerSous, { passive: true });
+                m.addEventListener('keydown', e => {
+                    const t = e.target.closest('.hb-sous > summary');
+                    if (e.key === 'ArrowRight' && t) { e.preventDefault(); e.stopPropagation(); ouvrirSous(t.parentNode); const f = m.querySelector('.mnv2 :is(button, select, input)'); if (f) f.focus(); }
+                    else if (e.key === 'ArrowLeft' && sous && e.target.closest('.mnv2') && !e.target.matches('select, input')) { e.preventDefault(); e.stopPropagation(); sous.d.querySelector('summary').focus(); fermerSous(); }
+                });
+            }
             function fermerRapide() {
+                fermerSous();
                 const m = $('daRapide'); fixe = false; if (!m) return; sansBarre();
                 if (etats) {
                     const f = $('hamburgerModal').querySelector('.modal-close-btn');
@@ -5201,6 +5244,7 @@
             // la partie choisie s'ouvre à droite de la liste
             function montrer(n) {
                 const m = $('daRapide'); if (!m || !etats || !etats[n]) return; sansBarre();
+                if (sous && !etats[n][0].contains(sous.d)) fermerSous();
                 dernier = etats[n][0]; const v = m.querySelector('.mnv');
                 etats.forEach(([d], k) => d.classList.toggle('vu', k === n));
                 m.querySelectorAll('.mnl button').forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-expanded', k === n); });
@@ -5235,7 +5279,7 @@
                 const vide = id => !$(id).classList.contains('has-history'), m = document.createElement('div');
                 acc = flottant();
                 m.id = 'daRapide'; m.setAttribute('role', acc ? 'dialog' : 'menu'); m.setAttribute('aria-label', acc ? 'Réglages' : 'Menu'); if (acc) m.className = 'acc modal-content';
-                m.innerHTML = acc ? '<div class="mnl"></div><div class="mnv modal-content"></div><div id="daPont"></div>' : '<div class="gr">' + b('start', 'Page start', '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>', 0, !(window.__rpStartOk && window.__rpStartOk()))
+                m.innerHTML = acc ? '<div class="mnl"></div><div class="mnv modal-content"></div><div id="daPont"></div><div class="mnv2 modal-content"></div><div id="daPont2"></div>' : '<div class="gr">' + b('start', 'Page start', '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>', 0, !(window.__rpStartOk && window.__rpStartOk()))
                     + b('plein', document.fullscreenElement ? 'Fenêtre' : 'Plein écran', '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>')
                     + b('casque', 'Casque', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="7" rx="1.600"/><rect x="16.500" y="14" width="4.500" height="7" rx="1.600"/>', $('globalCueBtn').classList.contains('active'))
                     + b('annuler', 'Annuler', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>', 0, vide('undoHeaderBtn'))
@@ -5253,6 +5297,7 @@
                         liste.appendChild(t); d.open = true; volet.appendChild(d); if (suivre) suivre.observe(d);
                         t.addEventListener('click', () => montrer(n)); t.addEventListener('focus', () => montrer(n));
                     });
+                    brancherSous(m);
                     // au survol, après un court arrêt : la souris qui file vers la droite ne change pas de partie en route
                     let att = 0, vise = -1;
                     const viser = (n, ms) => { clearTimeout(att); vise = n; att = setTimeout(() => { vise = -1; montrer(n); }, ms); };
@@ -8123,7 +8168,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
 
             <details class="hb-section">
                 <summary>🖼️ Affichage</summary>
-                <div class="hb-sub">Pads</div>
+                <details class="hb-sous"><summary>Pads</summary><div class="hb-sous-corps">
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Repère casque</span>
                     <select id="cueStyleSel" class="modal-cat-btn hb-sel" onchange="setPadDisplayOption('cueStyle', this.value)">
@@ -8150,7 +8195,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     <span class="compressor-toggle-label">Bord gauche du pad = casque</span>
                     <button type="button" class="compressor-state-btn" id="tapEdgeBtn" onclick="togglePadDisplayOption('tapEdge')">ON</button>
                 </div>
-                <div class="hb-sub">Icônes des onglets</div>
+                </div></details>
+                <details class="hb-sous"><summary>Icônes des onglets</summary><div class="hb-sous-corps">
                 <div class="hb-row">
                     <span class="compressor-toggle-label ni-label"><span class="nav-icon" data-ni="pads"></span>Pads</span>
                     <select class="modal-cat-btn hb-sel" data-ni-opt="pads" aria-label="Icône Pads" onchange="setNavIconOption('pads', this.value)"></select>
@@ -8175,7 +8221,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         <option value="jamais">Jamais</option>
                     </select>
                 </div>
-                <div class="hb-sub">Couleurs et en-tête</div>
+                </div></details>
+                <details class="hb-sous"><summary>Couleurs et en-tête</summary><div class="hb-sous-corps">
                 <button type="button" class="modal-cat-btn da-open" onclick="hbOpenSub('colorsModal', DA.ouvrir)"><i></i>Couleurs et fond…</button>
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Logo</span>
@@ -8199,6 +8246,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         <option value="meme">Même couleur</option>
                     </select>
                 </div>
+                </div></details>
+                <details class="hb-sous"><summary>Menus et aides</summary><div class="hb-sous-corps">
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Style des menus</span>
                     <select class="modal-cat-btn hb-sel" id="daMenusSel" aria-label="Style des menus" onchange="DA.reglerMenus(this.value)">
@@ -8230,7 +8279,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         <option value="0">Caché</option>
                     </select>
                 </div>
-                <div class="hb-sub">Pages</div>
+                </div></details>
+                <details class="hb-sous"><summary>Pages</summary><div class="hb-sous-corps">
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Page start</span>
                     <select class="modal-cat-btn hb-sel" id="daAccueilSel" aria-label="Page start" onchange="DA.reglerAccueil(this.value)">
@@ -8268,7 +8318,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         <option value="vif">Vif (ancien)</option>
                     </select>
                 </div>
-                <div class="hb-sub">Ouverture et fond</div>
+                </div></details>
+                <details class="hb-sous"><summary>Ouverture et fond</summary><div class="hb-sous-corps">
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Animation d'ouverture</span>
                     <button type="button" class="compressor-state-btn" id="introAnimBtn" onclick="toggleIntroAnim()">ON</button>
@@ -8281,6 +8332,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     <span class="compressor-toggle-label">Vagues animées en fond</span>
                     <button type="button" class="compressor-state-btn" id="bgWavesBtn" onclick="toggleBgWaves()">ON</button>
                 </div>
+                </div></details>
             </details>
 
             <details class="hb-section pc-only-block">
@@ -8317,7 +8369,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V159 · 29 décembre 2026, 23 h 15</div>
+            <div class="hb-version" id="hbVersion">Version V160 · 29 décembre 2026, 23 h 55</div>
         </div>
     </div>
 
@@ -22323,6 +22375,14 @@ h3{margin:10px 2px 5px;font-size:11px;letter-spacing:.06em;color:var(--dim);text
 .vide{border:1px dashed var(--line);border-radius:8px;padding:18px 12px;text-align:center;color:var(--dim);font-size:13px}
 .nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;color:#fff}.nm small{color:var(--A);font-weight:600;font-size:11px;margin-left:6px}
 .tp{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}.tp.fin{color:#ff4d6d}
+button{border-radius:10px}.co{border-radius:14px}
+#seg .pages{display:flex;gap:4px;padding:3px;border-radius:13px;background:color-mix(in srgb, var(--panel-color) 80%, transparent);border:1px solid var(--line)}
+#seg .pages button{flex:1;border-color:transparent;background:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px}
+#seg .pages button.on{color:#fff;border-color:var(--A);background:linear-gradient(120deg,color-mix(in srgb, var(--da-1) 30%, transparent),color-mix(in srgb, var(--da-2) 40%, transparent))}
+#seg .pages .i,#seg #slm .i{margin:0;flex:none}#seg #slm{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;order:1}
+#ap.tel #seg .pages{flex:1}#ap:not(.tel) #seg .pages button{flex:0 0 auto;min-width:130px}
+#ap.plat:not(.tel) #seg .pages button{min-width:108px;padding:0 8px}#ap.plat:not(.tel) #seg #slm{width:40px;padding:0;justify-content:center;font-size:0;gap:0}
+#seg .tp.aid{font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{width:32px;min-height:32px;padding:0;color:var(--dim)}.tag.A{background:var(--A);color:#012;border-color:var(--A)}.tag.B{background:var(--B);color:#203;border-color:var(--B)}
 .sq{width:38px;min-height:38px;padding:0;flex:none}
 .fade{color:var(--or);border-color:rgba(255,165,2,.45)}.fondu .fade{background:var(--or);color:#210}
@@ -22388,7 +22448,7 @@ kbd{font:700 11px ui-monospace,Consolas,monospace;color:#fff;border:1px solid rg
 #pc{height:100%;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(340px,30%)}#pc.f2{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr) 262px}#pc.f2 .pad{aspect-ratio:auto;height:104px}#pc.f2 .fd{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:4px}#pc.f2 .fd>:is(.nm,.tp,.vs,.pc){grid-column:1/-1}#pc.f2 .fd button{min-height:30px}
 #pc>section{overflow:auto;border:1px solid var(--line);border-radius:9px;padding:8px;background:rgba(8,11,21,.6)}#pc.f2 .z2{grid-row:2;grid-column:1/-1;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:10px}#pc.f2 .z2 .dj{overflow:auto}#pc.f2 #fds{min-height:0}#pc .pads{--pw:128px}#pc.f2 .fd{flex-basis:92px}
 #pc h3:first-child{margin-top:0}
-#ap:not(.tel) #bas{flex-direction:row;align-items:center;gap:14px}#ap:not(.tel) #xl{flex:1.3}#ap:not(.tel) #nx{flex:1}#ap:not(.tel) #ou{flex:1.3}#ap:not(.tel) #seg button:not(.ic){flex:0 0 auto;min-width:130px}
+#ap:not(.tel) #bas{flex-direction:row;align-items:center;gap:14px}#ap:not(.tel) #xl{flex:1.3}#ap:not(.tel) #nx{flex:1}#ap:not(.tel) #ou{flex:1.3}
 #ap.tel kbd{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><main id="ap"><div id="seg"></div><iframe id="plat" title="Platines"></iframe><div id="corps"></div><div id="bas"><div id="xl"></div><div id="nx"></div><div id="ou"></div></div><div id="fi"><div></div></div><div id="toast" role="status"></div></main><div id="bulle" role="tooltip"></div>`;
@@ -22537,7 +22597,7 @@ function maj(){if(!visible()||cho.page!='mel')return;if(bouge){aRefaire=true;ret
 /* Couleur du deck B, commune au Mélangeur et aux Platines, enregistrée avec le compte */
 const COUL={1:['Cyan / violet','#8f5cff'],2:['Cyan / rose','#ff5fa8'],3:['Cyan / orange','#ffa502'],4:['Cyan / magenta','#ff3df0']};
 const coul=()=>{const r=D().reglages;return r&&COUL[r.coul]?r.coul:1},teinter=()=>$('ap').style.setProperty('--B',COUL[coul()][1]);
-function tout(){aide=false;teinter();const A=$('ap');A.className=(tel()?'tel':'')+(!petit()&&tel()?' colonne':'')+(cho.page=='plat'?' plat':'');$('seg').innerHTML=`<button data-a="page" data-v="mel" class="${cho.page=='mel'?'on':''}">Mélangeur</button><button data-a="page" data-v="plat" class="${cho.page=='plat'?'on':''}">Platines</button><button class="ic" id="vues" data-a="vues" aria-label="Options d’affichage"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button><button class="ic" id="aide" aria-label="Aide">?</button>${tel()||!clavier()?'':'<span class="tp aid">Touche : lancer ou arrêter · Maj + touche : fondu · 1 à 9 : scènes · Page ↑ ↓ : A ou B</span>'}`;maj()}
+function tout(){aide=false;teinter();const A=$('ap');A.className=(tel()?'tel':'')+(!petit()&&tel()?' colonne':'')+(cho.page=='plat'?' plat':'');$('seg').innerHTML=`<div class="pages"><button data-a="page" data-v="mel" class="${cho.page=='mel'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M3 9h4M10 15h4M17 8h4"/></svg>Mélangeur</button><button data-a="page" data-v="plat" class="${cho.page=='plat'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Platines</button></div><button id="slm" data-a="slam"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Slam</button><button class="ic" id="vues" data-a="vues" aria-label="Options d’affichage"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button><button class="ic" id="aide" aria-label="Aide">?</button>${tel()||!clavier()?'':'<span class="tp aid">Touche : lancer ou arrêter · Maj + touche : fondu · 1 à 9 : scènes · Page ↑ ↓ : A ou B</span>'}`;maj()}
 function bas(){const Q=suite(),n=Q[0]&&S1(Q[0].id),fin=!n&&lignesS().length;$('xl').innerHTML=`<button class="tag A" data-a="xa" aria-label="Aller vers A">A<small></small></button><div id="xf" tabindex="0" role="slider" aria-label="Crossfader"></div><button class="tag B" data-a="xb" aria-label="Aller vers B">B<small></small></button>`;
   $('nx').innerHTML=`<div class="tx" data-a="suite"><small>SUIVANT${Q.length>1?' · encore '+(Q.length-1):''}</small><div class="nm">${n?esc(n.nom):fin?'Fin de la suite':'Rien de prévu'}</div></div><button class="sq" data-a="plusS" aria-label="Ajouter à la suite">${IC.plus}</button><button class="go" data-a="go" ${n||fin?'':'disabled'}>${fin?'Début':'GO'} ${tel()||!clavier()?'':'<kbd>Entrée</kbd>'}</button>`;
   const k=t=>tel()||!clavier()?'':`<kbd>${t}</kbd>`;$('ou').innerHTML=`<button id="vx" class="${voix?'on':''}">${IC.voix}<span>Je parle ${k('²')}</span></button><button id="ps" class="${gele?'on':''}" data-a="gel">${gele?IC.play:IC.pause}<span>${gele?'Reprendre':'Pause'} ${k('Espace')}</span></button><button data-a="dur"><b style="font-size:16px;line-height:18px">${fondu()} s</b><span>Fondu</span></button><button id="tf" data-a="tf">${IC.fade}<span>Tout fondre ${k('Échap')}</span></button>`}
@@ -22570,7 +22630,7 @@ function drawFiche(){const o=ouvert;if(o.vues)return ficheVues();const d=$('fi')
     d.innerHTML=o.g?`<header><span class="nm">Effets du groupe ${o.g}</span>${x}</header>${f}`:`<header>${bt(s).replace('data-a="pp"','data-a="fpp"')}<span class="nm">${esc(s.nom)}<small>${esc(s.art)}</small></span>${x}</header><div class="fi-p" id="fip" data-a="aller" style="--c:${s.c}"><i></i></div><h3>Effets</h3>${f}<h3>Crossfader</h3><div class="rg tr" style="margin:0">${[['A','A'],['','Aucun'],['B','B']].map(([g,n])=>`<button data-a="fg" data-g="${g}" class="tag ${s.g==g?(g||'on'):''}">${n}</button>`).join('')}</div><h3>Régie</h3><div class="rg" style="margin:0"><button data-a="seul">Garder seulement lui</button><button data-a="fsu">Mettre dans la suite</button><button data-a="fbo" class="${s.loop?'on':''}">Boucle : ${s.loop?s.pad.loopCrossfade?'fondu 2 s':'oui':'non'}</button><button data-a="fga" class="${s.garde?'on':''}">Baisse quand je parle : ${s.garde?'non':'oui'}</button><button data-a="fcue" class="cas ${s.cue?'on':''}">Casque : ${s.cue?'oui':'non'}</button><button data-a="fmenu">Réglages du pad</button><button data-a="fde">Reprendre au début</button><button data-a="ffa" class="fade">Fondu de sortie</button></div>`}
   d.scrollTop=y}
 /* ---------- Commandes ---------- */
-const FAIT={reass:()=>{fermer();reassocier()},plus:()=>fiche({choix:'jouer'}),plusS:()=>fiche({choix:'suite'}),plusG:(s,b)=>fiche({choix:b.closest('.co').dataset.g}),fermer,vues:()=>{if(cho.page!='plat')return fiche({vues:1});try{plat.contentWindow.LIEN.menu()}catch(e){}},coul:(s,b)=>{reg().coul=+b.dataset.v;saveData();teinter();try{plat.contentWindow.LIEN.reglages(reg())}catch(e){}drawFiche()},vue:(s,b)=>{if(petit())cho.t=b.dataset.v;else cho.p=b.dataset.v;garder();partager();fermer();tout()},page:(s,b)=>allerPage(b.dataset.v),sens:(s,b)=>{cho.b=+b.dataset.v;garder();partager();maj()},
+const FAIT={slam:()=>{if(window.SLAM)SLAM.ouvrir()},reass:()=>{fermer();reassocier()},plus:()=>fiche({choix:'jouer'}),plusS:()=>fiche({choix:'suite'}),plusG:(s,b)=>fiche({choix:b.closest('.co').dataset.g}),fermer,vues:()=>{if(cho.page!='plat')return fiche({vues:1});try{plat.contentWindow.LIEN.menu()}catch(e){}},coul:(s,b)=>{reg().coul=+b.dataset.v;saveData();teinter();try{plat.contentWindow.LIEN.reglages(reg())}catch(e){}drawFiche()},vue:(s,b)=>{if(petit())cho.t=b.dataset.v;else cho.p=b.dataset.v;garder();partager();fermer();tout()},page:(s,b)=>allerPage(b.dataset.v),sens:(s,b)=>{cho.b=+b.dataset.v;garder();partager();maj()},
  fiche:s=>fiche({s}),fxg:(s,b)=>{getSharedAudioContext();fiche({g:b.closest('.co').dataset.g})},pp:s=>s.bascule(),fade:s=>{s.sort?s.lance(.3):s.fade()},re:s=>s.relance(),g:s=>{s.groupe({'':'A',A:'B',B:''}[s.g]);maj()},loop:s=>{cyclePadLoopDirect(s.id);maj()},
  pad:s=>{const c=ouvert&&ouvert.choix;if(c=='suite'){ajouteS(s)}else if(c=='A'||c=='B'){s.groupe(c);if(!s.joue)s.lance();toast(s.nom+' est dans le groupe '+c);maj()}else s.joue&&!s.sort?s.fade(.04):s.lance()},
  cat:(s,b)=>{catP=+b.dataset.c;ouvert&&ouvert.choix?drawFiche():maj()},imp:()=>{const i=cat();fermer();openQuickAddPadModal(i<0?0:i)},sc:(s,b)=>rappeler(D().scenes[b.dataset.i]),edsc:()=>{edSc=!edSc;suppr=-1;maj()},scn:()=>{if(!actifs().some(s=>s.joue))return toast('Lance d’abord les sons à mémoriser.');scOn=photo('Scène '+(D().scenes.length+1));D().scenes.push(scOn);edSc=true;saveData();maj();const L=tous('.sc input');if(L.length)L[L.length-1].select()},scm:(s,b)=>{const c=D().scenes[b.dataset.i];Object.assign(c,photo(c.nom));saveData();toast('« '+c.nom+' » retient maintenant ce qui joue.');maj()},
@@ -26989,5 +27049,30 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     window.SLAM = { ouvrir, fermer, retour, sons: SONS };
 })();
 </script>
+
+    <style id="rp-arrondis">
+        /* V160 : mêmes arrondis partout (boutons 10 px, blocs 14 px) */
+        html .nav-tabs-row .nav-btn, html #navPill, html #headerMicroLiveBtn, html #masterBtnLed, html .stop-square-btn:not(.scan-stop-square-btn), html #categoriesWrapper, html .pad, html #lpPage .lp-li, html #lpPadsPage .lp-li, html #lpTout, html .pl-chip, html .web-sfx, html .modal-content :is(.modal-cat-btn, input:not([type=checkbox]):not([type=range]), select), html #daRapide .mnl button { border-radius: 10px; }
+        html #lpLec, html .pl-tab, html #webFsCard, html #webYtCard, html .web-barre, html .modal-content:not(.mnv):not(.mnv2):not(.acc), html body .hb-section, html .lp-boite { border-radius: 14px; }
+        /* Affichage : les sous-parties */
+        .hb-sous > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 6px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 0.86rem; font-weight: 600; color: #dbe5f1; }
+        .hb-sous > summary::-webkit-details-marker { display: none; }
+        .hb-sous > summary::after { content: ""; margin-left: auto; width: 7px; height: 10px; background: #8fa3c4; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+        .hb-sous[open] > summary::after { transform: rotate(90deg); }
+        #daRapide .hb-sous.ici > summary { color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--da-1) 20%, transparent), color-mix(in srgb, var(--da-2) 24%, transparent)); }
+        #daRapide .hb-sous.ici > summary::after { background: var(--da-1); }
+        #daRapide .mnv2 { position: absolute; display: none; width: 340px; max-width: none; margin: 0; padding: 12px 14px; box-sizing: border-box; overflow-y: auto; border: 1px solid var(--mn-bord); border-radius: 6px 14px 14px 6px; background: var(--panel-color); box-shadow: 14px 18px 40px rgba(0,0,0,0.6); animation: none; }
+        #daRapide .mnv2.on { display: block; }
+        #daPont2 { position: absolute; display: none; z-index: 2; pointer-events: none; } #daPont2 svg { display: block; overflow: visible; }
+        #daPont2 .fond { fill: color-mix(in srgb, var(--da-2) 24%, var(--panel-color)); } #daPont2 .trait { fill: none; stroke: var(--mn-bord); stroke-width: 1; }
+        /* survol à la souris (les flèches du clavier en profitent aussi, voir mirrorHover) */
+        @media (hover: hover) {
+            :is(#lpPage,#lpLec,#lpFeuille,#lpRechMenu,#lpPadsPage,.modal-overlay) :is(button, [role=button], label):not(:disabled):hover { filter: brightness(1.3); cursor: pointer; }
+            :is(#lpPage, #lpPadsPage) .lp-li:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--da-1) 60%, transparent); filter: brightness(1.2); }
+            :is(#lpPage,#lpLec,#lpFeuille,#lpRechMenu,#lpPadsPage,.modal-overlay) :is(.lp-o, .lp-outils button, .lp-ong button, .lp-boite button, .modal-content button):not(:disabled):hover { background-color: color-mix(in srgb, var(--da-1) 14%, transparent); }
+            #lpLec .lp-gros:not(:disabled):hover { transform: scale(1.07); }
+            .hb-sous > summary:hover { filter: brightness(1.3); }
+        }
+    </style>
 </body>
 </html>
