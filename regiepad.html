@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V162, enregistrée le 29 décembre 2026, 23 h 28 (heure de Paris)
+  CE FICHIER : V163, enregistrée le 30 décembre 2026, 0 h 13 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V163 30 décembre 2026, 0 h 13
+       Mix : réglage « Voix : éviter deux chants en même temps » (désactivé au départ). Détection légère des voix, et choix des passages où l'on chante le moins à deux, voix B après la voix A quand c'est possible.
   V162 29 décembre 2026, 23 h 28
        Platines : bandeau du mix automatique (en cours, suivant, temps avant le mix, bouton Enchaîner) et listes de la Playlist dans la fenêtre de choix d'un desk sur téléphone.
   V161 29 décembre 2026, 23 h 25
@@ -8429,7 +8431,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V162 · 29 décembre 2026, 23 h 28</div>
+            <div class="hb-version" id="hbVersion">Version V163 · 30 décembre 2026, 0 h 13</div>
         </div>
     </div>
 
