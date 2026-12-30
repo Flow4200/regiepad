@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V169, enregistrée le 30 décembre 2026, 1 h 33 (heure de Paris)
+  CE FICHIER : V170, enregistrée le 30 décembre 2026, 1 h 34 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V170 30 décembre 2026, 1 h 34
+       Listes et « Morceaux » : la largeur des colonnes se tire depuis n'importe quelle ligne, pas seulement depuis les titres (PC).
   V169 30 décembre 2026, 1 h 33
        Mix DJ : la montée du nouveau morceau glisse de nouveau, seul le dernier palier de chaque bande reste net. Les basses ne passent plus de 0 à 100 % d'un coup.
   V168 30 décembre 2026, 1 h 23
@@ -7723,6 +7725,10 @@ function drawExp(){if(!expVu()||$('exl').querySelector('.gl.on,.sepx.on'))return
   if(!F){const m=bandeau();if(m)cols[1].append(m);cols[1].append(entete(cols[1],1));for(const k in C){const e=dossier(noeud(k,{cat:1,pistes:C[k],ouvert:!!fermes[k]}),0);if(e){e.querySelector('.dt').onclick=()=>{fermes[k]=!fermes[k];drawExp()};cols[1].append(e)}}}
   x.replaceChildren(cols[0],...(d&&!F?[barE]:[]),cols[1]);placerExl();x.scrollTop=y;cols.forEach((c,i)=>{if(ys[i]){c.scrollTop=ys[i][0];c.scrollLeft=ys[i][1]}});etatExp()}
 function etatExp(){const L=ouvertes(),f=L.filter(p=>p.vu||p.ko).length,t=L.length&&f<L.length?(autoBpm?'BPM : '+f+' / '+L.length:'BPM en pause'):'';$('exs').textContent=t;$('exs').hidden=!t}
+const bordExl=e=>{const l=e.target.closest('.lg'),c=l&&l.closest('.col');return c&&[...c.querySelectorAll('.ent .gl')].find(g=>{const b=g.getBoundingClientRect();return b.width&&Math.abs(e.clientX-b.left-b.width/2)<=6})||null};
+$('exl').addEventListener('pointermove',e=>{if(e.pointerType=='mouse')$('exl').style.cursor=bordExl(e)?'col-resize':''});
+$('exl').addEventListener('pointerdown',e=>{const g=e.pointerType=='mouse'&&!e.button&&bordExl(e);if(!g)return;e.preventDefault();e.stopImmediatePropagation();g.dispatchEvent(new PointerEvent('pointerdown',{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,button:0}))},true);
+for(const t of['click','dblclick'])$('exl').addEventListener(t,e=>{const g=bordExl(e);if(!g)return;e.stopImmediatePropagation();e.preventDefault();if(t=='dblclick')g.dispatchEvent(new MouseEvent('dblclick'))},true);
 $('exs').onclick=()=>{autoBpm=!autoBpm;etatExp();analyser()};$('exc').onclick=connecter;$('exq').oninput=()=>{cherche=$('exq').value.trim().toLowerCase();drawExp()};
 /* ---------- Disposition PC : des blocs que l'on déplace et que l'on redimensionne ----------
    Zones : haut, gauche, droite, bas, milieu (sous les curseurs) et ges (dans le bloc Pads). Les desks A et B et la colonne du milieu restent au centre,
@@ -8453,7 +8459,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V169 · 30 décembre 2026, 1 h 33</div>
+            <div class="hb-version" id="hbVersion">Version V170 · 30 décembre 2026, 1 h 34</div>
         </div>
     </div>
 
@@ -25635,16 +25641,26 @@ return{besoin,sortie,parler,stopPlatines,platines,
     // Largeur des colonnes : on glisse le trait entre deux titres, l'une gagne ce que l'autre perd
     const largeurs = () => { const c = R.cols; if (Array.isArray(c) && c.length === COLS.length && c.every(n => n > 0)) page.style.setProperty('--lpc', c.map((n, i) => `minmax(${i === 3 ? 84 : i > 3 ? 58 : 30}px, ${n}fr)`).join(' ')); else page.style.removeProperty('--lpc'); };
     largeurs();
-    $('lpColonnes').addEventListener('pointerdown', e => {
-        const t = e.target.closest('.lp-sep'); if (!t || e.button) return;
+    const tirerCol = (i, e) => {
         e.preventDefault();
-        const i = +t.dataset.c, x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], mini = j => j === 3 ? 84 : j > 3 ? 60 : 34, m = mini(i + 1);
+        const x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], mini = j => j === 3 ? 84 : j > 3 ? 60 : 34, m = mini(i + 1);
         const bouge = v => { const d = Math.max(mini(i) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.cols = n; largeurs(); };
         const fin = () => { removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); document.documentElement.classList.remove('lp-tire-col'); garder(); };
         document.documentElement.classList.add('lp-tire-col');
         addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
-    });
+    };
+    $('lpColonnes').addEventListener('pointerdown', e => { const t = e.target.closest('.lp-sep'); if (t && !e.button) tirerCol(+t.dataset.c, e); });
     $('lpColonnes').addEventListener('dblclick', e => { if (e.target.closest('.lp-sep')) { delete R.cols; largeurs(); garder(); } });
+    // Numéro de la frontière sous la souris, dans une ligne ; -1 ailleurs
+    const bordCol = e => {
+        const l = e.target.closest('.lp-li'), c = l && l.querySelector('.lp-cols'); if (!c) return -1;
+        const k = [...c.children];
+        for (let i = 0; i < k.length - 1 && i < COLS.length - 1; i++) if (Math.abs(e.clientX - (k[i].getBoundingClientRect().right + k[i + 1].getBoundingClientRect().left) / 2) <= 6) return i;
+        return -1;
+    };
+    $('lpLignes').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') $('lpLignes').style.cursor = bordCol(e) < 0 ? '' : 'col-resize'; });
+    $('lpLignes').addEventListener('pointerdown', e => { const i = e.pointerType === 'mouse' && !e.button ? bordCol(e) : -1; if (i >= 0) { e.stopImmediatePropagation(); tirerCol(i, e); } }, true);
+    for (const t of ['click', 'dblclick']) $('lpLignes').addEventListener(t, e => { if (e.pointerType !== 'touch' && bordCol(e) >= 0) { e.stopImmediatePropagation(); e.preventDefault(); if (t === 'dblclick') { delete R.cols; largeurs(); garder(); } } }, true);
     $('lpStyles').addEventListener('contextmenu', e => {
         const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
         e.preventDefault();
