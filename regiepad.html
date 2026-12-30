@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V189, enregistrée le 30 décembre 2026, 6 h 52 (heure de Paris)
+  CE FICHIER : V190, enregistrée le 30 décembre 2026, 6 h 56 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V190 30 décembre 2026, 6 h 56
+       Icônes dossier : alignées avec l'étoile et la croix sur la page Start ; remises droites dans la fenêtre Réassocier et le menu.
   V189 30 décembre 2026, 6 h 52
        Loupe : le bouton d'origine (dans la barre, arrondi à gauche par le cadre, bord droit droit), avec le nouveau dégradé.
   V188 30 décembre 2026, 6 h 39
@@ -3844,11 +3846,11 @@
         .ra-quoi label { display: flex; align-items: center; gap: 6px; cursor: pointer; } .ra-quoi input { width: 16px; height: 16px; margin: 0; accent-color: var(--da-1); }
         .ra-fo { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: none; padding: 0 6px; color: #fff; font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.07); } .ra-fo.off { color: #cfd9e8; }
         .ra-fo .ra-fav.on { color: #ffa502; } .ra-fo .ra-fav.on svg { fill: #ffa502; }
-        .ra-fo svg.ra-dos { position: relative; top: 1.5px; width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1px; fill: rgba(255, 165, 2, 0.14); }
+        .ra-fo svg.ra-dos { width: 23px; height: 23px; stroke: #ffa502; stroke-width: 1px; fill: rgba(255, 165, 2, 0.14); }
         .ra-fo svg.ra-dos path, .hm-fi path { vector-effect: non-scaling-stroke; }
         .ra-etat { flex: none; width: 28px; height: 28px; display: grid; place-items: center; } .ra-etat .ra-spin { margin: 0; }
         .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
-        .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -5.5px; position: relative; top: 2.5px; }
+        .hm-fo > span { display: flex; align-items: center; gap: 4px; min-width: 0; } .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; flex: none; }
         #selectedFoldersContainer { max-height: 210px !important; }
         /* suivi du scan : comme au menu de départ, une barre et une ligne de texte, sans boîte */
         #scanProgressSection, #quickScanModal .modal-content .m-bloc { background: none !important; border: 0 !important; padding: 2px 6px !important; }
@@ -8543,7 +8545,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V189 · 30 décembre 2026, 6 h 52</div>
+            <div class="hb-version" id="hbVersion">Version V190 · 30 décembre 2026, 6 h 56</div>
         </div>
     </div>
 
