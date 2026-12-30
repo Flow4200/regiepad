@@ -4062,6 +4062,8 @@
         .lp-li.tire { border-color: #00f3ff !important; z-index: 5; transform: scale(1.02); box-shadow: 0 0 0 2px #00f3ff, 0 0 20px 3px rgba(0, 243, 255, 0.75), inset 0 0 16px rgba(0, 243, 255, 0.35); }
         #lpVersRapide { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom)); height: 46px; z-index: 41; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #00f3ff; background: #0b1626; color: #fff; font-weight: 700; font-size: 0.9rem; pointer-events: none; }
         #lpVersRapide.on { display: flex; }
+        .lp-vox { flex: none; font-style: normal; font-size: 0.68rem; font-weight: 800; white-space: nowrap; padding: 1px 6px; border-radius: 6px; border: 1px solid #ff4fd8; color: #ff9be6; }
+        .lp-vox[hidden] { display: none; }
         .lp-info2 { font-size: 0.8rem; color: #ff9db6; padding: 2px 4px 8px; }
         #lpFeuille { display: none; position: fixed; inset: 0; z-index: 12000; background: rgba(0, 0, 0, 0.65); align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
         #lpFeuille.on { display: flex; }
@@ -22909,6 +22911,8 @@ window.MIXPLAT={
   tempo(nom,b){if(!(b>0))return 0;if(b>=155)b/=2;const t=(/^\s*\[([^\]]*)\]/.exec(String(nom))||[])[1]||'';return b<=100&&/hard ?tech|hard ?core|speed ?core|french ?core|gabb?er|hard ?style|hard ?trance|psy[ -]?tran[cs]|hi[ -]?tech|drum ?(and|&|n|'n') ?bass|\bdnb\b|jungle|neurofunk/i.test(t)?b*2:b},
   stylesOtes:()=>Object.keys(D().styles||{}),oterStyle(t){D().v=1;(D().styles||(D().styles={}))[t]=1;bientot()},rendreStyles(){if(D().styles){D().styles={};bientot()}},
   /* Styles réglés à la main, par nom de fichier : mixData.stylesMain[clé] = [ajoutés, enlevés] */
+  /* Ce que l'application a entendu : mixData.traits[clé] = lettres B (pas de rythme), K (pas de grosse caisse), V (des voix) */
+  traits:k=>(D().traits||{})[k],noterTraits(k,v){if(!k)return;const T=D().traits||(D().traits={});if(T[k]===v)return;D().v=1;T[k]=v;bientot()},
   note:k=>(D().notes||{})[k]||0,noterNote(k,n){if(!k)return;const N=D().notes||(D().notes={});D().v=1;if(n)N[k]=n;else delete N[k];bientot()},
   stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
@@ -23950,6 +23954,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
     // Un même style écrit de plusieurs façons
     const COLLES = [[/psy[ _-]*tran(s|ce|se)?\b/g, 'psytrance'], [/chill[ _-]*hop/g, 'chillhop'], [/hip[ _-]*hop/g, 'hiphop'], [/trip[ _-]*hop/g, 'triphop'], [/drum ?(and|&|n|'n') ?bass/g, 'dnb'], [/hard[ _-]*core/g, 'hardcore'], [/french[ _-]*core/g, 'frenchcore'], [/speed[ _-]*core/g, 'speedcore'], [/hard[ _-]*tech(?!no)/g, 'hardtech'], [/hard[ _-]*style/g, 'hardstyle'], [/break[ _-]*beats?/g, 'breakbeat'], [/down[ _-]*tempo/g, 'downtempo'], [/psy[ _-]*chill/g, 'psychill'], [/prog[ _-]*house/g, 'prog house'], [/afro[ _-]*beats?/g, 'afrobeat'], [/afro[ _-]*house/g, 'afro house']];
     const lus = new Map(), lusDos = new Map();
+    // Styles trouvés à l'écoute : « Nobeat » (aucun rythme régulier), « Nokick » (un rythme, mais pas de grosse caisse), « Vocal » (des voix, juste environ 8 fois sur 10)
+    const NOMS_TRAITS = { B: 'Nobeat', K: 'Nokick', V: 'Vocal' };
     function motsStyle(texte) {
         const mots = COLLES.reduce((t, [r, m]) => t.replace(r, m), texte.toLowerCase()).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 1 && w !== 'and');
         return [...new Set(mots.map(w => MOTS[w] || w[0].toUpperCase() + w.slice(1)))];
@@ -23981,7 +23987,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
         const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
         r.note = MIXPLAT.note(k);
-        r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : [])])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
+        const entendu = [...(MIXPLAT.traits(k) || '')].map(c => NOMS_TRAITS[c]).filter(Boolean);
+        r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : []), ...entendu])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
         if (main) r.st = r.tags.join(' ');
         else if (r.st && motsStyle(r.st).some(t => otes.has(t))) r.st = r.tags.join(' ');
         else if (!r.st) r.st = dossier.filter(t => !otes.has(t)).join(' ');
@@ -24251,6 +24258,30 @@ return{besoin,sortie,parler,stopPlatines,platines,
         }
         return { deux: q ? deux / q : 0, note: (finA >= 0 && debB > finA ? 1 : 0) - 4 * (q ? deux / q : 0) };
     }
+    // Part des temps de la grille qui commencent par une frappe grave
+    function frappes(r) {
+        const per = 60 / r.bpm, L = r.low, fr = r.fr, tri = Float32Array.from(L).sort(), haut = tri[Math.floor(tri.length * 0.95)] || 1; let n = 0, k = 0;
+        for (let t = r.off - Math.floor(r.off / per) * per; t < L.length / fr - per; t += per) {
+            const i = Math.round(t * fr); let pic = 0, creux = 1e9;
+            for (let j = i - 9; j <= i + 14; j++) if (L[j] > pic) pic = L[j];
+            for (let j = i - Math.round(per * 0.45 * fr); j <= i - 3; j++) if (j >= 0 && L[j] < creux) creux = L[j];
+            n++; if (pic > 0.3 * haut && pic > 2 * creux) k++;
+        }
+        return n ? k / n : 0;
+    }
+    function ecouter(x, i) {
+        const k = MIXPLAT.cle(x.ref.n), rythme = !(i.r.bpm > 0) ? 'B' : frappes(i.r) < 0.1 ? 'K' : '', avant = MIXPLAT.traits(k) || '';
+        MIXPLAT.noterTraits(k, rythme + (avant.includes('V') ? 'V' : ''));
+        if (!i.voix) i.voix = voixSon(x.f.url).catch(() => null);
+        i.voix.then(q => { if (!q) return; MIXPLAT.noterTraits(k, rythme + (q.filter(v => v > 0.5).length >= 0.3 * q.length ? 'V' : '')); dessiner(); });
+    }
+    // Ce qui chante, pour le lecteur : « mix vocal » quand les deux chantent
+    function direVoix() {
+        const vocal = u => { const y = u && L.src && trouver(L.src, u); return !!y && y.tags.includes('Vocal'); }, p = X.T ? X.T.p : X.plan;
+        if (!mixte() || !p || !p.vers) return vocal(L.cur) ? 'vocal' : '';
+        const a = vocal(p.de), b = vocal(p.vers);
+        return a && b ? 'mix vocal' : a ? (X.T ? 'vocal : sortant' : 'vocal : en cours') : b ? (X.T ? 'vocal : entrant' : 'vocal : suivant') : '';
+    }
     function infoMix(x) {
         const k = cleBpm(x.ref);
         if (!X.infos.has(k)) {
@@ -24259,7 +24290,9 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const blob = await (await fetch(x.f.url)).blob();
                 if (blob.size > 6e7) return null;
                 const r = await analyserSon(blob);
-                return { r, n: x.ref.n };
+                const i = { r, n: x.ref.n };
+                try { ecouter(x, i); } catch (e) { console.warn('voix et styles', e); }
+                return i;
             })().catch(() => null));
         }
         return X.infos.get(k).then(i => {   // la grille est relue à chaque fois : elle a pu être corrigée à la main entre-temps
@@ -25081,7 +25114,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
         ${bt('rep', IC.rep, 'Répéter')}${bt('reg', IC.reg, 'Réglages du lecteur')}</div><div class="lp-bpm"><span></span><button type="button" class="lp-nb" data-e="noter"></button></div>
-        <div class="lp-tl"><div class="lp-titre"><span></span></div><button type="button" class="lp-nb g" data-e="noter"></button></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
+        <div class="lp-tl"><div class="lp-titre"><span></span></div><em class="lp-vox" hidden></em><button type="button" class="lp-nb g" data-e="noter"></button></div><div class="ench-bar lp-bar" data-e="bar"><i></i><u></u></div>
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
@@ -25388,6 +25421,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         b('has').classList.toggle('on', R.has); b('rep').classList.toggle('on', !!R.rep); met(b('rep'), R.rep === 2 ? IC.rep1 : IC.rep);
         b('reg').classList.toggle('on', ouvert); b('dodo').classList.toggle('on', !!DODO.fin);
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
+        const vox = lec.querySelector('.lp-vox'), dit = x ? direVoix() : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
         met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Voix : éviter deux chants en même temps</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
