@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V175, enregistrée le 30 décembre 2026, 2 h 05 (heure de Paris)
+  CE FICHIER : V176, enregistrée le 30 décembre 2026, 3 h 30 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V176 30 décembre 2026, 3 h 30
+       PC installé : le clic de démarrage passe en plein écran. Menu Start : icône dossier alignée ; sur téléphone, chaque dossier rechoisi est scanné tout seul. Playlist : colonne casque (chacun son casque, tous au casque, tous en salle) et « Charger sur le desk A ou B ».
   V175 30 décembre 2026, 2 h 05
        Téléphone : les réglages du contrôleur USB sont cachés (menu et onglet du Mix).
   V174 30 décembre 2026, 1 h 56
@@ -3822,7 +3824,7 @@
         .ra-fo svg.ra-dos path, .hm-fi path { vector-effect: non-scaling-stroke; }
         .ra-etat { flex: none; width: 28px; height: 28px; display: grid; place-items: center; } .ra-etat .ra-spin { margin: 0; }
         .ra-spin { flex: none; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); border-top-color: var(--da-1); animation: folderPickerSpin 0.8s linear infinite; }
-        .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -5.5px; }
+        .hm-fo .hm-fi { color: #ffa502; width: 19px; height: 19px; vertical-align: -5.5px; position: relative; top: 2.5px; }
         #selectedFoldersContainer { max-height: 210px !important; }
         /* suivi du scan : comme au menu de départ, une barre et une ligne de texte, sans boîte */
         #scanProgressSection, #quickScanModal .modal-content .m-bloc { background: none !important; border: 0 !important; padding: 2px 6px !important; }
@@ -3957,7 +3959,14 @@
         html.lp-tire-col, html.lp-tire-col * { cursor: col-resize !important; user-select: none; }
         #lpStyles:empty, #lpColonnes:empty { display: none; }
         #lpColonnes, .lp-li .lp-de.lp-cols { display: grid; grid-template-columns: var(--lpc, minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.8fr) 84px 50px 58px); gap: 8px; align-items: center; }
-        #lpColonnes { padding: 0 75px 0 48px; margin-bottom: 4px; }
+        #lpColonnes { padding: 0 107px 0 48px; margin-bottom: 4px; position: relative; min-height: 26px; }
+        /* Colonne casque : le bouton de tête à la verticale de ceux des lignes */
+        .lp-cas { width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: #6f8197; cursor: pointer; }
+        .lp-cas svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .lp-cas svg .p { fill: currentColor; }
+        .lp-cas.on { color: #00f3ff; } .lp-cas.force { opacity: 0.6; }
+        html:not(.phone-device) #lpLignes .lp-cas { height: 26px; } html:not(.phone-device) #lpLignes .lp-vide { width: 26px; }
+        #lpColonnes .lp-casm { position: absolute; right: 67px; top: 0; height: 26px; padding: 0; color: #9db0c4; } #lpColonnes .lp-casm.on { color: #00f3ff; }
+        .phone-device #lpColonnes { padding: 0; min-height: 30px; } .phone-device #lpColonnes .lp-casm { right: 71px; height: 30px; }
         #lpColonnes button { padding: 4px 0; border: 0; background: none; color: #9db0c4; font: 600 0.74rem inherit; text-align: center; white-space: nowrap; cursor: pointer; } #lpColonnes .lp-fl { font-style: normal; font-size: 0.62rem; margin-left: 4px; opacity: 0.35; } #lpColonnes button.on .lp-fl { opacity: 1; } .lp-cols .c-bpm, .lp-cols .c-t { text-align: center; } #lpColonnes button.on, #lpColonnes button:hover { color: var(--da-1); }
         .lp-cols span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: #a9b7cb; } .lp-cols .c-ti b { display: inline; color: #fff; }
         .lp-cols .c-bpm { color: var(--da-1); font-weight: 700; font-size: 0.86rem; } .lp-vide { width: 30px; flex: none; }
@@ -7931,6 +7940,8 @@ const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));
    Le lecteur des listes décide (quand, où, quels paliers) ; ici on charge, on joue et on bouge les crossfaders.
    Un crossfader n'est touché qu'au moment d'un palier : entre deux, il est au DJ. Tenu au doigt pendant un palier, il reste au DJ jusqu'au palier suivant. */
 const MA={der:[],
+  libre(){const a=desks.A,b=desks.B;return!a.sons.length?'A':!b.sons.length?'B':!a.joue()?'A':!b.joue()?'B':''},
+  async mettre(x){audio();const t=pisteListe(x);if(!t)return null;if(t.pad&&t.pad.desk)return t.pad.desk.id;const l=MA.libre();if(!l)return'';const p=await charger(t,desks[l]);return p&&p.desk?p.desk.id:null},
   async charger(x,pris,force){audio();const t=pisteListe(x);if(!t||t.pad&&t.pad.joue)return null;
     let d=t.pad&&t.pad.desk;if(d&&(d.id=='C'||pris.includes(d.id)))d=null;if(!d)d=['A','B'].filter(l=>!pris.includes(l)).map(l=>desks[l]).sort((a,b)=>a.joue()-b.joue())[0];if(!d)return null;
     if(d.joue()&&!(t.pad&&t.pad.desk==d)){if(!force)return null;d.sons.forEach(p=>p.joue&&p.couper(.3))}
@@ -8490,7 +8501,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V175 · 30 décembre 2026, 2 h 05</div>
+            <div class="hb-version" id="hbVersion">Version V176 · 30 décembre 2026, 3 h 30</div>
         </div>
     </div>
 
@@ -9726,9 +9737,9 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         };
         ENCH.nettoyer = l => (Array.isArray(l) ? l : []).filter(s => s && typeof s === 'object' && Array.isArray(s.sons)).map((s, i) => ({
             id: String(s.id || 's' + i), nom: String(s.nom || 'Sans nom').slice(0, 40),
-            tri: ['manuel', 'ajout', 'modif', 'nom', 'bpm', 'artiste', 'titre', 'style', 'temps', 'note'].includes(s.tri) ? s.tri : 'manuel', ...(s.sens === -1 ? { sens: -1 } : {}), ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}),
+            tri: ['manuel', 'ajout', 'modif', 'nom', 'bpm', 'artiste', 'titre', 'style', 'temps', 'note'].includes(s.tri) ? s.tri : 'manuel', ...(s.sens === -1 ? { sens: -1 } : {}), ...(s.dossier ? { dossier: String(s.dossier) } : {}), ...(s.auto ? { auto: true } : {}), ...(s.casque === 'oui' || s.casque === 'non' ? { casque: s.casque } : {}),
             sons: s.sons.map((x, k) => x && typeof x.id === 'string' ? { u: String(x.u || x.id + '_' + k), id: x.id, b: !!x.b }
-                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}), ...(+x.f.b ? { b: +x.f.b } : {}) } } : null).filter(Boolean)
+                : x && x.f && typeof x.f.n === 'string' ? { u: String(x.u || 'f' + i + '_' + k), f: { n: x.f.n, s: +x.f.s || 0, ...(+x.f.d ? { d: +x.f.d } : {}), ...(+x.f.a ? { a: +x.f.a } : {}), ...(x.f.o ? { o: String(x.f.o) } : {}), ...(+x.f.b ? { b: +x.f.b } : {}) }, ...(x.casque ? { casque: true } : {}) } : null).filter(Boolean)
         }));
         try { ENCH.listes = ENCH.nettoyer(JSON.parse(localStorage.getItem('suitesPads') || '[]')); } catch (e) {}
         // Une configuration vient de remplacer les pads. Sans suites dedans (ancienne version), celles d'ici restent si c'est la même régie.
@@ -9748,7 +9759,9 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
 
         // Volume général vu par un pad : à utiliser à la place de masterVolume pour tout volume de pad
         function padMaster(id) { return RAPIDE.vifs.has(id) ? Math.max(masterVolume, RAPIDE.opts.mini) : masterVolume * RAPIDE.baisse * (ENCH.siens.has(id) ? ENCH.part : 1); }
-        function getAudioDeviceForPad(pad) { return pad && RAPIDE.vifs.has(pad.instanceId) ? masterAudioDeviceId : getAudioDeviceForCueState(!!(pad && pad.cue)); }
+        // Le casque forcé par la liste qui joue passe avant le casque du pad
+        const casqueDuPad = pad => { const f = pad && ENCH.casquePad ? ENCH.casquePad(pad.instanceId) : null; return f === null ? !!(pad && pad.cue) : f; };
+        function getAudioDeviceForPad(pad) { return pad && RAPIDE.vifs.has(pad.instanceId) ? masterAudioDeviceId : getAudioDeviceForCueState(casqueDuPad(pad)); }
 
         let fsNextPageUrl = null;
         let activeAudioElements = {};
@@ -10035,7 +10048,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         function getPadAudioRouteId(pad) {
             if (!audioBusRoutingActive()) return 'master';
             if (pad && RAPIDE.est(pad.instanceId)) return 'master';
-            return globalCueMode || (pad && pad.cue) ? 'cue' : 'master';
+            return globalCueMode || casqueDuPad(pad) ? 'cue' : 'master';
         }
 
         function refreshGlobalCompressorUI() {
@@ -13116,6 +13129,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const t = ev.target;
             if (t.closest && t.closest('#fullscreenHeaderBtn, #appTitleB')) { fsReturn.wanted = false; return; } // il gère le plein écran lui-même
             if (t.closest && t.closest('input, textarea, select')) return; // ne pas gêner le clavier
+            if (t.closest && t.closest('.hm-up, #iHomeMenu [data-a="re"], #iHomeMenu [data-ask]')) return; // ils ouvrent un dossier : l'appui est pour eux
             setTimeout(returnToFullscreen, 0); // après l'action du bouton : si elle rouvre un dossier, on attend encore
         }, true);
 
@@ -20718,7 +20732,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             setStateBtn($('bgWavesBtn'), bgWavesEnabled());
             setStateBtn($('introSonBtn'), INTRO_SON.actif());
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const standalone = !!((window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone);
+            const standalone = !!((window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || (matchMedia('(display-mode: standalone)').matches && (root.classList.contains('phone-device') || matchMedia('(pointer: coarse)').matches)))) || navigator.standalone);
                         function installEngine(win) {
                 const doc = win.document, $ = id => doc.getElementById(id);
                 const root = doc.documentElement;
@@ -21370,7 +21384,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             // Autre régie choisie sur la page start : ses sons sont recherchés tout de suite, comme après la connexion
             window.__rpRegieOuverte = () => { if (root.classList.contains('pv-home') && unassignedLocalFilesSet.size && !bgScanState.fileObjectsMap.size) hmReassoc().catch(e => console.error(e)); };
-            window.__rpFoldersChanged = () => { if (homeSession() && !hm.scan && $('iHomeMenu')) { buildHomeMenu(); hmPicked(); } };
+            window.__rpFoldersChanged = () => { if (homeSession() && (!hm.scan || hm.pick) && $('iHomeMenu')) { buildHomeMenu(); hmPicked(); } };
             // Dossier rechoisi depuis ce menu et plus aucun en attente : le scan part tout seul
             function hmPicked() {
                 const f = hmFolders();
@@ -21534,7 +21548,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 const pleinTel = () => {
                     if (root.classList.contains('phone-device') && !standalone && !document.fullscreenElement && root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
                 };
-                document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#iHome')) pleinTel(); }, true);
+                document.addEventListener('click', ev => { const t = ev.target.closest ? ev.target : null; if (t && t.closest('#iHome') && !t.closest('.hm-up, #iHomeMenu [data-a="re"], #iHomeMenu [data-ask]')) pleinTel(); }, true);
                 window.__rpGoStart = () => {
                     if (state === 'done' && !document.querySelector('.modal-overlay[style*="flex"]')) {
                         try {
@@ -21751,7 +21765,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         (function pleinAuPremierClic() {
             const h = document.documentElement;
             if (h.classList.contains('phone-device') || !matchMedia('(display-mode: standalone)').matches || !h.requestFullscreen) return;
-            const aller = e => { if (!e.isTrusted) return; removeEventListener('click', aller, true); if (!document.fullscreenElement) h.requestFullscreen().catch(() => {}); };
+            const aller = e => { if (!e.isTrusted) return; removeEventListener('click', aller, true); if (e.target.closest && e.target.closest('#pvStart')) return; if (!document.fullscreenElement) h.requestFullscreen().catch(() => {}); };   // l'écran « Cliquez pour démarrer » le demande lui-même
             addEventListener('click', aller, true);
         })();
 
@@ -22888,6 +22902,7 @@ const stopPlatines=()=>{try{if(platLu)plat.contentWindow.LIEN.stop()}catch(e){}}
 let platPret=null;
 const platines=()=>platPret||(platPret=new Promise(ok=>{const v=document.getElementById('view-mix'),av=document.activeElement;v.classList.add('mix-joue');$('ap').classList.add('garde');const vu=visible()&&cho.page=='plat';ouvrirPlatines();const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.mix){clearInterval(t);if(!vu&&av&&av.focus)av.focus({preventScroll:true});ok(w.LIEN.mix)}},60)}));
 return{besoin,sortie,parler,stopPlatines,platines,
+  deskLibre(){try{return platLu?plat.contentWindow.LIEN.mix.libre():'A'}catch(e){return'A'}},
   retour(){if(!visible())return false;if(ouvert){fermer();return true}if(cho.page=='plat'&&platLu)try{return plat.contentWindow.LIEN.retour()}catch(e){}return false},
   editerBpm(c){allerPage('plat');let n=0;const t=setInterval(()=>{const w=plat.contentWindow;if(w&&w.LIEN&&w.LIEN.bpm){clearInterval(t);w.LIEN.bpm(c)}else if(++n>100)clearInterval(t)},100)},rafraichir:()=>{if(sharedAudioCtx)appliquer()},
   ouvrir(){if(sharedAudioCtx)appliquer();catP=null;tout();if(cho.page=='plat')ouvrirPlatines();else demarrer()},
@@ -24599,7 +24614,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             const f = (type, hz, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = hz; if (q) n.Q.value = q; return n; };
             try { const src = ctx.createMediaElementSource(a), b = f('lowshelf', 220), m = f('peaking', 950, 0.55), h = f('highshelf', 3600); src.connect(b); b.connect(m); m.connect(h); a.eqMix = { b, m, h }; } catch (e) { return; }
         }
-        const fic = libraryFiles.find(y => y.url === a.src), voie = globalCueMode || !lrSplitActive && (!fic || fic.cue !== false) ? 'cue' : 'master';   // même sortie que le chemin direct
+        const fic = libraryFiles.find(y => y.url === a.src), voie = globalCueMode || (a.dataset && a.dataset.listeCue ? a.dataset.listeCue === 'true' : !lrSplitActive && (!fic || fic.cue !== false)) ? 'cue' : 'master';   // même sortie que le chemin direct
         const sortieSon = (audioOutputRoutes[voie] || audioOutputRoutes.master).destination;
         if (a.eqMix.vers !== sortieSon) { try { a.eqMix.h.disconnect(); } catch (e) {} a.eqMix.h.connect(sortieSon); a.eqMix.vers = sortieSon; }
     }
@@ -24714,6 +24729,19 @@ return{besoin,sortie,parler,stopPlatines,platines,
     E.stopNet = () => { if (X.T) finMix(); L.fonds.forEach(f => { clearInterval(f.t); f.a.pause(); }); L.fonds.clear(); if (L.src !== null) vider(); };
 
     // --- Lancer un son de la liste ---
+    // ---- Casque : « chacun son casque » (gardé par morceau), ou tous au casque / tous dans la salle (gardé avec la liste) ----
+    const CASQUE = (barre, plein) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6" rx="1.5"' + (plein ? ' class="p"' : '') + '/><rect x="16.5" y="14" width="4.5" height="6" rx="1.5"' + (plein ? ' class="p"' : '') + '/>' + (barre ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+    const casqueDe = (s, x) => s.casque ? s.casque === 'oui' : x.id ? !!(soundBoardPads[x.id] || {}).cue : !!(s.sons.find(y => y.u === x.u) || {}).casque;
+    function sortieCasque(el, v) {
+        if (!el || !el.dataset) return;
+        el.dataset.listeCue = el.dataset.cue = String(v); applyAudioSink(el, getAudioDeviceForCueState(v));
+    }
+    function appliquerCasque() {   // sur le son de la liste qui joue en ce moment
+        const s = L.src && suite(L.src), x = s && L.cur && trouver(L.src, L.cur); if (!x) return;
+        if (E.lib && L.el) { sortieCasque(L.el, casqueDe(s, x)); if (L.el.eqMix && !L.el.platine) brancherEq(L.el); }
+        else if (E.id) rerouteActiveAudio();
+    }
+    E.casquePad = id => { if (E.lib || E.id !== id || !L.src) return null; const s = suite(L.src); return s && s.casque ? s.casque === 'oui' : null; };
     function jouer(u, fondu, mix, ou) {   // ou : reprise à cet endroit (secondes)
         const x = trouver(L.src, u);
         if (!x) return E.arreter(300);
@@ -24731,6 +24759,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 if (activeLibAudio) toggleLibPlay(activeLibAudioId, '', '', 0);
                 toggleLibPlay(x.lib, x.f.url, x.nom, x.d);
                 const el = L.el = activeLibAudio;
+                sortieCasque(el, casqueDe(suite(L.src), x));
                 L.deb = 0; if (mix) { mix(sort, el); L.deb = X.T ? X.T.p.e : 0; } else if (el.playbackRate !== 1) el.playbackRate = 1;
                 if (R.entre === 'eq' || el.eqMix) brancherEq(el);
                 if (ou > 0) { const aller = () => { try { el.currentTime = ou; } catch (e) {} }; aller(); if (el.addEventListener) el.addEventListener('loadedmetadata', aller, { once: true }); }
@@ -25418,12 +25447,13 @@ return{besoin,sortie,parler,stopPlatines,platines,
     let lv = null, lvCle = '', lvA = 0, lvB = 0, lvTout = false, lvPas = 56;
     function ligneHtml(x) {
         const { s, ensuite, pc } = lv;
-            const p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
+            const cas = casqueDe(s, x), p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>${p || x.abs ? '<i class="lp-vide"></i>' : ''}` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
-                ${p || x.abs ? '' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
+                <button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>
+                ${p || x.abs ? '<i class="lp-vide"></i>' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
     }
     function fenetre(centre) {
@@ -25471,7 +25501,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || otes.size || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
-        met($('lpColonnes'), pc && tout.length ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : '');
+        const tete = `<button type="button" class="lp-cas lp-casm${s.casque ? ' on' : ''}" data-e="casm" title="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}" aria-label="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}">${CASQUE(s.casque === 'non', s.casque === 'oui')}</button>`;
+        met($('lpColonnes'), !tout.length ? '' : tete + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
         const racine = texteRech(), vus = chercher(l);
         const ensuite = L.src === s.id && L.etat ? apres() : null;
         lv = { s, vus, ensuite, pc, vide: racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>' };
@@ -25930,17 +25961,20 @@ return{besoin,sortie,parler,stopPlatines,platines,
         champ.onkeydown = e => { if (e.key === 'Enter' && champ.value.trim()) feuilleEl.querySelector('[data-i="0"]').click(); };
         if (!tel()) champ.focus();
     }
+    // Pose le morceau sur le desk A, ou sur le B si A est pris, sans le lancer
+    function chargerDesk(s, x) {
+        const y = s.sons.find(z => z.u === x.u), ref = y && y.f;
+        const son = { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
+        showAppNotice('Chargement de « ' + x.nom + ' »…');
+        MIX.platines().then(M => M.mettre(son)).then(l => showAppNotice(l ? '« ' + x.nom + ' » est dans le desk ' + l : l === '' ? 'Les desks A et B jouent déjà : arrête-en un.' : 'Impossible de charger ce son sur un desk.', l ? 'success' : 'warning'))
+            .catch(e => { console.error(e); showAppNotice('Impossible de charger ce son sur un desk.', 'warning'); });
+    }
     function menu(u) {
         const s = courante(), l = lignes(s.id), i = l.findIndex(x => x.u === u), x = l[i]; if (!x) return;
-        const c = x.f ? x.f.cue !== false : x.pad ? x.pad.cue : true, ch = [];   // un morceau à relier n'a ni fichier ni pad
+        const ch = [];
         ch.push([IC.tag, x.tags.length ? 'Styles : ' + x.tags.join(', ') : 'Ajouter un style', () => menuStyles(s.id, u)]);
         if (x.id) ch.push([IC.rep1, s.sons.find(y => y.u === u).b ? 'Ne plus jouer en boucle' : 'Jouer en boucle', () => { const y = s.sons.find(z => z.u === u); recordUndoSnapshot('Boucle dans la liste'); y.b = !y.b; if (L.src === s.id && L.cur === u && E.id) E.boucle = y.b; change(); }]);
-        if (!tel() && (x.id || x.f)) ch.push([IC.cas, c ? 'Envoyer dans la salle' : 'Écouter au casque', () => {
-            if (x.id) return toggleItemCue(x.id);
-            x.f.cue = !c;
-            if (activeLibAudio && activeLibAudioId === x.f.id) { activeLibAudio.dataset.cue = String(x.f.cue); applyAudioSink(activeLibAudio, getAudioDeviceForCueState(x.f.cue)); }
-            saveData(); dessiner();
-        }]);
+        if (x.id || (x.f && !x.abs)) { const l = MIX.deskLibre(); ch.push([IC.imp, l === 'B' ? 'Charger sur le desk B' : 'Charger sur le desk A', () => chargerDesk(s, x)]); }
         ch.push(...choixBpm(x));
         if (!x.bpm && !x.abs) ch.push([IC.reg, 'Analyser le BPM', () => analyserLigne(x)]);
         if (x.id || !x.abs) ch.push([IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm(x)]);
@@ -26030,6 +26064,22 @@ return{besoin,sortie,parler,stopPlatines,platines,
         },
         neuve: nouvelleListe,
         plein: () => { if (tel()) plein = !plein; else pleinPC = !pleinPC; },
+        cas: b => {
+            const s = courante(), u = uDe(b), x = lignes(s.id).find(y => y.u === u); if (!x) return;
+            if (s.casque) return showAppNotice('Pour régler un seul morceau, touche le casque en haut de la colonne jusqu’à « Chacun son casque ».');
+            if (x.id) toggleItemCue(x.id);
+            else { const y = s.sons.find(z => z.u === u); recordUndoSnapshot('Casque d’un son'); if (y.casque) delete y.casque; else y.casque = true; change(); }
+            if (L.src === s.id && L.cur === u) appliquerCasque();
+            dessiner();
+        },
+        casm: () => {
+            const s = courante(); recordUndoSnapshot('Casque de la liste');
+            if (!s.casque) s.casque = 'oui'; else if (s.casque === 'oui') s.casque = 'non'; else delete s.casque;
+            change();
+            if (L.src === s.id) appliquerCasque();
+            dessiner();
+            showAppNotice(s.casque === 'oui' ? 'Tous les morceaux au casque' : s.casque === 'non' ? 'Tous les morceaux dans la salle' : 'Chacun son casque');
+        },
         col: b => {   // un clic : A → Z, deuxième : Z → A, troisième : mon ordre
             const s = courante(), k = b.dataset.v;
             if (s.tri !== k) { s.tri = k; s.sens = 1; } else if (s.sens !== -1) s.sens = -1; else { s.tri = 'manuel'; s.sens = 1; }

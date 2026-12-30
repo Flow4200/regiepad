@@ -2609,6 +2609,22 @@ window.SONOPAD_DICO = {
 "Fondu enchaîné : désactivé": ["Crossfade: off", "Fundido encadenado: desactivado"],
 "Lance d’abord un pad.": ["Play a pad first.", "Lanza primero un pad."],
 "Ce son est à réassocier.": ["This sound needs to be relinked.", "Hay que volver a asociar este sonido."],
-"Style de boucle : {}": ["Loop style: {}", "Estilo de bucle: {}"]
+"Style de boucle : {}": ["Loop style: {}", "Estilo de bucle: {}"],
+"Charger sur le desk A": ["Load on desk A", "Cargar en el desk A"],
+"Charger sur le desk B": ["Load on desk B", "Cargar en el desk B"],
+"Sortir sur les enceintes": ["Play on the speakers", "Sacar por los altavoces"],
+"Sortir au casque": ["Play in headphones", "Sacar por los auriculares"],
+"Chargement de « {} »…": ["Loading \"{}\"…", "Cargando «{}»…"],
+"« {} » est dans le desk {}": ["\"{}\" is on desk {}", "«{}» está en el desk {}"],
+"Les desks A et B jouent déjà : arrête-en un.": ["Desks A and B are both playing: stop one.", "Los desks A y B ya están sonando: para uno."],
+"Impossible de charger ce son sur un desk.": ["This sound cannot be loaded on a desk.", "No se puede cargar este sonido en un desk."],
+"Au casque": ["In headphones", "En auriculares"],
+"Dans la salle": ["In the room", "En la sala"],
+"Tous au casque": ["All in headphones", "Todos en auriculares"],
+"Tous dans la salle": ["All in the room", "Todos en la sala"],
+"Chacun son casque": ["Each track its own", "Cada canción la suya"],
+"Tous les morceaux au casque": ["All tracks in headphones", "Todas las canciones en auriculares"],
+"Tous les morceaux dans la salle": ["All tracks in the room", "Todas las canciones en la sala"],
+"Pour régler un seul morceau, touche le casque en haut de la colonne jusqu’à « Chacun son casque ».": ["To set a single track, tap the headphones at the top of the column until \"Each track its own\".", "Para ajustar una sola canción, toca los auriculares de arriba de la columna hasta «Cada canción la suya»."]
 };
 window.sonoDemarrer();
