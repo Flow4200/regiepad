@@ -2,11 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V171, enregistrée le 30 décembre 2026, 1 h 40 (heure de Paris)
+  CE FICHIER : V172, enregistrée le 30 décembre 2026, 1 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V171 30 décembre 2026, 1 h 40
+  V172 30 décembre 2026, 1 h 40
        Loupe et fusée intégrées au cadre des catégories ; le bord arrondi de la fusée recouvre un peu la première catégorie.
+  V171 30 décembre 2026, 1 h 36
+       PC : la molette sur les catégories les fait seulement défiler ; en remontant dans les pads, il faut s'arrêter en haut puis redonner un coup de molette pour changer de grand écran.
   V170 30 décembre 2026, 1 h 34
        Listes et « Morceaux » : la largeur des colonnes se tire depuis n'importe quelle ligne, pas seulement depuis les titres (PC).
   V169 30 décembre 2026, 1 h 33
@@ -8461,7 +8463,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V171 · 30 décembre 2026, 1 h 40</div>
+            <div class="hb-version" id="hbVersion">Version V172 · 30 décembre 2026, 1 h 40</div>
         </div>
     </div>
 
@@ -26155,11 +26157,13 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     // PC : la molette vers le haut, quand on est déjà tout en haut, passe en grand écran ; pareil pour en sortir
     function molette(racine, defileurs, bascule) {
-        let vu = 0, enTete = false, somme = 0, fait = false;
+        let vu = 0, enTete = false, somme = 0, fait = false, bouge = -1e9;
+        racine.addEventListener('scroll', () => { bouge = performance.now(); }, { capture: true, passive: true });
         racine.addEventListener('wheel', e => {
-            if (tel() || e.ctrlKey || e.target.closest('input, textarea, select, .lp-reg, .rapide-bar, .lp-ong')) return;
+            if (tel() || e.ctrlKey || e.target.closest('input, textarea, select, .lp-reg, .rapide-bar, .lp-ong, .categories-wrapper')) return;   // sur les catégories, la molette les fait défiler, rien d'autre
             const t = performance.now();
-            if (t - vu > 300) { enTete = enHaut(e.target, racine) && defileurs().every(el => !el || el.scrollTop <= 2); somme = 0; fait = false; }
+            if (t - vu > 300) { enTete = t - bouge > 700 && enHaut(e.target, racine)   // en remontant, il faut s'être arrêté en haut avant de redonner un coup de molette
+                 && defileurs().every(el => !el || el.scrollTop <= 2); somme = 0; fait = false; }
             vu = t;
             if (!enTete || fait || e.deltaY >= 0) return;
             somme -= e.deltaY;
