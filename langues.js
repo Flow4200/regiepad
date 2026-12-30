@@ -2658,6 +2658,13 @@ window.SONOPAD_DICO = {
 "Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.": ["Key not learned yet: open “Controller” and teach the keys.", "Tecla aún no aprendida: abre «Controlador» y enseña las teclas."],
   "Contenu": ["Content","Contenido"],
   "Contenu (B, K, V)": ["Content (B, K, V)","Contenido (B, K, V)"],
-  "B : pas de rythme · K : pas de grosse caisse · V : voix": ["B: no beat · K: no kick · V: vocals","B: sin ritmo · K: sin bombo · V: voz"]
+  "B : pas de rythme · K : pas de grosse caisse · V : voix": ["B: no beat · K: no kick · V: vocals","B: sin ritmo · K: sin bombo · V: voz"],
+"Terminer": ["Done", "Terminar"],
+"Configurer à l’écran": ["Set up on screen", "Configurar en pantalla"],
+"Tester les lumières": ["Test the lights", "Probar las luces"],
+"Autre console :": ["Other controller:", "Otra consola:"],
+"Quel son de la régie ?": ["Which desk sound?", "¿Qué sonido de control?"],
+"Choisir un son": ["Pick a sound", "Elegir un sonido"],
+"Retirer cette liaison": ["Remove this link", "Quitar este enlace"],
 };
 window.sonoDemarrer();
