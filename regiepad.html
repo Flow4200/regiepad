@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V220, enregistrée le 30 décembre 2026, 19 h 29 (heure de Paris)
+  CE FICHIER : V221, enregistrée le 30 décembre 2026, 19 h 33 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V221 30 décembre 2026, 19 h 33
+       Roue de réglages des listes (réanalyser années, BPM, beat et kick ; options à l'ajout), année modifiable ou ajoutable dans ⋯, « no beat / no kick » affiché sur le lecteur (retour de test).
   V220 30 décembre 2026, 19 h 29
        Année lue à la fin du titre (retirable), recherche par année (1984, -2000, +2010, 1984-1989), colonne Année et clic droit sur l'en-tête pour choisir les colonnes (PC) ; « Contenu » s'appelle « Structure ».
   V219 30 décembre 2026, 19 h 20
@@ -4063,6 +4065,7 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         html.pads-plein header, html.pads-plein .main-nav, html.pads-plein #categoriesWrapper, html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
         .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
+        #lpPage .lp-regl { flex: none; width: 34px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #9db0c4; }
         #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
         #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
         /* grandes listes : seules les lignes à l'écran sont mises en page, le changement d'onglet reste immédiat */
@@ -7812,7 +7815,7 @@ function image(){
   for(const p of pads)if(p.joue&&p.bar)p.bar.style.width=p.pos()/(p.dur||1)*100+'%';if(!$('ges').hidden)for(const p of pads)if(p.joue&&p.bar2)p.bar2.style.width=p.pos()/(p.dur||1)*100+'%';
   for(const l of lignes()){const d=desks[l],m=d.main,col=css('--'+l);for(const p of d.sons)if(p.ov&&p.ov.clientWidth)apercu(p.ov,p,d,teinte(d,p));
     vumetre(d.q('.vud'),d.an?crete(d.an):0);let niv='';if(d.an&&d.joue()){d.an.getFloatTimeDomainData(tmp);let s=0;for(const v of tmp)s+=v*v;niv=Math.sqrt(s/1024)}
-    d.q('.dh .t span').textContent=m?temps(m.montre())+' / '+temps(m.dur)+(d.sons.length>1?', '+d.sons.length+' sons':''):tel()?'Touche '+d.id+' pour charger':'Dépose un pad ici';d.q('.bd').style.boxShadow=niv?`0 0 ${4+niv*50}px ${col}`:'none'}
+    d.q('.dh .t span').textContent=m?temps(m.montre())+' / '+temps(m.dur)+(d.sons.length>1?', '+d.sons.length+' sons':'')+(/B/.test(H.traits(cleDesk(m))||'')?' · no beat':/K/.test(H.traits(cleDesk(m))||'')?' · no kick':''):tel()?'Touche '+d.id+' pour charger':'Dépose un pad ici';d.q('.bd').style.boxShadow=niv?`0 0 ${4+niv*50}px ${col}`:'none'}
   for(const d of Object.values(desks))if(d.suit){const t=d.decale()?'RECALER':'CALÉ ✓',b=d.q('.sy');if(b.textContent!=t){b.textContent=t;majTabs()}}
   const A=desks.A,B=desks.B,e=ecart(B,A),P=$('phase');if(e===null||A.gel||B.gel||!A.main.joue||!B.main.joue){P.style.display='none'}else{P.style.display='';const db=Math.abs(A.bpm()-B.bpm()),z=Math.min(db,Math.abs(A.bpm()-2*B.bpm()),Math.abs(2*A.bpm()-B.bpm())),ms=Math.round(e*60/B.bpm()*1000);P.className=z<.05&&Math.abs(ms)<=12?'ok':'';P.textContent=z>=.05?A.bpm().toFixed(1).replace('.',',')+' ≠ '+B.bpm().toFixed(1).replace('.',','):Math.abs(ms)<=12?(Math.round(ecartMesure(B.main,A.main))?'✓ 1 ≠ 1':'✓'):'B '+(ms>0?'−':'+')+Math.abs(ms)+' ms'}
 }
@@ -8743,7 +8746,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V220 · 30 décembre 2026, 19 h 29</div>
+            <div class="hb-version" id="hbVersion">Version V221 · 30 décembre 2026, 19 h 33</div>
         </div>
     </div>
 
@@ -19183,7 +19186,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes', 'liens', 'sansAnnee'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes', 'liens', 'sansAnnee', 'annees'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -23233,6 +23236,7 @@ window.MIXPLAT={
   lier(a,na,b,nb,mot){if(!a||!b||a===b)return;const L=D().liens||(D().liens={});D().v=1;L[a]={...L[a],[b]:[mot,nb]};L[b]={...L[b],[a]:[mot,na]};saveData()},
   delier(a,b){const L=D().liens;if(!L)return;for(const[x,y]of[[a,b],[b,a]])if(L[x]){const o={...L[x]};delete o[y];if(Object.keys(o).length)L[x]=o;else delete L[x]}saveData()},
   sansAnnee:k=>!!(D().sansAnnee||{})[k],noterSansAnnee(k,v){if(!k)return;const M=D().sansAnnee||(D().sansAnnee={});D().v=1;if(v)M[k]=1;else delete M[k];saveData()},
+  anneeMain:k=>(D().annees||{})[k],noterAnnee(k,v){if(!k)return;const M=D().annees||(D().annees={});D().v=1;if(v===null)delete M[k];else M[k]=v;if(D().sansAnnee)delete D().sansAnnee[k];saveData()},
   cleId:id=>{const p=soundBoardPads[id];return p?MIXPLAT.cle(p.fileName||nomPad(p)):''},
   stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
@@ -24321,7 +24325,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
         const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
         r.note = MIXPLAT.note(k);
-        r.an0 = lireAnnee(r.fich || r.nom) || lireAnnee(r.nom) || lireAnnee(r.pad && r.pad.fileName); r.an = r.an0 && !MIXPLAT.sansAnnee(k) ? r.an0 : 0;
+        r.an0 = lireAnnee(r.fich || r.nom) || lireAnnee(r.nom) || lireAnnee(r.pad && r.pad.fileName); const am = MIXPLAT.anneeMain(k); r.an = am !== undefined ? am : r.an0 && !MIXPLAT.sansAnnee(k) ? r.an0 : 0;
         const entendu = [...(MIXPLAT.traits(k) || '')].filter(c => c !== 'V' || R.marquage === 'oui').map(c => NOMS_TRAITS[c]).filter(Boolean);
         r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : []), ...entendu])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
         if (main) r.st = r.tags.join(' ');
@@ -25516,7 +25520,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         <div class="lp-bas"><span class="lp-t1"></span><span class="lp-info"></span><span class="lp-t2"></span></div>`;
     const reg = document.createElement('div'); reg.className = 'lp-reg';
     const page = document.createElement('div'); page.id = 'lpPage';
-    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><div class="search-input-wrap"><input type="text" id="lpRechIn" placeholder="Nom, style, bpm 80 90, note 4" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><span id="lpNbRech" aria-live="polite"></span><button type="button" class="search-menu-btn" data-e="rechmenu" title="Options de recherche" aria-label="Options de recherche">⋮</button><div class="search-menu" id="lpRechMenu" style="display:none"><button type="button" class="lp-rsave" data-e="rechliste"></button><label><input type="checkbox" data-r="rNom"> Chercher dans les noms (artiste, titre)</label><label><input type="checkbox" data-r="rSty"> Chercher dans les styles</label><label><input type="checkbox" data-r="rTrad"> Traduction français ⇄ anglais</label><div class="search-menu-help">espace = ET · <b>ou</b> ou <b>|</b> = OU · <b>-mot</b> = exclure · ( ) = groupes · "phrase exacte"</div><div class="search-menu-help"><b>bpm 80 90</b> = de 80 à 90 BPM · <b>bpm 120</b> = 120 BPM · <b>bpm 80 90 bpm 150 180</b> = l’un ou l’autre</div><div class="search-menu-help"><b>note 4</b> = 4 étoiles et plus · <b>note 0</b> = jamais noté</div></div></div></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
+    page.innerHTML = `<div class="lp-tabs"><button type="button" class="lp-neuf" data-e="neuve" title="Nouvelle liste" aria-label="Nouvelle liste">${IC.plus}</button><div class="lp-ong" id="lpOnglets"></div><button type="button" class="lp-regl" data-e="analyses" title="Réglages de la liste" aria-label="Réglages de la liste"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.600 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.100 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.500 1z"/></svg></button></div><div class="lp-outils" id="lpOutils"></div><div id="lpRech" class="lp-cherche" hidden><div class="search-input-wrap"><input type="text" id="lpRechIn" placeholder="Nom, style, bpm 80 90, note 4" aria-label="Chercher un morceau" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><span id="lpNbRech" aria-live="polite"></span><button type="button" class="search-menu-btn" data-e="rechmenu" title="Options de recherche" aria-label="Options de recherche">⋮</button><div class="search-menu" id="lpRechMenu" style="display:none"><button type="button" class="lp-rsave" data-e="rechliste"></button><label><input type="checkbox" data-r="rNom"> Chercher dans les noms (artiste, titre)</label><label><input type="checkbox" data-r="rSty"> Chercher dans les styles</label><label><input type="checkbox" data-r="rTrad"> Traduction français ⇄ anglais</label><div class="search-menu-help">espace = ET · <b>ou</b> ou <b>|</b> = OU · <b>-mot</b> = exclure · ( ) = groupes · "phrase exacte"</div><div class="search-menu-help"><b>bpm 80 90</b> = de 80 à 90 BPM · <b>bpm 120</b> = 120 BPM · <b>bpm 80 90 bpm 150 180</b> = l’un ou l’autre</div><div class="search-menu-help"><b>note 4</b> = 4 étoiles et plus · <b>note 0</b> = jamais noté</div></div></div></div><div class="lp-aide" id="lpAide"></div><div id="lpStyles"></div><div id="lpColonnes"></div><div id="lpLignes"></div><div class="lp-info2" id="lpRelier"></div>`;
     const dash = document.createElement('button'); dash.type = 'button'; dash.className = 'lp-dash';
     const titreDash = () => { dash.innerHTML = svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>') + '<span>' + (dash.classList.contains('ouvert') ? 'Masquer' : 'Afficher') + ' le tableau de bord</span>' + (dash.classList.contains('ouvert') ? IC.haut : IC.bas); };
     titreDash();
@@ -25820,7 +25824,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         b('has').classList.toggle('on', R.has); b('rep').classList.toggle('on', !!R.rep); met(b('rep'), R.rep === 2 ? IC.rep1 : IC.rep);
         b('reg').classList.toggle('on', ouvert); b('dodo').classList.toggle('on', !!DODO.fin);
         const o = x ? ordre() : [], total = l.reduce((a, y) => a + y.d, 0);
-        const vox = lec.querySelector('.lp-vox'), dit = x ? direVoix() : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
+        const vox = lec.querySelector('.lp-vox'), dit = x ? [testRythme(x), direVoix()].filter(Boolean).join(' · ') : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
         met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Marquage automatique « vocal » (peu fiable pour l’instant)</small>${seg('marquage', [['non', 'Non'], ['oui', 'Oui']], R.marquage || 'non')}<small>Voix : éviter deux chants en même temps (avec le marquage automatique)</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
@@ -25999,6 +26003,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (appui) aRefaire = true;
         else if (!tire) fenetre();
         if (R.bpm === true) lancerBpm();
+        if (R.bk === true) lancerBk();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à réassocier : choisis leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à réassocier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
     }
@@ -26012,7 +26017,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const x = L.cur && trouver(L.src, L.cur), ici = !!v;
         mini.classList.toggle('on', !!x && !ici);
         html.classList.toggle('ench-actif', !!x && !ici);
-        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small><span>${L.auto ? 'En pause pendant l’autre son' : esc(suite(L.src).nom)}</span><span class="ench-t"></span></small></button><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
+        if (x && !ici) met(mini, `<button type="button" class="ench-nom" data-e="voir" title="Ouvrir la playlist"><b>${esc(x.nom)}</b><small><span>${L.auto ? 'En pause pendant l’autre son' : esc(suite(L.src).nom)}${testRythme(x) ? ' · <b>' + testRythme(x) + '</b>' : ''}</span><span class="ench-t"></span></small></button><button type="button" class="ench-b" data-e="mlire" title="${L.etat === 'joue' ? 'Pause' : 'Reprendre la playlist'}">${L.etat === 'joue' ? IC.pause : IC.play}</button><button type="button" class="ench-b" data-e="suiv" title="Son suivant">${IC.suiv}</button><button type="button" class="ench-b" data-e="stop" title="Arrêter la playlist">${IC.stop}</button><i></i>`);
         if ($('enchChoix').style.display === 'flex') dessinerChoix();
         afficherTemps();
         reveiller();
@@ -26122,15 +26127,15 @@ return{besoin,sortie,parler,stopPlatines,platines,
         });
         return { reste, total, faits };
     }
-    function barreBpm(b) {
+    function barreBpm(b, titre) {
         let el = $('lpBpm');
-        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; R.bpm = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; if (reana) { el.style.display = 'none'; return; } R.bpm = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
         document.documentElement.classList.toggle('bpm-fond', !!b);
         if (b) barreDuBas().firstChild.style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
         if (!b) { el.style.display = 'none'; return; }
         el.style.display = '';
         if (!el.firstChild) el.innerHTML = '<span></span><button type="button" aria-label="Arrêter le calcul des BPM">✕</button><i><u></u></i>';
-        el.querySelector('span').textContent = 'BPM : ' + b.faits + ' sur ' + b.total;
+        el.querySelector('span').textContent = (titre || 'BPM') + ' : ' + b.faits + ' sur ' + b.total;
         el.querySelector('u').style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
     }
     async function lancerBpm() {
@@ -26155,6 +26160,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                         const blob = await (await fetch(x.f.url)).blob();
                         const r = blob.size > 6e7 ? { bpm: 0 } : await analyserSon(blob);   // très long enregistrement : laissé de côté
                         const v = r.bpm > 0 ? +MIXPLAT.tempo(x.refs[0].n, r.bpm).toFixed(2) : -1; x.refs.forEach(y => { y.b = v; }); neufs++;
+                        if (R.bk === true && r.low) noterRythme(MIXPLAT.cle(x.refs[0].n), r);
                     }
                 } catch (e) { bpmRates.add(x.k); }
                 if (x.id) bpmRates.add(x.id);
@@ -26192,8 +26198,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
         showAppNotice('Virtual DJ : ' + nb(base.size) + ' morceaux lus, dont ' + nb(pads.length) + ' dans tes pads et ' + nb(listes.length) + ' dans tes listes. ' + nb(autres.length) + ' autres gardés pour plus tard.' + (gardes ? ' ' + nb(gardes) + (gardes > 1 ? ' réglages faits à la main ici conservés.' : ' réglage fait à la main ici conservé.') : '') + (autres.length < avant ? ' ' + nb(avant - autres.length) + ' laissés de côté, faute de place.' : ''), 'success');
     }
     // Largeur des colonnes : on glisse le trait entre deux titres, l'une gagne ce que l'autre perd
-    const COL_MIN = { style: 30, artiste: 30, titre: 30, note: 84, bpm: 58, annee: 54, temps: 58 };
-    const COL_DEF = { style: 'minmax(0, 0.8fr)', artiste: 'minmax(0, 1fr)', titre: 'minmax(0, 1.8fr)', note: '84px', bpm: '50px', annee: '54px', temps: '58px' };
+    const COL_MIN = { style: 30, artiste: 30, titre: 30, note: 84, bpm: 58, annee: 62, temps: 58 };
+    const COL_DEF = { style: 'minmax(0, 0.8fr)', artiste: 'minmax(0, 1fr)', titre: 'minmax(0, 1.8fr)', note: '84px', bpm: '50px', annee: '62px', temps: '58px' };
     const largeurs = () => {
         if (R.cols) { if (!R.colw && R.cols.length === 6) { R.colw = {}; ['style', 'artiste', 'titre', 'note', 'bpm', 'temps'].forEach((k, i) => { R.colw[k] = R.cols[i]; }); } delete R.cols; }
         const V = colVues().map(c => c[0]), w = R.colw, miennes = w && V.every(k => w[k] > 0);
@@ -26365,6 +26371,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             ...(p.mixBpm > 0 ? [] : [[IC.reg, 'Analyser le BPM', () => analyserLigne({ id, nom: nomPad(p) })]]),
             [IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm({ id })],
             choixLies(MIXPLAT.cleId(id), nomPad(p)),
+            [IC.tag, 'Année', () => { const k = MIXPLAT.cleId(id), an0 = lireAnnee(nomPad(p)) || lireAnnee(p.fileName), am = MIXPLAT.anneeMain(k); menuAnnee(k, { nom: nomPad(p), an0, an: am !== undefined ? am : an0 }); }],
             [IC.corb, 'Supprimer ce pad', () => { if (L.cur === id) E.arreter(300); plRemovePad({ closest: () => ({ dataset: { id } }) }); dessiner(); }, 'rouge']]);
     }
 
@@ -26478,6 +26485,82 @@ return{besoin,sortie,parler,stopPlatines,platines,
         MIX.platines().then(M => M.mettre(son)).then(l => showAppNotice(l ? '« ' + x.nom + ' » est dans le desk ' + l : l === '' ? 'Les desks A et B jouent déjà : arrête-en un.' : 'Impossible de charger ce son sur un desk.', l ? 'success' : 'warning'))
             .catch(e => { console.error(e); showAppNotice('Impossible de charger ce son sur un desk.', 'warning'); });
     }
+    // Année à la main : elle passe avant celle lue dans le titre, et une réanalyse ne l'écrase pas. Case vide = pas d'année.
+    function menuAnnee(k, x) {
+        const garde_ = v => { const t = v.trim(), a = /^\d{4}$/.test(t) ? +t : /^\d\d$/.test(t) ? (+t >= 30 ? 1900 : 2000) + +t : 0; if (t && !a) return showAppNotice('Écris l’année avec 4 chiffres, par exemple 1984.', 'warning'); MIXPLAT.noterAnnee(k, a); dessiner(); };
+        feuille('Année de « ' + x.nom + ' »', [[IC.tag, 'Enregistrer', garde_], ...(x.an0 && x.an !== x.an0 ? [[IC.reg, 'Reprendre celle du titre (' + x.an0 + ')', () => { MIXPLAT.noterAnnee(k, null); dessiner(); }]] : [])], x.an ? String(x.an) : '');
+    }
+
+    // --- Réanalyser une liste : BPM, et « no beat / no kick » (la voix est laissée de côté) ---
+    let reana = false; const essayes = new Set();
+    async function reanalyser(sons, quoi, muet) {
+        if (bpmEnCours) { if (!muet) showAppNotice('Une analyse est déjà en cours.', 'info'); return; }
+        const vus = new Set(), aFaire = sons.filter(x => { const k = cleStyle(x); if (x.abs || vus.has(k)) return false; vus.add(k); return true; });
+        if (!aFaire.length) return;
+        bpmEnCours = true; bpmStop = false; reana = true;
+        let faits = 0;
+        try {
+            for (const x of aFaire) {
+                while ((document.hidden || (!muet && mixProche())) && !bpmStop) await new Promise(r => setTimeout(r, 1500));
+                if (bpmStop) break;
+                if (!muet) barreBpm({ faits, total: aFaire.length }, quoi.bpm ? (quoi.bk ? 'BPM, beat et kick' : 'BPM') : 'Beat et kick');
+                await new Promise(r => setTimeout(r, 250));
+                try {
+                    const k = cleStyle(x); let r = null;
+                    if (x.id) {
+                        const a = await MIXPLAT.charger(x.id, true), m = new Float32Array(a.length);
+                        for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[i] / a.numberOfChannels; }
+                        r = await analyser(m, a.sampleRate);
+                        if (quoi.bpm && !soundBoardPads[x.id].mixGrille) MIXPLAT.noter(x.id, r.bpm || -1, r.off);
+                    } else {
+                        const tous = [E.act, ...E.listes].flatMap(s => s.sons), y = tous.find(z => z.u === x.u), f = y && fichierDe(y.f);
+                        if (!f || mort(f)) continue;
+                        const blob = await (await fetch(f.url)).blob(); if (blob.size > 6e7) continue;
+                        r = await analyserSon(blob);
+                        const c = MIXPLAT.fichiers()[cleBpm(y.f)];
+                        if (quoi.bpm && !(c && c[4])) { const v = r.bpm > 0 ? +MIXPLAT.tempo(y.f.n, r.bpm).toFixed(2) : -1, kb = cleBpm(y.f); tous.forEach(z => { if (z.f && cleBpm(z.f) === kb) z.f.b = v; }); }
+                    }
+                    if (quoi.bk) noterRythme(k, r);
+                } catch (e) { console.error(e); }
+                faits++;
+            }
+        } finally {
+            bpmEnCours = false; reana = false;
+            if (!muet) barreBpm(null);
+            garderListes(); if (vue()) dessiner();
+            if (!muet) showAppNotice((bpmStop ? 'Analyse arrêtée : ' : 'Analyse terminée : ') + faits + ' sur ' + aFaire.length + '.', 'success');
+        }
+    }
+    function noterRythme(k, r) {
+        const t = !(r && r.bpm > 0) ? 'B' : frappes(r) < 0.1 ? 'K' : '';
+        MIXPLAT.noterTraits(k, t + ((MIXPLAT.traits(k) || '').includes('V') ? 'V' : ''));
+    }
+    // Retour de test : ce que l'analyse a entendu, montré sur le lecteur
+    const direRythme = k => { const t = MIXPLAT.traits(k) || ''; return t.includes('B') ? 'no beat' : t.includes('K') ? 'no kick' : ''; };
+    function testRythme(x) {
+        if (!x) return '';
+        const k = cleStyle(x);
+        if (MIXPLAT.traits(k) === undefined && L.etat === 'joue' && !bpmEnCours && !essayes.has(k)) { essayes.add(k); setTimeout(() => reanalyser([x], { bk: true }, true), 1500); }
+        return direRythme(k);
+    }
+    // Option « beat et kick à l'ajout » : les titres jamais écoutés, un par un
+    function lancerBk() {
+        if (bpmEnCours) return;
+        const l = [E.act, ...E.listes].flatMap(s => lignes(s.id)).filter(x => !x.abs && MIXPLAT.traits(cleStyle(x)) === undefined && !essayes.has(cleStyle(x)));
+        if (!l.length) return;
+        l.forEach(x => essayes.add(cleStyle(x)));
+        reanalyser(l, { bk: true });
+    }
+    function menuAnalyses() {
+        const s = courante();
+        feuille('Réglages de « ' + s.nom + ' »', [
+            [IC.reg, 'Réanalyser les années', () => { const A = aff(); A.col.annee = true; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} dessiner(); const l = lignes(s.id); showAppNotice(l.filter(x => x.an).length + ' années trouvées sur ' + l.length + ' morceaux.' + (tel() ? ' Cherche par exemple 1984 ou -2000.' : ' La colonne Année est affichée.'), 'success'); }],
+            [IC.reg, 'Réanalyser les BPM', () => reanalyser(lignes(s.id), { bpm: true })],
+            [IC.reg, 'Réanalyser beat et kick', () => reanalyser(lignes(s.id), { bk: true })],
+            [R.bpm === true ? '☑' : '☐', 'À l’ajout : calculer les BPM', () => { R.bpm = R.bpm !== true; garder(); dessiner(); menuAnalyses(); }, R.bpm === true ? 'on' : ''],
+            [R.bk === true ? '☑' : '☐', 'À l’ajout : beat et kick', () => { R.bk = R.bk !== true; garder(); dessiner(); menuAnalyses(); }, R.bk === true ? 'on' : '']]);
+    }
+
     // --- Morceaux liés (« Va bien avec ») ---
     const choixLies = (k, nom) => { const n = Object.keys(MIXPLAT.liens(k) || {}).length; return [IC.lien, 'Va bien avec…' + (n ? ' (' + n + ')' : ''), () => vaBienAvec(k, nom)]; };
     // Tous les morceaux de toutes les listes et tous les pads, une fois chacun
@@ -26546,7 +26629,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         ch.push(...choixBpm(x));
         if (!x.bpm && !x.abs) ch.push([IC.reg, 'Analyser le BPM', () => analyserLigne(x)]);
         if (x.id || !x.abs) ch.push([IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm(x)]);
-        if (x.an0) ch.push([IC.tag, x.an ? 'Année ' + x.an + ' : retirer' : 'Remettre l’année ' + x.an0, () => { MIXPLAT.noterSansAnnee(cleStyle(x), !!x.an); dessiner(); }]);
+        ch.push([IC.tag, x.an ? 'Année : ' + x.an + ' (modifier)' : 'Ajouter l’année', () => menuAnnee(cleStyle(x), x)]);
         ch.push(choixLies(cleStyle(x), x.nom));
         ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
         feuille(x.nom, ch);
@@ -26646,6 +26729,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             dessiner();
         },
         affb: () => { affOuvert = !affOuvert; affX = 0; },
+        analyses: () => menuAnalyses(),
         affc: b => { const A = aff(), [v, k] = b.dataset.v.split(':'); if (k) A.col[k] = !A.col[k]; else A[v] = !A[v]; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} },
         casm: () => {
             const s = courante(); recordUndoSnapshot('Casque de la liste');
