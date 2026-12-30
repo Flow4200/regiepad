@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V205, enregistrée le 30 décembre 2026, 16 h 07 (heure de Paris)
+  CE FICHIER : V206, enregistrée le 30 décembre 2026, 16 h 37 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V206 30 décembre 2026, 16 h 37
+       Contrôleur USB : « Tester les lumières » affiche tout de suite un bandeau en bas de la page et n'attend plus l'ouverture de la sortie.
   V205 30 décembre 2026, 16 h 07
        Contrôleur USB : les molettes partent de la valeur actuelle (plus de saut à 0), cran par cran pour la vitesse et le fondu ; l'essai des lumières parcourt les 16 canaux et deux jeux de couleurs et s'affiche dans la page.
   V204 30 décembre 2026, 16 h 04
@@ -8627,7 +8629,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V205 · 30 décembre 2026, 16 h 07</div>
+            <div class="hb-version" id="hbVersion">Version V206 · 30 décembre 2026, 16 h 37</div>
         </div>
     </div>
 
@@ -27855,7 +27857,7 @@ aside h2{font-size:14px;margin:0 0 8px;color:#fff}
 <div id="etat" role="status"><@div>
 <div class="bar"><button class="btn" id="on"><@button><button class="btn" id="reessayer">Réessayer<@button><span>Actif sur :<@span><button class="btn" id="tplat">Platines<@button><button class="btn" id="tpads">Pads<@button><button class="btn" id="tmel">Mélangeur<@button><button class="btn" id="tlist">Playlist<@button><button class="btn" id="assistant">Apprendre toutes les touches<@button><span id="pas-a-pas"><b id="demande"><@b> <button class="btn" id="passer">Passer<@button> <button class="btn" id="arreter">Arrêter<@button><@span><button class="btn" id="apprendre">Apprendre cette touche<@button><button class="btn" id="numeros">Voir les touches sur l’écran<@button><button class="btn" id="copier">Copier le réglage<@button><button class="btn" id="oublier">Tout oublier<@button><@div>
 <div class="bar">Autre console : <button class="btn" id="config">Configurer à l’écran<@button><button class="btn" id="lumieres">Tester les lumières<@button><span id="liaisons"><@span><@div>
-<div class="bar" id="essai" style="font-weight:700"><@div>
+<div id="essai" role="status" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:12px 16px;border-radius:10px;background:#ffa502;color:#160f00;font-weight:800;text-align:center"><@div>
 <div class="bar">Réglages pour l’onglet : <span id="onglets" class="bar" style="margin:0"><@span><@div><div class="bar">Page de pads (potard E1) : <span id="pages"><@span><button class="btn" id="raz">Remettre mes réglages<@button><button class="btn" id="grand">Grand écran<@button><@div>
 <div class="wrap"><div id="dev"><@div>
 <aside><h2 id="titre"><@h2><div id="liste"><@div><@aside><@div>
@@ -28385,17 +28387,18 @@ window.CTL = (() => {
 
     /* ---------- Lumières : un essai, pour trouver le canal et les codes couleur. Le texte s'affiche dans la page du contrôleur ---------- */
     let essai = [], texteEssai = '';
-    async function testerLumieres() {
+    function testerLumieres() {
         const montrerTexte = t => { texteEssai = t; dessiner(); };
         essai.forEach(clearTimeout); essai = [];
+        montrerTexte('Essai des lumières lancé…'); // tout de suite, avant de parler à la console
         const sorties = acces ? [...acces.outputs.values()] : [];
         const L = sorties.filter(o => connu(o.name)).length ? sorties.filter(o => connu(o.name)) : sorties;
         if (!L.length) return montrerTexte('Aucune sortie vers la console : vérifie qu’elle est branchée et autorisée.');
-        const prets = (await Promise.all(L.map(o => o.open().then(() => o, () => null)))).filter(Boolean);
         const noms = L.map(o => o.name).join(', ');
-        if (!prets.length) return montrerTexte('Sortie « ' + noms + ' » bloquée : ferme les autres logiciels qui utilisent la console (éditeur Samson, logiciel DJ), puis recommence.');
+        /* send() ouvre la sortie tout seul : on n'attend jamais open(), qui peut ne pas répondre */
+        for (const o of L) try { const p = o.open && o.open(); if (p) p.catch(() => montrerTexte('Sortie « ' + o.name + ' » bloquée : ferme les autres logiciels et onglets qui utilisent la console, puis recommence.')); } catch (e) {}
         let erreur = '';
-        const envoyer = (type, canal, valeur) => { for (const o of prets) for (let n = 0; n < 64; n++) try { o.send([type | canal, n, valeur]); } catch (e) { erreur = ' Erreur d’envoi : ' + e.message; } };
+        const envoyer = (type, canal, valeur) => { for (const o of L) for (let n = 0; n < 64; n++) try { o.send([type | canal, n, valeur]); } catch (e) { erreur = ' Erreur d’envoi : ' + e.message; } };
         let t = 0;
         const etape = (texte, type, canal, valeur, ms) => {
             essai.push(setTimeout(() => { envoyer(type, canal, valeur); montrerTexte(texte + ' · sortie : ' + noms + erreur); }, t));
