@@ -2687,6 +2687,7 @@ window.SONOPAD_DICO = {
   "Gardés sur cet appareil seulement.": ["Kept on this device only.", "Guardadas solo en este aparato."],
   "Aucun enregistrement pour le moment.": ["No recording yet.", "Todavía no hay grabaciones."],
   "Supprimer définitivement": ["Delete for good", "Eliminar definitivamente"],
-  "Impossible de le garder dans « Mes enregistrements » (place manquante ?).": ["Could not keep it in “My recordings” (not enough space?).", "No se pudo guardar en «Mis grabaciones» (¿falta espacio?)."]
+  "Impossible de le garder dans « Mes enregistrements » (place manquante ?).": ["Could not keep it in “My recordings” (not enough space?).", "No se pudo guardar en «Mis grabaciones» (¿falta espacio?)."],
+  "Clic droit : exclure ce style, ou le remettre": ["Right-click: exclude this style, or bring it back", "Clic derecho: excluir este estilo, o recuperarlo"]
 };
 window.sonoDemarrer();
