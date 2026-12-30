@@ -2629,6 +2629,11 @@ window.SONOPAD_DICO = {
 "Chacun son casque": ["Each track its own", "Cada canción la suya"],
 "Tous les morceaux au casque": ["All tracks in headphones", "Todas las canciones en auriculares"],
 "Tous les morceaux dans la salle": ["All tracks in the room", "Todas las canciones en la sala"],
-"Pour régler un seul morceau, touche le casque en haut de la colonne jusqu’à « Chacun son casque ».": ["To set a single track, tap the headphones at the top of the column until \"Each track its own\".", "Para ajustar una sola canción, toca los auriculares de arriba de la columna hasta «Cada canción la suya»."]
+"Pour régler un seul morceau, touche le casque en haut de la colonne jusqu’à « Chacun son casque ».": ["To set a single track, tap the headphones at the top of the column until \"Each track its own\".", "Para ajustar una sola canción, toca los auriculares de arriba de la columna hasta «Cada canción la suya»."],
+"Contrôleur USB : actif": ["USB controller: on", "Controlador USB: activo"],
+"Contrôleur USB : éteint": ["USB controller: off", "Controlador USB: apagado"],
+"Contrôleur USB : actif · {}": ["USB controller: on · {}", "Controlador USB: activo · {}"],
+"Contrôleur USB : éteint · {}": ["USB controller: off · {}", "Controlador USB: apagado · {}"],
+"La console ne fait encore rien sur cet onglet.": ["The console does nothing on this tab yet.", "La consola todavía no hace nada en esta pestaña."]
 };
 window.sonoDemarrer();
