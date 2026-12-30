@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V191, enregistrée le 30 décembre 2026, 7 h 13 (heure de Paris)
+  CE FICHIER : V192, enregistrée le 30 décembre 2026, 7 h 45 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V192 30 décembre 2026, 7 h 45
+       Playlist : la liste suit le morceau en vert (sauf pendant que tu fais défiler), toucher le lecteur y ramène ; le précédent en bleu clair, les morceaux passés cochés.
   V191 30 décembre 2026, 7 h 13
        Platines : pendant le mix automatique, repères roses numérotés sur les ondes (un par palier, puis FIN).
   V190 30 décembre 2026, 6 h 56
@@ -4055,6 +4057,8 @@
         #lpNbRech { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); color: var(--da-1); font-size: 0.85rem; font-weight: 700; pointer-events: none; } #lpRechIn { padding-right: 96px; box-sizing: border-box; width: 100%; } #lpRechMenu { box-sizing: border-box; max-width: 340px; overflow: auto; } #lpRechMenu input { flex: none; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--da-1); }
         #lpRech { margin-bottom: 8px; } #lpRech[hidden] { display: none; }
         .lp-av { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #00ff66; pointer-events: none; }
+        .lp-li.prec { border-color: rgba(127, 214, 255, 0.75); border-left: 6px solid #7fd6ff; background: linear-gradient(90deg, rgba(127, 214, 255, 0.26), rgba(127, 214, 255, 0.08)), var(--panel-color); }
+        .lp-li.fait::after { content: ""; position: absolute; left: 4px; top: 5px; width: 4px; height: 9px; border: solid #7fd6ff; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
         .lp-li.tire { border-color: #00f3ff !important; z-index: 5; transform: scale(1.02); box-shadow: 0 0 0 2px #00f3ff, 0 0 20px 3px rgba(0, 243, 255, 0.75), inset 0 0 16px rgba(0, 243, 255, 0.35); }
         #lpVersRapide { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom)); height: 46px; z-index: 41; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #00f3ff; background: #0b1626; color: #fff; font-weight: 700; font-size: 0.9rem; pointer-events: none; }
         #lpVersRapide.on { display: flex; }
@@ -8551,7 +8555,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V191 · 30 décembre 2026, 7 h 13</div>
+            <div class="hb-version" id="hbVersion">Version V192 · 30 décembre 2026, 7 h 45</div>
         </div>
     </div>
 
@@ -24137,6 +24141,11 @@ return{besoin,sortie,parler,stopPlatines,platines,
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     };
     function dejaJoue(u) { if (!L.noms || L.noms.src !== L.src) return false; const v = L.noms.m.get(cleNom(u)); return !!v && v !== u; }
+    function retenirPasse(u) {   // le précédent (bleu clair) et les autres déjà passés (coche), liste par liste
+        if (!L.hist || L.hist.src !== L.src) L.hist = { src: L.src, cur: null, prec: null, faits: new Set() };
+        const h = L.hist; if (h.cur && h.cur !== u) { h.prec = h.cur; h.faits.add(h.cur); }
+        h.cur = u;
+    }
     function retenirNom(u, neuf) {
         const k = cleNom(u); if (!k) return;
         if (!L.noms || L.noms.src !== L.src) L.noms = { src: L.src, m: new Map() };
@@ -24776,6 +24785,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (mix) { sort.ontimeupdate = sort.onended = sort.onloadedmetadata = null; activeLibAudio = null; activeLibAudioId = null; }   // l'ancien continue, le mix le fera sortir
         else couper(fondu ? fondu * 1000 : 60, x.id);
         L.force = null; X.plan = null; X.retour = null; X.dit = '';
+        retenirPasse(u);
         retenirNom(u, L.cur !== u);
         L.cur = u; L.auto = false; L.fini = false; L.montee = null; E.montee = 1; L.reprise = null;
         E.depart = true;
@@ -24802,9 +24812,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         prechauffer();
         if (!L.horloge) L.horloge = setInterval(tic, 50);
         dessiner();
-        let el = $('lpLignes').querySelector('.lp-li.cur');
-        if (!el && !tire && surPage() && lv) { const i = lv.vus.findIndex(x => x.u === L.cur); if (i >= 0) { fenetre(i); el = $('lpLignes').querySelector('.lp-li.cur'); } }
-        if (el && !tire && surPage()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        suivreVert();
     }
     // Le son suivant venu du Web commence à se charger, pour partir sans attendre
     let chaud = null;
@@ -25476,7 +25484,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const { s, ensuite, pc } = lv;
             const cas = casqueDe(s, x), p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
             const quand = x.f && s.tri === 'ajout' && x.ajout ? ' · ajouté le ' + jj(x.ajout) : x.f && s.tri === 'modif' && x.modif ? ' · modifié le ' + jj(x.modif) : '';
-            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : ''} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
+            const h = L.hist && L.hist.src === s.id ? L.hist : null, passe = on || x.u === ensuite || !h ? '' : h.prec === x.u ? 'prec' : h.faits.has(x.u) ? 'fait' : '';
+            return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : passe} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
                 ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
                 <button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>
@@ -26040,7 +26049,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         },
         bar: (b, e) => { if (!L.el) return; const r = b.getBoundingClientRect(), t = temps(); if (t.d) L.el.currentTime = t.deb + Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * t.d * t.k; },
         dodo: () => feuille('Arrêter le son dans…', [0, 15, 30, 60, 90, 120, 180].map(m => [IC.dodo, m ? m + ' minutes' : 'Jamais', () => reglerDodo(m), !m && !DODO.fin ? 'on' : ''])),
-        voir: () => { if (L.src === 'pads' || String(L.src).startsWith('cat:')) { PL.mode = 'current'; PL.cat = L.src === 'pads' ? 'all' : +L.src.slice(4); } else { R.sel = L.src; PL.mode = 'import'; } plein = true; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); },
+        voir: () => { if (L.src === 'pads' || String(L.src).startsWith('cat:')) { PL.mode = 'current'; PL.cat = L.src === 'pads' ? 'all' : +L.src.slice(4); } else { R.sel = L.src; PL.mode = 'import'; } plein = true; const b = document.querySelector('.nav-tabs-row .nav-btn[onclick*="library"]'); if (b) b.click(); plRefresh(); setTimeout(montrerVert, 350); },
         sel: b => { R.sel = b.dataset.v; },
         de: (b, e) => {
             const s = courante(), u = uDe(b);
@@ -26177,6 +26186,28 @@ return{besoin,sortie,parler,stopPlatines,platines,
     window.addEventListener('pointerup', finFil); window.addEventListener('pointercancel', finFil);
     [lec, mini].forEach(z => z.addEventListener('click', e => { if (Date.now() < avaleClic) { avaleClic = 0; e.stopPropagation(); e.preventDefault(); } }, true));
     [page, pads, lec, reg, mini, $('enchChoix')].forEach(x => x.addEventListener('click', clic));
+    // Toucher le lecteur (hors boutons et barre) ramène au morceau en vert, même dans une longue liste
+    function montrerVert() {
+        if (!L.cur || !L.src || !vue()) return;
+        const pad = L.src === 'pads' || String(L.src).startsWith('cat:');
+        if (pad) { PL.mode = 'current'; PL.cat = L.src === 'pads' ? 'all' : +L.src.slice(4); } else { R.sel = L.src; PL.mode = 'import'; }
+        plRefresh(); dessiner();
+        if (!pad && lv && !$('lpLignes').querySelector('.lp-li.cur')) { const i = lv.vus.findIndex(x => x.u === L.cur); if (i >= 0) fenetre(i); }
+        const el = [...$('view-library').querySelectorAll('.lp-li.cur')].find(x => x.offsetParent);
+        if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    lec.addEventListener('click', e => { if (!e.target.closest('button, [data-e], input, .lp-bar, .lp-pil')) montrerVert(); });
+    var bougeT = 0;   // dernier défilement fait par l'utilisateur dans la playlist
+    ['touchmove', 'wheel'].forEach(n => addEventListener(n, e => { if (e.target.closest && e.target.closest('#view-library')) bougeT = Date.now(); }, { capture: true, passive: true }));
+    function suivreVert() {
+        if (!surPage() || tire || !L.cur || Date.now() - bougeT < 4000) return;
+        let el = $('lpLignes').querySelector('.lp-li.cur');
+        if (!el && lv) { const i = lv.vus.findIndex(x => x.u === L.cur); if (i >= 0) { fenetre(i); el = $('lpLignes').querySelector('.lp-li.cur'); } }
+        if (!el) return;
+        const q = el.getBoundingClientRect();
+        if (!q.height || !el.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2))) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.nav-tabs-row .nav-btn'); if (b && /library/.test(b.getAttribute('onclick') || '')) setTimeout(suivreVert, 350); }, true);
     $('enchChoix').addEventListener('input', e => { if (e.target.closest('.ench-choix')) { q = e.target.value; dessinerChoix(); } });
 
     // --- Onglets : rester appuyé un instant, puis glisser ---
