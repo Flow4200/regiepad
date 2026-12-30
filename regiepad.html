@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V186, enregistrée le 30 décembre 2026, 6 h 18 (heure de Paris)
+  CE FICHIER : V187, enregistrée le 30 décembre 2026, 6 h 37 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V187 30 décembre 2026, 6 h 37
+       Page du contrôleur : « Platine active, A ou B » s'applique aux actions de la touche et reste ; la page s'affiche aussi depuis le plein écran des Platines ; le menu de la touche reste visible.
   V186 30 décembre 2026, 6 h 18
        Contrôleur USB : la page de réglage comme la maquette, en plein écran (console, écran numéroté, plusieurs actions par touche, vitesse des effets), ouverte par le menu, l'onglet « Contrôleur » ou l'icône des Platines. Samson Conspiracy réglée d'office. Bouton d'enregistrement dans l'en-tête.
   V185 30 décembre 2026, 6 h 04
@@ -8001,7 +8003,7 @@ ctl(a0,m){audio();const[a,D]=a0.split('@'),[t,n]=a.split(':'),x=m.x,d=desks[D]||
   if(a=='rec')return $('enr').click();
   const clic=q=>executer(`#d${d.id} ${q}`);
   if(/^(sync|eg|j-|j\+|f-|f1|f\+|slip|over)$/.test(a))return clic(`[data-a="${a}"]`);if(a=='bpm')return clic('[data-a="eg"]');if(a=='jm'||a=='jp')return clic(`[data-a="${a=='jm'?'j-':'j+'}"]`);if(a=='fm'||a=='fp')return clic(`[data-a="${a=='fm'?'f-':'f+'}"]`);
-  if(a=='rep')return clic('.ro');if(a=='xa'||a=='xb')return $(a).click();if(a=='xcasq')return $('casq').click();
+  if(a=='rep')return clic('.ro');if(a=='xa'||a=='xb')return $(a).click();if(a=='cas')return clic('.cas');
   if(t.startsWith('playsync')){const e=desks[a.slice(-1)];if(!e.main)return toast('Le desk '+e.id+' est vide.');return e.joue()?executer(`#d${e.id} [data-a="play"]`):calerLancer(e.id)}
   if(a=='play')return clic('[data-a="play"]');if(a=='stop')return clic('[data-a="stop"]');if(a=='deck')return passerMaster();if(a=='in'||a=='out'||a=='cue')return clic(`[data-a="${a}"]`);if(a=='casq')return $('casq').click();if(a=='tout')return $('stopAll').click();
   if(a=='style'){const v=d.over||d.sur?2:d.slip?1:0;if(v==0)clic('[data-a="slip"]');else if(v==1){clic('[data-a="slip"]');clic('[data-a="over"]')}else clic('[data-a="over"]');return toast('Style de boucle : '+['Slip','Over','Normal'][v],1500)}
@@ -8537,7 +8539,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V186 · 30 décembre 2026, 6 h 18</div>
+            <div class="hb-version" id="hbVersion">Version V187 · 30 décembre 2026, 6 h 37</div>
         </div>
     </div>
 
@@ -27635,7 +27637,7 @@ const estPad=id=>id.startsWith('pad');
 const store=id=>estPad(id)?cur().p[page]:cur().g;
 const $=id=>document.getElementById(id);
 function draw(){
- const k=Math.max(1.3,Math.min(2.2,(innerWidth<1000?innerWidth-40:innerWidth*.48)/425,(innerHeight-165)/346));
+ const k=Math.max(1.2,Math.min(2.2,(innerWidth<1000?innerWidth-40:innerWidth*.48)/425,(innerHeight-262)/346));
  const d=$('dev');d.style.width=425*k+'px';d.style.height=346*k+'px';d.style.fontSize=5.6*k+'px';d.textContent='';
  const pos=(e,x,y,l,h)=>{e.style.left=(x-74)*k+'px';e.style.top=(y-52)*k+'px';if(l){e.style.width=l*k+'px';e.style.height=h*k+'px'}};
  [[189,65,194,88],[189,153,194,48],[189,200,194,194],[84,195,101,199],[386,200,103,194],[386,65,103,132]].forEach(r=>{const e=document.createElement('div');e.className='ligne';pos(e,...r);d.append(e)});
@@ -27672,6 +27674,7 @@ function draw(){
  // panneau
  const type=C.find(c=>c[0]===sel)[1],continu=type.startsWith('fader')||type==='knob'||sel==='XY';
  const v=store(sel)[sel];
+ {const x=v&&v.a.find(y=>A[y.split('@')[0]].d);if(x)deck=x.split('@')[1]||'*'}
  $('titre').textContent=(estPad(sel)?'Pad '+sel.slice(3)+' (page '+(page+1)+')':sel==='xf'?'Crossfader du bas':(continu?'Curseur / potard ':'Bouton ')+sel);
  const L=$('liste'),sc=L.scrollTop;L.textContent='';
  const el=(tag,cls,txt,parent=L)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e};
@@ -27686,7 +27689,8 @@ function draw(){
  const fams=[...new Set(possibles.map(([,a])=>a.f))];if(!fams.includes(fam))fam=fams[0];
  const on=el('div','onglets');for(const f of fams)chip(FAM[f],COUL[f],f===fam,()=>{fam=f;draw()},on);
  const dans=possibles.filter(([,a])=>a.f===fam);
- if(dans.some(([,a])=>a.d)){const r=el('div','chips');el('span','pas','Sur : ',r);for(const[k,n]of[['*','Platine active'],['A','A'],['B','B']])chip(n,'#c7d5e0',deck===k,()=>{deck=k;draw()},r)}
+ if(dans.some(([,a])=>a.d)){const r=el('div','chips');el('span','pas','Sur : ',r);/* le choix s'applique aussi aux actions déjà posées sur la touche, et il est gardé */
+  for(const[k,n]of[['*','Platine active'],['A','A'],['B','B']])chip(n,'#c7d5e0',deck===k,()=>{deck=k;const w=store(sel)[sel];if(w){w.a=[...new Set(w.a.map(x=>{const q=x.split('@')[0];return A[q].d?q+'@'+k:x}))];save()}draw()},r)}
  let g='';let zone;
  const L10=['b125','b25','b5','b1','b2','b4','b8','b16','b32','b64'],rg=k=>{const i=L10.indexOf(k);return i<0?99:i};dans.sort((x,y)=>rg(x[0])-rg(y[0]));
  for(const[k,a]of dans){if(k==='b4')zone=el('div','chips');if(a.g!==g){g=a.g;el('div','g',g);zone=el('div','chips')}
@@ -27699,7 +27703,8 @@ $('raz').onclick=()=>{M=P.defaut();save();draw()};
 const dr=document.createElement('div');dr.className='droite';document.querySelector('.wrap').append(dr);dr.append($('ecran'),document.querySelector('aside'));
 document.querySelector('.cadre h1').remove();document.querySelector('.cadre .sub').remove();
 const pl=document.createElement('div');pl.className='plus';pl.textContent='Aperçu de cet onglet : on le fera plus tard. Les touches sont déjà réglables.';$('ecran').append(pl);
-const hauteur=()=>{const a=document.querySelector('aside');a.style.maxHeight=innerWidth<1000?'none':Math.max(220,$('dev').offsetHeight-$('ecran').offsetHeight-10)+'px'};
+const hauteur=()=>{const a=document.querySelector('aside'),e=$('ecran');e.style.width=innerWidth<1000?'':'min(100%,'+Math.round(innerHeight*.36*2000/1124)+'px)';e.style.alignSelf='center';
+ a.style.maxHeight=innerWidth<1000?'none':Math.max(200,innerHeight-a.getBoundingClientRect().top-scrollY-10)+'px'};
 $('ecran').querySelector('img').addEventListener('load',()=>{draw();hauteur()});
 const dessine=draw;draw=()=>{dessine();hauteur()};
 addEventListener('resize',()=>draw());
@@ -27779,7 +27784,7 @@ window.CTL = (() => {
     const mid = id => estPad(id) ? 'pad' + id.slice(1) : MID[id] || id;
     const APP = Object.fromEntries(TOUS.map(([id]) => [mid(id), id]));
     const platine = () => { try { return platRacine().getElementById('plat').contentDocument.querySelector('.desk.actif').id.slice(1); } catch (e) { return 'A'; } };
-    const SIMPLE = { high: 'eq2', mid: 'eq1', bass: 'eq0', defile: 'liste', dur: 'duree', vol_p: 'padvol', eff_p: 'padfx', lh: 'haut', lb: 'bas', chA: 'charger:A', chB: 'charger:B', loopn: 'taille', casque: 'casq', stopall: 'tout',
+    const SIMPLE = { high: 'eq2', mid: 'eq1', bass: 'eq0', defile: 'liste', dur: 'duree', vol_p: 'padvol', eff_p: 'padfx', lh: 'haut', lb: 'bas', chA: 'charger:A', chB: 'charger:B', loopn: 'taille', casque: 'cas', xcasq: 'casq', stopall: 'tout',
         catm: 'cat-', catp: 'cat+', fondre: 'tout', fx_ench: 'ench', bcl_p: 'boucle', sel_p: 'choisir', cas_p: 'casq', debut: 'stop' };
     const LONGUEURS = { b125: .125, b25: .25, b5: .5, b1: 1, b2: 2, b4: 4, b8: 8, b16: 16, b32: 32, b64: 64 };
     /* Une action de la page de réglage, dite comme l'application la comprend */
@@ -27791,7 +27796,7 @@ window.CTL = (() => {
         if (/^rq\d$/.test(k)) return 'rapide:' + k.slice(2);
         if (/^p\d+$/.test(k)) { const n = k.slice(1) - 1, l = Math.floor(n / 10), c = n % 10; return 'pad:' + ((l % 5) * 5 + c % 5) + '@' + (Math.floor(l / 5) * 2 + (c >= 5 ? 1 : 0)); }
         if (/^fx/.test(k) && k !== 'fx_ench') { const f = k.slice(2); return 'fx:' + (f === 'echo' ? 'echot' : f === 'court' ? 'echo' : f) + suf; }
-        return (SIMPLE[k] || k) + (SIMPLE[k] ? '' : suf);
+        return (SIMPLE[k] || k) + suf; // la platine choisie (A ou B) suit l'action
     }
     function entree(o, id) {
         const M = reglage(), k = mid(id);
@@ -28050,7 +28055,7 @@ window.CTL = (() => {
     /* ---------- Aperçu : le nom de chaque touche posé sur ce qu'elle pilote ---------- */
     function cible(a0, desk0) {
         const [a, D] = (a0 || '').split('@'), desk = D || desk0, d = '#d' + desk, [t, n] = a.split(':'), AB = /[AB]$/.test(a) ? a.slice(-1) : '';
-        const fixe = { xf: '#sx', eq2: '#e2', eq1: '#e1', eq0: '#e0', casqvol: '#vcs', zoom: '#zi', rec: '#enr', casq: '#casq', tout: '#stopAll', liste: '#exp', haut: '#exp', bas: '#exp' };
+        const fixe = { xf: '#sx', eq2: '#e2', eq1: '#e1', eq0: '#e0', casqvol: '#vcs', zoom: '#zi', rec: '#enr', casq: '#casq', cas: d + ' .cas', tout: '#stopAll', liste: '#exp', haut: '#exp', bas: '#exp' };
         if (fixe[a]) return fixe[a];
         if (t === 'pitch' + AB) return `#d${AB} .pit .sl`;
         if (t === 'vol' + AB) return `#d${AB} .vol .sl`;
@@ -28132,11 +28137,12 @@ window.CTL = (() => {
     function ouvrir() {
         voirNumeros(false);
         if (!pan) { pan = document.createElement('div'); pan.id = 'ctlPage'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Contrôleur USB'); }
-        /* en plein écran, la page doit être dans l'élément affiché */
-        const hote = document.fullscreenElement && document.fullscreenElement !== document.documentElement ? document.fullscreenElement : document.body;
-        if (pan.parentNode !== hote) { hote.appendChild(pan); pan.textContent = ''; }
+        /* Plein écran des Platines : seul leur cadre est affiché. On passe le plein écran à toute l'application, sinon la page reste derrière */
+        const fe = document.fullscreenElement;
+        if (fe && fe !== document.documentElement) document.exitFullscreen().then(() => document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {});
+        if (!pan.parentNode) document.body.appendChild(pan);
         pan.classList.add('on');
-        if (!pan.firstChild) { const f = document.createElement('iframe'); f.title = 'Contrôleur USB'; f.allow = 'fullscreen'; f.srcdoc = $('ctlSource').textContent.split('<@').join('</'); pan.appendChild(f); }
+        if (!pan.firstChild) { const f = document.createElement('iframe'); f.setAttribute('aria-label', 'Contrôleur USB'); f.allow = 'fullscreen'; f.srcdoc = $('ctlSource').textContent.split('<@').join('</'); pan.appendChild(f); }
         else dessiner();
         if (R.on && !acces) brancher();
     }
