@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V178, enregistrée le 30 décembre 2026, 5 h 22 (heure de Paris)
+  CE FICHIER : V179, enregistrée le 30 décembre 2026, 5 h 38 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V179 30 décembre 2026, 5 h 38
+       Bouton fusée retiré ; loupe arrondie par-dessus les catégories ; fenêtre Bienvenue supprimée ; texte plus grand sur grand écran.
   V178 30 décembre 2026, 5 h 22
        Loupe et fusée : un seul dégradé pour les deux boutons ; la fusée retrouve son hublot.
   V177 30 décembre 2026, 4 h 15
@@ -2722,11 +2724,6 @@
         #osTrack:hover #osThumb, #osThumb.dragging { opacity: 0.95; }
 
         /* ===== Fenêtre de bienvenue ===== */
-        .welcome-head { display: flex; align-items: center; gap: 10px; }
-        .welcome-logo { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
-        .welcome-account-ok { font-size: 0.85rem; color: #00ff66; padding: 6px 0; }
-        #firstStartupModal .modal-content { animation: welcomeIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
-        @keyframes welcomeIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
 
         /* ===== Renommer : info fichier d'origine ===== */
         .rename-info-i { position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor: pointer; color: #8b9bb4; font-size: 1.15rem; line-height: 1; user-select: none; flex-shrink: 0; }
@@ -4463,7 +4460,6 @@
         .pad.is-add-slot.has-slot-color .pad-add-plus { color: var(--slot-color); }
         /* le message de bienvenue attend que le menu de départ soit fermé */
         html.pv-home.hm-tells .cloud-alert { visibility: hidden; }
-        html.pv-home #firstStartupModal { visibility: hidden !important; }
         /* 4 : sortie douce des fenêtres */
         .modal-overlay.pv-closing, #appConfirmOverlay.pv-closing { animation: pvOvOut 0.15s ease-in both; pointer-events: none; }
         .pv-closing > .modal-content { animation: pvModalOut 0.15s ease-in both; }
@@ -4856,7 +4852,6 @@
         @media (hover: hover) { html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn:hover .lg-old path { animation: lgTraits 0.75s ease-in-out; } }
         html[data-logo="nouveau"]:not([data-entete="ancien"]) #logoBtn.anime .lg-old path { animation: lgTraits 0.75s ease-in-out; }
         @keyframes lgTraits { 33% { stroke: var(--t2); } 66% { stroke: var(--t3); } }
-        html[data-logo="nouveau"] .welcome-logo { border-radius: 0; }
     </style>
 
     <style id="rp-v34-css">
@@ -5211,7 +5206,7 @@
                 const cs = getComputedStyle(root), dessin = !neuf ? './icone_sonopad-512.png' : 'data:image/svg+xml,' + encodeURIComponent(modele.outerHTML
                     .replace('viewBox="0 0 32 32"', 'xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="1.4 1 30 30"').replace(/ class="[^"]*"/, '')
                     .replace(/var\((--[\w-]+)\)/g, (t, n) => cs.getPropertyValue(n).trim() || '#fff'));
-                document.querySelectorAll('#iLogo img.lg, .welcome-logo').forEach(i => { if (i.getAttribute('src') === dessin) return; if (i.classList.contains('lg')) { i.style.display = ''; if (secours) secours.style.display = 'none'; } i.src = dessin; });
+                document.querySelectorAll('#iLogo img.lg').forEach(i => { if (i.getAttribute('src') === dessin) return; if (i.classList.contains('lg')) { i.style.display = ''; if (secours) secours.style.display = 'none'; } i.src = dessin; });
             }
             function majEntete() {
                 root.dataset.logo = st.logo; root.dataset.accueil = st.accueil; root.dataset.vide = st.vide; majLogo();
@@ -8502,7 +8497,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V178 · 30 décembre 2026, 5 h 22</div>
+            <div class="hb-version" id="hbVersion">Version V179 · 30 décembre 2026, 5 h 38</div>
         </div>
     </div>
 
@@ -8627,23 +8622,6 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <div class="as-hist-note" style="margin:0;">La plus récente en haut. « Annuler » enlève l’action et toutes celles faites après.</div>
             <div id="actionList"></div>
             <button type="button" class="modal-close-btn" onclick="closeActionList()">Fermer</button>
-        </div>
-    </div>
-
-    <!-- MODALE DE PREMIER LANCEMENT / RAPPEL -->
-    <div class="modal-overlay" id="firstStartupModal" onclick="closeFirstStartupModal()">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="welcome-head"><img class="welcome-logo" src="./icone_sonopad-512.png" alt=""><div class="modal-title" style="color: #ffa502; margin: 0;">Bienvenue sur RégiePad</div></div>
-            <div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5;">
-                Utilisez l'icône éclair <b>⚡</b> pour relancer instantanément la réassociation de vos sons.
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: #8b9bb4;">
-                <input type="checkbox" id="neverShowAgainCheckbox" style="cursor: pointer; width: 16px; height: 16px;">
-                <label for="neverShowAgainCheckbox" style="cursor: pointer;">Ne plus afficher ce message</label>
-            </div>
-            <div id="welcomeAccountBlock"><div style="font-size: 0.85rem; color: #c7d5e0; line-height: 1.5; margin-top: 6px;">☁️ Crée un compte pour sauvegarder ta configuration en ligne et la retrouver sur tous tes appareils.</div>
-            <button class="mb-pri modal-cat-btn" style="background: color-mix(in srgb, var(--da-2) 18%, transparent); border-color: var(--da-2); color: var(--da-2-pale); width:100%; justify-content:center;" onclick="closeFirstStartupModal(); openCloudSyncModal();">☁️ Créer un compte / me connecter</button></div>
-            <button class="modal-cat-btn" style="background: rgba(0,255,102,0.2); border-color: #00ff66; color: #00ff66; width:100%; justify-content:center; margin-top: 6px;" id="welcomeContinueBtn" onclick="closeFirstStartupModal()">CONTINUER SANS COMPTE</button>
         </div>
     </div>
 
@@ -13009,27 +12987,6 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         function checkFirstStartupAlert() {
             // Plus de fenêtre de bienvenue ni de fenêtre de réassociation au démarrage : tout passe par le menu de départ.
             startupWelcomeHandled = true;
-            return;
-            let neverShow = localStorage.getItem('neverShowStartupAlert');
-            if (!neverShow) {
-                document.getElementById('firstStartupModal').style.display = 'flex';
-                refreshWelcomeAccount();
-                setTimeout(refreshWelcomeAccount, 1500);
-                setTimeout(refreshWelcomeAccount, 4000);
-            } else {
-                startupWelcomeHandled = true;
-                maybeOpenReassignmentMenuAtStartup();
-            }
-        }
-
-        function closeFirstStartupModal() {
-            let checkbox = document.getElementById('neverShowAgainCheckbox');
-            if (checkbox && checkbox.checked) {
-                localStorage.setItem('neverShowStartupAlert', 'true');
-            }
-            document.getElementById('firstStartupModal').style.display = 'none';
-            startupWelcomeHandled = true;
-            maybeOpenReassignmentMenuAtStartup();
         }
 
         // ===== MODALE INFO MODE GRAND ÉCRAN (uniquement après 1er passage en plein écran) =====
@@ -22083,25 +22040,6 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         }
 
         // ===== Bienvenue : état du compte =====
-        async function refreshWelcomeAccount() {
-            const block = document.getElementById('welcomeAccountBlock');
-            const btn = document.getElementById('welcomeContinueBtn');
-            const modal = document.getElementById('firstStartupModal');
-            if (!block || !modal || modal.style.display === 'none') return;
-            let connected = !!cloudSessionInitializedUserId;
-            let email = null;
-            try {
-                if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-                    const res = await supabaseClient.auth.getSession();
-                    if (res && res.data && res.data.session) { connected = true; email = res.data.session.user.email; }
-                }
-            } catch (e) {}
-            if (!connected) return;
-            block.innerHTML = '<div class="welcome-account-ok">☁️ Compte connecté' + (email ? ' : <b></b>' : '') + '</div>';
-            if (email) block.querySelector('b').textContent = email;
-            if (btn) btn.textContent = 'CONTINUER';
-        }
-
         // ===== Recherche de pads : opérateurs, traduction FR⇄EN dictionnaire, surlignage =====
         const SEARCH_OPTS_KEY = 'searchOptions';
         let searchOpts = { catStyle: true, translate: true, sort: 'category', catName: false };
@@ -23086,7 +23024,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                     const zone = $('searchResultsSection'), field = $('globalSearchInput');
                     if (el && zone.contains(el)) return go(nearest(zone, el, dir)) || (dir === 'up' ? go(field) : false);
                     if (el && el.closest('#globalSearchBar')) return dir === 'down' ? go(zone.querySelector('.pad') || targets(zone)[0]) : (dir === 'up' ? go($('searchTabBtn')) : go(nearest($('globalSearchBar'), el, dir)));
-                    return dir === 'up' ? toTabs() : (dir === 'down' ? go(field) : (dir === 'right' && el === $('searchTabBtn') ? go($('rapideTab')) : (el === $('rapideTab') ? go(dir === 'left' ? $('searchTabBtn') : document.querySelector('#categoriesContainer .cat-tab')) : false)));
+                    return dir === 'up' ? toTabs() : (dir === 'down' ? go(field) : (dir === 'right' && el === $('searchTabBtn') ? go(document.querySelector('#categoriesContainer .cat-tab')) : false));
                 }
                 if (RAPIDE.ouvert) {
                     const zone = $('rapideSection');
@@ -23102,11 +23040,10 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const add = document.querySelector('.cat-add-tab');
                 if (dir === 'up') return toTabs();
                 if (dir === 'down') return go(padsOf(activeCategory)[0]);
-                if (el === $('searchTabBtn')) return dir === 'right' ? go($('rapideTab')) : false;
-                if (el === $('rapideTab')) return dir === 'right' ? toCategories() : go($('searchTabBtn'));
+                if (el === $('searchTabBtn')) return dir === 'right' ? toCategories() : false;
                 if (el === add) return dir === 'left' ? toCategories() : false;
                 const next = activeCategory + (dir === 'left' ? -1 : 1);
-                if (next < 0) return go($('rapideTab'));
+                if (next < 0) return go($('searchTabBtn'));
                 if (next >= categories.length) return go(add);
                 selectCategory(next);
                 return go(activeTab());
@@ -23281,7 +23218,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             R.appui = (n, touche) => {
                 const p = places()[n - 1];
                 if (R.opts.verrou) { showAppNotice('Lancement rapide verrouillé. Touche le cadenas pour l’ouvrir.', 'warning'); return; }
-                if (!p) { if (places().some(Boolean)) showAppNotice('La place ' + n + ' est vide. Pour la remplir : la double flèche, à côté de la loupe.', 'info'); return; }
+                if (!p) { if (places().some(Boolean)) showAppNotice('La place ' + n + ' est vide. Pour la remplir : glisse un pad sur ce numéro.', 'info'); return; }
                 if (R.est(p.instanceId)) R.presser(touche, p.instanceId, () => R.lancer(n));
                 else { R.relacher(touche, false); R.lancer(n); }
             };
@@ -23345,7 +23282,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 recordUndoSnapshot('Vider la barre');
                 L.forEach(attendre);
                 saveData(); dessiner();
-                showUndoToast('Barre vidée, les sons sont en attente (double flèche)');
+                showUndoToast('Barre vidée, les sons restent dans leurs catégories');
             };
             R.remettre = () => {
                 const A = attente(), libres = places().map((p, i) => p ? 0 : i + 1).filter(Boolean);
@@ -23402,7 +23339,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 barre.classList.toggle('masque', !!R.opts.masque);
                 barre.classList.toggle('glisse', glisse);
                 barre.classList.toggle('verrou', R.opts.verrou);
-                const t = L.map((p, i) => p || pc || glisse ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button><button type="button" class="rq-cad rq-vider" title="Vider la barre (les sons restent en attente, sur la page de la double flèche)" aria-label="Vider la barre">${CORBEILLE}</button><button type="button" class="rq-cache" aria-label="${R.opts.masque ? 'Afficher' : 'Masquer'} la barre de lancement rapide"><svg viewBox="0 0 24 24"><path d="${R.opts.masque ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span>Rapide</span></button>`;
+                const t = L.map((p, i) => p || pc || glisse ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button><button type="button" class="rq-cad rq-vider" title="Vider la barre (les sons restent dans leurs catégories)" aria-label="Vider la barre">${CORBEILLE}</button><button type="button" class="rq-cache" aria-label="${R.opts.masque ? 'Afficher' : 'Masquer'} la barre de lancement rapide"><svg viewBox="0 0 24 24"><path d="${R.opts.masque ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span>Rapide</span></button>`;
                 if (t !== html0) { barre.innerHTML = t; html0 = t; }
                 placer();
             }
@@ -23483,7 +23420,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const b = e.target.closest('.rq');
                 if (b) { if (e.detail === 0) { R.appui(+b.dataset.n, 'rq'); R.relacher('rq', true); } return; } // Entrée au clavier
                 if (e.target.closest('.rq-cache')) { R.opts.masque = !R.opts.masque; garder(); dessinerBarre(); return; }
-                if (e.target.closest('.rq-vider')) { if (places().some(Boolean)) showAppConfirm('Vider la barre de lancement rapide ? Les sons restent en attente.').then(oui => { if (oui) R.viderBarre(); }); return; }
+                if (e.target.closest('.rq-vider')) { if (places().some(Boolean)) showAppConfirm('Vider la barre de lancement rapide ? Les sons restent dans leurs catégories.').then(oui => { if (oui) R.viderBarre(); }); return; }
                 if (e.target.closest('.rq-cad')) { R.opts.verrou = !R.opts.verrou; garder(); dessinerBarre(); showAppNotice(R.opts.verrou ? 'Lancement rapide verrouillé : la barre et le pavé numérique ne lancent plus rien.' : 'Lancement rapide prêt.', 'info'); }
             });
 
@@ -23749,16 +23686,6 @@ return{besoin,sortie,parler,stopPlatines,platines,
             }
             R.fermer = fermer;
             const marquer = () => { const t = $('rapideTab'); if (t) { t.classList.toggle('active', R.ouvert); t.setAttribute('aria-expanded', R.ouvert); } };
-            // Double flèche collée à la loupe : ouvre et referme la page du lancement rapide
-            function ajouterBouton() {
-                const t = document.createElement('button');
-                t.type = 'button'; t.id = 'rapideTab'; t.className = 'rapide-tab-btn'; t.title = 'Lancement rapide';
-                t.setAttribute('aria-label', 'Lancement rapide'); t.setAttribute('aria-expanded', 'false');
-                t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(1 -1) rotate(45 12 12)"><path class="f" style="fill-rule:evenodd" d="M12 0c3.200 2.400 4.500 5.800 4.500 9.500V15h-9V9.500C7.500 5.800 8.800 2.400 12 0zM9.600 7.500a2.400 2.400 0 1 0 4.800 0a2.400 2.400 0 1 0-4.800 0z"/><path class="f" d="M7.500 9.500 4 13.500V17l3.500-2zM16.500 9.500 20 13.500V17l-3.500-2z"/><path d="M12 19.500v5M7.500 20v2.500M16.500 20v2.500"/></g></svg>';
-                t.onclick = () => { if (categoryMoveSourceIndex === null) R.ouvert ? fermer() : ouvrir(); };
-                $('searchTabBtn').after(t);
-            }
-            ajouterBouton();
             $('categoriesContainer').addEventListener('click', e => { if (e.target.closest('.cat-tab')) fermer(); }, true);
             $('searchTabBtn').addEventListener('click', fermer, true);
 
@@ -23829,7 +23756,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 if (!prevu) prevu = requestAnimationFrame(() => { prevu = 0; dessinerBarre(); });
             });
             { const ouvrirMenu = openPadMenu; openPadMenu = function (id) {
-                if (soundBoardPads[id] && soundBoardPads[id].temporaire) { showAppNotice('Son temporaire : ses réglages sont sur la page de la double flèche.', 'info'); return; }
+                if (soundBoardPads[id] && soundBoardPads[id].temporaire) { showAppNotice('Son temporaire : il n’a pas de réglages.', 'info'); return; }
                 ouvrirMenu.apply(this, arguments); dessinerCell();
             }; }
             updateActiveTabUI = apres(updateActiveTabUI, () => { if (R.ouvert && activeCategory !== catOuverte) fermer(); marquer(); });
@@ -26508,7 +26435,6 @@ return{besoin,sortie,parler,stopPlatines,platines,
         ['[data-rg="def"]', 'Régie de démarrage', t => t + '.'],
         ['[data-rg="opt"]', 'Options', t => t + '.'],
         ['.rq-cad', t => t.split(' ')[0], 'Verrouillée, la barre ne se modifie plus par erreur.'],
-        ['#rapideTab', 'Lancement rapide', 'Tes sons favoris, lancés d’un seul appui.'],
         ['button.pl-pal', 'Couleurs', 'Change les couleurs du tableau de bord.'],
         ['.compressor-toggle-label', (t, e) => e.textContent.trim(), t => t + '.']
     ];
@@ -27501,20 +27427,16 @@ html[data-vol="niveau"] #masterBtnLed:not(.is-muted):not(.is-full) { box-shadow:
 html #masterBtnLed.is-muted { box-shadow: 0 3px 0 #6b0524, inset 0 1px 0 #ffffff33; }
 html .stop-square-btn:not(.scan-stop-square-btn) { box-shadow: 0 3px 0 #8a0a2e, inset 0 1px 0 #ffffff66; }
 html #masterBtnLed:active, html .stop-square-btn:not(.scan-stop-square-btn):active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
-html .categories-wrapper #searchTabBtn, html .categories-wrapper #rapideTab { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; border: 0; color: #fff; box-shadow: inset 0 2px 3px rgba(255,255,255,0.22); }
-html .categories-wrapper #searchTabBtn:not(.active), html .categories-wrapper #rapideTab:not(.active) { background: linear-gradient(135deg, var(--da-mic) 0%, var(--da-bleu-fonce) 82%, var(--da-mic-fin) 100%); }
-/* un seul dégradé qui traverse les deux boutons */
-html .categories-wrapper #searchTabBtn:not(.active), html .categories-wrapper #rapideTab:not(.active) { background: linear-gradient(100deg, var(--da-mic) 0%, var(--da-bleu-fonce) 55%, var(--da-mic-fin) 100%) no-repeat; background-size: 84px 100%; background-origin: border-box; }
-html .categories-wrapper #rapideTab:not(.active) { background-position: -42px 0; }
-html .categories-wrapper #searchTabBtn { border-radius: 12.5px 0 0 12.5px; border-left: 1px solid var(--da-1); }
-html .categories-wrapper #rapideTab { border-radius: 0 12.5px 12.5px 0; border-left: 1px solid rgba(255,255,255,0.28); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
-html .categories-wrapper #searchTabBtn svg, html .categories-wrapper #rapideTab svg { width: 20px; height: 20px; }
-html .categories-wrapper #rapideTab svg { stroke-width: 2.4; }
-html .categories-wrapper #rapideTab svg .f { fill: currentColor; }
+html .categories-wrapper #searchTabBtn { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; color: #fff; border: 0; border-radius: 12.5px; border-left: 1px solid var(--da-1); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
+html .categories-wrapper #searchTabBtn:not(.active) { background: linear-gradient(100deg, var(--da-mic) 0%, var(--da-bleu-fonce) 55%, var(--da-mic-fin) 100%); }
+html .categories-wrapper #searchTabBtn svg { width: 20px; height: 20px; }
 html .categories-wrapper #categoriesContainer { margin-left: -14px; }
 html .categories-wrapper #categoriesContainer .cat-tab:nth-child(1 of .cat-tab) { padding-left: 30px; border-left: 0; }
-html .categories-wrapper.scroll-left::before { left: 70px; width: 44px; }
-html .categories-wrapper .cat-scroll-arrow.left { left: 84px; }
+html .categories-wrapper.scroll-left::before { left: 28px; width: 44px; }
+html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
+/* Grand écran (PC) : texte un peu plus grand */
+@media (min-width: 1500px) { html:not(.phone-device) { font-size: 105%; } }
+@media (min-width: 1900px) { html:not(.phone-device) { font-size: 110%; } }
 </style>
 <style id="ctl-style">
 #ctlPan { position: fixed; z-index: 100000; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: none; flex-direction: column; background: var(--panel-color, #0c0f1d); border-left: 1px solid var(--da-1); box-shadow: -8px 0 30px #000a; color: #dbe6f0; font: 13px/1.35 system-ui, sans-serif; }
