@@ -24500,11 +24500,35 @@ return{besoin,sortie,parler,stopPlatines,platines,
         for (let j = Math.ceil(N * 0.3 / 4); a >= 0 && A.K.length && j * 4 < N * 0.75; j++) if (!A.K[a + j] && !A.K[a + j + 1]) { const x = Math.ceil(j * 4 / d) * d; if (x + d < N) P.g = [[x, 0.5, 8], [x + d, 0.5, NET]]; break; }   // un creux de A (kick et basse absents) : on y passe de 50 % en 50 %
         return P;
     }
+    // Morceau chanté, en option : on le laisse jusqu'à la toute fin, il freine comme un vinyle, puis le suivant part sur son drop
+    async function planFrein(nom, u, de, b, el, A, B, perime) {
+        let s = 0; for (let j = 1; j < A.t.length; j++) if (breakA(A, j) && A.t[j] >= 0.75 * A.d && A.t[j] <= A.fin - 3 * A.per) s = A.t[j] + A.per;   // le dernier break de la fin
+        if (!s) s = A.fin - 2 * A.per;
+        if (!(s > el.currentTime + 4)) return false;
+        let k = -1; for (let j = 0; j < B.t.length && B.t[j] < 0.45 * B.d; j++) if (dropA(B, j)) { k = j; break; }
+        if (k < 0) k = premierDrop(B, 16);
+        const e = B.t[k] || 0, c = await charger(b.f.url, e);
+        if (perime() || c === el) return true;
+        X.plan = { nom, frein: true, a: el, c, de, vers: u, url: b.f.url, s, e, N: 4, bA: A.bpm, bB: B.bpm, rA: 1, rB: 1, nA: 1, nB: 1, eq: false, cale: false };
+        X.dit = 'frein à ' + formatTime(Math.floor(s)) + ', puis drop de « ' + (trouver(L.src, u) || { nom: 'la suite' }).nom + ' »'; dessiner(); return true;
+    }
+    function freiner(p) {
+        const a = p.a, v0 = a.playbackRate, vol = a.volume, t0 = performance.now();
+        X.frein = p; X.plan = null; X.dit = 'frein…'; dessiner(); a.preservesPitch = false;
+        const fini = () => { clearInterval(t); X.frein = null; };
+        const t = setInterval(() => {
+            const k = Math.min(1, (performance.now() - t0) / 1400);
+            if (L.el !== a || L.etat !== 'joue') { fini(); tourner(a, v0); a.volume = vol; return; }
+            a.playbackRate = Math.max(0.07, v0 * (1 - k)); if (k > 0.8) a.volume = vol * (1 - k) * 5;
+            if (k >= 1) { fini(); jouer(p.vers, 0, null, p.e); }
+        }, 40);
+    }
     async function preparerMix() {
         const u = apres(), de = L.cur, a = sonMix(de), b = sonMix(u), el = L.el, f = L.force;
         if (X.T) { X.plan = null; return; }   // mélange en cours : on s'en occupe juste après
+        if (X.frein) return;
         if (!a || !b || u === de || X.T) { X.plan = null; if (X.dit) { X.dit = ''; dessiner(); } return; }
-        const nom = de + '>' + u + '|' + R.entre + temps32() + (R.voix === 'oui' ? 'x' : '') + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
+        const nom = de + '>' + u + '|' + R.entre + temps32() + (R.frein === 'oui' ? 'b' : '') + (R.voix === 'oui' ? 'x' : '') + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
         if (X.calcul === nom || X.plan && X.plan.nom === nom && el.currentTime < X.plan.s + 0.5) return;
         X.calcul = nom; X.plan = null;
         if (!X.dit) { X.dit = 'mix en préparation'; dessiner(); }
@@ -24515,6 +24539,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             const perime = () => L.el !== el || L.cur !== de || apres() !== u || X.T || X.calcul !== nom;
             if (perime()) return;
             if (!A || !B) { const quand = rapide() ? L.deb + 60 : (el.duration || 1e9) - 45; if (vite || el.currentTime > quand) return await mixSimple(nom, u, de, b, el, A, B); X.plan = { nom, s: quand }; X.dit = ''; dessiner(); return; }
+            const fiche = trouver(L.src, de);
+            if (R.frein === 'oui' && A.bpm && B.bpm && fiche && fiche.tags.includes('Vocal') && !(f && f.vite) && await planFrein(nom, u, de, b, el, A, B, perime)) return;
             const p = { nom, a: el, de, vers: u, url: b.f.url, eq: R.entre === 'eq' };
             let g = 1, best = 9;
             if (A.bpm && B.bpm) for (const x of [1, 2, 0.5]) { const q = Math.abs(Math.log2(A.bpm / (B.bpm * x))); if (q < best) { best = q; g = x; } }
@@ -24732,6 +24758,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (t > p.s + 0.5) { X.plan = null; return; }   // on a avancé dans le morceau : nouveau point de sortie
         if (p.cale && t > p.s - av) { if (X.retour) { X.retour = null; E.montee = 1; volumes(); } if (p.v0 === undefined) { p.v0 = a.playbackRate; p.t0 = Math.min(t, p.s - 0.2); } const v = p.v0 + (p.rA - p.v0) * Math.min(1, (t - p.t0) / (p.s - p.t0)); if (Math.abs(a.playbackRate - v) > 0.0008) tourner(a, v); }
         // Le suivant n'est pas encore chargé au moment de partir : 16 temps de plus, deux fois au maximum
+        if (p.frein) { if (t >= p.s - 0.03 && !X.frein) freiner(p); return; }
         if (t >= p.s - 0.03 * a.playbackRate && p.c && !prete(p.c) && (p.retard || 0) < 2) {
             const s2 = p.s + 16 * 60 / p.bA;
             if (s2 + p.N * 60 / p.bA < a.duration - 0.3) { p.retard = (p.retard || 0) + 1; p.s = s2; p.v0 = p.rA; X.dit = direMix(p); dessiner(); return; }
@@ -25441,7 +25468,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const vox = lec.querySelector('.lp-vox'), dit = x ? direVoix() : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Voix : éviter deux chants en même temps</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Voix : éviter deux chants en même temps</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
