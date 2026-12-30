@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V218, enregistrée le 30 décembre 2026, 18 h 50 (heure de Paris)
+  CE FICHIER : V219, enregistrée le 30 décembre 2026, 19 h 20 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V219 30 décembre 2026, 19 h 20
+       Morceaux liés : menu ⋯ (ou clic droit) → « Va bien avec… » pour associer des morceaux avec un mot-clé ; pastille « Liés » et fenêtre de choix sur les Platines ; le mix auto les enchaîne en priorité.
   V218 30 décembre 2026, 18 h 50
        La barre du scan reste en bas dès qu'on quitte le menu.
   V217 30 décembre 2026, 18 h 47
@@ -733,7 +735,23 @@
         html.phone-device #recTemps { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 8px; line-height: 1.2; font-weight: 700; pointer-events: none; }
         html.phone-device .header-actions { gap: 4px; } html.phone-device .header-actions > * { margin-left: 0; margin-right: 0; }
         html.phone-device #hdrRec i { display: none; } html.phone-device #hdrRec { padding: 0 3px; font-size: 0.58rem; }
-        #recDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
+        #liesDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
+#liesDlg form { width: min(420px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 18px; box-sizing: border-box; border-radius: 14px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); color: #fff; }
+html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); align-items: flex-end; padding: 8px; }
+#liesDlg h3 { margin: 0; font-size: 1rem; }
+#liesDlg p { margin: -6px 0 0; font-size: 0.8rem; color: #9fb0c4; overflow-wrap: anywhere; }
+#liesDlg .z { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--da-1) transparent; }
+#liesDlg ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; flex: none; }
+#liesDlg ul:empty { display: none; }
+#liesDlg li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #0b111b; }
+#liesDlg li span { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+#liesDlg li b { font-size: 0.83rem; }
+#liesDlg li small { color: #2de2a6; font-size: 0.72rem; }
+#liesDlg input { flex: none; min-height: 38px; padding: 0 10px; box-sizing: border-box; width: 100%; border-radius: 8px; border: 1px solid #44566c; background: #0b111b; color: #fff; font: inherit; font-size: 16px; }
+#liesDlg button { flex: none; min-height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid #44566c; background: none; color: #fff; font-weight: 700; cursor: pointer; }
+#liesDlg button.sur { border-color: #ff3b5c; background: #ff3b5c; }
+#liesDlg .bas { display: flex; justify-content: flex-end; }
+#recDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
         #recDlg form { width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 14px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); color: #fff; }
         #recDlg h3 { margin: 0; font-size: 1rem; } #recDlg p { margin: -8px 0 0; font-size: 0.75rem; color: #9fb0c4; }
         #recDlg .nom { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; } #recDlg input[type=text] { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #44566c; background: #0b111b; color: #fff; font-size: 16px; }
@@ -7522,9 +7540,26 @@ async function refaire(q,x){
 /* Clic droit sur un morceau : son petit menu */
 function menuMorceau(e,q,x){e.preventDefault();e.stopPropagation();fermerMenu();const o=q||x;if(!o)return;const m=document.createElement('div');m.id='mm';m.setAttribute('role','menu');m.innerHTML='<b></b>';m.firstChild.textContent=titre(o.nom).t;
   const aj=(t,f)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.textContent=t;b.onclick=()=>{fermerMenu();f()};m.append(b)};
-  if(q&&manque(q))aj('Réassocier le son',()=>H.relier(q.id));else{aj('Réanalyser BPM et beatgrid',()=>refaire(q,x));if(q&&q.desk&&q.desk.main==q)aj('Corriger BPM et beatgrid à la main',()=>{if(enGrille()!=q.desk)q.desk.q('.bpm').click()})}
+  if(q&&manque(q))aj('Réassocier le son',()=>H.relier(q.id));else{aj('Va bien avec…',()=>H.vaBienAvec(q?cleDesk(q):cleP(x),titre(o.nom).t));aj('Réanalyser BPM et beatgrid',()=>refaire(q,x));if(q&&q.desk&&q.desk.main==q)aj('Corriger BPM et beatgrid à la main',()=>{if(enGrille()!=q.desk)q.desk.q('.bpm').click()})}
   document.body.append(m);m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-6))+'px';m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-6))+'px';m.querySelector('button').focus({preventScroll:true})}
 const fermerMenu=()=>{const m=$('mm');if(m)m.remove()};
+/* Morceaux liés (« Va bien avec ») : clé d'une ligne de l'explorateur, et d'un morceau posé sur un desk */
+const cleP=p=>p.pad&&p.pad.id&&!p.pad.exp?H.cleId(p.pad.id):H.cle(p.fic||p.nom);
+const cleDesk=q=>q.exp?H.cle(q.exp.fic||q.exp.nom):q.id?H.cleId(q.id):H.cle(q.nom);
+let lieF='';const liesDe=l=>desks[l]&&desks[l].main?H.liens(cleDesk(desks[l].main)):null;
+const liesMap=()=>{const M=new Map(),va=n=>{n.pistes.forEach(p=>M.set(cleP(p),p));n.sub.forEach(va)};DOS.forEach(va);
+  for(const x of H.biblioLies())if(!M.has(x.cle)){const t=pisteListe(x);if(t)M.set(x.cle,t)}return M};
+/* Explorateur, pastille « Liés » : la liste des morceaux liés, avec les mêmes boutons A et B, qu'ils viennent d'un dossier ou d'une liste */
+function drawLies(x){const s=desks[lieF].main,M=liesMap(),c=document.createElement('div');c.className='col';$('exi').classList.remove('deux');x.classList.add('un');x.style.gridTemplateColumns='';
+  const h=document.createElement('h4');h.textContent='Va bien avec « '+titre(s.nom).t+' »';c.append(h,entete(c,2));
+  for(const[k,[,nom]]of Object.entries(H.liens(cleDesk(s)))){const t=M.get(k);if(t)c.append(ligne(t));else{const v=document.createElement('div');v.className='vide';v.textContent=titre(nom).t+' : à réassocier';c.append(v)}}
+  x.replaceChildren(c);largeurs(c,2);$('exs').hidden=true}
+/* Fenêtre de choix d'un desk : en tête, ce qui va bien avec les morceaux déjà posés (l'autre desk d'abord) */
+function liesPick(d){const A=Object.values(desks).filter(x=>x.main&&H.liens(cleDesk(x.main))).sort((a,b)=>(a==d)-(b==d));if(!A.length)return;
+  const M=liesMap(),z=document.createElement('div');z.className='pls lies';
+  for(const s of A){const h=document.createElement('div');h.textContent='Va bien avec « '+titre(s.main.nom).t+' » (desk '+s.id+')';z.append(h);
+    for(const[k,[mot,nom]]of Object.entries(H.liens(cleDesk(s.main)))){const t=M.get(k);const b=document.createElement('button');b.style.setProperty('--c','#2de2a6');b.innerHTML=`<span>${nomHtml(t?t.nom:nom,30,30)}</span><small>${t?esc(mot):'à réassocier'}</small>`;b.disabled=!t||!!t.abs&&!t.pad;b.onclick=()=>{fermer();charger(t,d)};z.append(b)}}
+  $('pl').prepend(z)}
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#mm'))fermerMenu()},true);addEventListener('blur',fermerMenu);addEventListener('keydown',e=>{if(e.key=='Escape')fermerMenu()});
 function fort(m,n,t){const b=60/m.inf.bpm;if(t!==undefined)n=Math.round((t-m.inf.off)/b);m.inf.off+=n*b;while(m.inf.off>=4*b-1e-6)m.inf.off-=4*b;while(m.inf.off<-.05*b)m.inf.off+=4*b}
 /* Poser le temps 1 sur le vrai gros kick : on part du « 1 » le plus proche de la ligne blanche ; un gros kick juste avant (moins d'un temps) l'emporte, sinon celui juste après. */
@@ -7569,7 +7604,7 @@ function poser0(p,d){
 let placeP=null;
 /* Téléphone : toucher la lettre d'un desk vide ouvre les fichiers de l'appareil. Rend faux si le desk a déjà un son. */
 function chargerVide(d){if(!tel()||d.sons.length)return false;cible=d;placeP=null;$('file').click();return true}
-function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassocier</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}if(!expVu())ongletsPick(d);$('pick').classList.add('on')}
+function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassocier</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}if(!expVu())ongletsPick(d);liesPick(d);$('pick').classList.add('on')}
 /* Sans explorateur à côté (téléphone, tablette) : la fenêtre de choix propose aussi les listes de la Playlist */
 function ongletsPick(d){const P=$('pl'),sons=[...P.children],o=document.createElement('div'),z=document.createElement('div');o.className='lis';z.className='pls';
   const B=['Pads','Mes listes'].map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>va(i);o.append(b);return b});let id=null;
@@ -7854,9 +7889,10 @@ function stylesDesDossiers(){const L=[],A=[],va=(n,d)=>{n.pistes.forEach(p=>{L.p
   for(const p of pads)if(!p.exp){L.push(p.li||(p.li={nom:p.nom,pad:p}));A.push([p.nom,''])}const T=H.stylesDe(A);stDos=new Map(L.map((p,i)=>[p,T[i]]));return L}
 function puces(items){const b=$('exst'),N=new Map();if(stVoir||filtre())for(const p of items)for(const t of tagsDe(p))N.set(t,(N.get(t)||0)+1);
   const L=[...N].filter(([t,n])=>n>3||stSel.has(t));for(const t of stSel)if(!N.has(t))L.push([t,0]);L.sort((a,c)=>stSel.has(c[0])-stSel.has(a[0])||c[1]-a[1]||a[0].localeCompare(c[0]));
-  b.hidden=!L.length;b.classList.toggle('tous',stTous);const bt=(txt,fn,on)=>{const e=document.createElement('button');e.innerHTML=txt;if(on)e.className='on';e.onpointerdown=v=>v.preventDefault();e.onclick=fn;return e};
-  const z=document.createElement('div');z.className='lis';z.append(...L.map(([t,n])=>bt(esc(t)+'<small>'+n+'</small>',()=>{stSel.has(t)?stSel.delete(t):stSel.add(t);nbL=0;drawExp()},stSel.has(t))));b.replaceChildren(z);
-  const plus=bt(stTous?'▲':'▼',()=>{stTous=!stTous;drawExp()});plus.className='plus';plus.setAttribute('aria-label','Voir tous les styles');const x=bt('✕',()=>{stSel.clear();stVoir=false;stTous=false;$('exq').value='';cherche='';rech=null;$('exq').blur();drawExp()});x.setAttribute('aria-label','Fermer la recherche');b.append(plus,x);
+  if(lieF&&!liesDe(lieF))lieF='';const LL=['A','B'].filter(liesDe);
+  b.hidden=!L.length&&!LL.length;b.classList.toggle('tous',stTous);const bt=(txt,fn,on)=>{const e=document.createElement('button');e.innerHTML=txt;if(on)e.className='on';e.onpointerdown=v=>v.preventDefault();e.onclick=fn;return e};
+  const z=document.createElement('div');z.className='lis';z.append(...LL.map(l=>bt('Liés '+l+'<small>'+Object.keys(liesDe(l)).length+'</small>',()=>{lieF=lieF==l?'':l;nbL=0;drawExp()},lieF==l)),...L.map(([t,n])=>bt(esc(t)+'<small>'+n+'</small>',()=>{stSel.has(t)?stSel.delete(t):stSel.add(t);nbL=0;drawExp()},stSel.has(t))));b.replaceChildren(z);
+  const plus=bt(stTous?'▲':'▼',()=>{stTous=!stTous;drawExp()});plus.className='plus';plus.setAttribute('aria-label','Voir tous les styles');const x=bt('✕',()=>{lieF='';stSel.clear();stVoir=false;stTous=false;$('exq').value='';cherche='';rech=null;$('exq').blur();drawExp()});x.setAttribute('aria-label','Fermer la recherche');b.append(plus,x);
   plus.hidden=!stTous&&z.scrollHeight<=z.clientHeight+2}
 /* ---------- Listes de la Playlist, avec le morceau en cours et le suivant ---------- */
 let modeE='dos',lisE=null,trieL='',nbL=0,sigL='',curL='';const LP=new Map();try{modeE=localStorage.getItem('platines-expl')==='lis'?'lis':'dos'}catch(e){}
@@ -7914,7 +7950,7 @@ const plie=()=>cho.ec===undefined?libre()&&!cache('ges'):!!cho.ec;
 const barE=document.createElement('div');barE.className='sepx';barE.setAttribute('aria-label','Largeur de Mes dossiers');
 function placerExl(){const x=$('exl'),d=$('exi').classList.contains('deux'),v=clamp(cho.er||.6,.2,.85);x.style.gridTemplateColumns=!d?'':plie()?'minmax(0,1fr) 30px':`minmax(0,${v}fr) 8px minmax(0,${1-v}fr)`;[...x.querySelectorAll('.col')].forEach((c,k)=>largeurs(c,k))}
 reglette(barE,()=>{const c=$('exl').firstChild,w=c.offsetWidth,W=$('exl').clientWidth-8;return dx=>{cho.er=clamp((w+dx)/W,.2,.85);placerExl()}},()=>delete cho.er);
-function drawExp(){if(!expVu()||$('exl').querySelector('.gl.on,.sepx.on,.tiens'))return;SUITE.disconnect();for(const b of document.querySelectorAll('.esg button'))b.classList.toggle('on',b.dataset.m==modeE);$('exc').style.display=estListe()?'none':'';if(estListe())return drawListes($('exl'));$('exl').classList.remove('un');const C={};for(const p of pads)if(!p.exp)(C[p.cat]=C[p.cat]||[]).push(p.li||(p.li={nom:p.nom,pad:p}));for(const p of pads)if(p.li)p.li.nom=p.nom;
+function drawExp(){if(!expVu()||$('exl').querySelector('.gl.on,.sepx.on,.tiens'))return;SUITE.disconnect();for(const b of document.querySelectorAll('.esg button'))b.classList.toggle('on',b.dataset.m==modeE);$('exc').style.display=estListe()?'none':'';if(lieF&&liesDe(lieF)){puces([]);return drawLies($('exl'))}if(estListe())return drawListes($('exl'));$('exl').classList.remove('un');const C={};for(const p of pads)if(!p.exp)(C[p.cat]=C[p.cat]||[]).push(p.li||(p.li={nom:p.nom,pad:p}));for(const p of pads)if(p.li)p.li.nom=p.nom;
   const x=$('exl'),ys=[...x.querySelectorAll('.col')].map(e=>[e.scrollTop,e.scrollLeft]),y=x.scrollTop,F=plie(),d=$('exi').clientWidth>=500,cols=[0,1].map(()=>{const e=document.createElement('div');e.className='col';return e});$('exi').classList.toggle('deux',d);
   puces(stylesDesDossiers());const D=DOS.map(n=>dossier(n,0)).filter(Boolean),h=document.createElement('h4');h.textContent='Mes dossiers';cols[0].append(h);if(D.length)cols[0].append(entete(cols[0],0),...D);else{const v=document.createElement('div');v.className='vide';v.textContent=filtre()?'Rien ici.':'Connecte un dossier de ton PC.';cols[0].append(v)}
   const b=document.createElement('button');b.className='pli';b.setAttribute('aria-expanded',!F);b.innerHTML=`<span>${d?F?'◂':'▸':F?'▸':'▾'}</span>Catégories de l’appli`;b.onclick=()=>{cho.ec=!F;garder();drawExp()};cols[1].append(b);cols[1].classList.toggle('plie',F);
@@ -8108,6 +8144,8 @@ function synchro(){
   if(ctx){const v=H.vol();if(v!=volA){volA=v;salle.gain.setTargetAtTime(.79*v,ctx.currentTime,.015)}if(ecoute&&!H.casque()){ecoute=false;brancherCasque();role()}else if(H.bus('master')!==sortA||H.bus('cue')!==sortC)brancherCasque()}
   const J=pads.filter(p=>p.id?p._j:p.joue);H.actif(J.length>0,J.some(p=>!p.auto))}
 setInterval(synchro,250);synchro();
+/* Un morceau lié posé, retiré ou associé : la pastille « Liés » de l'explorateur suit */
+let sigL2='';setInterval(()=>{if(!H.vu())return;const s=['A','B'].map(l=>desks[l].main?cleDesk(desks[l].main):'').join('|')+H.liensSig();if(s!==sigL2){sigL2=s;drawExp()}},700);
 $('em').querySelector('button').onclick=()=>H.enchainer();
 setInterval(()=>{if(!H.vu()||document.hidden)return;const m=H.etatMix(),e=$('em');e.hidden=!m;REPS=m?m.reperes:{};if(!m)return;const t=titre(m.cur).t+(m.suiv?'  ·  ensuite : '+titre(m.suiv).t:''),sp=e.querySelector('span');if(sp.textContent!=t)sp.textContent=t;e.querySelector('i').textContent=m.quand;e.querySelector('button').hidden=!m.enchainer},500);
 setInterval(()=>{if(!estListe()||!expVu()||!H.vu()||document.hidden||enMain)return;const s=H.listeSig(lisE);if(s!=sigL){sigL=s;drawExp()}},500);
@@ -8703,7 +8741,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V218 · 30 décembre 2026, 18 h 50</div>
+            <div class="hb-version" id="hbVersion">Version V219 · 30 décembre 2026, 19 h 20</div>
         </div>
     </div>
 
@@ -19143,7 +19181,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes', 'liens'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -23188,6 +23226,11 @@ window.MIXPLAT={
   /* Ce que l'application a entendu : mixData.traits[clé] = lettres B (pas de rythme), K (pas de grosse caisse), V (des voix) */
   traits:k=>(D().traits||{})[k],noterTraits(k,v){if(!k)return;const T=D().traits||(D().traits={});if(T[k]===v)return;D().v=1;T[k]=v;bientot()},
   note:k=>(D().notes||{})[k]||0,noterNote(k,n){if(!k)return;const N=D().notes||(D().notes={});D().v=1;if(n)N[k]=n;else delete N[k];bientot()},
+  /* Morceaux liés (« Va bien avec ») : liens[a][b] = [mot-clé, nom de b], écrit dans les deux sens */
+  liens:k=>(D().liens||{})[k]||null,liensSig:()=>JSON.stringify(D().liens||{}),
+  lier(a,na,b,nb,mot){if(!a||!b||a===b)return;const L=D().liens||(D().liens={});D().v=1;L[a]={...L[a],[b]:[mot,nb]};L[b]={...L[b],[a]:[mot,na]};saveData()},
+  delier(a,b){const L=D().liens;if(!L)return;for(const[x,y]of[[a,b],[b,a]])if(L[x]){const o={...L[x]};delete o[y];if(Object.keys(o).length)L[x]=o;else delete L[x]}saveData()},
+  cleId:id=>{const p=soundBoardPads[id];return p?MIXPLAT.cle(p.fileName||nomPad(p)):''},
   stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
      Pad : pad.mixCues. Fichier d'un dossier : mixData.reperes[clé], les 1 500 derniers. */
@@ -23195,6 +23238,7 @@ window.MIXPLAT={
   noterRepere:(id,k,t)=>{const p=id&&soundBoardPads[id];if(id?!p:!k)return;const R=id?null:D().reperes||(D().reperes={}),A=id?p.mixCues:R[k],L=(Array.isArray(A)?A:[]).filter(x=>x&&x.n!==0);if(t>0)L.unshift({n:0,t:+t.toFixed(3)});
     if(id){if(L.length)p.mixCues=L;else delete p.mixCues}else{D().v=1;delete R[k];if(L.length)R[k]=L;const C=Object.keys(R);for(let i=0;i<C.length-1500;i++)delete R[C[i]]}bientot()},
   stylesDe:L=>ENCH.stylesFichiers(L),recherche:q=>ENCH.rechMix(q),
+  biblioLies:()=>ENCH.biblioLies(),vaBienAvec:(k,n)=>ENCH.vaBienAvec(k,n),
   listes:id=>ENCH.pourPlatines(id),etatMix:()=>ENCH.etatPlatines(),enchainer:()=>ENCH.enchainerPlatines(),listeSig:id=>ENCH.sigPlatines(id),
   max:on=>plein(on),ligne:()=>!tel(),vu:()=>visible()&&cho.page=='plat',actif:(on,main)=>{document.getElementById('view-mix').classList.toggle('mix-joue',on);document.getElementById('view-mix').classList.toggle('mix-main',on&&main!==false);$('ap').classList.toggle('garde',on)}};
 let volT=0,bpmT=0,vdjLu=null,vdjPar=new Map();
@@ -24148,6 +24192,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const esc = plEsc, tel = () => html.classList.contains('phone-device');
     const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const IC = {
+        lien: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg>',
         play: svg('<path class="p" d="M8 5l11 7-11 7z"/>'), pause: svg('<path class="p" d="M7 5h3v14H7zM14 5h3v14h-3z"/>'),
         prec: svg('<path class="p" d="M18 6l-9 6 9 6z"/><path d="M6 6v12"/>'), suiv: svg('<path class="p" d="M6 6l9 6-9 6z"/><path d="M18 6v12"/>'),
         stop: svg('<rect class="p" x="6" y="6" width="12" height="12" rx="1.5"/>'),
@@ -24357,6 +24402,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (R.ordSty === 'meme' || R.ordSty === 'glisse') reste.forEach(x => x.tags.forEach(t => combien.set(t, (combien.get(t) || 0) + 1)));
             // « Même style » : le style du morceau en cours qui a le plus de morceaux, gardé jusqu'au dernier ; ensuite on repart d'un autre
             if (R.ordSty === 'meme' && !combien.has(g.sty)) g.sty = (p ? p.tags : []).filter(t => combien.has(t)).sort((x, y) => combien.get(y) - combien.get(x))[0] || '';
+            const lies = p && MIXPLAT.liens(cleStyle(p));
             reste.forEach((x, k) => {
                 let c = R.has ? Math.random() * 0.8 : (rang.get(x.u) - g.i0 + n) % n / n * 0.3;
                 if (cible) {
@@ -24366,6 +24412,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 if (R.ordBpm !== 'libre' && R.ordBpm && !remonte && p && p.bpm && x.bpm && Math.min(...(R.tiers === 'oui' ? [1, 2, 0.5, 4 / 3, 0.75, 1.5, 2 / 3] : [1, 2, 0.5]).map(m => Math.abs(Math.log2(p.bpm / (x.bpm * m))))) >= 0.17) c += 2;   // trop loin pour être calé en rythme
                 if (R.ordSty === 'meme' && g.sty && !x.tags.includes(g.sty)) c += 100;
                 if (R.ordSty === 'glisse' && p && p.tags.length) { const m = x.tags.filter(t => p.tags.includes(t)).length; c += !m ? 4 : m === x.tags.length && m === p.tags.length ? 0.5 : 0; if (!x.tags.some(t => combien.get(t) > 1)) c += 1.5; }   // sans suite possible : plus tard
+                if (lies && lies[cleStyle(x)]) c -= 1000;   // « va bien avec » le morceau en cours : essayé d'abord
                 notes[k] = c; if (c < note) { note = c; mieux = k; }
             });
             if (R.hasard !== 'non') {   // un peu de hasard : un des quelques morceaux qui vont aussi bien
@@ -24379,7 +24426,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         S.prevus = S.tir.length; S.ordre = S.tir.concat(reste.map(x => x.u));
     }
     function ordreMalin() {
-        const l = lignes(L.src).filter(x => !x.abs && (x.u === L.cur || !tropLong(x))), par = new Map(l.map(x => [x.u, x])), cle = [L.src, R.ordBpm, R.ordSty, R.has, R.hasard, R.tiers, maxMin()].join('|'), sig = l.map(x => x.u + ':' + Math.round(x.bpm || 0) + ':' + x.tags.join(',')).join('|');
+        const l = lignes(L.src).filter(x => !x.abs && (x.u === L.cur || !tropLong(x))), par = new Map(l.map(x => [x.u, x])), cle = [L.src, R.ordBpm, R.ordSty, R.has, R.hasard, R.tiers, maxMin(), MIXPLAT.liensSig()].join('|'), sig = l.map(x => x.u + ':' + Math.round(x.bpm || 0) + ':' + x.tags.join(',')).join('|');
         let S = L.malin; const meme = S && S.cle === cle, i0 = meme ? S.ordre.indexOf(S.cur) : -1, i = meme ? S.ordre.indexOf(L.cur) : -1;
         const saut = meme && L.cur !== S.cur && !(S.cur && Math.abs(i - i0) === 1 || !S.cur && i === 0);
         if (!meme || saut || S.sig !== sig) {
@@ -24396,11 +24443,23 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     function ordre() {
         if (malin()) return ordreMalin();
-        const l = lignes(L.src).filter(x => !x.abs).map(x => x.u);
-        if (!R.has) return l;
+        const tous = lignes(L.src).filter(x => !x.abs), l = tous.map(x => x.u);
+        if (!R.has) return chainer(l, tous);
         const la = new Set(l), deja = new Set(L.tir = L.tir.filter(u => la.has(u)));
         l.forEach(u => { if (!deja.has(u)) L.tir.push(u); });
-        return L.tir;
+        return chainer(L.tir, tous);
+    }
+    // Mix auto : un morceau lié (« va bien avec ») passe juste après son partenaire
+    function chainer(o, tous) {
+        if (!mixte() || MIXPLAT.liensSig() === '{}') return o;
+        const cle = new Map(tous.map(x => [x.u, cleStyle(x)])), par = new Map(), rang = new Map(o.map((u, i) => [u, i]));
+        o.forEach(u => { const k = cle.get(u); if (!par.has(k)) par.set(k, []); par.get(k).push(u); });
+        const pris = new Set(), r = [];
+        for (let u of o) while (u && !pris.has(u)) {
+            pris.add(u); r.push(u);
+            u = Object.keys(MIXPLAT.liens(cle.get(u)) || {}).flatMap(k => par.get(k) || []).filter(v => !pris.has(v)).sort((a, b) => rang.get(a) - rang.get(b))[0];
+        }
+        return r;
     }
     function melanger() {
         const l = lignes(L.src).filter(x => !x.abs && x.u !== L.cur).map(x => x.u);
@@ -26271,6 +26330,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             ...choixBpm({ id, pad: p, bpm: p.mixBpm > 0 ? p.mixBpm : 0 }),
             ...(p.mixBpm > 0 ? [] : [[IC.reg, 'Analyser le BPM', () => analyserLigne({ id, nom: nomPad(p) })]]),
             [IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm({ id })],
+            choixLies(MIXPLAT.cleId(id), nomPad(p)),
             [IC.corb, 'Supprimer ce pad', () => { if (L.cur === id) E.arreter(300); plRemovePad({ closest: () => ({ dataset: { id } }) }); dessiner(); }, 'rouge']]);
     }
 
@@ -26384,6 +26444,65 @@ return{besoin,sortie,parler,stopPlatines,platines,
         MIX.platines().then(M => M.mettre(son)).then(l => showAppNotice(l ? '« ' + x.nom + ' » est dans le desk ' + l : l === '' ? 'Les desks A et B jouent déjà : arrête-en un.' : 'Impossible de charger ce son sur un desk.', l ? 'success' : 'warning'))
             .catch(e => { console.error(e); showAppNotice('Impossible de charger ce son sur un desk.', 'warning'); });
     }
+    // --- Morceaux liés (« Va bien avec ») ---
+    const choixLies = (k, nom) => { const n = Object.keys(MIXPLAT.liens(k) || {}).length; return [IC.lien, 'Va bien avec…' + (n ? ' (' + n + ')' : ''), () => vaBienAvec(k, nom)]; };
+    // Tous les morceaux de toutes les listes et tous les pads, une fois chacun
+    function biblio() {
+        const M = new Map();
+        for (const s of [E.act, ...E.listes]) for (const x of lignes(s.id)) { const k = cleStyle(x), v = M.get(k); if (!v || (v.x.abs && !x.abs)) M.set(k, { k, s, x }); }
+        for (const id in soundBoardPads) { const x = brute({ u: '', id }); if (x) { const k = cleStyle(x); if (!M.has(k)) M.set(k, { k, s: null, x }); } }
+        return [...M.values()];
+    }
+    function sonDesk(s, x) {
+        const y = s && s.sons.find(z => z.u === x.u), ref = y && y.f;
+        return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
+    }
+    E.biblioLies = () => biblio().map(o => ({ ...sonDesk(o.s, o.x), cle: o.k }));
+    function vaBienAvec(k, nom) {
+        if (!k) return;
+        const B = biblio(), norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const vieux = document.getElementById('liesDlg'); if (vieux) vieux.remove();
+        const d = document.createElement('div'); d.id = 'liesDlg';
+        d.innerHTML = '<form role="dialog" aria-label="Va bien avec"><h3>Va bien avec</h3><p></p><div class="z"><ul class="faits"></ul><input name="mot" type="text" maxlength="30" autocomplete="off" placeholder="Mot-clé (facultatif)" aria-label="Mot-clé"><input name="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Chercher un morceau…" aria-label="Chercher un morceau"><ul class="res"></ul></div><div class="bas"><button type="button" data-a="fermer">Fermer</button></div></form>';
+        d.querySelector('p').textContent = nom;
+        const f = d.querySelector('form'), faits = d.querySelector('.faits'), res = d.querySelector('.res'), q = f.elements.q, mot = f.elements.mot;
+        const li = (ul, titre, sous) => { const e = document.createElement('li'), t = document.createElement('span'), b = document.createElement('b'), m = document.createElement('small'); b.textContent = titre; m.textContent = sous || ''; t.append(b, m); e.append(t); ul.append(e); return e; };
+        const bouton = (e, texte, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = texte; b.onclick = () => fn(b); e.append(b); return b; };
+        const trouves = () => {
+            res.innerHTML = '';
+            const mots = norm(q.value).split(/\s+/).filter(Boolean), deja = MIXPLAT.liens(k) || {};
+            if (!mots.length) return;
+            const vus = B.filter(o => o.k !== k && !deja[o.k] && mots.every(m => norm(o.x.nom).includes(m))).slice(0, 40);
+            for (const o of vus) bouton(li(res, o.x.nom), 'Associer', () => { MIXPLAT.lier(k, nom, o.k, o.x.nom, mot.value.trim()); q.value = ''; mot.value = ''; liste(); trouves(); showAppNotice('« ' + nom + ' » va bien avec « ' + o.x.nom + ' »', 'success'); }).className = 'ok';
+            if (!vus.length) li(res, 'Aucun morceau trouvé.');
+        };
+        const liste = () => {
+            faits.innerHTML = '';
+            for (const [c, [m, n]] of Object.entries(MIXPLAT.liens(k) || {})) {
+                const o = B.find(o => o.k === c), e = li(faits, o ? o.x.nom : n, m);
+                if (o && o.s && (o.x.id || (o.x.f && !o.x.abs))) bouton(e, 'Sur un desk', () => { d.remove(); chargerDesk(o.s, o.x); });
+                bouton(e, 'Retirer', b => { if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Confirmer ?'; return; } MIXPLAT.delier(k, c); liste(); trouves(); });
+            }
+        };
+        q.oninput = trouves;
+        f.onsubmit = e => { e.preventDefault(); const b = res.querySelector('button.ok'); if (b) b.click(); };
+        const echap = e => { if (e.key !== 'Escape') return; if (!d.isConnected) return removeEventListener('keydown', echap, true); e.preventDefault(); e.stopImmediatePropagation(); d.remove(); removeEventListener('keydown', echap, true); };
+        addEventListener('keydown', echap, true);
+        f.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); f.requestSubmit(); } };
+        d.onclick = e => { if (e.target === d || e.target.closest('[data-a="fermer"]')) d.remove(); };
+        const plein = document.fullscreenElement;
+        (plein && plein !== document.documentElement ? plein : document.body).append(d);
+        liste();
+        if (matchMedia('(pointer: fine)').matches) q.focus();
+    }
+    E.vaBienAvec = vaBienAvec;
+    // Ordinateur : clic droit sur un morceau = son menu ⋯
+    $('lpLignes').addEventListener('contextmenu', e => {
+        if (e.defaultPrevented || !matchMedia('(pointer: fine)').matches || e.target.closest('input')) return;
+        const l = e.target.closest('[data-u]'); if (!l) return;
+        const b = l.querySelector('[data-e="menu"], [data-e="pmenu"]'); if (!b) return;
+        e.preventDefault(); e.stopPropagation(); b.click();
+    });
     function menu(u) {
         const s = courante(), l = lignes(s.id), i = l.findIndex(x => x.u === u), x = l[i]; if (!x) return;
         const ch = [];
@@ -26393,6 +26512,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         ch.push(...choixBpm(x));
         if (!x.bpm && !x.abs) ch.push([IC.reg, 'Analyser le BPM', () => analyserLigne(x)]);
         if (x.id || !x.abs) ch.push([IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm(x)]);
+        ch.push(choixLies(cleStyle(x), x.nom));
         ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
         feuille(x.nom, ch);
     }

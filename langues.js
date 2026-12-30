@@ -2688,6 +2688,14 @@ window.SONOPAD_DICO = {
   "Aucun enregistrement pour le moment.": ["No recording yet.", "Todavía no hay grabaciones."],
   "Supprimer définitivement": ["Delete for good", "Eliminar definitivamente"],
   "Impossible de le garder dans « Mes enregistrements » (place manquante ?).": ["Could not keep it in “My recordings” (not enough space?).", "No se pudo guardar en «Mis grabaciones» (¿falta espacio?)."],
-  "Clic droit : exclure ce style, ou le remettre": ["Right-click: exclude this style, or bring it back", "Clic derecho: excluir este estilo, o recuperarlo"]
+  "Clic droit : exclure ce style, ou le remettre": ["Right-click: exclude this style, or bring it back", "Clic derecho: excluir este estilo, o recuperarlo"],
+"Va bien avec…": ["Goes well with…", "Va bien con…"],
+"Va bien avec": ["Goes well with", "Va bien con"],
+"Mot-clé (facultatif)": ["Keyword (optional)", "Palabra clave (opcional)"],
+"Mot-clé": ["Keyword", "Palabra clave"],
+"Chercher un morceau…": ["Search for a track…", "Buscar una canción…"],
+"Associer": ["Link", "Asociar"],
+"Confirmer ?": ["Confirm?", "¿Confirmar?"],
+"Sur un desk": ["To a deck", "A un desk"]
 };
 window.sonoDemarrer();
