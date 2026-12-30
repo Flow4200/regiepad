@@ -597,6 +597,8 @@ window.SONOPAD_DICO = {
 "Ouvre ou ferme l’explorateur de morceaux": ["Opens or closes the track browser", "Abre o cierra el explorador de canciones"],
 "Choisis un dossier de musique de ton PC. Rien n’est envoyé sur Internet": ["Choose a music folder on your PC. Nothing is sent over the Internet", "Elige una carpeta de música de tu PC. No se envía nada a Internet"],
 "Cherche un titre ou un artiste dans tous les dossiers": ["Search a title or artist in all folders", "Busca un título o artista en todas las carpetas"],
+"Cherche un titre, un artiste ou un style": ["Search a title, artist or style", "Busca un título, artista o estilo"],
+"Fermer la recherche": ["Close search", "Cerrar la búsqueda"],
 "Range les morceaux par titre, artiste, durée ou BPM": ["Sorts tracks by title, artist, length or BPM", "Ordena las canciones por título, artista, duración o BPM"],
 "Tire pour élargir cette colonne et lire les noms en entier. Double-clic : largeur de départ": ["Drag to widen this column and read names in full. Double-click: default width", "Arrastra para ensanchar esta columna y leer los nombres enteros. Doble clic: ancho inicial"],
 "Tire pour partager la place entre tes dossiers et les catégories. Double-clic : partage de départ": ["Drag to share the space between your folders and categories. Double-click: default split", "Arrastra para repartir el espacio entre tus carpetas y las categorías. Doble clic: reparto inicial"],
