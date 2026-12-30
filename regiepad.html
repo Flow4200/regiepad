@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V194, enregistrée le 30 décembre 2026, 7 h 51 (heure de Paris)
+  CE FICHIER : V195, enregistrée le 30 décembre 2026, 7 h 51 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V195 30 décembre 2026, 7 h 51
+       Mix : sur un morceau court, le mélange est raccourci (au plus 30 % de ce qu'il reste) pour garder le temps d'enchaîner.
   V194 30 décembre 2026, 7 h 51
        Mix DJ : surtout des paliers de 25 %, passe-passe sur les longs mix et saut de 50 % sur les courts quand les styles se ressemblent et que A ne chante pas, fin nette si A chante.
   V193 30 décembre 2026, 7 h 49
@@ -8561,7 +8563,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V194 · 30 décembre 2026, 7 h 51</div>
+            <div class="hb-version" id="hbVersion">Version V195 · 30 décembre 2026, 7 h 51</div>
         </div>
     </div>
 
@@ -24542,8 +24544,11 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const deb = Math.max(L.deb, L.deb < 1 && A.bpm ? A.t[premierDrop(A, 16)] || 0 : 0), mini = el.currentTime + 8 * 60 / bA, de = Math.max(deb + 60, mini);
                 but = { de, vise: Math.max(deb + 65, mini), a: Math.max(deb + 75, de + 15) };
             }
+            // Morceau court : le mélange prend au plus 30 % de ce qu'il reste à jouer du suivant (et de la durée de l'actuel), pour avoir le temps d'enchaîner après
+            const place = 0.3 * Math.min(A.d, (B.d || A.d) - p.e) * bA / 60; let tient = base; while (tient > 16 && tient > place) tient /= 2;
+            const court = tient < base, plafond = court ? tient : maxi;
             for (const marge of vite ? [(p.ecart ? 32 : prete(c) ? 8 : 16) * 60 / bA, 8 * 60 / bA, 0.4] : [p.ecart ? 32 * 60 / bA : 0.4, 0.4])
-                for (let n = p.cale ? base : Math.min(base, 32); n >= 4 && !c0; n /= 2) c0 = choisirMix(A, p.cale ? B : null, kb, n, bA, g, el.currentTime + marge, vite, maxi, but, p.doux ? phrase(A) : undefined, p.large ? p.pas : 0, z);
+                for (let n = p.cale ? tient : Math.min(tient, 32); n >= 4 && !c0; n /= 2) c0 = choisirMix(A, p.cale ? B : null, kb, n, bA, g, el.currentTime + marge, vite, plafond, but, p.doux ? phrase(A) : undefined, p.large ? p.pas : 0, z);
             if (!c0) { if (vite) return await mixSimple(nom, u, de, b, el, A, B); X.plan = { nom, s: Infinity }; X.dit = ''; dessiner(); return; }
             p.s = c0.s; p.N = c0.N; p.tombe = c0.tombe;
             if (p.drop && p.drop !== p.N / 2) {   // durée changée : le drop du nouveau reste au milieu
@@ -24553,7 +24558,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             const ecart = A.fort && B.fort ? B.fort / A.fort : 1; p.nA = Math.max(0.5, Math.min(1, ecart)); p.nB = Math.max(0.5, Math.min(1, 1 / ecart));
             if (!p.cale) p.eq = p.N >= 32;   // BPM introuvable : rien à caler ; paliers doux, basses d'un seul morceau à la fois
             if (p.eq) { brancherEq(el); brancherEq(c); }
-            p.raison = f && f.vite ? 'bouton Suivant' : vif ? 'Mix rapide' : p.N < 48 && base >= 64 ? 'raccourci : plus assez de place avant la fin' : p.large ? 'grand écart de BPM' : p.doux ? 'mix doux' : p.N !== base ? 'ajusté pour finir sur un drop ou un break' : 'durée réglée';
+            p.raison = f && f.vite ? 'bouton Suivant' : vif ? 'Mix rapide' : court ? 'raccourci : morceau court' : p.N < 48 && base >= 64 ? 'raccourci : plus assez de place avant la fin' : p.large ? 'grand écart de BPM' : p.doux ? 'mix doux' : p.N !== base ? 'ajusté pour finir sur un drop ou un break' : 'durée réglée';
             if (A.V && B.V && p.cale) p.raison += ', deux voix sur ' + Math.round(100 * voixNote(A, B, Math.max(0, A.t.findIndex(v => v >= p.s - 0.05)), Math.round(p.N * 60 / bA / A.per), kb, g).deux) + ' % du mélange';
             p.info = [A, B].map((x, i) => ({ bpm: x.bpm || 0, grille: origine([a, b][i].ref, x) }));
             X.plan = p; X.dit = direMix(p); dessiner();
