@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V214, enregistrée le 30 décembre 2026, 18 h 34 (heure de Paris)
+  CE FICHIER : V215, enregistrée le 30 décembre 2026, 18 h 36 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V215 30 décembre 2026, 18 h 36
+       Téléphone : le pourcentage du volume ne s'affiche plus à 0 %, à 100 % ni son coupé.
   V214 30 décembre 2026, 18 h 34
        Téléphone : icônes du haut sur une seule ligne avec le même écart ; « Plus tard » sous « Mettre à jour ».
   V213 30 décembre 2026, 18 h 31
@@ -5343,7 +5345,7 @@
                 $('daMotsRow').style.display = entete() === 'direct' ? '' : 'none';
                 $('daAide').textContent = (st.logo === 'nouveau' ? AIDE[entete()][phone() ? 1 : 0].replace('Logo', 'Trois traits') : AIDE[entete()][phone() ? 1 : 0]) + (st.vol === 'niveau' ? '\nVolume : 1re couleur, rouge à 0, vert à 100 %.' : '');
             }
-            const majVol = () => { const s = $('masterSlider'); if (!s) return; const b = $('masterBtnLed'); [s, b].forEach(e => e.classList.toggle('is-full', +s.value >= 1)); b.dataset.pct = +s.value >= 1 ? '' : Math.round(s.value * 100) + '%'; };
+            const majVol = () => { const s = $('masterSlider'); if (!s) return; const b = $('masterBtnLed'); [s, b].forEach(e => e.classList.toggle('is-full', +s.value >= 1)); const n = Math.round(s.value * 100); b.dataset.pct = n >= 100 || n <= 0 ? '' : n + '%'; };
 
             const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
             const ACTIONS = {
@@ -5773,8 +5775,8 @@
         .hb-top svg .plein { fill: var(--da-1); }
         html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
         #daRapide .hb-tete { margin-bottom: 8px; }
-        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""])::after { content: attr(data-pct); position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 800 8px/1 system-ui, sans-serif; color: #000; pointer-events: none; }
-        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]) svg { width: 17px; height: 17px; transform: translateY(-4px); }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted)::after { content: attr(data-pct); position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 800 8px/1 system-ui, sans-serif; color: #000; pointer-events: none; }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted) svg { transform: translateY(-4px); }
         html.phone-device #masterBtnLed { position: relative; overflow: visible; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
@@ -8686,7 +8688,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V214 · 30 décembre 2026, 18 h 34</div>
+            <div class="hb-version" id="hbVersion">Version V215 · 30 décembre 2026, 18 h 36</div>
         </div>
     </div>
 
