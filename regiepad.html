@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V210, enregistrée le 30 décembre 2026, 17 h 50 (heure de Paris)
+  CE FICHIER : V211, enregistrée le 30 décembre 2026, 18 h 13 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V211 30 décembre 2026, 18 h 13
+       Mix : le marquage automatique « vocal » devient une option, désactivée au départ. Désactivée, seules les marques mises à la main comptent.
   V210 30 décembre 2026, 17 h 50
        Téléphone : BKV n’est plus une colonne, il s’affiche sur la 2e ligne du morceau, à droite du BPM.
   V209 30 décembre 2026, 17 h 19
@@ -8659,7 +8661,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V210 · 30 décembre 2026, 17 h 50</div>
+            <div class="hb-version" id="hbVersion">Version V211 · 30 décembre 2026, 18 h 13</div>
         </div>
     </div>
 
@@ -24152,7 +24154,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
         const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
         r.note = MIXPLAT.note(k);
-        const entendu = [...(MIXPLAT.traits(k) || '')].map(c => NOMS_TRAITS[c]).filter(Boolean);
+        const entendu = [...(MIXPLAT.traits(k) || '')].filter(c => c !== 'V' || R.marquage === 'oui').map(c => NOMS_TRAITS[c]).filter(Boolean);
         r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : []), ...entendu])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
         if (main) r.st = r.tags.join(' ');
         else if (r.st && motsStyle(r.st).some(t => otes.has(t))) r.st = r.tags.join(' ');
@@ -24437,6 +24439,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     function ecouter(x, i) {
         const k = MIXPLAT.cle(x.ref.n), rythme = !(i.r.bpm > 0) ? 'B' : frappes(i.r) < 0.1 ? 'K' : '', avant = MIXPLAT.traits(k) || '';
         MIXPLAT.noterTraits(k, rythme + (avant.includes('V') ? 'V' : ''));
+        if (R.marquage !== 'oui') return;
         if (!i.voix) i.voix = voixSon(x.f.url).catch(() => null);
         i.voix.then(q => { if (!q) return; MIXPLAT.noterTraits(k, rythme + (q.filter(v => v > 0.5).length >= 0.3 * q.length ? 'V' : '')); dessiner(); });
     }
@@ -24469,6 +24472,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (c && c[5] === 3) c = MIXPLAT.caler(k, c, r.deb);
             if (!(c && c[4] && c[0] > 0)) { const b = r.bpm > 0 ? +MIXPLAT.tempo(i.n, r.bpm).toFixed(3) : 0; if (!b) return { d: r.d, bpm: 0 }; c = [b, +r.d.toFixed(1), i.n, +r.off.toFixed(4), 0, 4]; MIXPLAT.noterFichier(k, c); }
             const M = mesures(r, c[0], c[3]);
+            if (R.marquage !== 'oui') return M;
             if (!i.voix) i.voix = voixSon(x.f.url).catch(() => null);
             return i.voix.then(q => mesuresVoix(M, q));
         });
@@ -24636,7 +24640,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const N = p.N, d = p.large ? p.pas : N < 32 ? 2 : 4, u = x => Math.round(x * N / 8 / d) * d, long = N * 0.094, a = A.t.findIndex(v => v >= p.s - 0.05);
         const kick = x => a < 0 || !A.K.length || A.K[a + Math.floor(x / 4)] !== false, lent = p.doux && N >= 96, U = lent ? x => Math.round(x * N / 16 / 4) * 4 : u;
         let v = 0, c = 0; if (A.V && a >= 0) for (let j = a; j < a + Math.round(N / 4) && j < A.V.length; j++, c++) if (A.V[j]) v++;
-        const voix = !c || v >= c / 4, net = x => p.cale && kick(x) ? NET : long, w = x => lent ? net(x) : long;
+        const voix = c ? v >= c / 4 : !!p.vocalA, net = x => p.cale && kick(x) ? NET : long, w = x => lent ? net(x) : long;
         const fort = x => { if (a < 0 || !A.K.length) return false; const j = a + x / 4, k = B && B.K && B.K.length ? p.kb + x / p.g / 4 : -1; return Math.max(breakA(A, j), dropA(A, j)) === 2 || k > 0 && Number.isInteger(k) && Math.max(breakA(B, k), dropA(B, k)) === 2; };
         const vise = (x, plus) => { for (let e = 0; e <= plus; e += d) if (x + e < N && fort(x + e)) return x + e; return x; };
         const seul = !p.cale || !!p.tiers || p.large, P = { seul: !p.cale || !!p.tiers };
@@ -24687,7 +24691,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (X.T) { X.plan = null; return; }   // mélange en cours : on s'en occupe juste après
         if (X.frein) return;
         if (!a || !b || u === de || X.T) { X.plan = null; if (X.dit) { X.dit = ''; dessiner(); } return; }
-        const nom = de + '>' + u + '|' + R.entre + temps32() + (R.frein === 'oui' ? 'b' : '') + (R.voix === 'oui' ? 'x' : '') + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
+        const nom = de + '>' + u + '|' + R.entre + temps32() + (R.marquage === 'oui' ? 'm' : '') + (R.frein === 'oui' ? 'b' : '') + (R.voix === 'oui' ? 'x' : '') + (f && f.vite ? 'v' : '') + (f && f.court ? 'c' : '') + (rapide() ? 'r' : '');
         if (X.calcul === nom || X.plan && X.plan.nom === nom && el.currentTime < X.plan.s + 0.5) return;
         X.calcul = nom; X.plan = null;
         if (!X.dit) { X.dit = 'mix en préparation'; dessiner(); }
@@ -24738,7 +24742,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             p.s = c0.s; p.N = c0.N; p.tombe = c0.tombe;
             if (p.drop && p.drop !== p.N / 2) {   // durée changée : le drop du nouveau reste au milieu
                 const r0 = Math.round(p.drop / g / 4), r1 = Math.round(p.N / 2 / g / 4); kb += r0 - r1; p.drop = r1 * 4 * g; p.e = B.t[kb] || 0; c.currentTime = p.e;
-            } if (p.N < 64) p.doux = false; p.g = g; p.kb = kb; p.meme = styles(de).some(t => !Object.values(NOMS_TRAITS).includes(t) && styles(u).includes(t)); p.pal = paliers(p, A, B);
+            } if (p.N < 64) p.doux = false; p.g = g; p.kb = kb; p.vocalA = styles(de).includes('Vocal'); p.meme = styles(de).some(t => !Object.values(NOMS_TRAITS).includes(t) && styles(u).includes(t)); p.pal = paliers(p, A, B);
             // Niveau sonore : le plus fort des deux se rapproche de l'autre pendant le mélange (jamais plus de moitié)
             const ecart = A.fort && B.fort ? B.fort / A.fort : 1; p.nA = Math.max(0.5, Math.min(1, ecart)); p.nB = Math.max(0.5, Math.min(1, 1 / ecart));
             if (!p.cale) p.eq = p.N >= 32;   // BPM introuvable : rien à caler ; paliers doux, basses d'un seul morceau à la fois
@@ -25636,7 +25640,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const vox = lec.querySelector('.lp-vox'), dit = x ? direVoix() : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Voix : éviter deux chants en même temps</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Marquage automatique « vocal » (peu fiable pour l’instant)</small>${seg('marquage', [['non', 'Non'], ['oui', 'Oui']], R.marquage || 'non')}<small>Voix : éviter deux chants en même temps (avec le marquage automatique)</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
