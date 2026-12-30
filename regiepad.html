@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V185, enregistrée le 30 décembre 2026, 6 h 04 (heure de Paris)
+  CE FICHIER : V186, enregistrée le 30 décembre 2026, 6 h 18 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V186 30 décembre 2026, 6 h 18
+       Contrôleur USB : la page de réglage comme la maquette, en plein écran (console, écran numéroté, plusieurs actions par touche, vitesse des effets), ouverte par le menu, l'onglet « Contrôleur » ou l'icône des Platines. Samson Conspiracy réglée d'office. Bouton d'enregistrement dans l'en-tête.
   V185 30 décembre 2026, 6 h 04
        Contrôleur USB : vitesse des effets, bouton Rec (enregistrer le mix), flèches dans la liste, étiquettes des touches à l'écran, message quand les touches ne sont pas apprises ; Sync+Play (F9, F10) réparé. Platines : boucles de 1/8 à 64 sur deux lignes.
        Bouton à 3 curseurs de l'en-tête : fond orange retiré, même style que le casque et l'éclair.
@@ -5024,7 +5026,7 @@
         /* interrupteurs : le dégradé va jusqu'au bord, sinon il se répète dans la bordure (violet à gauche, bleu à droite) */
         html:not([data-menus="ancien"]) .compressor-state-btn:not(.is-off), html:not([data-menus="ancien"]) .modal-content input[type="checkbox"]:checked { background-origin: border-box !important; background-repeat: no-repeat !important; }
         /* témoins du header, le même orange que les pads */
-        html[data-entete] .quick-scan-header-btn.is-lie:not(.scanning), html[data-entete] .header-audio-settings-btn.is-regle { color: #ffa502; }
+        html[data-entete] .quick-scan-header-btn.is-lie:not(.scanning), html[data-entete] .header-audio-settings-btn.is-regle, html[data-entete] #hdrRec.is-regle { color: #ffa502; }
         .quick-scan-header-btn.is-plein:not(.scanning) .ec-new { fill: currentColor; }
         html:not([data-entete="ancien"]) .global-cue-btn.active { filter: none; }
         @media (hover: hover) { html[data-entete] :is(.quick-scan-header-btn.is-lie:not(.scanning), .header-audio-settings-btn.is-regle):hover { color: #ffd27a; } }
@@ -5795,6 +5797,7 @@
         <div class="header-actions">
             <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
+            <button type="button" class="icon-btn header-audio-btn pc-only" id="hdrRec" onclick="MIXPLAT.enregistrer()" title="Enregistrer le mix" aria-label="Enregistrer le mix"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.500" fill="currentColor"/></svg></button>
             <button type="button" class="icon-btn header-audio-btn global-cue-btn pc-only" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
             </button>
@@ -6279,7 +6282,7 @@ html,body{background:transparent}body:not(.reg) #opt{display:none!important}body
 <div id="opt"></div>
 <div id="stage">
  <div class="hd"><svg class="i"><path d="M2 4h12M2 8h12M2 12h12"/></svg><b>RÉGIE PAD</b>
-  <button id="bloq" hidden style="background:#ffe14d;color:#050508">Son bloqué par le navigateur : clique ici</button><span class="niv"><span class="ns">Sortie</span><i class="vum" id="vu"></i><b id="sat">OK</b></span><button id="enr" aria-label="Enregistrer le mix">● Rec</button><button id="exb" aria-label="Explorateur de morceaux"><svg class="i" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button id="gsb" aria-label="Bloc Pads"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/></svg></button><button id="dep" aria-label="Disposition de départ"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700M3 4v5h5"/></svg></button><button class="stop" id="stopAll">STOP</button></div>
+  <button id="bloq" hidden style="background:#ffe14d;color:#050508">Son bloqué par le navigateur : clique ici</button><span class="niv"><span class="ns">Sortie</span><i class="vum" id="vu"></i><b id="sat">OK</b></span><button id="enr" aria-label="Enregistrer le mix">● Rec</button><button id="bctl" aria-label="Contrôleur USB" title="Contrôleur USB"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="7" cy="10" r="1.6"/><circle cx="12" cy="10" r="1.6"/><path d="M17 8v6M6 15.500h7"/></svg><@button><button id="exb" aria-label="Explorateur de morceaux"><svg class="i" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button id="gsb" aria-label="Bloc Pads"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/></svg></button><button id="dep" aria-label="Disposition de départ"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700M3 4v5h5"/></svg></button><button class="stop" id="stopAll">STOP</button></div>
  <div id="em" hidden><b>MIX AUTO</b><span></span><i></i><button type="button">Enchaîner</button></div>
  <div id="mix" class="x" data-l="1" data-e="1">
   <div id="live" class="pn"><button class="pog" data-b="live" aria-label="Déplacer le bloc Pads en lecture"><svg viewBox="0 0 12 18" width="10" height="15" fill="currentColor"><circle cx="3" cy="3" r="1.600"/><circle cx="9" cy="3" r="1.600"/><circle cx="3" cy="9" r="1.600"/><circle cx="9" cy="9" r="1.600"/><circle cx="3" cy="15" r="1.600"/><circle cx="9" cy="15" r="1.600"/></svg></button><section><h3 id="lt">Pads en lecture</h3><div class="chips" id="on"></div></section><section><h3>Derniers joués</h3><div class="chips" id="rec"></div></section></div>
@@ -7975,13 +7978,14 @@ const MA={der:[],
     caler(o,ps,pe,k){const T=bloc(ctx.currentTime+.08);p.aller(Math.max(0,pe+(o.pos(T)-ps)*k),T)}}},
   /* h, m, g : part du nouveau morceau (0 à 1) dans les aigus, médiums, basses ; x : au crossfader. cote : son desk. */
   faders(cote,h,m,g,x,force){const s=v=>cote=='B'?v:1-v;[g,m,h,x].forEach((v,i)=>{v=s(v);if(!force&&MA.der[i]!==undefined&&Math.abs(MA.der[i]-v)<1e-4)return;MA.der[i]=v;const el=i<3?$('e'+i):$('sx');if(el.onpointermove){if(!force)return;el.onpointermove=null}if(i==3)auto=null;(i<3?se[i]:sx).set(v)})}};
-$('enr').onclick=()=>{audio();H.enregistrer()};
+$('enr').onclick=()=>{audio();H.enregistrer()};$('bctl').onclick=()=>parent.CTL.ouvrir();if(parent.document.documentElement.classList.contains('phone-device'))$('bctl').hidden=true;
 const majRec=()=>{const b=$('enr'),t=H.tempsRec(),x=t===null?'● Rec':'■ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(b.textContent!=x)b.textContent=x;b.classList.toggle('on',t!==null)};setInterval(majRec,500);
 window.LIEN={ctlEtiquettes(L){let z=$('ctlNums');if(!z){z=document.createElement('div');z.id='ctlNums';z.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none';document.body.append(z)}const vus=new Map;
   for(const[q,n]of L){const e=document.querySelector(q);if(!e)continue;const r=e.getBoundingClientRect();if(r.width<4||r.height<4||getComputedStyle(e).visibility=='hidden')continue;const v=vus.get(e)||{r,n:[]};v.n.push(n);vus.set(e,v)}
   const h=[...vus.values()].map(v=>`<b style="position:fixed;left:${Math.round(v.r.left+v.r.width/2)}px;top:${Math.round(v.r.top)}px;transform:translate(-50%,-45%);font:800 10px/1 system-ui;padding:2px 4px;border-radius:5px;background:#ffa502;color:#160f00;white-space:nowrap;box-shadow:0 0 6px #000">${v.n.join(' · ')}</b>`).join('');if(z.innerHTML!=h)z.innerHTML=h},
 ctlTouches(off){let c=$('ctlSansTouches');if(!c){c=document.createElement('style');c.id='ctlSansTouches';c.textContent='[data-key]::after{display:none!important}';document.head.append(c)}c.disabled=!off},
-ctl(a,m){audio();const[t,n]=a.split(':'),x=m.x,d=desks[actif],appui=m.appui!==false&&(m.appui||m.sens),id=/[AB]$/.test(a)?desks[a.slice(-1)]:null,bout=v=>v<.03?0:v>.97?1:v,centre=v=>Math.abs(v-.5)<.02?.5:v;
+ctlVit(f,v){for(const e of Object.values(desks))e.regVit(v,f)},
+ctl(a0,m){audio();const[a,D]=a0.split('@'),[t,n]=a.split(':'),x=m.x,d=desks[D]||desks[actif],appui=m.appui!==false&&(m.appui||m.sens),id=/[AB]$/.test(a)?desks[a.slice(-1)]:null,bout=v=>v<.03?0:v>.97?1:v,centre=v=>Math.abs(v-.5)<.02?.5:v;
   if(t=='allume'){const k=a.split(':')[2];if(!desks[k].fx.has(n))executer('fx:'+n+':'+k);return}
   if(a=='vitA'||a=='vitB'){const e=desks[a.slice(-1)];return e.regVit(x*4,m.fx)}
   if(x!==undefined&&/^(xf|eq|pitch|vol|filtre|dose|casqvol)/.test(a)){if(a=='xf'){auto=null;return sx.set(bout(centre(x)))}if(t.startsWith('eq'))return se[+t[2]].set(bout(centre(x)));if(a=='casqvol')return scas.set(x);
@@ -7995,11 +7999,13 @@ ctl(a,m){audio();const[t,n]=a.split(':'),x=m.x,d=desks[actif],appui=m.appui!==fa
     L[i].classList.add('ctlSel');L[i].scrollIntoView({block:'nearest'});return}
   if(!appui)return;
   if(a=='rec')return $('enr').click();
-  const clic=q=>executer(`#d${actif} ${q}`);
+  const clic=q=>executer(`#d${d.id} ${q}`);
+  if(/^(sync|eg|j-|j\+|f-|f1|f\+|slip|over)$/.test(a))return clic(`[data-a="${a}"]`);if(a=='bpm')return clic('[data-a="eg"]');if(a=='jm'||a=='jp')return clic(`[data-a="${a=='jm'?'j-':'j+'}"]`);if(a=='fm'||a=='fp')return clic(`[data-a="${a=='fm'?'f-':'f+'}"]`);
+  if(a=='rep')return clic('.ro');if(a=='xa'||a=='xb')return $(a).click();if(a=='xcasq')return $('casq').click();
   if(t.startsWith('playsync')){const e=desks[a.slice(-1)];if(!e.main)return toast('Le desk '+e.id+' est vide.');return e.joue()?executer(`#d${e.id} [data-a="play"]`):calerLancer(e.id)}
   if(a=='play')return clic('[data-a="play"]');if(a=='stop')return clic('[data-a="stop"]');if(a=='deck')return passerMaster();if(a=='in'||a=='out'||a=='cue')return clic(`[data-a="${a}"]`);if(a=='casq')return $('casq').click();if(a=='tout')return $('stopAll').click();
   if(a=='style'){const v=d.over||d.sur?2:d.slip?1:0;if(v==0)clic('[data-a="slip"]');else if(v==1){clic('[data-a="slip"]');clic('[data-a="over"]')}else clic('[data-a="over"]');return toast('Style de boucle : '+['Slip','Over','Normal'][v],1500)}
-  if(t=='boucle'){d.ctlT=+n;return d.boucler(+n)}if(t=='fx')return executer('fx:'+n+':'+actif)},
+  if(t=='boucle'){d.ctlT=+n;return d.boucler(+n)}if(t=='fx')return executer('fx:'+n+':'+d.id)},
 mix:MA,retour(){if($('mm')){fermerMenu();return true}if($('clav').classList.contains('on')){fermerClav();return true}if($('pick').classList.contains('on')){fermer();return true}if($('rempl').offsetParent){$('rn').click();return true}if(document.body.classList.contains('reg')){menuAff(false);return true}return false},async bpm(c){try{const a=audio();let p,d;
   if(c.id){for(let n=0;n<30&&!(p=pads.find(x=>x.id==c.id));n++){synchro();await new Promise(r=>setTimeout(r,100))}if(!p)return toast('Ce pad n’est pas disponible dans les Platines.')}
   d=p&&p.desk||[desks.A,desks.B].find(x=>!x.sons.length)||[desks.A,desks.B].find(x=>!x.joue());if(!d)return toast('Les deux platines jouent : arrête-en une.',6000);
@@ -8531,7 +8537,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V185 · 30 décembre 2026, 6 h 04</div>
+            <div class="hb-version" id="hbVersion">Version V186 · 30 décembre 2026, 6 h 18</div>
         </div>
     </div>
 
@@ -11764,6 +11770,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 const t = !total ? 'Réassocier les sons' : ok === total ? 'Tous les sons sont réassociés' : ok + ' sons sur ' + total + ' réassociés';
                 if (ec.title !== t) ec.title = t;
             }
+            const rc = document.getElementById('hdrRec'); if (rc && window.MIXPLAT) rc.classList.toggle('is-regle', MIXPLAT.tempsRec() !== null);
             if (so && !so.classList.contains('is-ctl')) so.classList.toggle('is-regle', ![masterAudioDeviceId, cueAudioDeviceId].some(x => !x || x === 'default'));
         }
         document.addEventListener('DOMContentLoaded', () => { majTemoins(); setInterval(() => { if (!document.hidden) majTemoins(); }, 1000); });
@@ -27496,33 +27503,234 @@ html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
 @media (min-width: 1500px) { html:not(.phone-device) { font-size: 105%; } }
 @media (min-width: 1900px) { html:not(.phone-device) { font-size: 110%; } }
 </style>
+<script type="text/plain" id="ctlSource">
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mapping Conspiracy<@title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--da-1:#00f3ff;--da-2:#8f5cff;--bg:#050508;--panel:#0c0f1d;--txt:#c7d5e0}
+*{box-sizing:border-box}
+html{background:#050508}body{margin:0;padding:14px 18px;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--da-1),var(--da-2));border-radius:4px}
+h1{font-size:18px;margin:0;color:#fff}.sub{font-size:12px;opacity:.7;margin:2px 0 10px}
+.wrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+#dev{position:relative;background:linear-gradient(160deg,#161a28,#0b0d16);border:1px solid #2b3552;border-radius:16px;flex:none}
+.ligne{position:absolute;border:1px solid #1d5a7a;border-radius:4px;pointer-events:none}
+.deco{position:absolute;color:#dfe8f5;font-weight:800;font-style:italic;letter-spacing:1px}
+.c{position:absolute;padding:0;margin:0;font:inherit;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;background:#1a2036;border:1px solid #3a4668;border-radius:5px}
+.c:hover{border-color:var(--da-1)}
+.c.sel{outline:3px solid #fff;outline-offset:2px}
+.c.on{border:2px solid var(--k);box-shadow:0 0 10px -2px var(--k)}
+.knob{border-radius:50%;background:radial-gradient(circle,#2a3150 45%,#10131f 70%)}
+.pad{background:#151e38}.pad.on{background:color-mix(in srgb,var(--k) 30%,#151e38)}
+.fader{background:#0f1322}
+.fader:before{content:"";position:absolute;left:8%;right:8%;top:50%;height:3px;margin-top:-1px;background:#394466}
+.fader.v:before{left:50%;right:auto;top:6%;bottom:6%;width:3px;height:auto;margin:0 0 0 -1px}
+.fader span{position:relative;background:#0f1322dd;padding:1px 4px;border-radius:4px}
+.c.btn:not(aside .btn) .id{display:none}.id{position:absolute;top:1px;left:3px;font-size:.75em;opacity:.55;font-style:normal}
+aside{flex:1;min-width:260px;max-width:340px;background:var(--panel);border:1px solid #263050;border-radius:10px;padding:12px}
+aside h2{font-size:14px;margin:0 0 8px;color:#fff}
+#liste{max-height:52vh;overflow:auto;padding-right:4px}
+.g{font-size:11px;text-transform:uppercase;opacity:.6;margin:8px 0 4px}
+.a{display:inline-block;margin:0 4px 4px 0;padding:5px 8px;border-radius:6px;border:1px solid var(--k);background:transparent;color:#fff;font:12px system-ui;cursor:pointer}
+.a.cur{background:var(--k);color:#000;font-weight:700}
+.btn{padding:6px 10px;border-radius:6px;border:1px solid #3a4668;background:#1a223f;color:#fff;cursor:pointer;font:12px system-ui}
+.btn.cur{border-color:var(--da-1);color:var(--da-1)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;font-size:13px}
+.cadre{margin-top:16px}.ecran{position:relative;max-width:1366px;border:1px solid #263050;border-radius:10px;overflow:hidden}.ecran img{display:block;width:100%}
+.n{position:absolute;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#fff;color:#000;font:800 11px/19px system-ui;text-align:center;box-shadow:0 0 0 2px var(--k),0 2px 6px #000;cursor:pointer;z-index:2}
+.n.mi{transform:translate(-50%,-50%)}.n.sel{background:var(--k);box-shadow:0 0 0 3px #fff;z-index:3}
+.c{overflow:visible}.c>.n{right:-6px;top:-7px}.c.btn>span{font-size:.82em;line-height:1}
+#legende{columns:3 300px;font-size:13px;margin-top:10px}#legende div{break-inside:avoid;margin-bottom:6px;cursor:pointer;display:flex;gap:8px}#legende .n{position:static;flex:none}#legende div.sel{color:#fff;font-weight:700}
+.onglets{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 8px}.chips{margin-bottom:4px}
+.fait{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:28px}.pas{font-size:12px;opacity:.6}
+#liste{max-height:none}
+.droite{flex:1;min-width:340px;display:flex;flex-direction:column;gap:10px}aside{max-width:none!important;overflow:auto;flex:none!important}
+.plus{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px;color:#fff}.cadre{margin-top:10px}
+.ecran img{cursor:zoom-in}.ecran.large{position:fixed;left:2vw;top:2vh;width:min(96vw,calc(96vh*1.5));max-width:none;z-index:20;box-shadow:0 0 0 100vmax rgba(0,0,0,.85)}.ecran.large img{cursor:zoom-out}
+#vitesses{margin-top:14px}#vl{columns:2 420px;margin-top:8px}.vit{display:grid;grid-template-columns:90px 1fr 120px 56px;gap:8px;align-items:center;break-inside:avoid;margin-bottom:5px;font-size:13px}.vit input{width:100%;accent-color:var(--da-1)}.vit .t{color:#fff;font-variant-numeric:tabular-nums}
+.anim{position:relative;height:12px;border-radius:6px;background:#151e38;overflow:hidden}.anim i{position:absolute;top:1px;left:1px;width:10px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--da-1),var(--da-2));animation:va linear infinite alternate}@keyframes va{to{left:calc(100% - 11px)}}
+#bulle{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:10px;background:var(--panel);border:1px solid var(--da-1);color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 24px #000;display:none}
+#bloc{position:absolute;border:1px solid rgba(0,243,255,.45);border-radius:10px;box-shadow:0 0 18px rgba(0,243,255,.35),inset 0 0 14px rgba(0,243,255,.12);pointer-events:none}
+#leg-lum{display:none;margin-top:8px;font-size:13px;color:#fff}
+.tete{display:flex;gap:10px;align-items:center}.tete h1{flex:1}.tete .btn{font-size:16px}
+#etat{font-size:13px;padding:7px 10px;border-radius:9px;border:1px solid #59607a;margin-bottom:8px}#etat.ok{border-color:#00ff66}#etat.non{border-color:#ffa502}
+.c.bouge{background:#00ff66!important;color:#031!important}
+<@style><@head><body>
+<div class="tete"><h1>Sonopad : réglages du contrôleur Samson Conspiracy<@h1><button class="btn" id="fermer" aria-label="Fermer">✕<@button><@div>
+<div class="sub">Clique une touche (ou manipule-la sur la console), puis choisis à droite. Tant que cette page est ouverte, la console ne lance rien.<@div>
+<div id="etat" role="status"><@div>
+<div class="bar"><button class="btn" id="on"><@button><button class="btn" id="reessayer">Réessayer<@button><span>Actif sur :<@span><button class="btn" id="tplat">Platines<@button><button class="btn" id="tpads">Pads<@button><button class="btn" id="assistant">Apprendre toutes les touches<@button><span id="pas-a-pas"><b id="demande"><@b> <button class="btn" id="passer">Passer<@button> <button class="btn" id="arreter">Arrêter<@button><@span><button class="btn" id="apprendre">Apprendre cette touche<@button><button class="btn" id="numeros">Voir les touches sur l’écran<@button><button class="btn" id="copier">Copier le réglage<@button><button class="btn" id="oublier">Tout oublier<@button><@div>
+<div class="bar">Réglages pour l’onglet : <span id="onglets" class="bar" style="margin:0"><@span><@div><div class="bar">Page de pads (potard E1) : <span id="pages"><@span><button class="btn" id="raz">Remettre mes réglages<@button><button class="btn" id="grand">Grand écran<@button><@div>
+<div class="wrap"><div id="dev"><@div>
+<aside><h2 id="titre"><@h2><div id="liste"><@div><@aside><@div>
+<div class="cadre"><h1>Sur la platine<@h1><div class="sub">Le même numéro que sur la console montre ce que la touche commande. « * » = platine active (celle choisie avec F5).<@div>
+<div class="ecran" id="ecran"><img alt="Écran des platines de Sonopad" src="ctl-plat.jpg"><@div><div id="leg-lum"><@div><div id="vitesses"><h1>Réglage « vitesse » des effets (E7 pour A, E8 pour B)<@h1><div class="sub">Bouge un curseur : la vitesse de cet effet change sur les deux platines. « normal » est la valeur de départ.<@div><div id="vl"><@div><@div><div id="legende"><@div><@div>
+<script>
+// famille : [nom, couleur]
+const COUL={boucle:'#8f5cff',effet:'#00c4cc',lecture:'#7cff4f',mix:'#ffd400',general:'#ff9500'};
+const A={}; // clé : {f:famille, l:nom, s:nom court, g:groupe, d:par platine, p:[[x,y] A, [x,y] B]}
+const def=(cle,f,g,l,s,d,pa,pb)=>A[cle]={f,g,l,s,d,p:[pa,pb]};
+[['b25','¼',235,1437],['b5','½',285,1487],['b1','1',337,1538],['b2','2',387,1589],['b4','4',438,1640],['b8','8',490,1691]].forEach(([k,n,x,y])=>def(k,'boucle','Longueur (temps)','Boucle '+n,'⟳ '+n,1,[x,615],[y,615]));
+def('in','boucle','Boucle à la main','Loop IN','IN',1,[132,615],[1333,615]);def('out','boucle','Boucle à la main','Loop OUT','OUT',1,[183,615],[1385,615]);
+def('rep','boucle','Boucle à la main','Répète','RÉPÈTE',1,[654,615],[1855,615]);def('slip','boucle','Boucle à la main','Slip','SLIP',1,[540,615],[1742,615]);def('over','boucle','Boucle à la main','Over','OVER',1,[592,615],[1793,615]);
+const FX={flanger:['Flanger',870,966],phaser:['Phaser',1128,966],echo:['Écho',870,1022],ping:['Ping-pong',1128,1022],hache:['Hachoir',870,1080],reverb:['Réverb',1128,1080],frein:['Frein'],disto:['Distorsion'],robot:['Robot'],chorus:['Chorus'],crush:['8 bits'],tremolo:['Trémolo'],vibrato:['Vibrato'],lointain:['Lointain'],radio:['Radio'],pan:['Pan'],cut:['Cut'],court:['Écho court']};
+for(const[k,[n,x,y]]of Object.entries(FX))def('fx'+k,'effet','Effet',n,n.toUpperCase(),1,x?[x,y]:null,x?[x,y]:null);
+def('play','lecture','Lecture','Lecture / pause','▶',1,[208,553],[1410,553]);def('sync','lecture','Lecture','Sync','SYNC',1,[425,553],[1627,553]);
+def('cue','lecture','Lecture','Retour au repère','REPÈRE',1,[138,553],[1340,553]);def('stop','lecture','Lecture','Arrêt','■',1,[280,553],[1480,553]);def('casque','lecture','Lecture','Casque','CASQUE',1,[344,553],[1546,553]);
+def('bpm','lecture','Caler','Même BPM','=BPM',1,[518,553],[1720,553]);def('jm','lecture','Caler','Reculer d’un temps','−1',1,[594,553],[1795,553]);def('jp','lecture','Caler','Avancer d’un temps','+1',1,[657,553],[1860,553]);
+def('fm','lecture','Temps fort','Temps fort ◀','TF ◀',1,[262,671],[1464,671]);def('f1','lecture','Temps fort','Temps fort ici','1 ICI',1,[448,671],[1650,671]);def('fp','lecture','Temps fort','Temps fort ▶','TF ▶',1,[634,671],[1836,671]);
+def('deck','mix','Platines','Changer de platine','PLATINE A/B',0,[152,392],[1349,392]);
+def('xa','mix','Platines','Crossfader vers A','◀ VERS A',0,[844,374]);def('xb','mix','Platines','Crossfader vers B','VERS B ▶',0,[1153,374]);def('xcasq','mix','Platines','Casque du crossfader','CASQUE',0,[1060,374]);
+def('son','general','Sons','Son de la régie (choisi dans Sonopad)','SON',0);def('micro','general','Régie','Micro « Je parle »','MICRO',0);def('fondre','general','Régie','Tout fondre','TOUT FONDRE',0);def('stopall','general','Régie','STOP général','STOP',0);
+def('debut','lecture','Lecture','Stop (retour au début)','⏮ DÉBUT',1,[138,553],[1340,553]);
+def('rec','mix','Enregistrement','Enregistrer le mix','● REC',0,[720,48]);
+def('lh','general','Liste des morceaux','Morceau précédent','▲',0,[206,960]);def('lb','general','Liste des morceaux','Morceau suivant','▼',0,[206,1060]);
+def('chA','general','Liste des morceaux','Charger sur la platine A','A',0,[500,450]);def('chB','general','Liste des morceaux','Charger sur la platine B','B',0,[1500,450]);
+def('b125','boucle','Longueur (temps)','Boucle 1/8','⟳ 1/8',1,[235,615],[1437,615]);
+[16,32,64].forEach(n=>def('b'+n,'boucle','Longueur (temps)','Boucle '+n,'⟳ '+n,1,[490,615],[1691,615]));
+def('style','boucle','Style de boucle','Style : Normal, Slip, Over','STYLE',1,[566,615],[1767,615]);
+[1,2,3,4,5].forEach(n=>def('rq'+n,'general','Lancements rapides','Lancement rapide '+n,'RAPIDE '+n,0));
+for(let n=1;n<=25;n++)def('p'+n,'pads','Pads de la catégorie affichée','Pad '+n+' de Sonopad','PAD '+n,0);
+def('catm','pads','Catégories','Catégorie précédente','◀ CAT',0);def('catp','pads','Catégories','Catégorie suivante','CAT ▶',0);
+def('cat','pads','Catégories','Défiler les catégories','CATÉGORIE',0);
+for(let n=26;n<=50;n++)def('p'+n,'pads','Pads de la catégorie affichée','Pad '+n+' de Sonopad','PAD '+n,0);
+def('fx_ench','pads','Dernier pad et lancement','Fondu enchaîné (tous les autres descendent)','FONDU ENCH.',0);def('bcl_p','pads','Dernier pad et lancement','Boucle du dernier pad','BOUCLE',0);
+def('sel_p','pads','Dernier pad et lancement','Choisir un pad sans le lancer (gardé + pad)','CHOISIR',0);def('cas_p','pads','Dernier pad et lancement','Casque du dernier pad','CASQUE',0);
+def('vol_p','pads','Dernier pad et lancement','Volume du dernier pad','VOL. PAD',0);def('eff_p','pads','Dernier pad et lancement','Effet du dernier pad','EFFET PAD',0);def('dur','pads','Dernier pad et lancement','Durée du fondu','DURÉE FONDU',0);
+[1,2,3,4,5,6].forEach(n=>def('son'+n,'pads','Volumes des sons en cours','Volume du son en cours '+n,'SON '+n,0));
+// curseurs et potards
+def('xf','mix','Mix','Crossfader principal','XFADER',0,[998,443]);def('high','mix','Mix','Crossfader aigu (High)','AIGU',0,[998,599]);def('mid','mix','Mix','Crossfader médium (Mid)','MÉDIUM',0,[998,704]);def('bass','mix','Mix','Crossfader basse (Bass)','BASSE',0,[998,810]);
+def('pitch','lecture','Platine','Pitch','PITCH',1,[60,572],[1937,572]);def('vol','lecture','Platine','Volume','VOL',1,[727,393],[1271,393]);def('filtre','effet','Platine','Filtre','FILTRE',1,[392,727],[1593,727]);
+def('page','general','Général','Page de pads','PAGE PADS',0);def('master','general','Général','Volume général','VOL. GÉN.',0,[590,37]);
+def('casqvol','general','Général','Volume du casque','VOL. CASQUE',0,[1060,374]);
+def('loopn','boucle','Longueur (temps)','Longueur de boucle','LONG. BOUCLE',1,[387,615],[1589,615]);
+def('dose','effet','Potards d’effet','Effet : dosage','DOSAGE',1,[870,920],[1130,920]);def('vit','effet','Potards d’effet','Effet : vitesse','VITESSE',1,[870,920],[1130,920]);
+def('zoom','general','Général','Zoom du spectre','ZOOM',0,[1855,100]);def('defile','general','Général','Faire défiler la liste des morceaux','LISTE',0,[206,1010]);
+const POS={"xf":[[998,376],null],"high":[[998,512],null],"mid":[[998,601],null],"bass":[[998,692],null],"debut":[[138,472],[1340,472]],"stop":[[280,472],[1480,472]],"casque":[[344,472],[1546,472]],"sync":[[425,472],[1627,472]],"bpm":[[518,472],[1720,472]],"jm":[[594,472],[1795,472]],"jp":[[660,472],[1860,472]],"fm":[[262,655],[1464,655]],"f1":[[448,655],[1650,655]],"fp":[[634,655],[1836,655]],"filtre":[[392,703],[1593,703]],"pitch":[[60,489],[1937,489]],"vol":[[727,335],[1271,335]],"deck":[[152,334],[1349,334]],"xa":[[844,319],null],"xb":[[1153,319],null],"xcasq":[[1060,319],null],"casqvol":[[1060,319],null],"master":[[590,41],null],"rec":[[720,41],null],"zoom":[[1855,85],null],"defile":[[206,861],null],"lh":[[206,827],null],"lb":[[206,904],null],"chA":[[500,384],null],"chB":[[1500,384],null],"dose":[[870,783],[1130,783]],"vit":[[870,783],[1130,783]],"b125":[[165,525],[1367,525]],"b25":[[282,525],[1484,525]],"b5":[[399,525],[1601,525]],"b1":[[516,525],[1718,525]],"b2":[[633,525],[1835,525]],"b4":[[165,567],[1367,567]],"b8":[[282,567],[1484,567]],"b16":[[399,567],[1601,567]],"b32":[[516,567],[1718,567]],"b64":[[633,567],[1835,567]],"loopn":[[633,525],[1835,525]],"in":[[165,608],[1367,608]],"out":[[282,608],[1484,608]],"slip":[[399,608],[1601,608]],"over":[[516,608],[1718,608]],"play":[[209,473],[1411,473]],"cue":[[138,473],[1340,473]],"rep":[[633,608],[1835,608]],"style":[[399,608],[1601,608]],"fxflanger":[[871,825],[871,825]],"fxphaser":[[1129,825],[1129,825]],"fxecho":[[871,873],[871,873]],"fxping":[[1129,873],[1129,873]],"fxhache":[[871,922],[871,922]],"fxreverb":[[1129,922],[1129,922]],"fxdisto":[[871,971],[871,971]],"fxrobot":[[1129,971],[1129,971]],"fxfrein":[[871,1019],[871,1019]],"rq1":[[41,1092],null],"rq2":[[439,1092],null],"rq3":[[836,1092],null],"rq4":[[1234,1092],null],"rq5":[[1632,1092],null]};for(const k in POS)if(A[k])A[k].p=POS[k];
+const PP={"vol_p":[[105,300],null],"eff_p":[[105,300],null],"cas_p":[[1557,47],null],"cat":[[280,194],null],"p1":[[105,330],null],"p2":[[302,330],null],"p3":[[499,330],null],"p4":[[696,330],null],"p5":[[893,330],null],"p6":[[1090,330],null],"p7":[[1287,330],null],"p8":[[1484,330],null],"p9":[[1681,330],null],"p10":[[1878,330],null],"p11":[[105,527],null],"p12":[[302,527],null],"p13":[[499,527],null],"p14":[[696,527],null],"p15":[[893,527],null],"p16":[[1090,527],null],"p17":[[1287,527],null],"p18":[[1484,527],null],"p19":[[1681,527],null],"p20":[[1878,527],null],"p21":[[105,724],null],"p22":[[302,724],null],"p23":[[499,724],null],"p24":[[696,724],null],"p25":[[893,724],null],"stopall":[[1950,47],null],"master":[[1800,47],null],"casqvol":[[1557,47],null],"micro":[[1957,121],null],"catm":[[170,194],null],"catp":[[390,194],null]},IMGP='ctl-pads.jpg';COUL.pads='#3d7de0';
+const PS=[[104, 304], [297, 304], [490, 304], [684, 304], [877, 304], [1097, 304], [1290, 304], [1483, 304], [1676, 304], [1870, 304], [104, 471], [297, 471], [490, 471], [684, 471], [877, 471], [1097, 471], [1290, 471], [1483, 471], [1676, 471], [1870, 471], [104, 638], [297, 638], [490, 638], [684, 638], [877, 638], [1097, 638], [1290, 638], [1483, 638], [1676, 638], [1870, 638], [104, 805], [297, 805], [490, 805], [684, 805], [877, 805], [1097, 805], [1290, 805], [1483, 805], [1676, 805], [1870, 805], [104, 972], [297, 972], [490, 972], [684, 972], [877, 972], [1097, 972], [1290, 972], [1483, 972], [1676, 972], [1870, 972]];PS.forEach((q,i)=>PP['p'+(i+1)]=[q,null]);
+const CONTINU=['vol_p','eff_p','dur','son1','son2','son3','son4','son5','son6','cat','loopn','dose','vit','zoom','defile','casqvol','xf','high','mid','bass','pitch','vol','filtre','page','master'];
+const FAM={pads:'Pads de Sonopad',boucle:'Boucle',effet:'Effet',lecture:'Lecture',mix:'Platines / mix',general:'Sons / général'};
+const MODES={t:['Bascule','un appui lance, un second arrête'],m:['Maintenu','actif tant que tu appuies'],c:['Un coup','déclenche à chaque appui']};
+const nomA=x=>{const[k,d]=x.split('@');return A[k].l+(d?' '+(d==='*'?'*':d):'')};
+const courtA=x=>{const[k,d]=x.split('@');return A[k].s+(d&&d!=='*'?' '+d:'')};
+const C=[]; // [id, type, x, y, l, h] dans le repère de la photo
+const add=(id,t,cx,cy,l,h)=>C.push([id,t,cx-l/2,cy-h/2,l,h]);
+[215,262,310,357].forEach((x,i)=>{add('E'+(i+1),'knob',x,87,37,37);add('E'+(i+5),'knob',x,130,37,37);add('F'+(i+1),'btn',x,162,40,19);add('F'+(i+5),'btn',x,184,40,19)});
+[220,268,316,363].forEach((y,i)=>{add('S'+(i+1),'fader',123,y,62,40);add('P'+(i+1),'knob',173,y,36,36)});
+for(let r=0;r<5;r++)for(let c=0;c<5;c++)add('pad'+(r*5+c+1),'pad',209+c*38,218+r*38,36,36);
+add('XY','btn',138,139,76,102);
+add('Flèche gauche','btn',401,124,22,19);add('▲','btn',476,124,22,19);add('Flèche droite','btn',401,150,22,19);add('▼','btn',476,150,22,19);
+add('Play','btn',401,176,30,22);add('Stop','btn',437,176,30,22);add('Rec','btn',473,176,30,22);
+add('P5','knob',414,221,36,36);add('P6','knob',460,221,36,36);add('F9','btn',413,255,34,21);add('F10','btn',461,255,34,21);
+add('S5','fader v',413,307,40,72);add('S6','fader v',461,307,40,72);add('xf','fader',437,366,98,32);
+const IDS={'Flèche gauche':'◀','Flèche droite':'▶',xf:'',XY:'XY'};
+const P=parent.CTL.page;
+let M=P.reglage(),page=0,sel='F9',fam='lecture',deck='*';
+const ONGLETS={plat:'Mix · Platines',pads:'Pads',mel:'Mix · Mélangeur',list:'Playlist'};let tab='plat';
+const cur=()=>tab==='plat'?M:M.o[tab];
+const save=()=>P.enregistrer(M);
+const estPad=id=>id.startsWith('pad');
+const store=id=>estPad(id)?cur().p[page]:cur().g;
+const $=id=>document.getElementById(id);
+function draw(){
+ const k=Math.max(1.3,Math.min(2.2,(innerWidth<1000?innerWidth-40:innerWidth*.48)/425,(innerHeight-165)/346));
+ const d=$('dev');d.style.width=425*k+'px';d.style.height=346*k+'px';d.style.fontSize=5.6*k+'px';d.textContent='';
+ const pos=(e,x,y,l,h)=>{e.style.left=(x-74)*k+'px';e.style.top=(y-52)*k+'px';if(l){e.style.width=l*k+'px';e.style.height=h*k+'px'}};
+ [[189,65,194,88],[189,153,194,48],[189,200,194,194],[84,195,101,199],[386,200,103,194],[386,65,103,132]].forEach(r=>{const e=document.createElement('div');e.className='ligne';pos(e,...r);d.append(e)});
+ [['SAMSON',92,66,10],['CONSPIRACY',401,101,10]].forEach(([t,x,y,s])=>{const e=document.createElement('div');e.className='deco';e.textContent=t;pos(e,x,y);e.style.fontSize=s*k+'px';d.append(e)});
+ const lcd=document.createElement('div');lcd.className='ligne';pos(lcd,394,74,88,22);lcd.style.background='#8aa39a';d.append(lcd);
+ const data=document.createElement('div');data.className='ligne';pos(data,418,117,40,40);data.style.borderRadius='50%';data.style.background='#10131f';d.append(data);
+ const ordre=C.map(c=>c[0]).filter(id=>store(id)[id]).sort((a,b)=>estPad(a)-estPad(b)),num=Object.fromEntries(ordre.map((id,i)=>[id,i+1]));
+ const coul=id=>COUL[A[store(id)[id].a[0].split('@')[0]].f];
+ const rond=(id,plus='')=>{const n=document.createElement('b');n.className='n'+plus+(id===sel?' sel':'');n.textContent=num[id];n.style.setProperty('--k',coul(id));return n};
+ const choisir=id=>{sel=id;const v=store(id)[id];if(v)fam=A[v.a[0].split('@')[0]].f;draw()};
+ for(const[id,t,x,y,l,h]of C){
+  const b=document.createElement('button');b.className='c '+t+(id===sel?' sel':'');b.dataset.id=id;pos(b,x,y,l,h);
+  const v=store(id)[id];const lab=estPad(id)?id.slice(3):(id in IDS?IDS[id]:id);
+  const sp=document.createElement('span');sp.textContent=v?v.a.map(courtA).join(' + '):lab;if(!v)sp.style.opacity=.45;b.append(sp);
+  if(v){b.classList.add('on');b.style.setProperty('--k',coul(id));b.append(rond(id))}
+  b.title=id+(v?' : '+v.a.map(nomA).join(' + '):' : libre');b.onclick=()=>choisir(id);d.append(b);
+ }
+ const E=$('ecran');E.querySelectorAll('.n').forEach(n=>n.remove());const pile={};
+ for(const id of ordre)for(const x of store(id)[id].a){const[k,dk]=x.split('@'),p=(tab==='pads'?PP[k]:A[k].p)||[];
+  const ou=!A[k].d?(k==='deck'?p:[p[0]]):dk==='*'?p:[p[dk==='B'?1:0]];
+  for(const q of new Set(ou.filter(Boolean).map(String))){const[qx,qy]=q.split(',').map(Number),r=pile[q]||(pile[q]=[]);if(r.includes(id))continue;
+   const n=rond(id,' mi');n.style.left=(qx/2000*100)+'%';n.style.top=(qy/1124*100)+'%';n.style.marginLeft=r.length*17+'px';n.style.marginTop='-13px';n.onclick=()=>choisir(id);r.push(id);E.append(n)}}
+ const autre=tab!=='plat'&&tab!=='pads';const im=E.querySelector('img'),src=tab==='pads'?IMGP:(E.dataset.plat||(E.dataset.plat=im.getAttribute('src')));if(im.getAttribute('src')!==src)im.src=src;E.querySelector('img').style.opacity=autre?.12:1;E.querySelector('.plus').style.display=autre?'flex':'none';if(autre)E.querySelectorAll('.n').forEach(n=>n.remove());
+ const og=$('onglets');og.textContent='';for(const[q,n]of Object.entries(ONGLETS)){const b=document.createElement('button');b.className='btn'+(q===tab?' cur':'');b.textContent=n;b.onclick=()=>{tab=q;draw()};og.append(b)}
+ $('vitesses').style.display=tab==='plat'?'':'none';const POSX=Object.fromEntries(Object.entries(A).map(([k,a])=>[k,a.p]));let bl=$('bloc');if(!bl){bl=document.createElement('div');bl.id='bloc';E.append(bl)}bl.style.display=tab==='pads'&&page<2?'block':'none';
+ {const u=PS[page*5]||PS[0],v=PS[40+page*5+4]||PS[44];bl.style.left=(u[0]-98)/2000*100+'%';bl.style.top=(u[1]-72)/1124*100+'%';bl.style.width=(v[0]-u[0]+196)/2000*100+'%';bl.style.height=(v[1]-u[1]+160)/1124*100+'%'}
+ const Lg=$('legende');Lg.textContent='';
+ for(const id of ordre){const v=store(id)[id],l=document.createElement('div');if(id===sel)l.className='sel';
+  const t=document.createElement('span');const hors=v.a.every(x=>!((tab==='pads'?PP:POSX)[x.split('@')[0]]||[]).some(Boolean));
+  t.textContent=(estPad(id)?'Pad '+id.slice(3):id==='xf'?'Crossfader du bas':id)+' : '+v.a.map(nomA).join(' + ')+(v.m?' ('+MODES[v.m][0].toLowerCase()+')':'')+(hors?' · pas sur cet écran':'');
+  l.append(rond(id),t);l.onclick=()=>choisir(id);Lg.append(l)}
+ const pg=$('pages');pg.textContent='';
+ for(let n=0;n<4;n++){const b=document.createElement('button');b.className='btn'+(n===page?' cur':'');b.textContent=(n+1)+((tab==='pads'?['  Bloc de gauche','  Bloc de droite','','']:['  Boucles + effets','  Effets','',''])[n]);b.style.marginRight='4px';b.onclick=()=>{page=n;draw()};pg.append(b)}
+ // panneau
+ const type=C.find(c=>c[0]===sel)[1],continu=type.startsWith('fader')||type==='knob'||sel==='XY';
+ const v=store(sel)[sel];
+ $('titre').textContent=(estPad(sel)?'Pad '+sel.slice(3)+' (page '+(page+1)+')':sel==='xf'?'Crossfader du bas':(continu?'Curseur / potard ':'Bouton ')+sel);
+ const L=$('liste'),sc=L.scrollTop;L.textContent='';
+ const el=(tag,cls,txt,parent=L)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e};
+ const chip=(txt,couleur,cur,f,parent=L)=>{const b=el('button','a'+(cur?' cur':''),txt,parent);b.style.setProperty('--k',couleur);b.onclick=f;return b};
+ const ecrire=(a,m)=>{if(a.length)store(sel)[sel]=continu?{a}:{a,m:m||v?.m||(a[0].startsWith('deck')?'c':'t')};else delete store(sel)[sel];save();draw()};
+ el('div','g','Cette touche fait');const fait=el('div','fait');
+ if(!v)el('span','pas','rien pour l’instant',fait);
+ else{v.a.forEach((x,i)=>{if(i)el('span',null,'+',fait);chip(nomA(x)+'  ✕',COUL[A[x.split('@')[0]].f],true,()=>ecrire(v.a.filter(y=>y!==x)),fait)})}
+ if(v&&!continu){el('div','g','Comment (mode)');const m=el('div','chips');for(const[k,[n]]of Object.entries(MODES))chip(n,'#c7d5e0',v.m===k,()=>ecrire(v.a,k),m);el('div','pas',MODES[v.m][1])}
+ el('div','g',v?'Ajouter une action (on peut en cumuler)':'Choisir une action');
+ const possibles=Object.entries(A).filter(([k])=>CONTINU.includes(k)===continu);
+ const fams=[...new Set(possibles.map(([,a])=>a.f))];if(!fams.includes(fam))fam=fams[0];
+ const on=el('div','onglets');for(const f of fams)chip(FAM[f],COUL[f],f===fam,()=>{fam=f;draw()},on);
+ const dans=possibles.filter(([,a])=>a.f===fam);
+ if(dans.some(([,a])=>a.d)){const r=el('div','chips');el('span','pas','Sur : ',r);for(const[k,n]of[['*','Platine active'],['A','A'],['B','B']])chip(n,'#c7d5e0',deck===k,()=>{deck=k;draw()},r)}
+ let g='';let zone;
+ const L10=['b125','b25','b5','b1','b2','b4','b8','b16','b32','b64'],rg=k=>{const i=L10.indexOf(k);return i<0?99:i};dans.sort((x,y)=>rg(x[0])-rg(y[0]));
+ for(const[k,a]of dans){if(k==='b4')zone=el('div','chips');if(a.g!==g){g=a.g;el('div','g',g);zone=el('div','chips')}
+  const x=a.d?k+'@'+deck:k,dedans=!!v&&v.a.includes(x);
+  chip(a.l,COUL[a.f],dedans,()=>ecrire(dedans?v.a.filter(y=>y!==x):[...(v?v.a:[]),x]),zone)}
+ L.scrollTop=sc;
+}
+$('grand').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
+$('raz').onclick=()=>{M=P.defaut();save();draw()};
+const dr=document.createElement('div');dr.className='droite';document.querySelector('.wrap').append(dr);dr.append($('ecran'),document.querySelector('aside'));
+document.querySelector('.cadre h1').remove();document.querySelector('.cadre .sub').remove();
+const pl=document.createElement('div');pl.className='plus';pl.textContent='Aperçu de cet onglet : on le fera plus tard. Les touches sont déjà réglables.';$('ecran').append(pl);
+const hauteur=()=>{const a=document.querySelector('aside');a.style.maxHeight=innerWidth<1000?'none':Math.max(220,$('dev').offsetHeight-$('ecran').offsetHeight-10)+'px'};
+$('ecran').querySelector('img').addEventListener('load',()=>{draw();hauteur()});
+const dessine=draw;draw=()=>{dessine();hauteur()};
+addEventListener('resize',()=>draw());
+let tb;const bulle=m=>{let e=$('bulle');if(!e){e=document.createElement('div');e.id='bulle';document.body.append(e)}e.textContent='Vitesse · '+m;e.style.display='block';clearTimeout(tb);tb=setTimeout(()=>e.style.display='none',1800)};
+{const X=['×¼','×½','normal','×2','×4'],v0=P.vitesses();
+for(const[cle,n]of[['flanger','Flanger'],['phaser','Phaser'],['echot','Écho'],['ping','Ping-pong'],['hache','Hachoir'],['reverb','Réverb'],['disto','Distorsion'],['robot','Robot'],['chorus','Chorus'],['crush','8 bits'],['tremolo','Trémolo'],['vibrato','Vibrato'],['lointain','Lointain'],['radio','Radio'],['pan','Pan'],['cut','Cut'],['echo','Écho court'],['frein','Frein']]){
+ const l=document.createElement('label');l.className='vit';l.innerHTML='<span><@span><input type="range" min="0" max="4" step="1"><span class="t"><@span><span class="anim"><i><@i><@span>';const[nom,i,t,an]=l.children;nom.textContent=n;i.value=v0[cle]??2;
+ const maj=()=>{t.textContent=X[+i.value];an.firstChild.style.animationDuration=(1.6/2**(+i.value))+'s'};i.oninput=()=>{maj();P.vitesse(cle,+i.value);bulle(n+' : '+t.textContent)};maj();$('vl').append(l)}}
+$('ecran').querySelector('img').onclick=()=>$('ecran').classList.toggle('large');
+/* La barre du haut : état de la console et apprentissage */
+const etat=()=>{const i=P.info(),e=$('etat');e.textContent=i.message+(i.appareils?' ('+i.appareils+')':'')+(i.vide?' Dernière étape : apprends les touches, sinon la console ne commande rien.':'');e.className=i.ok?'ok':i.on?'non':'';
+ $('on').textContent=i.on?'Contrôleur activé':'Activer le contrôleur';$('on').classList.toggle('cur',i.on);$('reessayer').style.display=i.rate?'':'none';
+ $('tplat').classList.toggle('cur',i.plat);$('tpads').classList.toggle('cur',i.pads);$('assistant').style.display=i.demande?'none':'';$('pas-a-pas').style.display=i.demande?'':'none';$('demande').textContent=i.demande?'Appuie sur : '+i.demande:'';
+ $('apprendre').textContent=i.attend?'Appuie sur la touche…':'Apprendre cette touche';$('apprendre').classList.toggle('cur',i.attend)};
+for(const c of['fermer','on','reessayer','tplat','tpads','assistant','passer','arreter','apprendre','numeros','copier','oublier'])$(c).onclick=()=>{P.commande(c,sel);if(c==='oublier'){M=P.reglage();draw()}};
+window.etat=etat;
+window.signal=(id,appui,choisir)=>{if(appui&&choisir&&sel!==id){sel=id;const v=store(id)[id];if(v)fam=A[v.a[0].split('@')[0]].f;draw()}const b=$('dev').querySelector('[data-id="'+CSS.escape(id)+'"]');if(b){b.classList.add('bouge');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('bouge'),250)}};
+addEventListener('keydown',e=>{if(e.key==='Escape')P.commande('fermer')});
+draw();etat();
+<@script><@body><@html>
+
+</script>
 <style id="ctl-style">
-#ctlPan { position: fixed; z-index: 100000; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: none; flex-direction: column; background: var(--panel-color, #0c0f1d); border-left: 1px solid var(--da-1); box-shadow: -8px 0 30px #000a; color: #dbe6f0; font: 13px/1.35 system-ui, sans-serif; }
-#ctlPan.on { display: flex; }
-@media (max-width: 700px) { #ctlPan { top: auto; left: 0; width: 100vw; max-height: 72dvh; border-left: 0; border-top: 1px solid var(--da-1); border-radius: 14px 14px 0 0; } }
-#ctlPan .ctl-tete { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
-#ctlPan .ctl-tete b { flex: 1; font-size: 15px; color: #fff; }
-#ctlPan button, #ctlPan select { font: inherit; font-weight: 700; color: #dbe6f0; background: #10182c; border: 1px solid color-mix(in srgb, var(--da-1) 30%, transparent); border-radius: 9px; min-height: 34px; padding: 0 10px; cursor: pointer; }
-#ctlPan button.on { border-color: #ffa502; color: #ffa502; background: rgba(255,165,2,.14); }
-#ctlCorps { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.ctl-etat { padding: 8px 10px; border-radius: 9px; border: 1px solid #59607a; background: #0b0f1b; }
-.ctl-etat.ok { border-color: #00ff66; } .ctl-etat.non { border-color: #ffa502; }
-.ctl-rang { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.ctl-console { display: grid; gap: 4px; padding: 8px; border: 1px solid #2a3145; border-radius: 12px; background: #080b15; }
-.ctl-console > div { display: grid; gap: 4px; }
-.ctl-console button { padding: 0 !important; min-width: 0; font-size: 11px !important; }
-#ctlPan .ctl-console button.appris { border-color: var(--da-1); }
-#ctlPan .ctl-console button.choisi { outline: 2px solid #fff; }
-#ctlPan .ctl-console button.bouge { background: #00ff66; color: #031; }
-.ctl-pads { grid-template-columns: repeat(5, 1fr); }
-.ctl-fiche { padding: 9px 10px; border-radius: 9px; background: #0b0f1b; display: flex; flex-direction: column; gap: 7px; }
-.ctl-fiche select { width: 100%; }
-.ctl-petit { color: #8b9bb4; font-size: 12px; }
+#ctlPage { position: fixed; inset: 0; z-index: 100000; display: none; background: #050508; }
+#ctlPage.on { display: block; }
+#ctlPage iframe { width: 100%; height: 100%; border: 0; display: block; }
+#ctlCacher { position: fixed; z-index: 100001; left: 50%; bottom: 12px; transform: translateX(-50%); display: none; font: 700 13px system-ui; color: #160f00; background: #ffa502; border: 0; border-radius: 9px; padding: 9px 14px; cursor: pointer; }
+#ctlCacher.on { display: block; }
 html.ctl-actif .pad:not(.rapide-pad) .pad-key { visibility: hidden; }
 html.phone-device #ctlMenuSection { display: none; }
 .pad[data-ctl]::before { content: attr(data-ctl); position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 6; font: 800 10px/1 system-ui; padding: 2px 5px; border-radius: 5px; background: #ffa502; color: #160f00; pointer-events: none; }
-/* Aperçu sur grand écran : la console à gauche, l'application à droite */
-@media (min-width: 1100px) { html.ctl-apercu #ctlPan { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--da-1); width: 400px; } html.ctl-apercu .view-section.active { padding-left: 400px !important; box-sizing: border-box !important; } }
 .pad.ctl-bloc { box-shadow: 0 0 0 1px color-mix(in srgb, var(--da-1) 70%, transparent), 0 0 12px color-mix(in srgb, var(--da-1) 45%, transparent) !important; }
 </style>
 <script>
@@ -27543,6 +27751,13 @@ window.CTL = (() => {
         TRANS = [['haut', '▲'], ['bas', '▼'], ['gauche', '◀'], ['droite', '▶'], ['play', 'Play'], ['stop', 'Stop'], ['rec', 'Rec']];
     const TOUS = [...POTS, ...ENC, ...FB, ...PADS, ...CUR, ...TRANS], NOM = Object.fromEntries(TOUS);
 
+    /* Numéros envoyés par la Samson Conspiracy (relevés sur la console de Flow) : réglage de départ, sans apprentissage */
+    const SIG_CONSPIRACY = {'c:1:10':'P1','c:2:10':'P2','c:3:10':'P3','c:4:10':'P4','c:5:10':'P5','c:6:10':'P6','c:1:16':'E1','c:1:17':'E2','c:1:18':'E3','c:1:19':'E4','c:1:20':'E5','c:1:21':'E6','c:1:22':'E7','c:1:23':'E8','n:1:41':'F1','n:1:42':'F2','n:1:43':'F3','n:1:44':'F4','n:1:37':'F5','n:1:38':'F6','n:1:39':'F7','n:1:40':'F8','n:1:45':'F9','n:1:47':'F10','n:2:32':'p1','n:2:33':'p2','n:2:34':'p3','n:2:35':'p4','n:2:36':'p5','n:2:27':'p6','n:2:28':'p7','n:2:29':'p8','n:2:30':'p9','n:2:31':'p10','n:2:22':'p11','n:2:23':'p12','n:2:24':'p13','n:2:25':'p14','n:2:26':'p15','n:2:17':'p16','n:2:18':'p17','n:2:19':'p18','n:2:20':'p19','n:2:21':'p20','n:2:12':'p21','n:2:13':'p22','n:2:14':'p23','n:2:15':'p24','n:2:16':'p25','c:1:7':'S1','c:2:7':'S2','c:3:7':'S3','c:4:7':'S4','c:5:7':'S5','c:6:7':'S6','c:1:15':'xf','n:1:50':'haut','n:1:48':'bas','n:1:52':'gauche','n:1:53':'droite','n:1:51':'play','n:1:46':'stop','n:1:49':'rec'};
+    const reglageDepart = () => { if (etat === 'ok' && !Object.keys(R.sig).length) { R.sig = { ...SIG_CONSPIRACY }; garder(); } };
+    /* Ce que fait chaque touche : même rangement que la page de réglage (plusieurs actions par touche, avec un mode) */
+    const DEFM = JSON.stringify({"g":{"xf":{"a":["xf"]},"S2":{"a":["high"]},"S3":{"a":["mid"]},"S4":{"a":["bass"]},"F5":{"a":["deck"],"m":"c"},"S5":{"a":["pitch@A"]},"S6":{"a":["pitch@B"]},"F9":{"a":["sync@A","play@A"],"m":"t"},"F10":{"a":["sync@B","play@B"],"m":"t"},"E1":{"a":["page"]},"P1":{"a":["master"]},"P2":{"a":["casqvol"]},"P3":{"a":["filtre@A"]},"P4":{"a":["filtre@B"]},"E2":{"a":["loopn@*"]},"E3":{"a":["dose@A"]},"E7":{"a":["vit@A"]},"E4":{"a":["dose@B"]},"E8":{"a":["vit@B"]},"E5":{"a":["zoom"]},"E6":{"a":["defile"]},"P5":{"a":["vol@A"]},"P6":{"a":["vol@B"]},"Play":{"a":["play@*"],"m":"t"},"Stop":{"a":["debut@*"],"m":"c"},"Rec":{"a":["rec"],"m":"t"},"▲":{"a":["lh"],"m":"c"},"▼":{"a":["lb"],"m":"c"},"Flèche gauche":{"a":["chA"],"m":"c"},"Flèche droite":{"a":["chB"],"m":"c"},"F1":{"a":["style@*"],"m":"c"}},"p":[{"pad1":{"a":["b125@*"],"m":"t"},"pad2":{"a":["b25@*"],"m":"t"},"pad3":{"a":["b5@*"],"m":"t"},"pad4":{"a":["b1@*"],"m":"t"},"pad5":{"a":["b2@*"],"m":"t"},"pad6":{"a":["b4@*"],"m":"t"},"pad7":{"a":["b8@*"],"m":"t"},"pad8":{"a":["b16@*"],"m":"t"},"pad9":{"a":["b32@*"],"m":"t"},"pad10":{"a":["b64@*"],"m":"t"},"pad11":{"a":["fxflanger@*"],"m":"t"},"pad12":{"a":["fxphaser@*"],"m":"t"},"pad13":{"a":["fxecho@*"],"m":"t"},"pad14":{"a":["fxping@*"],"m":"t"},"pad15":{"a":["fxhache@*"],"m":"t"},"pad16":{"a":["fxreverb@*"],"m":"t"},"pad17":{"a":["fxdisto@*"],"m":"t"},"pad18":{"a":["fxrobot@*"],"m":"t"},"pad21":{"a":["rq1"],"m":"t"},"pad22":{"a":["rq2"],"m":"t"},"pad23":{"a":["rq3"],"m":"t"},"pad24":{"a":["rq4"],"m":"t"},"pad25":{"a":["rq5"],"m":"t"},"pad19":{"a":["fxchorus@*"],"m":"t"},"pad20":{"a":["fxcrush@*"],"m":"t"}},{"pad1":{"a":["fxflanger@*"],"m":"t"},"pad2":{"a":["fxphaser@*"],"m":"t"},"pad3":{"a":["fxecho@*"],"m":"t"},"pad4":{"a":["fxping@*"],"m":"t"},"pad5":{"a":["fxhache@*"],"m":"t"},"pad6":{"a":["fxreverb@*"],"m":"t"},"pad7":{"a":["fxfrein@*"],"m":"c"}},{},{}],"p5":1,"o":{"pads":{"g":{"E1":{"a":["page"]},"P1":{"a":["master"]},"P2":{"a":["casqvol"]},"Stop":{"a":["stopall"],"m":"c"},"Flèche gauche":{"a":["catm"],"m":"c"},"Flèche droite":{"a":["catp"],"m":"c"},"F1":{"a":["micro"],"m":"t"},"E2":{"a":["cat"]},"F2":{"a":["fx_ench"],"m":"t"},"F3":{"a":["bcl_p"],"m":"t"},"F4":{"a":["sel_p"],"m":"m"},"F5":{"a":["cas_p"],"m":"t"},"E3":{"a":["vol_p"]},"E4":{"a":["eff_p"]},"P3":{"a":["dur"]},"S1":{"a":["son1"]},"S2":{"a":["son2"]},"S3":{"a":["son3"]},"S4":{"a":["son4"]},"S5":{"a":["son5"]},"S6":{"a":["son6"]}},"p":[{"pad1":{"a":["p1"],"m":"t"},"pad2":{"a":["p2"],"m":"t"},"pad3":{"a":["p3"],"m":"t"},"pad4":{"a":["p4"],"m":"t"},"pad5":{"a":["p5"],"m":"t"},"pad6":{"a":["p11"],"m":"t"},"pad7":{"a":["p12"],"m":"t"},"pad8":{"a":["p13"],"m":"t"},"pad9":{"a":["p14"],"m":"t"},"pad10":{"a":["p15"],"m":"t"},"pad11":{"a":["p21"],"m":"t"},"pad12":{"a":["p22"],"m":"t"},"pad13":{"a":["p23"],"m":"t"},"pad14":{"a":["p24"],"m":"t"},"pad15":{"a":["p25"],"m":"t"},"pad16":{"a":["p31"],"m":"t"},"pad17":{"a":["p32"],"m":"t"},"pad18":{"a":["p33"],"m":"t"},"pad19":{"a":["p34"],"m":"t"},"pad20":{"a":["p35"],"m":"t"},"pad21":{"a":["p41"],"m":"t"},"pad22":{"a":["p42"],"m":"t"},"pad23":{"a":["p43"],"m":"t"},"pad24":{"a":["p44"],"m":"t"},"pad25":{"a":["p45"],"m":"t"}},{"pad1":{"a":["p6"],"m":"t"},"pad2":{"a":["p7"],"m":"t"},"pad3":{"a":["p8"],"m":"t"},"pad4":{"a":["p9"],"m":"t"},"pad5":{"a":["p10"],"m":"t"},"pad6":{"a":["p16"],"m":"t"},"pad7":{"a":["p17"],"m":"t"},"pad8":{"a":["p18"],"m":"t"},"pad9":{"a":["p19"],"m":"t"},"pad10":{"a":["p20"],"m":"t"},"pad11":{"a":["p26"],"m":"t"},"pad12":{"a":["p27"],"m":"t"},"pad13":{"a":["p28"],"m":"t"},"pad14":{"a":["p29"],"m":"t"},"pad15":{"a":["p30"],"m":"t"},"pad16":{"a":["p36"],"m":"t"},"pad17":{"a":["p37"],"m":"t"},"pad18":{"a":["p38"],"m":"t"},"pad19":{"a":["p39"],"m":"t"},"pad20":{"a":["p40"],"m":"t"},"pad21":{"a":["p46"],"m":"t"},"pad22":{"a":["p47"],"m":"t"},"pad23":{"a":["p48"],"m":"t"},"pad24":{"a":["p49"],"m":"t"},"pad25":{"a":["p50"],"m":"t"}},{},{}]},"mel":{"g":{"E1":{"a":["page"]},"P1":{"a":["master"]},"P2":{"a":["casqvol"]}},"p":[{},{},{},{}]},"list":{"g":{"E1":{"a":["page"]},"P1":{"a":["master"]},"P2":{"a":["casqvol"]}},"p":[{},{},{},{}]}},"p6":1,"p7":1,"p8":1,"p9":1,"q1":1,"q2":1,"q3":1,"q4":1,"q5":1,"p4":1});
+    const reglage = () => R.m || (R.m = JSON.parse(DEFM));
+
     /* ---------- Les actions, par onglet ---------- */
     const FX = [['flanger', 'Flanger'], ['phaser', 'Phaser'], ['echot', 'Écho'], ['ping', 'Ping-pong'], ['hache', 'Hachoir'], ['reverb', 'Réverb'], ['disto', 'Distorsion'], ['robot', 'Robot'], ['chorus', 'Chorus'], ['crush', '8 bits'], ['tremolo', 'Trémolo'], ['vibrato', 'Vibrato'], ['lointain', 'Lointain'], ['radio', 'Radio'], ['pan', 'Pan'], ['cut', 'Cut'], ['echo', 'Écho court'], ['frein', 'Frein']];
     const BOUCLES = [[.125, '1/8'], [.25, '1/4'], [.5, '1/2'], [1, '1'], [2, '2'], [4, '4'], [8, '8'], [16, '16'], [32, '32'], [64, '64']];
@@ -27558,27 +27773,42 @@ window.CTL = (() => {
             ['padvol', 'Volume du dernier pad'], ['padfx', 'Effet du dernier pad'], ['duree', 'Durée du fondu'], ...[0, 1, 2, 3, 4, 5].map(i => ['encours:' + i, 'Volume du son en cours ' + (i + 1)]),
             ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ['rapide:' + n, 'Lancement rapide ' + n])]
     };
-    const DEFAUT = {
-        plat: { xf: 'xf', S2: 'eq2', S3: 'eq1', S4: 'eq0', S5: 'pitchA', S6: 'pitchB', F1: 'style', F5: 'deck', F9: 'playsyncA', F10: 'playsyncB', E1: 'page', E2: 'taille', E3: 'doseA', E4: 'doseB', E5: 'zoom',
-            P1: 'master', P2: 'casqvol', P3: 'filtreA', P4: 'filtreB', P5: 'volA', P6: 'volB', play: 'play', stop: 'stop',
-            E6: 'liste', E7: 'vitA', E8: 'vitB', rec: 'rec', haut: 'haut', bas: 'bas', gauche: 'charger:A', droite: 'charger:B' },
-        pads: { E1: 'page', E2: 'cat', gauche: 'cat-', droite: 'cat+', stop: 'tout', F1: 'micro', F2: 'ench', F3: 'boucle', F4: 'choisir', F5: 'casq', P1: 'master', P3: 'duree', E3: 'padvol', E4: 'padfx',
-            S1: 'encours:0', S2: 'encours:1', S3: 'encours:2', S4: 'encours:3', S5: 'encours:4', S6: 'encours:5' }
-    };
-    /* Les 25 pads changent avec la page : sur les Platines, page 1 = boucles et effets, page 2 = le reste */
-    const PLAT_PADS = [
-        [...BOUCLES.map(([n]) => 'boucle:' + n), ...FX.slice(0, 10).map(([k]) => 'fx:' + k), 'rapide:1', 'rapide:2', 'rapide:3', 'rapide:4', 'rapide:5'],
-        [...FX.slice(10).map(([k]) => 'fx:' + k), 'in', 'out', 'cue', 'casq', 'tout', 'rapide:6', 'rapide:7', 'rapide:8', 'rapide:9']
-    ];
     let page = { plat: 0, pads: 0 };
     const estPad = id => /^p\d+$/.test(id);
-    const cleAct = (o, id) => estPad(id) && o === 'plat' ? id + '@' + page.plat : id;
-    const action = (o, id) => {
-        const v = R.act[o] && R.act[o][cleAct(o, id)];
-        if (v !== undefined) return v;
-        if (estPad(id)) return o === 'plat' ? (PLAT_PADS[page.plat] || [])[id.slice(1) - 1] || '' : 'pad:' + (id.slice(1) - 1);
-        return DEFAUT[o][id] || '';
-    };
+    const MID = { haut: '▲', bas: '▼', gauche: 'Flèche gauche', droite: 'Flèche droite', play: 'Play', stop: 'Stop', rec: 'Rec' };
+    const mid = id => estPad(id) ? 'pad' + id.slice(1) : MID[id] || id;
+    const APP = Object.fromEntries(TOUS.map(([id]) => [mid(id), id]));
+    const platine = () => { try { return platRacine().getElementById('plat').contentDocument.querySelector('.desk.actif').id.slice(1); } catch (e) { return 'A'; } };
+    const SIMPLE = { high: 'eq2', mid: 'eq1', bass: 'eq0', defile: 'liste', dur: 'duree', vol_p: 'padvol', eff_p: 'padfx', lh: 'haut', lb: 'bas', chA: 'charger:A', chB: 'charger:B', loopn: 'taille', casque: 'casq', stopall: 'tout',
+        catm: 'cat-', catp: 'cat+', fondre: 'tout', fx_ench: 'ench', bcl_p: 'boucle', sel_p: 'choisir', cas_p: 'casq', debut: 'stop' };
+    const LONGUEURS = { b125: .125, b25: .25, b5: .5, b1: 1, b2: 2, b4: 4, b8: 8, b16: 16, b32: 32, b64: 64 };
+    /* Une action de la page de réglage, dite comme l'application la comprend */
+    function traduire(x) {
+        const [k, d] = x.split('@'), D = d && d !== '*' ? d : '', suf = D ? '@' + D : '';
+        if (/^(pitch|vol|filtre|dose|vit)$/.test(k)) return k + (D || platine());
+        if (LONGUEURS[k]) return 'boucle:' + LONGUEURS[k] + suf;
+        if (/^son\d$/.test(k)) return 'encours:' + (k.slice(3) - 1);
+        if (/^rq\d$/.test(k)) return 'rapide:' + k.slice(2);
+        if (/^p\d+$/.test(k)) { const n = k.slice(1) - 1, l = Math.floor(n / 10), c = n % 10; return 'pad:' + ((l % 5) * 5 + c % 5) + '@' + (Math.floor(l / 5) * 2 + (c >= 5 ? 1 : 0)); }
+        if (/^fx/.test(k) && k !== 'fx_ench') { const f = k.slice(2); return 'fx:' + (f === 'echo' ? 'echot' : f === 'court' ? 'echo' : f) + suf; }
+        return (SIMPLE[k] || k) + (SIMPLE[k] ? '' : suf);
+    }
+    function entree(o, id) {
+        const M = reglage(), k = mid(id);
+        if (o === 'plat') return (estPad(id) ? M.p[page.plat] || {} : M.g)[k];
+        if (!estPad(id)) return M.o.pads.g[k];
+        const P = M.o.pads.p[page.pads];
+        if (!P || !Object.keys(P).length) return { a: ['pad:' + (id.slice(1) - 1)] };
+        return P[k];
+    }
+    /* Les actions d'une touche sur un onglet. « Sync » et « Lecture » ensemble : la platine démarre calée. */
+    function actions(o, id) {
+        const e = entree(o, id); if (!e) return [];
+        let L = e.a.map(x => /^pad:/.test(x) ? x : traduire(x));
+        for (const d of ['@A', '@B', '']) if (L.includes('sync' + d) && L.includes('play' + d)) L = L.filter(x => x !== 'sync' + d && x !== 'play' + d).concat('playsync' + (d.slice(1) || platine()));
+        return L;
+    }
+    const mode = (o, id) => (entree(o, id) || {}).m || 't';
 
     /* ---------- Onglet ouvert ---------- */
     const actifSur = o => R.tabs[o] !== false; // actif par défaut, puis le dernier choix de chaque onglet
@@ -27634,7 +27864,7 @@ window.CTL = (() => {
         const n = appareils.join(', ');
         if (annoncer && n !== avant && R.on) dire(etat === 'ok' ? 'Samson Conspiracy branché.' : etat === 'inconnu' ? 'Contrôleur branché, mais pas reconnu.' : 'Contrôleur débranché.');
         avant = n;
-        majClasses(); dessiner();
+        reglageDepart(); majClasses(); dessiner();
     }
     function couper() {
         if (acces) for (const i of acces.inputs.values()) i.onmidimessage = null;
@@ -27679,19 +27909,21 @@ window.CTL = (() => {
             return montrer(R.sig[sig]);
         }
         const id = R.sig[sig];
-        montrer(id);
+        montrer(id, appui);
+        if (ouverte()) return; // page de réglage ouverte : on règle, rien ne se lance
         if (!id) {
-            if (appui && performance.now() - previent > 6000 && !(pan && pan.classList.contains('on'))) { previent = performance.now(); dire('Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.'); }
+            if (appui && performance.now() - previent > 6000) { previent = performance.now(); dire('Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.'); }
             return;
         }
         const o = onglet();
         if (!o || !actifSur(o)) return;
         /* Les potards sans fin envoient 0 à 127 et bloquent aux bouts : on en tire un sens */
+        const L = actions(o, id);
+        const CONTINU = /^(xf|eq|pitch|vol|filtre|dose|casqvol|master|duree|encours|vit)/;
         if (id[0] === 'E') {
             const av = dernierTour[id]; dernierTour[id] = val;
             const sens = av === undefined ? 0 : val > av || val === 127 ? 1 : val < av || val === 0 ? -1 : 0;
-            const a = action(o, id);
-            if (sens || /^(xf|eq|pitch|vol|filtre|dose|casqvol|master|duree|encours|vit)/.test(a)) {
+            for (const a of L) if (sens || CONTINU.test(a)) {
                 const m = { sens, x: val / 127, id };
                 /* Un pad d'effet gardé appuyé : la vitesse va à cet effet, qui reste allumé */
                 if (fxTenu && /^vit/.test(a) && lien()) { fxTenu.tourne = true; m.fx = fxTenu.fx; lien().ctl('allume:' + fxTenu.fx + ':' + a.slice(-1), {}); }
@@ -27699,17 +27931,17 @@ window.CTL = (() => {
             }
             return;
         }
-        if (/^[PS]\d|^xf/.test(id)) return jouer(o, action(o, id), { x: val / 127, id });
+        if (/^[PS]\d|^xf/.test(id)) { for (const a of L) if (CONTINU.test(a)) jouer(o, a, { x: val / 127, id, sens: 0 }); else if (appui) jouer(o, a, { appui: true, id }); return; }
         const bas = tenus.has(id);
-        const fx = o === 'plat' && /^fx:/.test(action(o, id)) && action(o, id) !== 'fx:frein';
+        const effet = o === 'plat' && L.length === 1 && /^fx:/.test(L[0]) && !/^fx:frein/.test(L[0]);
         if (appui && !bas) {
-            tenus.add(id); enfonce[id] = [o, action(o, id)];
+            tenus.add(id); enfonce[id] = [o, L, mode(o, id)];
             /* Les effets s'allument au relâchement, pour pouvoir les garder appuyés et régler leur vitesse */
-            if (fx) fxTenu = { id, fx: enfonce[id][1].slice(3), tourne: false }; else jouer(o, enfonce[id][1], { appui: true, id });
+            if (effet) fxTenu = { id, fx: L[0].slice(3).split('@')[0], tourne: false }; else for (const a of L) jouer(o, a, { appui: true, id });
         } else if (!appui && bas) {
             tenus.delete(id); const e = enfonce[id];
-            if (fxTenu && fxTenu.id === id) { if (!fxTenu.tourne) jouer(e[0], e[1], { appui: true, id }); fxTenu = null; }
-            else if (e) jouer(e[0], e[1], { appui: false, id });
+            if (fxTenu && fxTenu.id === id) { if (!fxTenu.tourne) jouer(e[0], e[1][0], { appui: true, id }); fxTenu = null; }
+            else if (e) for (const a of e[1]) jouer(e[0], a, /^rapide:/.test(a) || e[2] !== 'm' ? { appui: false, id } : { appui: true, id });
         }
     }
 
@@ -27785,7 +28017,8 @@ window.CTL = (() => {
         }
         if (!appui) return;
         if (t === 'pad') {
-            const el = grille() && grille().querySelectorAll('.pad')[rangPad(+n)], id = el && el.dataset.instanceId;
+            const [rg, bl] = n.split('@'), ici = page.pads; if (bl !== undefined) page.pads = +bl; const place = rangPad(+rg); page.pads = ici;
+            const el = grille() && grille().querySelectorAll('.pad')[place], id = el && el.dataset.instanceId;
             if (!id) return;
             if (choix) { dernierPad = id; el.classList.remove('fx-flash'); void el.offsetWidth; el.classList.add('fx-flash'); return; }
             return lancerPad(id);
@@ -27804,6 +28037,7 @@ window.CTL = (() => {
         if (o === 'pads') return surPads(a, m);
         const l = lien(); if (!l) return;
         const [t, n] = a.split(':');
+        if (a === 'micro' || a === 'son') { if (m.appui) a === 'micro' ? handleHeaderMicroClick() : null; return; }
         if (t === 'master') return volumeGeneral(m.x);
         if (t === 'rapide') return rapide(+n, m.appui);
         if (a === 'page') {
@@ -27814,8 +28048,8 @@ window.CTL = (() => {
     }
 
     /* ---------- Aperçu : le nom de chaque touche posé sur ce qu'elle pilote ---------- */
-    function cible(a, desk) {
-        const d = '#d' + desk, [t, n] = a.split(':'), AB = /[AB]$/.test(a) ? a.slice(-1) : '';
+    function cible(a0, desk0) {
+        const [a, D] = (a0 || '').split('@'), desk = D || desk0, d = '#d' + desk, [t, n] = a.split(':'), AB = /[AB]$/.test(a) ? a.slice(-1) : '';
         const fixe = { xf: '#sx', eq2: '#e2', eq1: '#e1', eq0: '#e0', casqvol: '#vcs', zoom: '#zi', rec: '#enr', casq: '#casq', tout: '#stopAll', liste: '#exp', haut: '#exp', bas: '#exp' };
         if (fixe[a]) return fixe[a];
         if (t === 'pitch' + AB) return `#d${AB} .pit .sl`;
@@ -27837,7 +28071,7 @@ window.CTL = (() => {
         const l = lien();
         if (l && l.ctlEtiquettes) {
             const desk = platRacine().getElementById('plat').contentDocument.querySelector('.desk.actif'), D = desk ? desk.id.slice(1) : 'A';
-            l.ctlEtiquettes(!numeros || onglet() !== 'plat' ? [] : TOUS.map(([id, nom]) => [cible(action('plat', id), D), estPad(id) ? id.slice(1) : nom]).filter(x => x[0]));
+            l.ctlEtiquettes(!numeros || onglet() !== 'plat' ? [] : TOUS.flatMap(([id, nom]) => actions('plat', id).map(a => [cible(a, D), estPad(id) ? id.slice(1) : nom])).filter(x => x[0]));
         }
         document.querySelectorAll('.pad[data-ctl]').forEach(e => { delete e.dataset.ctl; });
         if (numeros && onglet() === 'pads' && grille()) {
@@ -27847,103 +28081,67 @@ window.CTL = (() => {
     }
     function voirNumeros(v) {
         numeros = v;
-        document.documentElement.classList.toggle('ctl-apercu', v && pan.classList.contains('on'));
-        /* Les platines gardent leur disposition : elles sont réduites pour tenir à côté de la console */
-        const reduire = () => {
-            const f = platRacine() && platRacine().getElementById('plat'); if (!f) return;
-            f.style.cssText = '';
-            if (!v || !pan.classList.contains('on') || innerWidth < 1100 || onglet() !== 'plat') return;
-            const W = f.clientWidth, H = f.clientHeight, k = W / (W + 400);
-            f.style.cssText = `flex:none;width:${W / k}px;height:${H / k}px;transform:scale(${k});transform-origin:0 0;margin-bottom:${H - H / k}px`;
-        };
-        const taille = () => { reduire(); const l = lien(); if (l && l.taille) l.taille(); etiquettes(); };
-        taille(); setTimeout(taille, 250);
+        let b = $('ctlCacher');
+        if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'ctlCacher'; b.textContent = '✕ Masquer les touches'; b.onclick = () => voirNumeros(false); document.body.appendChild(b); }
+        b.classList.toggle('on', v);
+        etiquettes();
     }
-    setInterval(() => { if (numeros) etiquettes(); }, 700);
+    setInterval(() => { if (numeros) etiquettes(); }, 800);
 
-    /* ---------- Fenêtre de réglages ---------- */
+    /* ---------- La page de réglage (comme la maquette), en plein écran ---------- */
     let pan = null;
-    function creer() {
-        pan = document.createElement('div'); pan.id = 'ctlPan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Contrôleur USB');
-        pan.innerHTML = '<div class="ctl-tete"><b>🎛️ Contrôleur USB</b><button type="button" data-c="fermer" aria-label="Fermer">✕</button></div><div id="ctlCorps"></div>';
-        document.body.appendChild(pan);
-        pan.addEventListener('click', clic);
-        pan.addEventListener('change', e => {
-            if (e.target.id !== 'ctlAction') return;
-            const o = $('ctlOnglet').value;
-            R.act[o] = R.act[o] || {}; R.act[o][cleAct(o, choisi)] = e.target.value; garder();
-        });
-        pan.addEventListener('change', e => { if (e.target.id === 'ctlOnglet') { vueOnglet = e.target.value; dessiner(); } });
-        pan.addEventListener('keydown', e => e.stopPropagation());
+    const ouverte = () => !!(pan && pan.classList.contains('on'));
+    const vue = () => ouverte() ? pan.firstChild.contentWindow : null;
+    function dessiner() {
+        majMenu();
+        const w = vue(); if (w && w.etat) w.etat();
     }
-    let vueOnglet = 'plat';
-    function clic(e) {
-        const b = e.target.closest('[data-c]'); if (!b) return;
-        const c = b.dataset.c;
-        if (c === 'fermer') return fermer();
-        if (c === 'on') return activer(!R.on);
-        if (c === 'reessayer') { acces = null; return activer(true); }
-        if (c === 'tab') { R.tabs[b.dataset.o] = !actifSur(b.dataset.o); garder(); majClasses(); return dessiner(); }
-        if (c === 'choisir') { choisi = b.dataset.id; apprendre = null; }
-        if (c === 'apprendre') { apprendre = apprendre ? null : choisi; assistant = -1; pris.clear(); }
-        if (c === 'assistant') { assistant = 0; apprendre = null; pris.clear(); choisi = TOUS[0][0]; }
-        if (c === 'passer') suivant();
-        if (c === 'arreter') { assistant = -1; apprendre = null; }
-        if (c === 'numeros') voirNumeros(!numeros);
-        if (c === 'page') { page.plat = +b.dataset.p; }
-        if (c === 'oublier') { if (!confirm(tr('Oublier toutes les touches apprises et revenir aux actions de départ ?'))) return; R.sig = {}; R.act = { plat: {}, pads: {} }; garder(); }
-        if (c === 'copier') {
-            const t = JSON.stringify({ appareils, sig: R.sig, act: R.act });
-            return navigator.clipboard.writeText(t).then(() => dire('Réglage copié.'), () => prompt(tr('Copie ce texte :'), t));
-        }
-        dessiner();
+    /* La touche manipulée s'allume sur le dessin, et devient la touche à régler */
+    function montrer(id, appui) {
+        const w = vue(); if (w && w.signal && id) w.signal(mid(id), appui !== false, true);
     }
+    const page_ = {
+        info: () => ({ on: R.on, ok: etat === 'ok', message: tr(MESSAGES[etat]), appareils: pret() ? appareils.join(', ') : '', rate: R.on && /refus|erreur|aucun/.test(etat), vide: pret() && !Object.keys(R.sig).length && assistant < 0,
+            plat: actifSur('plat'), pads: actifSur('pads'), demande: assistant >= 0 ? NOM[TOUS[assistant][0]] : '', attend: !!apprendre }),
+        commande: (c, sel) => {
+            if (c === 'fermer') return fermer();
+            if (c === 'on') return activer(!R.on);
+            if (c === 'reessayer') { acces = null; return activer(true); }
+            if (c === 'tplat' || c === 'tpads') { const o = c.slice(1); R.tabs[o] = !actifSur(o); garder(); majClasses(); }
+            if (c === 'apprendre') { apprendre = apprendre ? null : APP[sel] || null; assistant = -1; pris.clear(); }
+            if (c === 'assistant') { assistant = 0; apprendre = null; pris.clear(); montrer(TOUS[0][0]); }
+            if (c === 'passer') suivant();
+            if (c === 'arreter') { assistant = -1; apprendre = null; }
+            if (c === 'numeros') { fermer(); return voirNumeros(true); }
+            if (c === 'oublier') { if (!confirm(tr('Oublier toutes les touches apprises et revenir aux actions de départ ?'))) return; R.sig = {}; delete R.m; garder(); reglageDepart(); }
+            if (c === 'copier') { const t = JSON.stringify({ appareils, sig: R.sig, m: R.m }); navigator.clipboard.writeText(t).then(() => dire('Réglage copié.'), () => prompt(tr('Copie ce texte :'), t)); }
+            dessiner();
+        },
+        reglage: () => JSON.parse(JSON.stringify(reglage())),
+        defaut: () => JSON.parse(DEFM),
+        enregistrer: M => { R.m = JSON.parse(JSON.stringify(M)); garder(); },
+        vitesses: () => R.vit || {},
+        vitesse: (fx, v) => { R.vit = R.vit || {}; R.vit[fx] = v; garder(); const l = lien(); if (l && l.ctlVit) l.ctlVit(fx, v); }
+    };
     function suivant() {
         assistant++;
         if (assistant >= TOUS.length) { assistant = -1; dire('Toutes les touches sont apprises.'); }
-        else choisi = TOUS[assistant][0];
+        else montrer(TOUS[assistant][0]);
         dessiner();
     }
-    const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-    function dessiner() {
-        majMenu();
-        if (!pan || !pan.classList.contains('on')) return;
-        const appris = new Set(Object.values(R.sig));
-        const touche = ([id, nom]) => `<button type="button" data-c="choisir" data-id="${id}" class="${appris.has(id) ? 'appris' : ''} ${id === choisi ? 'choisi' : ''}">${estPad(id) ? id.slice(1) : esc(nom)}</button>`;
-        const rang = (L, n) => `<div style="grid-template-columns:repeat(${n},1fr)">${L.map(touche).join('')}</div>`;
-        const o = vueOnglet, a = action(o, choisi), sig = Object.keys(R.sig).find(k => R.sig[k] === choisi);
-        const haut = $('ctlCorps').scrollTop;
-        $('ctlCorps').innerHTML =
-            `<div class="ctl-etat ${etat === 'ok' ? 'ok' : etat === 'arret' || etat === 'attente' ? '' : 'non'}" role="status"><span>${esc(MESSAGES[etat])}</span>${appareils.length && pret() ? `<div class="ctl-petit" data-perso>${esc(appareils.join(', '))}</div>` : ''}</div>
-            ${pret() && !Object.keys(R.sig).length && assistant < 0 ? '<div class="ctl-etat non"><b>Dernière étape : apprends les touches.</b> <span>Sans cela, la console ne commande rien. Appuie sur « Apprendre toutes les touches », puis sur chaque touche demandée.</span></div>' : ''}
-            <div class="ctl-rang"><button type="button" data-c="on" class="${R.on ? 'on' : ''}">${R.on ? 'Contrôleur activé' : 'Activer le contrôleur'}</button>${R.on && /refus|erreur|aucun/.test(etat) ? '<button type="button" data-c="reessayer">Réessayer</button>' : ''}</div>
-            <div class="ctl-rang"><span>Actif sur :</span><button type="button" data-c="tab" data-o="plat" class="${actifSur('plat') ? 'on' : ''}">Platines</button><button type="button" data-c="tab" data-o="pads" class="${actifSur('pads') ? 'on' : ''}">Pads</button></div>
-            <div class="ctl-rang">${assistant >= 0 ? `<b>${esc('Appuie sur : ' + NOM[TOUS[assistant][0]])}</b><button type="button" data-c="passer">Passer</button><button type="button" data-c="arreter">Arrêter</button>` : '<button type="button" data-c="assistant">Apprendre toutes les touches</button>'}</div>
-            <div class="ctl-rang"><button type="button" data-c="numeros" class="${numeros ? 'on' : ''}">Voir les touches sur l’écran</button></div>
-            <div class="ctl-rang"><span>Voir les actions de :</span><select id="ctlOnglet"><option value="plat" ${o === 'plat' ? 'selected' : ''}>Platines</option><option value="pads" ${o === 'pads' ? 'selected' : ''}>Pads</option></select>${o === 'plat' ? [0, 1].map(p => `<button type="button" data-c="page" data-p="${p}" class="${page.plat === p ? 'on' : ''}">Page ${p + 1}</button>`).join('') : ''}</div>
-            <div class="ctl-console">${rang(POTS, 6)}${rang(ENC, 8)}${rang(FB, 5)}<div class="ctl-pads">${PADS.map(touche).join('')}</div>${rang(CUR, 7)}${rang(TRANS, 7)}</div>
-            <div class="ctl-fiche"><b>${esc(NOM[choisi])}</b><select id="ctlAction">${ACT[o].map(([v, n]) => `<option value="${v}" ${v === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-            <div class="ctl-rang"><button type="button" data-c="apprendre" class="${apprendre ? 'on' : ''}">${apprendre ? 'Appuie sur la touche…' : 'Apprendre cette touche'}</button><span class="ctl-petit">${sig ? 'Apprise' : 'Pas encore apprise'}</span></div></div>
-            <div class="ctl-petit">Dernier signal reçu : <span id="ctlSignal" data-perso>${esc(dernier || '–')}</span></div>
-            <div class="ctl-rang"><button type="button" data-c="copier">Copier le réglage</button><button type="button" data-c="oublier">Tout oublier</button></div>
-            <div class="ctl-petit">Sur la console, laisse les boutons et les pads en mode « Momentary ».</div>`;
-        $('ctlCorps').scrollTop = haut;
-    }
-    /* Retour en direct : la touche manipulée s'allume dans la fenêtre */
-    function montrer(id) {
-        if (!pan || !pan.classList.contains('on')) return;
-        const s = $('ctlSignal'); if (s) s.textContent = dernier;
-        const b = id && pan.querySelector(`[data-id="${id}"]`);
-        if (b) { b.classList.add('bouge'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('bouge'), 250); }
-    }
     function ouvrir() {
-        if (!pan) creer();
-        const o = onglet(); if (o) vueOnglet = o;
-        pan.classList.add('on'); dessiner();
+        voirNumeros(false);
+        if (!pan) { pan = document.createElement('div'); pan.id = 'ctlPage'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Contrôleur USB'); }
+        /* en plein écran, la page doit être dans l'élément affiché */
+        const hote = document.fullscreenElement && document.fullscreenElement !== document.documentElement ? document.fullscreenElement : document.body;
+        if (pan.parentNode !== hote) { hote.appendChild(pan); pan.textContent = ''; }
+        pan.classList.add('on');
+        if (!pan.firstChild) { const f = document.createElement('iframe'); f.title = 'Contrôleur USB'; f.allow = 'fullscreen'; f.srcdoc = $('ctlSource').textContent.split('<@').join('</'); pan.appendChild(f); }
+        else dessiner();
         if (R.on && !acces) brancher();
     }
-    function fermer() { apprendre = null; assistant = -1; if (pan) { pan.classList.remove('on'); voirNumeros(false); } }
-    window.addEventListener('keydown', e => { if (e.key === 'Escape' && pan && pan.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }, true);
+    function fermer() { apprendre = null; assistant = -1; if (pan) pan.classList.remove('on'); }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && ouverte()) { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }, true);
 
     /* Quand la console est branchée, les lettres du clavier se cachent sur les pads et les platines */
     function majClasses() {
@@ -27961,7 +28159,7 @@ window.CTL = (() => {
     majMenu();
     if (R.on) brancher();
 
-    return { ouvrir, fermer, activer, entete, basculer: () => activer(!R.on) };
+    return { ouvrir, fermer, activer, entete, basculer: () => activer(!R.on), page: page_ };
 })();
 </script>
 <style id="rp-menus-2">
