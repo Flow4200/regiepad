@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V223, enregistrée le 30 décembre 2026, 19 h 56 (heure de Paris)
+  CE FICHIER : V224, enregistrée le 30 décembre 2026, 19 h 58 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V224 30 décembre 2026, 19 h 58
+       Bouton recherche à peu près carré, dégradé en diagonale, relief léger sur les côtés ; plus de dernière ligne visible quand les catégories défilent dessous.
   V223 30 décembre 2026, 19 h 56
        Les noms de listes s'estompent en fondu en passant sous la roue de réglages.
   V222 30 décembre 2026, 19 h 54
@@ -8753,7 +8755,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V223 · 30 décembre 2026, 19 h 56</div>
+            <div class="hb-version" id="hbVersion">Version V224 · 30 décembre 2026, 19 h 58</div>
         </div>
     </div>
 
@@ -28204,10 +28206,10 @@ html[data-vol="niveau"] #masterBtnLed:not(.is-muted):not(.is-full) { box-shadow:
 html #masterBtnLed.is-muted { box-shadow: 0 3px 0 #6b0524, inset 0 1px 0 #ffffff33; }
 html .stop-square-btn:not(.scan-stop-square-btn) { box-shadow: 0 3px 0 #8a0a2e, inset 0 1px 0 #ffffff66; }
 html #masterBtnLed:active, html .stop-square-btn:not(.scan-stop-square-btn):active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
-html .categories-wrapper #searchTabBtn { flex: 0 0 auto; width: auto; height: 100%; min-height: 0; margin: 0; padding: 0 16px; align-self: stretch; border: 0; border-right: 2px solid #050508; border-radius: 0; color: #fff; position: relative; z-index: 6; }
-html .categories-wrapper #searchTabBtn:not(.active) { background: linear-gradient(100deg, var(--da-mic) 0%, var(--da-bleu-fonce) 55%, var(--da-mic-fin) 100%); }
-html .categories-wrapper.scroll-left::before { left: 52px; }
-html .categories-wrapper .cat-scroll-arrow.left { left: 52px; }
+html .categories-wrapper #searchTabBtn { flex: 0 0 42px; width: 42px; box-sizing: border-box; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; display: grid; place-items: center; border: 0; border-radius: 0; color: #fff; position: relative; z-index: 6; box-shadow: inset 3px 0 4px -3px rgba(255,255,255,0.4), inset -3px 0 4px -3px rgba(0,0,0,0.5); }
+html .categories-wrapper #searchTabBtn:not(.active) { background: linear-gradient(135deg, var(--da-mic) 0%, var(--da-bleu-fonce) 62%, var(--da-mic-fin) 100%); }
+html .categories-wrapper.scroll-left::before { left: 41px; }
+html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
 /* Grand écran (PC) : texte un peu plus grand */
 @media (min-width: 1500px) { html:not(.phone-device) { font-size: 105%; } }
 @media (min-width: 1900px) { html:not(.phone-device) { font-size: 110%; } }
