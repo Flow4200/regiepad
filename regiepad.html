@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V170, enregistrée le 30 décembre 2026, 1 h 34 (heure de Paris)
+  CE FICHIER : V171, enregistrée le 30 décembre 2026, 1 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V171 30 décembre 2026, 1 h 40
+       Loupe et fusée intégrées au cadre des catégories ; le bord arrondi de la fusée recouvre un peu la première catégorie.
   V170 30 décembre 2026, 1 h 34
        Listes et « Morceaux » : la largeur des colonnes se tire depuis n'importe quelle ligne, pas seulement depuis les titres (PC).
   V169 30 décembre 2026, 1 h 33
@@ -8459,7 +8461,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V170 · 30 décembre 2026, 1 h 34</div>
+            <div class="hb-version" id="hbVersion">Version V171 · 30 décembre 2026, 1 h 40</div>
         </div>
     </div>
 
@@ -27407,14 +27409,17 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
 })();
 </script>
 <style id="rp-v165">
-/* V165 : loupe et fusée dans le style du micro, côte à côte et arrondies */
-html .categories-wrapper #searchTabBtn, html .categories-wrapper #rapideTab { flex: 0 0 42px; width: 42px; height: 34px; min-height: 0; padding: 0; align-self: center; box-sizing: border-box; display: grid; place-items: center; border: 1px solid var(--da-1); color: #fff; box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), 0 0 8px color-mix(in srgb, var(--da-1) 28%, transparent); }
+/* Loupe et fusée : elles font partie du cadre des catégories. Le bord arrondi de la fusée passe par-dessus la première catégorie */
+html .categories-wrapper #searchTabBtn, html .categories-wrapper #rapideTab { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; border: 0; color: #fff; box-shadow: inset 0 2px 3px rgba(255,255,255,0.22); }
 html .categories-wrapper #searchTabBtn:not(.active), html .categories-wrapper #rapideTab:not(.active) { background: linear-gradient(135deg, var(--da-mic) 0%, var(--da-bleu-fonce) 82%, var(--da-mic-fin) 100%); }
-html .categories-wrapper #searchTabBtn { border-radius: 10px 0 0 10px; margin: 0 1px 0 4px; }
-html .categories-wrapper #rapideTab { border-radius: 0 10px 10px 0; margin: 0 4px 0 0; }
+html .categories-wrapper #searchTabBtn { border-radius: 0; }
+html .categories-wrapper #rapideTab { border-radius: 0 14px 14px 0; border-left: 1px solid rgba(255,255,255,0.28); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
 html .categories-wrapper #rapideTab svg { width: 22px; height: 22px; stroke-width: 2.2; }
 html .categories-wrapper #rapideTab svg .f { fill: currentColor; }
-html .categories-wrapper.scroll-left::before { left: 94px; }
+html .categories-wrapper #categoriesContainer { margin-left: -14px; }
+html .categories-wrapper #categoriesContainer .cat-tab:nth-child(1 of .cat-tab) { padding-left: 30px; border-left: 0; }
+html .categories-wrapper.scroll-left::before { left: 84px; }
+html .categories-wrapper .cat-scroll-arrow.left { left: 84px; }
 </style>
 </body>
 </html>
