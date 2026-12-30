@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V212, enregistrée le 30 décembre 2026, 18 h 26 (heure de Paris)
+  CE FICHIER : V213, enregistrée le 30 décembre 2026, 18 h 31 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V213 30 décembre 2026, 18 h 31
+       Logo Sonopad revenu à sa taille d'avant sur tous les téléphones.
   V212 30 décembre 2026, 18 h 26
        Bouton LIVE plus petit ; enregistrement : choix du fichier, départ au premier son, durée en rouge ; pourcentage du volume dans le bouton vert sur téléphone ; logo à sa taille d'avant.
   V211 30 décembre 2026, 18 h 13
@@ -721,8 +723,6 @@
         html.phone-device #recTemps { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 8px; line-height: 1.2; font-weight: 700; pointer-events: none; }
         html.phone-device .header-actions { gap: 4px; } html.phone-device .header-actions > * { margin-left: 0; margin-right: 0; }
         html.phone-device #hdrRec i { display: none; } html.phone-device #hdrRec { padding: 0 3px; font-size: 0.58rem; }
-        @media (max-width: 393px) { html.phone-device #logoBtn { zoom: 0.8; } }
-        @media (max-width: 359px) { html.phone-device #logoBtn { zoom: 0.68; } }
         #recDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
         #recDlg form { width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 14px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); color: #fff; }
         #recDlg h3 { margin: 0; font-size: 1rem; } #recDlg p { margin: -8px 0 0; font-size: 0.75rem; color: #9fb0c4; }
@@ -8672,7 +8672,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V212 · 30 décembre 2026, 18 h 26</div>
+            <div class="hb-version" id="hbVersion">Version V213 · 30 décembre 2026, 18 h 31</div>
         </div>
     </div>
 
