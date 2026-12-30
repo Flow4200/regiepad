@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V167, enregistrée le 30 décembre 2026, 1 h 02 (heure de Paris)
+  CE FICHIER : V168, enregistrée le 30 décembre 2026, 1 h 23 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V168 30 décembre 2026, 1 h 23
+       « Réassocier » au démarrage : sur téléphone et tablette, le scan part dès que le dossier est choisi, sans second appui.
   V167 30 décembre 2026, 1 h 02
        Menu : onglet « Langue » en dernier (Automatique, Français, English, Español l'un sous l'autre). PC : menus et fenêtres s'ouvrent sans animation ni attente.
   V166 30 décembre 2026, 0 h 52
@@ -8449,7 +8451,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V167 · 30 décembre 2026, 1 h 02</div>
+            <div class="hb-version" id="hbVersion">Version V168 · 30 décembre 2026, 1 h 23</div>
         </div>
     </div>
 
@@ -21266,9 +21268,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     // Appui sur « Réassocier » : le dossier seul, ou le favori, s'ouvre tout de suite (un appui de moins)
                     const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
                     if (appui && nom && f.off.includes(nom) && !hm.wait.includes(nom) && navigator.userActivation && navigator.userActivation.isActive) {
+                        // Sur téléphone et tablette, les fichiers arrivent après coup : hmPicked() lancera alors le scan
+                        hm.pick = true;
                         await reconnectFolder(nom);
                         const g = hmFolders();
-                        if (g.conn.includes(nom)) { hm.re = false; hm.lance = true; await hmRun(); } else buildHomeMenu();
+                        if (g.conn.length) { hm.pick = false; hm.re = false; hm.lance = true; await hmRun(); } else buildHomeMenu();
                     }
                 }
             }
@@ -21332,7 +21336,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             function hmPicked() {
                 const f = hmFolders();
                 if (!hm.pick || f.wait || !f.conn.length) return;
-                hm.pick = false; hm.re = f.off.length > 0; hmRun();
+                hm.pick = false; hm.lance = true; hm.re = f.off.length > 0; hmRun();
             }
             // Les deux champs remplis (à la main ou par le navigateur) : le bouton pulse jusqu'à l'envoi
             function hmWatchForm() {
