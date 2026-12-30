@@ -2707,6 +2707,7 @@ window.SONOPAD_DICO = {
 "Réanalyser beat et kick": ["Re-analyse beat and kick", "Volver a analizar beat y kick"],
 "À l’ajout : calculer les BPM": ["On import: compute BPM", "Al añadir: calcular BPM"],
 "À l’ajout : beat et kick": ["On import: beat and kick", "Al añadir: beat y kick"],
-"Réglages de la liste": ["List settings", "Ajustes de la lista"]
+"Réglages de la liste": ["List settings", "Ajustes de la lista"],
+"Installer la mise à jour": ["Install the update","Instalar la actualización"],
 };
 window.sonoDemarrer();

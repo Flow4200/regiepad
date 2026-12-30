@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V226, enregistrée le 30 décembre 2026, 20 h 17 (heure de Paris)
+  CE FICHIER : V227, enregistrée le 30 décembre 2026, 20 h 52 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V227 30 décembre 2026, 20 h 52
+       Après « Plus tard », une petite flèche verte apparaît à côté de la version en bas du menu ; un appui installe la mise à jour.
   V226 30 décembre 2026, 20 h 17
        Le haut-parleur ne recouvre plus le pourcentage du volume, même quand il pulse ; le chiffre est descendu de 1 point.
   V225 30 décembre 2026, 20 h 06
@@ -8759,7 +8761,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V226 · 30 décembre 2026, 20 h 17</div>
+            <div class="hb-version" id="hbVersion">Version V227 · 30 décembre 2026, 20 h 52</div>
         </div>
     </div>
 
@@ -29143,6 +29145,7 @@ html .assign-rename-box .assign-apply-all-btn { width: 100%; min-height: 40px; }
 @media (max-width: 600px) { #majBandeau { display: grid; grid-template-columns: 1fr auto; width: max-content; } #majBandeau span { grid-column: 1; grid-row: 1 / 3; } #majBandeau button { grid-column: 2; } }
 #majBandeau button.oui { border-color: var(--da-1); background: linear-gradient(100deg, var(--da-mic), var(--da-mic-fin)); }
 </style>
+<style>#majFleche{display:inline-grid;place-items:center;vertical-align:middle;width:30px;height:26px;margin:-8px 0 -8px 6px;padding:0;border:0;background:none;color:#00ff66;cursor:pointer}</style>
 <script id="rp-maj">
 /* Prévient quand une version plus récente est en ligne. Ne recharge jamais tout seul : un son peut être en cours. */
 (() => {
@@ -29165,8 +29168,17 @@ html .assign-rename-box .assign-apply-all-btn { width: 100%; min-height: 40px; }
         b.innerHTML = '<span></span><button type="button" class="oui">Mettre à jour</button><button type="button">Plus tard</button>';
         b.firstChild.textContent = 'Nouvelle version V' + n + ' disponible';
         const [oui, non] = b.querySelectorAll('button');
-        non.onclick = () => b.remove();
-        oui.onclick = async () => { oui.disabled = true; try { await Promise.all(['./regiepad.html', './langues.js'].map(u => fetch(u, { cache: 'reload' }))); } catch (e) {} location.reload(); };
+        const installer = async x => { x.disabled = true; try { await Promise.all(['./regiepad.html', './langues.js'].map(u => fetch(u, { cache: 'reload' }))); } catch (e) {} location.reload(); };
+        non.onclick = () => { b.remove(); fleche(); };
+        oui.onclick = () => installer(oui);
+        /* après « Plus tard » : une petite flèche à côté de la version, en bas du menu */
+        function fleche() {
+            const v = document.getElementById('hbVersion');
+            if (!v || document.getElementById('majFleche')) return;
+            const f = document.createElement('button'); f.type = 'button'; f.id = 'majFleche'; f.title = 'Installer la mise à jour'; f.setAttribute('aria-label', f.title);
+            f.innerHTML = '<svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true"><path d="M6 0 12 10H0z" fill="currentColor"/></svg>';
+            f.onclick = () => installer(f); v.appendChild(f);
+        }
     }
     addEventListener('load', () => { ici = num(document.getElementById('hbVersion')?.textContent); if (!ici) return; setTimeout(verifier, 15000); setInterval(verifier, 300000); });
     document.addEventListener('visibilitychange', verifier);
