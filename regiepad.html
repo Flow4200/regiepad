@@ -2,11 +2,14 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V184, enregistrée le 30 décembre 2026, 6 h 01 (heure de Paris)
+  CE FICHIER : V185, enregistrée le 30 décembre 2026, 6 h 04 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V184 30 décembre 2026, 6 h 01
+  V185 30 décembre 2026, 6 h 04
        Contrôleur USB : vitesse des effets, bouton Rec (enregistrer le mix), flèches dans la liste, étiquettes des touches à l'écran, message quand les touches ne sont pas apprises ; Sync+Play (F9, F10) réparé. Platines : boucles de 1/8 à 64 sur deux lignes.
+       Bouton à 3 curseurs de l'en-tête : fond orange retiré, même style que le casque et l'éclair.
+  V184 30 décembre 2026, 6 h 01
+       Loupe : forme d'avant, arrondie à gauche, bord droit droit, sans déborder sur les catégories.
   V183 30 décembre 2026, 5 h 56
        Son d'ouverture calé sur l'animation (PC et téléphone). PC installé : plus de clic au démarrage ; le plein écran est demandé dès l'ouverture, et marche quand l'ordinateur l'autorise. Téléphone : standalone, inchangé.
   V182 30 décembre 2026, 5 h 52
@@ -8528,7 +8531,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V184 · 30 décembre 2026, 6 h 01</div>
+            <div class="hb-version" id="hbVersion">Version V185 · 30 décembre 2026, 6 h 04</div>
         </div>
     </div>
 
@@ -11761,7 +11764,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 const t = !total ? 'Réassocier les sons' : ok === total ? 'Tous les sons sont réassociés' : ok + ' sons sur ' + total + ' réassociés';
                 if (ec.title !== t) ec.title = t;
             }
-            if (so) so.classList.toggle('is-regle', ![masterAudioDeviceId, cueAudioDeviceId].some(x => !x || x === 'default'));
+            if (so && !so.classList.contains('is-ctl')) so.classList.toggle('is-regle', ![masterAudioDeviceId, cueAudioDeviceId].some(x => !x || x === 'default'));
         }
         document.addEventListener('DOMContentLoaded', () => { majTemoins(); setInterval(() => { if (!document.hidden) majTemoins(); }, 1000); });
 
@@ -27484,12 +27487,10 @@ html[data-vol="niveau"] #masterBtnLed:not(.is-muted):not(.is-full) { box-shadow:
 html #masterBtnLed.is-muted { box-shadow: 0 3px 0 #6b0524, inset 0 1px 0 #ffffff33; }
 html .stop-square-btn:not(.scan-stop-square-btn) { box-shadow: 0 3px 0 #8a0a2e, inset 0 1px 0 #ffffff66; }
 html #masterBtnLed:active, html .stop-square-btn:not(.scan-stop-square-btn):active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
-html .categories-wrapper #searchTabBtn { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; color: #fff; border: 0; border-radius: 12.5px; border-left: 1px solid var(--da-1); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
+html .categories-wrapper #searchTabBtn { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; color: #fff; border: 0; border-radius: 12.5px 0 0 12.5px; border-left: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22); }
 html .categories-wrapper #searchTabBtn:not(.active) { background: linear-gradient(100deg, var(--da-mic) 0%, var(--da-bleu-fonce) 55%, var(--da-mic-fin) 100%); }
 html .categories-wrapper #searchTabBtn svg { width: 20px; height: 20px; }
-html .categories-wrapper #categoriesContainer { margin-left: -14px; }
-html .categories-wrapper #categoriesContainer .cat-tab:nth-child(1 of .cat-tab) { padding-left: 30px; border-left: 0; }
-html .categories-wrapper.scroll-left::before { left: 28px; width: 44px; }
+html .categories-wrapper.scroll-left::before { left: 42px; }
 html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
 /* Grand écran (PC) : texte un peu plus grand */
 @media (min-width: 1500px) { html:not(.phone-device) { font-size: 105%; } }
@@ -27522,9 +27523,6 @@ html.phone-device #ctlMenuSection { display: none; }
 .pad[data-ctl]::before { content: attr(data-ctl); position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 6; font: 800 10px/1 system-ui; padding: 2px 5px; border-radius: 5px; background: #ffa502; color: #160f00; pointer-events: none; }
 /* Aperçu sur grand écran : la console à gauche, l'application à droite */
 @media (min-width: 1100px) { html.ctl-apercu #ctlPan { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--da-1); width: 400px; } html.ctl-apercu .view-section.active { padding-left: 400px !important; box-sizing: border-box !important; } }
-/* Bouton à 3 curseurs de l'en-tête, quand le contrôleur est activé dans le menu : orange = actif sur cet onglet */
-html body header .header-audio-settings-btn.is-ctl { color: #b4cde0 !important; opacity: .65; }
-html body header .header-audio-settings-btn.is-ctl.ctl-on { color: #ffa502 !important; opacity: 1; background: rgba(255,165,2,.16); border-radius: 8px; }
 .pad.ctl-bloc { box-shadow: 0 0 0 1px color-mix(in srgb, var(--da-1) 70%, transparent), 0 0 12px color-mix(in srgb, var(--da-1) 45%, transparent) !important; }
 </style>
 <script>
@@ -27593,7 +27591,8 @@ window.CTL = (() => {
     function majEntete() {
         const b = document.querySelector('.header-audio-settings-btn'); if (!b) return;
         const o = ongletVu(), on = R.on && actifSur(o) && (o === 'pads' || o === 'plat');
-        b.classList.toggle('is-ctl', R.on); b.classList.toggle('ctl-on', on);
+        /* allumé = la même classe et le même orange que ses voisins de l'en-tête, sans style à part */
+        b.classList.toggle('is-ctl', R.on); if (R.on) b.classList.toggle('is-regle', on);
         const t = R.on ? 'Contrôleur USB : ' + (on ? 'actif' : 'éteint') : 'Sorties audio';
         if (b.dataset.ctlTitre !== t) { b.dataset.ctlTitre = t; b.title = t; b.setAttribute('aria-label', t); }
     }
