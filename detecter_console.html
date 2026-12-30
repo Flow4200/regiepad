@@ -9,7 +9,7 @@ h1{font-size:22px}small{color:#99a}
 pre{text-align:left;background:#12121e;border:1px solid #334;border-radius:8px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px;scrollbar-width:thin;scrollbar-color:#7b4dff #12121e}
 </style></head><body>
 <h1>Essai des lumières de ta console</h1>
-<p>Branche la console, clique sur le bouton, <b>ne touche à rien sur la console</b> et regarde-la pendant 2 minutes.</p>
+<p>Branche la console, clique sur le bouton, <b>ne touche à rien sur la console</b> et regarde-la pendant 40 secondes.</p>
 <button id="b">Essayer les lumières</button>
 <p id="etat"></p>
 <pre id="j" hidden></pre>
@@ -40,16 +40,14 @@ async function essai(){
   bouton('J’ai vu une lumière !');
   envoyer([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);await pause(600);envoyer([0xF0,0,0,0,0,0x7F,0x62,0,0,0xF7]);await pause(1500);
   note('Identité reçue : '+(identite?'oui':'non')+' · réglages reçus : '+(prereglage?'oui':'non'));
-  const series=[[0x90,1],[0x90,3],[0x90,127],[0x90,0x15],[0x90,0x1B],[0xB0,127]],total=series.length*16;let k=0;
-  for(const[type,val]of series)for(let c=0;c<16;c++){
-    etape=(type===0x90?'note':'CC')+', valeur '+val+', canal '+(c+1);
-    dire('Essai '+(++k)+' sur '+total+' (ne touche pas la console). Si une lumière s’allume, clique sur le gros bouton.');
-    for(let n=0;n<128;n++)envoyer([type|c,n,val]);
-    await pause(1000);
-    for(let n=0;n<128;n++)envoyer([type|c,n,0]);
-    await pause(150);
-  }
-  note('Essai terminé : '+total+' envois faits. Lumière signalée : '+(vus?vus+' fois':'jamais'));
+  /* La commande du logiciel interne : 90 numéro couleur (canal 1). Lentement, un message à la fois. */
+  const tous=async(de,a,c)=>{for(let n=de;n<=a;n++){envoyer([0x90,n,c]);await pause(15)}};
+  for(let tour=1;tour<=2;tour++)for(const[c,nom]of[[1,'rouge'],[2,'vert'],[3,'bleu'],[27,'blanc']]){
+    etape=nom;dire('Tour '+tour+' sur 2 : les 25 pads devraient être '+nom+'. Si tu vois une lumière, clique sur le gros bouton.');
+    await tous(0,24,c);await pause(3000);await tous(0,24,0);await pause(300)}
+  etape='boutons';dire('Les boutons devraient s’allumer. Si tu en vois, clique sur le gros bouton.');
+  await tous(25,42,1);await pause(4000);await tous(25,42,0);
+  note('Essai terminé (commande du logiciel interne). Lumière signalée : '+(vus?vus+' fois':'jamais'));
   mode='fini';bouton('Copier le résultat');dire('Terminé. Clique sur le bouton, puis colle le résultat à Claude.');$('j').hidden=false;
 }
 $('b').onclick=()=>{
