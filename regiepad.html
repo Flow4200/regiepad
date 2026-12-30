@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V197, enregistrée le 30 décembre 2026, 7 h 54 (heure de Paris)
+  CE FICHIER : V198, enregistrée le 30 décembre 2026, 7 h 56 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V198 30 décembre 2026, 7 h 56
+       Assigner à une liste : la coche est cyan, comme pour les pads.
   V197 30 décembre 2026, 7 h 54
        Playlist : bouton « Affichage » au-dessus de la liste, pour montrer ou cacher le casque et la colonne « Contenu » (B = pas de rythme, K = pas de grosse caisse, V = voix).
   V196 30 décembre 2026, 7 h 54
@@ -8576,7 +8578,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V197 · 30 décembre 2026, 7 h 54</div>
+            <div class="hb-version" id="hbVersion">Version V198 · 30 décembre 2026, 7 h 56</div>
         </div>
     </div>
 
@@ -25966,7 +25968,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     function dessinerListes() {
         const g = $('assignListes').querySelector('.modal-cat-grid');
         const l = [...onglets().filter(y => y.id !== versL.source && !(y === E.act && vierge(y))), { id: '+', nom: '+ Nouvelle liste' }];
-        g.innerHTML = l.map(y => `<div class="modal-cat-btn ${versL.choix.has(y.id) ? 'selected' : ''}" data-l="${esc(y.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(y.nom)}</span> <span>${versL.choix.has(y.id) ? '✔' : '○'}</span></div>`).join('');
+        g.innerHTML = l.map(y => `<div class="modal-cat-btn ${versL.choix.has(y.id) ? 'selected' : ''}" data-l="${esc(y.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(y.nom)}</span> <span class="${versL.choix.has(y.id) ? 'coche' : ''}">${versL.choix.has(y.id) ? '✔' : '○'}</span></div>`).join('');
         g.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { const k = b.dataset.l; if (!versL.choix.delete(k)) versL.choix.add(k); dessinerListes(); }; });
     }
     // Rend true quand la fenêtre assigne à des listes (et non à des pads)
