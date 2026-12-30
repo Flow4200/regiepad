@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V219, enregistrée le 30 décembre 2026, 19 h 20 (heure de Paris)
+  CE FICHIER : V220, enregistrée le 30 décembre 2026, 19 h 29 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V220 30 décembre 2026, 19 h 29
+       Année lue à la fin du titre (retirable), recherche par année (1984, -2000, +2010, 1984-1989), colonne Année et clic droit sur l'en-tête pour choisir les colonnes (PC) ; « Contenu » s'appelle « Structure ».
   V219 30 décembre 2026, 19 h 20
        Morceaux liés : menu ⋯ (ou clic droit) → « Va bien avec… » pour associer des morceaux avec un mot-clé ; pastille « Liés » et fenêtre de choix sur les Platines ; le mix auto les enchaîne en priorité.
   V218 30 décembre 2026, 18 h 50
@@ -8741,7 +8743,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V219 · 30 décembre 2026, 19 h 20</div>
+            <div class="hb-version" id="hbVersion">Version V220 · 30 décembre 2026, 19 h 29</div>
         </div>
     </div>
 
@@ -19181,7 +19183,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         // Les contradictions sortent dans conflicts ; choices[key] = 'local' ou 'online' les tranche ('local' par défaut).
         // Changements discrets : BPM, beatgrid et repères, gardés sans être annoncés (cfgDiff ne les voit pas).
         // Ce qui a changé ici depuis la version commune l'emporte, le reste vient de la version en ligne.
-        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes', 'liens'];
+        const CFG_DISCRETS_PAD = [['mixBpm', 'mixTemps', 'mixGrille'], ['mixCues']], CFG_DISCRETS_MIX = ['fichiers', 'reperes', 'virtualdj', 'styles', 'stylesMain', 'notes', 'liens', 'sansAnnee'];
         function cfgDiscrets(base, local, online) {
             const out = { pads: {}, mix: {} };
             const choisir = (b, l, r) => cfgStable(l) === cfgStable(r) ? l : base ? (cfgStable(l) === cfgStable(b) ? r : l) : (l === undefined ? r : l);
@@ -23230,6 +23232,7 @@ window.MIXPLAT={
   liens:k=>(D().liens||{})[k]||null,liensSig:()=>JSON.stringify(D().liens||{}),
   lier(a,na,b,nb,mot){if(!a||!b||a===b)return;const L=D().liens||(D().liens={});D().v=1;L[a]={...L[a],[b]:[mot,nb]};L[b]={...L[b],[a]:[mot,na]};saveData()},
   delier(a,b){const L=D().liens;if(!L)return;for(const[x,y]of[[a,b],[b,a]])if(L[x]){const o={...L[x]};delete o[y];if(Object.keys(o).length)L[x]=o;else delete L[x]}saveData()},
+  sansAnnee:k=>!!(D().sansAnnee||{})[k],noterSansAnnee(k,v){if(!k)return;const M=D().sansAnnee||(D().sansAnnee={});D().v=1;if(v)M[k]=1;else delete M[k];saveData()},
   cleId:id=>{const p=soundBoardPads[id];return p?MIXPLAT.cle(p.fileName||nomPad(p)):''},
   stylesMain:k=>(D().stylesMain||{})[k]||null,noterStyles(k,plus,moins,seul){if(!k)return;const M=D().stylesMain||(D().stylesMain={});D().v=1;if(plus.length||moins.length)M[k]=[plus,moins];else delete M[k];if(!seul)for(const t of plus)if(D().styles)delete D().styles[t];bientot()},
   /* Repères d'un morceau : [{n,t}], n = numéro, t = secondes. Le n° 0 est celui du bouton Repère ; les autres numéros sont libres.
@@ -24295,6 +24298,15 @@ return{besoin,sortie,parler,stopPlatines,platines,
         r = { st: st.join(' '), tags: motsStyle(st.join(' ')), art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
         lus.set(nom, r); return r;
     }
+    // Année à la fin du titre : (1984), [1984], ou deux chiffres de 70 à 99. 0 = pas d'année.
+    function lireAnnee(nom) {
+        let n = String(nom || '').replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i, ''), m;
+        while ((m = n.match(/\s*[([]([^()[\]]*)[)\]]\s*$/))) {
+            const v = m[1].trim(); if (/^(19|20)\d\d$/.test(v)) return +v; if (/^[7-9]\d$/.test(v)) return 1900 + +v;
+            n = n.slice(0, m.index);
+        }
+        return 0;
+    }
     const filtre = { id: null, set: new Set(), non: new Set() };
     // Styles exclus par appui long : seulement tant que la recherche est ouverte
     const exclus = () => $('lpRech') && !$('lpRech').hidden ? filtre.non : null;
@@ -24309,6 +24321,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const otes = D_OTES || new Set(MIXPLAT.stylesOtes()), dossier = stylesDossier(r.dos);
         const k = cleStyle(r), main = MIXPLAT.stylesMain(k);
         r.note = MIXPLAT.note(k);
+        r.an0 = lireAnnee(r.fich || r.nom) || lireAnnee(r.nom) || lireAnnee(r.pad && r.pad.fileName); r.an = r.an0 && !MIXPLAT.sansAnnee(k) ? r.an0 : 0;
         const entendu = [...(MIXPLAT.traits(k) || '')].filter(c => c !== 'V' || R.marquage === 'oui').map(c => NOMS_TRAITS[c]).filter(Boolean);
         r.tags = [...new Set([...r.tags, ...dossier, ...(main ? main[0] : []), ...entendu])].filter(t => !otes.has(t) && !(main && main[1].includes(t)));
         if (main) r.st = r.tags.join(' ');
@@ -24328,7 +24341,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base', numeric: true });
     const triGarde = new Map();
     function trier(l, s) {
-        const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d, note: x => x.note };
+        const cles = { nom: x => x.nom, artiste: x => x.art, titre: x => x.tit, style: x => x.st, bpm: x => x.bpm, temps: x => x.d, note: x => x.note, annee: x => x.an };
         if (cles[s.tri]) {   // vides (sans BPM, sans style…) toujours à la fin, dans les deux sens
             const v = cles[s.tri], sens = s.sens === -1 ? -1 : 1;
             l.sort((a, b) => { const p = v(a), q = v(b); if (!p || !q) return p ? -1 : q ? 1 : parNom(a, b); return sens * (typeof p === 'number' ? p - q : p.localeCompare(q, 'fr', { sensitivity: 'base', numeric: true })) || parNom(a, b); });
@@ -24345,7 +24358,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         let l = s.sons.map(ligne).filter(Boolean); D_OTES = null;
         // Le tri (lent sur 2 500 titres) n'est refait que si la liste, le tri choisi ou une valeur triée change : sinon on reprend l'ordre gardé.
         if (s.tri && s.tri !== 'manuel') {
-            const sig = s.tri + s.sens + '\n' + l.map(x => x.u + '\t' + x.nom + '\t' + x.art + '\t' + x.tit + '\t' + x.st + '\t' + x.bpm + '\t' + x.note + '\t' + x.d + '\t' + x.ajout + '\t' + x.modif + '\t' + x.dos).join('\n');
+            const sig = s.tri + s.sens + '\n' + l.map(x => x.u + '\t' + x.nom + '\t' + x.art + '\t' + x.tit + '\t' + x.st + '\t' + x.bpm + '\t' + x.note + '\t' + x.an + '\t' + x.d + '\t' + x.ajout + '\t' + x.modif + '\t' + x.dos).join('\n');
             const garde = triGarde.get(s.id);
             if (garde && garde.sig === sig) { const par = new Map(l.map(x => [x.u, x])); l = garde.ordre.map(u => par.get(u)); }
             else { trier(l, s); triGarde.set(s.id, { sig, ordre: l.map(x => x.u) }); }
@@ -25795,7 +25808,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
     const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z'], ['nom', 'Nom Z → A', -1], ['artiste', 'Artiste A → Z'], ['style', 'Style A → Z'],
         ['bpm', 'BPM ▲ lent → rapide'], ['bpm', 'BPM ▼ rapide → lent', -1], ['temps', 'Durée ▲ courte → longue'], ['temps', 'Durée ▼ longue → courte', -1], ['note', 'Note ▼ meilleures d’abord', -1], ['note', 'Note ▲ moins bonnes d’abord']];
-    const COLS = [['style', 'Style'], ['artiste', 'Artiste'], ['titre', 'Titre'], ['note', 'Note'], ['bpm', 'BPM'], ['temps', 'Temps']];
+    const COLS = [['style', 'Style'], ['artiste', 'Artiste'], ['titre', 'Titre'], ['note', 'Note'], ['bpm', 'BPM'], ['annee', 'Année'], ['temps', 'Temps']];
+    const colVues = () => COLS.filter(([k]) => aff().col[k]);
     function lecteur() {
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = vue() === 'current' ? suite(catChoisie()) : courante(), joue = !!x && L.etat === 'joue';
         const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
@@ -25866,14 +25880,20 @@ return{besoin,sortie,parler,stopPlatines,platines,
         // « bpm 80 90 » : de 80 à 90 inclus ; « bpm 120 » : 120. Remplacé par un mot repère, pour marcher aussi avec ou, -, ( )
         const bpms = [], un = '\\bbpm\\s*:?\\s*\\d{2,3}\\b(?:(?:\\s*(?:-|,|à|et)\\s*|\\s+)\\d{2,3}\\b)?';
         // plusieurs à la suite, « bpm 80 90 bpm 150 180 » : l'un ou l'autre
-        const q = texteRech().replace(new RegExp(un + '(?:[\\s,+]*' + un + ')*', 'gi'), t => {
+        const ans = [], seules = [];
+        const sansAns = texteRech().replace(/(^|\s)(?:((?:19|20)\d\d)\s*-\s*((?:19|20)\d\d)|([+-])((?:19|20)\d\d)|((?:19|20)\d\d))(?=\s|$)/g, (m, av, a, b, s, c, seul) => {
+            if (a) ans.push([Math.min(a, b), Math.max(a, b)]); else if (s) ans.push(s === '+' ? [+c, 9999] : [1, c - 1]); else seules.push(+seul);
+            return av;
+        });
+        const bonneAnnee = x => ans.every(([a, b]) => x.an >= a && x.an <= b) && (!seules.length || seules.some(y => x.an === y || x.nom.includes(String(y))));
+        const q = sansAns.replace(new RegExp(un + '(?:[\\s,+]*' + un + ')*', 'gi'), t => {
             bpms.push(t.toLowerCase().split('bpm').slice(1).map(m => { const [a, b = a] = m.match(/\d+/g).map(Number); return [Math.min(a, b), Math.max(a, b)]; }));
             return ' zbpm' + (bpms.length - 1) + 'z ';
         }).replace(/\bbpm\s*:?\s*\d?$/i, '').replace(/\bnote\s*:?\s*([0-5])\b(?:\s*[ée]toiles?)?/gi, ' znote$1z ');   // « note 4 » : 4 étoiles et plus ; « note 0 » : jamais noté
-        const racine = q.trim() ? parseSearchQuery(q, optRech('rTrad')) : null; if (!racine) return l;
+        const racine = q.trim() ? parseSearchQuery(q, optRech('rTrad')) : null; if (!racine) return ans.length || seules.length ? l.filter(bonneAnnee) : l;
         const reperes = x => { const v = Math.round(x.bpm || 0); return bpms.map((l, i) => l.some(([a, b]) => v && v >= a && v <= b) ? ' zbpm' + i + 'z' : '').join('') + (x.note ? [1, 2, 3, 4, 5].filter(i => i <= x.note).map(i => ' znote' + i + 'z').join('') : ' znote0z'); };
         const noms = optRech('rNom'), styles = optRech('rSty');
-        return l.filter(x => searchEvalNode(racine, { name: noms ? normalizeSearch(x.art + ' ' + x.tit) : '', file: styles ? normalizeSearch(x.st) : '', cat: (styles ? normalizeSearch(x.tags.join(' ')) : '') + reperes(x) }, []));
+        return l.filter(x => bonneAnnee(x) && searchEvalNode(racine, { name: noms ? normalizeSearch(x.art + ' ' + x.tit) : '', file: styles ? normalizeSearch(x.st) : '', cat: (styles ? normalizeSearch(x.tags.join(' ')) : '') + reperes(x) }, []));
     }
     function menuRech() {
         const n = texteRech() ? chercher(lignes(courante().id)).length : 0, b = $('lpRechMenu').querySelector('.lp-rsave');
@@ -25900,10 +25920,11 @@ return{besoin,sortie,parler,stopPlatines,platines,
     // Seules les lignes visibles (et une vingtaine autour) sont dans la page ; le reste est remplacé par du vide de même hauteur.
     let lv = null, lvCle = '', lvA = 0, lvB = 0, lvTout = false, lvPas = 56;
     // Affichage de la liste (choix gardé sur l'appareil) : le casque, et la colonne « Contenu » (B, K, V)
-    var affChoix = null, affOuvert = false;
+    var affChoix = null, affOuvert = false, affX = 0;
     function aff() {
         if (!affChoix) { try { affChoix = JSON.parse(localStorage.getItem('lpAffichage')) || {}; } catch (e) { affChoix = {}; } }
-        return { cas: affChoix.cas !== false, cont: affChoix.cont === undefined ? !tel() : !!affChoix.cont };
+        const c = affChoix.col || {}, col = {}; COLS.forEach(([k]) => { col[k] = k === 'titre' || (k === 'annee' ? c[k] === true : c[k] !== false); });
+        return { cas: affChoix.cas !== false, cont: affChoix.cont === undefined ? !tel() : !!affChoix.cont, col };
     }
     const bkv = x => '<span class="lp-bkv" title="B : pas de rythme · K : pas de grosse caisse · V : voix">' + [['B', 'Nobeat'], ['K', 'Nokick'], ['V', 'Vocal']].map(([l, n]) => '<i>' + (x.tags.includes(n) ? l : '') + '</i>').join('') + '</span>';
     function ligneHtml(x) {
@@ -25913,7 +25934,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             const h = L.hist && L.hist.src === s.id ? L.hist : null, passe = on || x.u === ensuite || !h ? '' : h.prec === x.u ? 'prec' : h.faits.has(x.u) ? 'fait' : '';
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : passe} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''), aff().cont ? bkv(x) : '')}</button>`}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}">${colVues().map(([k]) => ({ style: () => `<span class="c-st">${esc(x.st)}</span>`, artiste: () => `<span class="c-ar">${esc(x.art)}</span>`, titre: () => `<span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span>`, note: () => `<span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span>`, bpm: () => `<span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span>`, annee: () => `<span class="c-t">${x.an || ''}</span>`, temps: () => `<span class="c-t">${temps2(x.d)}</span>` })[k]()).join('')}</button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''), aff().cont ? bkv(x) : '')}</button>`}
                 ${pc && aff().cont ? bkv(x) : ''}
                 ${aff().cas ? `<button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>` : ''}
                 ${p || x.abs ? '<i class="lp-vide"></i>' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
@@ -25966,10 +25987,11 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const pc = !tel();
         const tete = `<button type="button" class="lp-cas lp-casm${s.casque ? ' on' : ''}" data-e="casm" title="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}" aria-label="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}">${CASQUE(s.casque === 'non', s.casque === 'oui')}</button>`;
         const A = aff(), col = $('lpColonnes');
+        largeurs();
         col.classList.toggle('sans-cas', !A.cas); col.classList.toggle('avec-cont', A.cont);
         const coche = (k, n) => `<button type="button" class="${A[k] ? 'on' : ''}" data-e="affc" data-v="${k}" aria-pressed="${A[k]}"><i></i><span>${n}</span></button>`;
-        const reglage = `<button type="button" class="lp-affb" data-e="affb" title="Affichage" aria-label="Affichage" aria-expanded="${affOuvert}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.5 12 18.5 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Affichage</span></button>${affOuvert ? `<div class="lp-affm">${coche('cas', 'Casque')}${coche('cont', 'Contenu (B, K, V)')}</div>` : ''}`;
-        met(col, !tout.length ? '' : reglage + (A.cont && pc ? '<span class="lp-bkvt" title="Contenu">BKV</span>' : '') + (A.cas ? tete : '') + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
+        const reglage = `<button type="button" class="lp-affb" data-e="affb" title="Affichage" aria-label="Affichage" aria-expanded="${affOuvert}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.5 12 18.5 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Affichage</span></button>${affOuvert ? `<div class="lp-affm"${affX ? ` style="left:${affX}px"` : ''}>${coche('cas', 'Casque')}${coche('cont', 'Structure (B, K, V)')}${pc ? COLS.filter(([k]) => k !== 'titre').map(([k, t]) => `<button type="button" class="${A.col[k] ? 'on' : ''}" data-e="affc" data-v="col:${k}" aria-pressed="${A.col[k]}"><i></i><span>Colonne ${t}</span></button>`).join('') : ''}</div>` : ''}`;
+        met(col, !tout.length ? '' : reglage + (A.cont && pc ? '<span class="lp-bkvt" title="Structure">BKV</span>' : '') + (A.cas ? tete : '') + (pc ? colVues().map(([k, t], i, V) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < V.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
         const racine = texteRech(), vus = chercher(l);
         const ensuite = L.src === s.id && L.etat ? apres() : null;
         lv = { s, vus, ensuite, pc, vide: racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>' };
@@ -26170,28 +26192,40 @@ return{besoin,sortie,parler,stopPlatines,platines,
         showAppNotice('Virtual DJ : ' + nb(base.size) + ' morceaux lus, dont ' + nb(pads.length) + ' dans tes pads et ' + nb(listes.length) + ' dans tes listes. ' + nb(autres.length) + ' autres gardés pour plus tard.' + (gardes ? ' ' + nb(gardes) + (gardes > 1 ? ' réglages faits à la main ici conservés.' : ' réglage fait à la main ici conservé.') : '') + (autres.length < avant ? ' ' + nb(avant - autres.length) + ' laissés de côté, faute de place.' : ''), 'success');
     }
     // Largeur des colonnes : on glisse le trait entre deux titres, l'une gagne ce que l'autre perd
-    const largeurs = () => { const c = R.cols; if (Array.isArray(c) && c.length === COLS.length && c.every(n => n > 0)) page.style.setProperty('--lpc', c.map((n, i) => `minmax(${i === 3 ? 84 : i > 3 ? 58 : 30}px, ${n}fr)`).join(' ')); else page.style.removeProperty('--lpc'); };
+    const COL_MIN = { style: 30, artiste: 30, titre: 30, note: 84, bpm: 58, annee: 54, temps: 58 };
+    const COL_DEF = { style: 'minmax(0, 0.8fr)', artiste: 'minmax(0, 1fr)', titre: 'minmax(0, 1.8fr)', note: '84px', bpm: '50px', annee: '54px', temps: '58px' };
+    const largeurs = () => {
+        if (R.cols) { if (!R.colw && R.cols.length === 6) { R.colw = {}; ['style', 'artiste', 'titre', 'note', 'bpm', 'temps'].forEach((k, i) => { R.colw[k] = R.cols[i]; }); } delete R.cols; }
+        const V = colVues().map(c => c[0]), w = R.colw, miennes = w && V.every(k => w[k] > 0);
+        page.style.setProperty('--lpc', V.map(k => miennes ? `minmax(${COL_MIN[k]}px, ${w[k]}fr)` : COL_DEF[k]).join(' '));
+    };
     largeurs();
     const tirerCol = (i, e) => {
         e.preventDefault();
-        const x0 = e.clientX, w = [...$('lpColonnes').children].map(c => c.offsetWidth), a = w[i], b = w[i + 1], mini = j => j === 3 ? 84 : j > 3 ? 60 : 34, m = mini(i + 1);
-        const bouge = v => { const d = Math.max(mini(i) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.cols = n; largeurs(); };
+        const x0 = e.clientX, V = colVues().map(c => c[0]), w = [...$('lpColonnes').querySelectorAll('.lp-col')].map(c => c.offsetWidth), a = w[i], b = w[i + 1], mini = j => Math.max(34, COL_MIN[V[j]]), m = mini(i + 1);
+        const bouge = v => { const d = Math.max(mini(i) - a, Math.min(b - m, v.clientX - x0)), n = w.slice(); n[i] = a + d; n[i + 1] = b - d; R.colw = { ...R.colw }; V.forEach((k, j) => { R.colw[k] = n[j]; }); largeurs(); };
         const fin = () => { removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); document.documentElement.classList.remove('lp-tire-col'); garder(); };
         document.documentElement.classList.add('lp-tire-col');
         addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
     };
     $('lpColonnes').addEventListener('pointerdown', e => { const t = e.target.closest('.lp-sep'); if (t && !e.button) tirerCol(+t.dataset.c, e); });
-    $('lpColonnes').addEventListener('dblclick', e => { if (e.target.closest('.lp-sep')) { delete R.cols; largeurs(); garder(); } });
+    $('lpColonnes').addEventListener('dblclick', e => { if (e.target.closest('.lp-sep')) { delete R.colw; largeurs(); garder(); } });
+    // Ordinateur : clic droit sur l'en-tête = choisir les colonnes, comme dans Windows
+    $('lpColonnes').addEventListener('contextmenu', e => {
+        if (!matchMedia('(pointer: fine)').matches) return;
+        e.preventDefault(); e.stopPropagation(); affOuvert = true;
+        const b = $('lpColonnes').getBoundingClientRect(); affX = Math.round(Math.max(0, Math.min(e.clientX - b.left, b.width - 230))); dessiner();
+    });
     // Numéro de la frontière sous la souris, dans une ligne ; -1 ailleurs
     const bordCol = e => {
         const l = e.target.closest('.lp-li'), c = l && l.querySelector('.lp-cols'); if (!c) return -1;
         const k = [...c.children];
-        for (let i = 0; i < k.length - 1 && i < COLS.length - 1; i++) if (Math.abs(e.clientX - (k[i].getBoundingClientRect().right + k[i + 1].getBoundingClientRect().left) / 2) <= 6) return i;
+        for (let i = 0; i < k.length - 1; i++) if (Math.abs(e.clientX - (k[i].getBoundingClientRect().right + k[i + 1].getBoundingClientRect().left) / 2) <= 6) return i;
         return -1;
     };
     $('lpLignes').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') $('lpLignes').style.cursor = bordCol(e) < 0 ? '' : 'col-resize'; });
     $('lpLignes').addEventListener('pointerdown', e => { const i = e.pointerType === 'mouse' && !e.button ? bordCol(e) : -1; if (i >= 0) { e.stopImmediatePropagation(); tirerCol(i, e); } }, true);
-    for (const t of ['click', 'dblclick']) $('lpLignes').addEventListener(t, e => { if (e.pointerType !== 'touch' && bordCol(e) >= 0) { e.stopImmediatePropagation(); e.preventDefault(); if (t === 'dblclick') { delete R.cols; largeurs(); garder(); } } }, true);
+    for (const t of ['click', 'dblclick']) $('lpLignes').addEventListener(t, e => { if (e.pointerType !== 'touch' && bordCol(e) >= 0) { e.stopImmediatePropagation(); e.preventDefault(); if (t === 'dblclick') { delete R.colw; largeurs(); garder(); } } }, true);
     $('lpStyles').addEventListener('contextmenu', e => {
         const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
         e.preventDefault();
@@ -26512,6 +26546,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         ch.push(...choixBpm(x));
         if (!x.bpm && !x.abs) ch.push([IC.reg, 'Analyser le BPM', () => analyserLigne(x)]);
         if (x.id || !x.abs) ch.push([IC.reg, 'Régler le BPM dans le Mix', () => modifierBpm(x)]);
+        if (x.an0) ch.push([IC.tag, x.an ? 'Année ' + x.an + ' : retirer' : 'Remettre l’année ' + x.an0, () => { MIXPLAT.noterSansAnnee(cleStyle(x), !!x.an); dessiner(); }]);
         ch.push(choixLies(cleStyle(x), x.nom));
         ch.push([IC.corb, 'Retirer de la liste', () => oter(s, u), 'rouge']);
         feuille(x.nom, ch);
@@ -26610,8 +26645,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (L.src === s.id && L.cur === u) appliquerCasque();
             dessiner();
         },
-        affb: () => { affOuvert = !affOuvert; },
-        affc: b => { const A = aff(); A[b.dataset.v] = !A[b.dataset.v]; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} },
+        affb: () => { affOuvert = !affOuvert; affX = 0; },
+        affc: b => { const A = aff(), [v, k] = b.dataset.v.split(':'); if (k) A.col[k] = !A.col[k]; else A[v] = !A[v]; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} },
         casm: () => {
             const s = courante(); recordUndoSnapshot('Casque de la liste');
             if (!s.casque) s.casque = 'oui'; else if (s.casque === 'oui') s.casque = 'non'; else delete s.casque;

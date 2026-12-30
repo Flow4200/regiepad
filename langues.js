@@ -2696,6 +2696,10 @@ window.SONOPAD_DICO = {
 "Chercher un morceau…": ["Search for a track…", "Buscar una canción…"],
 "Associer": ["Link", "Asociar"],
 "Confirmer ?": ["Confirm?", "¿Confirmar?"],
-"Sur un desk": ["To a deck", "A un desk"]
+"Sur un desk": ["To a deck", "A un desk"],
+"Année": ["Year", "Año"],
+"Structure": ["Structure", "Estructura"],
+"Structure (B, K, V)": ["Structure (B, K, V)", "Estructura (B, K, V)"],
+"Colonne Année": ["Year column", "Columna Año"]
 };
 window.sonoDemarrer();
