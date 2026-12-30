@@ -2670,6 +2670,10 @@ window.SONOPAD_DICO = {
 "Retirer cette liaison": ["Remove this link", "Quitar este enlace"],
   "« Micro brut » est éteint : ton téléphone passe en mode appel. Allume-le dans le menu, puis rouvre le micro.": ["\"Raw mic\" is off: your phone switches to call mode. Turn it on in the menu, then reopen the mic.","«Micro sin procesar» está apagado: tu teléfono pasa a modo llamada. Actívalo en el menú y vuelve a abrir el micro."],
   "🎧 Icône casque en haut": ["🎧 Headphone icon at the top","🎧 Icono de auriculares arriba"],
-  "Affiche le bouton casque dans la barre du haut du téléphone": ["Shows the headphone button in the phone's top bar","Muestra el botón de auriculares en la barra superior del teléfono"]
+  "Affiche le bouton casque dans la barre du haut du téléphone": ["Shows the headphone button in the phone's top bar","Muestra el botón de auriculares en la barra superior del teléfono"],
+  "Mode live : garder l’écran allumé": ["Live mode: keep the screen on","Modo directo: mantener la pantalla encendida"],
+  "Enregistrer le live": ["Record the live show","Grabar el directo"],
+  "Arrêter l’enregistrement": ["Stop recording","Detener la grabación"],
+  "Ce navigateur ne sait pas garder l’écran allumé.": ["This browser can't keep the screen on.","Este navegador no puede mantener la pantalla encendida."]
 };
 window.sonoDemarrer();

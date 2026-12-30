@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V202, enregistrée le 30 décembre 2026, 15 h 31 (heure de Paris)
+  CE FICHIER : V203, enregistrée le 30 décembre 2026, 15 h 34 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V203 30 décembre 2026, 15 h 34
+       Bouton « Live » en haut (téléphone et PC) : « Mode live » garde l'écran allumé jusqu'à ce qu'on l'éteigne, « Enregistrer le live » enregistre le son.
   V202 30 décembre 2026, 15 h 31
        Contrôleur USB : « Tester les lumières » envoie les bons numéros et codes couleur (tout rouge, vert, bleu, puis une lumière à la fois avec son numéro).
   V201 30 décembre 2026, 15 h 07
@@ -691,6 +693,20 @@
         html.phone-device .pc-only { display: none !important; }
         html.phone-device #globalCueBtn { width: 26px; min-width: 0; padding: 0; margin: 0; flex: none; } html.phone-device #globalCueBtn svg.headset-icon { width: 23px; height: 23px; }
         @media (max-width: 359px) { html.phone-device:not(.sans-casque-haut) #homeHeaderBtn { margin-right: -4px; } }
+        html #hdrRec { display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; height: 26px; min-width: 0; flex: none; padding: 0 7px; margin: 0 2px; border-radius: 13px; border: 1.5px solid currentColor; background: none; font: 800 0.68rem/1 inherit; letter-spacing: 0.06em; }
+        #hdrRec i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+        html[data-entete] #hdrRec.live-on { color: #00ff88; } html[data-entete] body #hdrRec.is-regle { color: #ff3b5c; }
+        #hdrRec.is-regle i { animation: liveClignote 1s steps(2, start) infinite; } @keyframes liveClignote { to { visibility: hidden; } }
+        html.phone-device #hdrRec { padding: 0 4px; margin: 0; gap: 3px; font-size: 0.6rem; letter-spacing: 0; } html.phone-device #hdrRec i { width: 6px; height: 6px; }
+        html.phone-device .header-actions { gap: 4px; } html.phone-device .header-actions > * { margin-left: 0; margin-right: 0; }
+        html.phone-device #hdrRec i { display: none; } html.phone-device #hdrRec { padding: 0 3px; font-size: 0.58rem; }
+        @media (max-width: 429px) { html.phone-device #logoBtn { zoom: 0.9; } }
+        @media (max-width: 399px) { html.phone-device #logoBtn { zoom: 0.8; } }
+        @media (max-width: 359px) { html.phone-device #logoBtn { zoom: 0.68; } }
+        #liveMenu { position: fixed; z-index: 100001; width: max-content; max-width: calc(100vw - 16px); padding: 6px; display: flex; flex-direction: column; gap: 4px; border-radius: 12px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); }
+        #liveMenu button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #fff; font: 600 0.88rem inherit; text-align: left; cursor: pointer; } #liveMenu button:hover { background: color-mix(in srgb, var(--da-1) 14%, transparent); }
+        #liveMenu i { width: 14px; height: 14px; flex: none; box-sizing: border-box; border-radius: 4px; border: 2px solid #6f8197; } #liveMenu button.on i { border-color: #00ff88; background: #00ff88; box-shadow: inset 0 0 0 2px var(--panel-color); }
+        #liveMenu button:last-child i { border-radius: 50%; border-color: #ff3b5c; background: #ff3b5c; box-shadow: inset 0 0 0 2px var(--panel-color); } #liveMenu button.rec i { border-radius: 3px; box-shadow: none; } #liveMenu small { margin-left: auto; color: #ff3b5c; font-weight: 800; }
         html.phone-device.sans-casque-haut #globalCueBtn, html:not(.phone-device) #rowCueTop { display: none !important; }
         .phone-device .hide-on-phone { display: none !important; }
 
@@ -5845,7 +5861,7 @@
         <div class="header-actions">
             <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
-            <button type="button" class="icon-btn header-audio-btn pc-only" id="hdrRec" onclick="MIXPLAT.enregistrer()" title="Enregistrer le mix" aria-label="Enregistrer le mix"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.500" fill="currentColor"/></svg></button>
+            <button type="button" class="icon-btn header-audio-btn" id="hdrRec" onclick="ouvrirLive()" title="Live" aria-label="Live" aria-haspopup="true" aria-expanded="false"><i></i><span>LIVE</span></button>
             <button type="button" class="icon-btn header-audio-btn global-cue-btn" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
             </button>
@@ -8605,7 +8621,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V202 · 30 décembre 2026, 15 h 31</div>
+            <div class="hb-version" id="hbVersion">Version V203 · 30 décembre 2026, 15 h 34</div>
         </div>
     </div>
 
@@ -11839,7 +11855,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 const t = !total ? 'Réassocier les sons' : ok === total ? 'Tous les sons sont réassociés' : ok + ' sons sur ' + total + ' réassociés';
                 if (ec.title !== t) ec.title = t;
             }
-            const rc = document.getElementById('hdrRec'); if (rc && window.MIXPLAT) rc.classList.toggle('is-regle', MIXPLAT.tempsRec() !== null);
+            majLive();
             if (so && !so.classList.contains('is-ctl')) so.classList.toggle('is-regle', ![masterAudioDeviceId, cueAudioDeviceId].some(x => !x || x === 'default'));
         }
         document.addEventListener('DOMContentLoaded', () => { majTemoins(); setInterval(() => { if (!document.hidden) majTemoins(); }, 1000); });
@@ -13515,9 +13531,10 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         async function garderEcranAllume() {
             if (!navigator.wakeLock) return;
             const bpm = document.documentElement.classList.contains('bpm-fond');
+            majLive();
             const etat = bgScanState.running || bpm ? [bgScanState.running, bgScanState.foundCount, bgScanState.reassignedCount, bgScanState.fichiersOk, bpm && document.querySelector('#lpBpm span')?.textContent].join('|') : '';
             if (etat !== veille.etat) { veille.etat = etat; veille.depuis = Date.now(); }
-            const voulu = !!etat && !document.hidden && Date.now() - veille.depuis < 5 * 60000;
+            const voulu = !document.hidden && (modeLive() || (!!etat && Date.now() - veille.depuis < 5 * 60000));
             if (veille.enCours) return;
             veille.enCours = true;
             try {
@@ -13528,6 +13545,47 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         }
         setInterval(garderEcranAllume, 3000);
         document.addEventListener('visibilitychange', garderEcranAllume);
+
+        // Bouton « Live » du haut : garder l'écran allumé, et enregistrer le live
+        function modeLive() { try { return localStorage.getItem('modeLive') === '1'; } catch (e) { return false; } }
+        function majLive() {
+            const b = document.getElementById('hdrRec'); if (!b) return;
+            const t = window.MIXPLAT ? MIXPLAT.tempsRec() : null, on = modeLive();
+            b.classList.toggle('live-on', on); b.classList.toggle('is-regle', t !== null);
+            const m = document.getElementById('liveMenu'); if (!m) return;
+            const [mode, rec] = m.querySelectorAll('button');
+            mode.classList.toggle('on', on); mode.setAttribute('aria-pressed', on);
+            const txt = t === null ? 'Enregistrer le live' : 'Arrêter l’enregistrement';
+            const s = rec.querySelector('span'); if (s.textContent !== txt) s.textContent = txt;
+            rec.querySelector('small').textContent = t === null ? '' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+            rec.classList.toggle('rec', t !== null);
+        }
+        setInterval(() => { if (document.getElementById('liveMenu') || document.querySelector('#hdrRec.is-regle')) majLive(); }, 500);
+        setTimeout(majLive, 0);
+        function fermerLive() {
+            const m = document.getElementById('liveMenu'); if (m) m.remove();
+            const b = document.getElementById('hdrRec'); if (b) b.setAttribute('aria-expanded', 'false');
+        }
+        function ouvrirLive() {
+            if (document.getElementById('liveMenu')) return fermerLive();
+            const b = document.getElementById('hdrRec'), m = document.createElement('div');
+            m.id = 'liveMenu';
+            m.innerHTML = '<button type="button"><i></i><span>Mode live : garder l’écran allumé</span></button><button type="button"><i></i><span>Enregistrer le live</span><small></small></button>';
+            document.body.appendChild(m);
+            const q = b.getBoundingClientRect();
+            m.style.top = (q.bottom + 8) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, q.left + q.width / 2 - m.offsetWidth / 2)) + 'px';
+            b.setAttribute('aria-expanded', 'true');
+            const [mode, rec] = m.querySelectorAll('button');
+            mode.onclick = () => {
+                const on = !modeLive();
+                try { localStorage.setItem('modeLive', on ? '1' : '0'); } catch (e) {}
+                if (on && !navigator.wakeLock) showAppNotice('Ce navigateur ne sait pas garder l’écran allumé.', 'warning');
+                majLive(); garderEcranAllume();
+            };
+            rec.onclick = () => { MIXPLAT.enregistrer(); fermerLive(); setTimeout(majLive, 100); };
+            majLive();
+        }
+        document.addEventListener('pointerdown', e => { if (!e.target.closest('#liveMenu, #hdrRec')) fermerLive(); }, true);
 
         async function scanSinglePassWithBatching(fileObjectsMap, onBatchOrProgress) {
             let foundCount = 0;
