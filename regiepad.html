@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V172, enregistrée le 30 décembre 2026, 1 h 40 (heure de Paris)
+  CE FICHIER : V173, enregistrée le 30 décembre 2026, 1 h 48 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V173 30 décembre 2026, 1 h 48
+       Sur PC, le lancement rapide reste en bas même vide, avec les 9 places sur une seule ligne ; fermé, il devient l'onglet « Rapide » en bas à droite, et le lecteur audio se place à sa gauche.
   V172 30 décembre 2026, 1 h 40
        Loupe et fusée intégrées au cadre des catégories ; le bord arrondi de la fusée recouvre un peu la première catégorie.
   V171 30 décembre 2026, 1 h 36
@@ -8463,7 +8465,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V172 · 30 décembre 2026, 1 h 40</div>
+            <div class="hb-version" id="hbVersion">Version V173 · 30 décembre 2026, 1 h 48</div>
         </div>
     </div>
 
@@ -23353,11 +23355,13 @@ return{besoin,sortie,parler,stopPlatines,platines,
             let html0 = '', glisse = false;
             function dessinerBarre() {
                 const L = places();
-                barre.classList.toggle('on', glisse || L.some(Boolean));
+                // Sur PC (souris), la barre reste en bas même vide, avec toutes les places de 1 à 9 ; fermée, elle devient l'onglet « Rapide »
+                const pc = !html.classList.contains('phone-device') && matchMedia('(hover: hover) and (pointer: fine)').matches;
+                barre.classList.toggle('on', pc || glisse || L.some(Boolean));
                 barre.classList.toggle('masque', !!R.opts.masque);
                 barre.classList.toggle('glisse', glisse);
                 barre.classList.toggle('verrou', R.opts.verrou);
-                const t = L.map((p, i) => p || glisse ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button><button type="button" class="rq-cad rq-vider" title="Vider la barre (les sons restent en attente, sur la page de la double flèche)" aria-label="Vider la barre">${CORBEILLE}</button><button type="button" class="rq-cache" aria-label="${R.opts.masque ? 'Afficher' : 'Masquer'} la barre de lancement rapide"><svg viewBox="0 0 24 24"><path d="${R.opts.masque ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span>Rapide</span></button>`;
+                const t = L.map((p, i) => p || pc || glisse ? bouton(p, i + 1) : '').join('') + `<button type="button" class="rq-cad" title="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide" aria-label="${R.opts.verrou ? 'Déverrouiller' : 'Verrouiller'} le lancement rapide">${CADENAS(R.opts.verrou)}</button><button type="button" class="rq-cad rq-vider" title="Vider la barre (les sons restent en attente, sur la page de la double flèche)" aria-label="Vider la barre">${CORBEILLE}</button><button type="button" class="rq-cache" aria-label="${R.opts.masque ? 'Afficher' : 'Masquer'} la barre de lancement rapide"><svg viewBox="0 0 24 24"><path d="${R.opts.masque ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span>Rapide</span></button>`;
                 if (t !== html0) { barre.innerHTML = t; html0 = t; }
                 placer();
             }
