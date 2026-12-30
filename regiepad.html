@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V200, enregistrée le 30 décembre 2026, 8 h 00 (heure de Paris)
+  CE FICHIER : V201, enregistrée le 30 décembre 2026, 15 h 07 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V201 30 décembre 2026, 15 h 07
+       Téléphone : icône casque dans la barre du haut (à masquer dans le menu). Micro : la fenêtre des sorties audio ne fait plus passer le téléphone en mode appel, et un message prévient si « Micro brut » est éteint.
   V200 30 décembre 2026, 8 h 00
        Contrôleur USB : marche aussi sur le Mélangeur et la Playlist ; « Son de la régie » à choisir ; « Configurer à l'écran » pour toute console (cliquer puis bouger la touche) ; bouton « Tester les lumières ».
   V199 30 décembre 2026, 7 h 57
@@ -685,6 +687,9 @@
         html:not(.phone-device) .pc-only { display: flex !important; }
         html.phone-device .pc-only-block { display: none !important; }
         html.phone-device .pc-only { display: none !important; }
+        html.phone-device #globalCueBtn { width: 26px; min-width: 0; padding: 0; margin: 0; flex: none; } html.phone-device #globalCueBtn svg.headset-icon { width: 23px; height: 23px; }
+        @media (max-width: 359px) { html.phone-device:not(.sans-casque-haut) #homeHeaderBtn { margin-right: -4px; } }
+        html.phone-device.sans-casque-haut #globalCueBtn, html:not(.phone-device) #rowCueTop { display: none !important; }
         .phone-device .hide-on-phone { display: none !important; }
 
         .header-audio-btn {
@@ -5839,7 +5844,7 @@
             <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
             <button type="button" class="icon-btn header-audio-btn pc-only" id="hdrRec" onclick="MIXPLAT.enregistrer()" title="Enregistrer le mix" aria-label="Enregistrer le mix"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.500" fill="currentColor"/></svg></button>
-            <button type="button" class="icon-btn header-audio-btn global-cue-btn pc-only" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
+            <button type="button" class="icon-btn header-audio-btn global-cue-btn" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
             </button>
             <button type="button" class="icon-btn header-audio-btn header-audio-settings-btn pc-only" onclick="CTL.entete()" title="Sorties audio">
@@ -8361,6 +8366,10 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     <span class="compressor-toggle-label">🎧 Tout en casque</span>
                     <button type="button" class="compressor-state-btn is-off" id="hbCueBtn" onclick="toggleGlobalCue()">OFF</button>
                 </div>
+                <div class="hb-row" id="rowCueTop">
+                    <span class="compressor-toggle-label" title="Affiche le bouton casque dans la barre du haut du téléphone">🎧 Icône casque en haut</span>
+                    <button type="button" class="compressor-state-btn" id="hbCueTopBtn" onclick="toggleCueTop()">ON</button>
+                </div>
                 <div class="hb-row">
                     <span class="compressor-toggle-label" title="Une seule sortie stéréo : master à gauche, casque à droite (mono)">↔️ Master G / Casque D</span>
                     <button type="button" class="compressor-state-btn is-off" id="lrModeBtn" onclick="toggleLeftRightMode()">OFF</button>
@@ -8594,7 +8603,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V200 · 30 décembre 2026, 8 h 00</div>
+            <div class="hb-version" id="hbVersion">Version V201 · 30 décembre 2026, 15 h 07</div>
         </div>
     </div>
 
@@ -11466,6 +11475,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             liveMicroState.soundEnabled = true;
             refreshLiveMicroModalUI();
             document.getElementById('microLiveModal').style.display = 'flex';
+            if (!micRawMode && document.documentElement.classList.contains('phone-device')) showAppNotice('« Micro brut » est éteint : ton téléphone passe en mode appel. Allume-le dans le menu, puis rouvre le micro.', 'warning');
             startWaveAnimationLoop();
             startMicSilenceWatch();
             await rebuildLiveMicroGraph(liveMicroState.effects, true);
@@ -15160,8 +15170,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 let microphonePermissionDenied = false;
                 if (navigator.mediaDevices.getUserMedia) {
                     try {
-                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                        stream.getTracks().forEach(track => track.stop());
+                        // Seulement si les noms sont masqués, et sans traitement vocal : sinon le téléphone passe en mode appel
+                        if (!(await navigator.mediaDevices.enumerateDevices()).some(d => d.label)) {
+                            const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+                            stream.getTracks().forEach(track => track.stop());
+                        }
                     } catch (error) {
                         if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
                             microphonePermissionDenied = true;
@@ -15368,7 +15381,12 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             btn.textContent = on ? 'ON' : 'OFF';
             btn.classList.toggle('is-off', !on);
         }
-        function refreshHamburgerCueBtn() { setStateBtn(document.getElementById('hbCueBtn'), globalCueMode); }
+        function refreshHamburgerCueBtn() { setStateBtn(document.getElementById('hbCueBtn'), globalCueMode); refreshCueTop(); }
+        // Téléphone : icône casque dans la barre du haut, affichée sauf si on l'éteint dans le menu
+        function cueTop() { try { return localStorage.getItem('casqueEntete') !== '0'; } catch (e) { return true; } }
+        function refreshCueTop() { const on = cueTop(); document.documentElement.classList.toggle('sans-casque-haut', !on); setStateBtn(document.getElementById('hbCueTopBtn'), on); }
+        function toggleCueTop() { const on = !cueTop(); try { localStorage.setItem('casqueEntete', on ? '1' : '0'); } catch (e) {} refreshCueTop(); }
+        setTimeout(refreshCueTop, 0);
         function refreshLrModeUI() { setStateBtn(document.getElementById('lrModeBtn'), lrSplitModeEnabled); }
 
         async function toggleLeftRightMode() {

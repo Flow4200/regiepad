@@ -2668,5 +2668,8 @@ window.SONOPAD_DICO = {
 "Quel son de la régie ?": ["Which desk sound?", "¿Qué sonido de control?"],
 "Choisir un son": ["Pick a sound", "Elegir un sonido"],
 "Retirer cette liaison": ["Remove this link", "Quitar este enlace"],
+  "« Micro brut » est éteint : ton téléphone passe en mode appel. Allume-le dans le menu, puis rouvre le micro.": ["\"Raw mic\" is off: your phone switches to call mode. Turn it on in the menu, then reopen the mic.","«Micro sin procesar» está apagado: tu teléfono pasa a modo llamada. Actívalo en el menú y vuelve a abrir el micro."],
+  "🎧 Icône casque en haut": ["🎧 Headphone icon at the top","🎧 Icono de auriculares arriba"],
+  "Affiche le bouton casque dans la barre du haut du téléphone": ["Shows the headphone button in the phone's top bar","Muestra el botón de auriculares en la barra superior del teléfono"]
 };
 window.sonoDemarrer();
