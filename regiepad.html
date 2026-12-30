@@ -2,11 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V187, enregistrée le 30 décembre 2026, 6 h 37 (heure de Paris)
+  CE FICHIER : V188, enregistrée le 30 décembre 2026, 6 h 39 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V187 30 décembre 2026, 6 h 37
+  V188 30 décembre 2026, 6 h 39
        Page du contrôleur : « Platine active, A ou B » s'applique aux actions de la touche et reste ; la page s'affiche aussi depuis le plein écran des Platines ; le menu de la touche reste visible.
+  V187 30 décembre 2026, 6 h 35
+       Son d'ouverture doublé : retour à la sortie son d'avant la V183, et une seule fenêtre joue le son quand l'application et un onglet sont ouverts ensemble.
   V186 30 décembre 2026, 6 h 18
        Contrôleur USB : la page de réglage comme la maquette, en plein écran (console, écran numéroté, plusieurs actions par touche, vitesse des effets), ouverte par le menu, l'onglet « Contrôleur » ou l'icône des Platines. Samson Conspiracy réglée d'office. Bouton d'enregistrement dans l'en-tête.
   V185 30 décembre 2026, 6 h 04
@@ -8539,7 +8541,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V187 · 30 décembre 2026, 6 h 37</div>
+            <div class="hb-version" id="hbVersion">Version V188 · 30 décembre 2026, 6 h 39</div>
         </div>
     </div>
 
@@ -20650,6 +20652,15 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             let son = null, pic = 1.449, src = null, gain = null, suivi = 0, heurePic = 0;   // heurePic : instant du pic, sur l'horloge audio
             const actif = () => { try { return localStorage.getItem('introSon') !== '0'; } catch (e) { return true; } };
             const volume = () => (isMuted ? 0 : masterVolume);
+            const moi = Math.random().toString(36).slice(2);
+            function ailleurs() {
+                try {
+                    const v = (localStorage.getItem('introSonJoue') || '').split(' ');
+                    if (v[1] && v[1] !== moi && Date.now() - v[0] < 3000) return true;
+                    localStorage.setItem('introSonJoue', Date.now() + ' ' + moi);
+                } catch (e) {}
+                return false;
+            }
             const joue = a => !!a && !a.paused;
             const autreSon = () => Object.values(activeAudioElements).some(joue) || [activeLibAudio, plAudio, activePreviewAudio, trimPreviewAudio, quickAddMicPreviewAudio].some(joue)
                 || document.getElementById('view-mix').classList.contains('mix-joue')
@@ -20667,11 +20678,10 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             // une lecture du son, à partir de pos
             function jouer(pos, quand) {
+                if (ailleurs()) return;
                 const ctx = sharedAudioCtx, g = ctx.createGain(), n = ctx.createBufferSource();
                 n.buffer = son; g.gain.setValueAtTime(0, quand); g.gain.linearRampToValueAtTime(volume(), quand + 0.03);
-                // Sortie directe quand c'est la sortie par défaut : la balise audio intermédiaire ajoute un retard que le navigateur n'annonce pas
-                const directe = !lrSplitActive && (!masterAudioDeviceId || masterAudioDeviceId === 'default');
-                n.connect(g).connect(directe ? ctx.destination : getGlobalOutputBusNode('master')); n.onended = () => { if (src === n) fin(); try { g.disconnect(); } catch (e) {} };
+                n.connect(g).connect(getGlobalOutputBusNode('master')); n.onended = () => { if (src === n) fin(); try { g.disconnect(); } catch (e) {} };
                 n.start(quand, pos);
                 src = n; gain = g; heurePic = quand - pos + pic;
                 clearInterval(suivi); let vol = volume();
