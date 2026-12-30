@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V222, enregistrée le 30 décembre 2026, 19 h 54 (heure de Paris)
+  CE FICHIER : V223, enregistrée le 30 décembre 2026, 19 h 56 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V223 30 décembre 2026, 19 h 56
+       Les noms de listes s'estompent en fondu en passant sous la roue de réglages.
   V222 30 décembre 2026, 19 h 54
        La roue de réglages passe par-dessus les noms de listes, fond transparent ; chaque liste garde sa propre recherche (texte et styles choisis).
   V221 30 décembre 2026, 19 h 33
@@ -4069,7 +4071,7 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
         #lpPage .lp-regl { position: absolute; right: 0; top: 0; bottom: 0; z-index: 3; width: 22px; padding: 0; display: flex; align-items: center; justify-content: flex-end; border: 0; border-radius: 0; background: transparent; color: #cfe0f2; }
         #lpPage .lp-tabs { position: relative; }
-        #lpPage .lp-tabs .lp-ong { padding-right: 22px; }
+        #lpPage .lp-tabs .lp-ong { padding-right: 44px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 14px)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 14px)); }
         #lpPage .lp-regl svg { width: 19px; height: 19px; }
         #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
         #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
@@ -8751,7 +8753,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V222 · 30 décembre 2026, 19 h 54</div>
+            <div class="hb-version" id="hbVersion">Version V223 · 30 décembre 2026, 19 h 56</div>
         </div>
     </div>
 
