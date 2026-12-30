@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V180, enregistrée le 30 décembre 2026, 5 h 39 (heure de Paris)
+  CE FICHIER : V181, enregistrée le 30 décembre 2026, 5 h 45 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V181 30 décembre 2026, 5 h 45
+       Menus M1 à M11 remis au style du site ; l'application propose la nouvelle version quand elle est en ligne.
   V180 30 décembre 2026, 5 h 39
        Traductions anglaise et espagnole des messages du lancement rapide.
   V179 30 décembre 2026, 5 h 38
@@ -5936,7 +5938,7 @@
         </div>
 
         <div class="search-bar" id="globalSearchBar" style="display: none;">
-            <div class="search-input-wrap"><input type="text" id="globalSearchInput" placeholder="[ RECHERCHER PARMI TOUS LES PADS ]..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onGlobalSearchInput(event)"><button type="button" class="search-menu-btn" id="searchMenuBtn" onclick="toggleSearchMenu(event)" title="Options de recherche">⋮</button>
+            <div class="search-input-wrap"><input type="text" id="globalSearchInput" placeholder="Rechercher dans tous les pads…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onGlobalSearchInput(event)"><button type="button" class="search-menu-btn" id="searchMenuBtn" onclick="toggleSearchMenu(event)" title="Options de recherche">⋮</button>
                 <div class="search-menu" id="searchMenu" style="display:none;" onclick="event.stopPropagation()">
                     <label><input type="checkbox" id="optCatStyle" onchange="setSearchOpt('catStyle', this.checked)"> Pads aux couleurs de leur catégorie</label>
                     <label><input type="checkbox" id="optTranslate" onchange="setSearchOpt('translate', this.checked)"> Traduction français ⇄ anglais</label>
@@ -8190,12 +8192,12 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <div class="pad-live-cadre">
                 <div class="pad-fx-section-title">Effets</div>
                 <div class="pad-menu-fx-row" id="liveMicroFxRow">
-                    <button type="button" class="fx-icon-btn" data-fx="reverb" onclick="toggleLiveMicroEffect('reverb')"><span class="fx-icon-glyph">🏛️</span><span class="fx-icon-label">réverb</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="lointain" onclick="toggleLiveMicroEffect('lointain')"><span class="fx-icon-glyph">🚪</span><span class="fx-icon-label">lointain</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="pan" onclick="toggleLiveMicroEffect('pan')"><span class="fx-icon-glyph">↔️</span><span class="fx-icon-label">pan</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="radio" onclick="toggleLiveMicroEffect('radio')"><span class="fx-icon-glyph">📻</span><span class="fx-icon-label">radio</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="echo" onclick="toggleLiveMicroEffect('echo')"><span class="fx-icon-glyph">🏔️</span><span class="fx-icon-label">écho</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="cut" onclick="toggleLiveMicroEffect('cut')"><span class="fx-icon-glyph">✂️</span><span class="fx-icon-label">cut</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="reverb" onclick="toggleLiveMicroEffect('reverb')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z"/></svg></span><span class="fx-icon-label">réverb</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="lointain" onclick="toggleLiveMicroEffect('lointain')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h10v17M3 21h18M12 12h.01M18 8v10"/></svg></span><span class="fx-icon-label">lointain</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="pan" onclick="toggleLiveMicroEffect('pan')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span><span class="fx-icon-label">pan</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="radio" onclick="toggleLiveMicroEffect('radio')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9l12-5M13 13.500h5M13 16.500h5"/><circle cx="8" cy="15" r="2"/></svg></span><span class="fx-icon-label">radio</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="echo" onclick="toggleLiveMicroEffect('echo')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-4 6 10z"/></svg></span><span class="fx-icon-label">écho</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="cut" onclick="toggleLiveMicroEffect('cut')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M8.500 7.500 20 18M8.500 16.500 20 6"/></svg></span><span class="fx-icon-label">cut</span></button>
                 </div>
             </div>
 
@@ -8499,7 +8501,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V180 · 30 décembre 2026, 5 h 39</div>
+            <div class="hb-version" id="hbVersion">Version V181 · 30 décembre 2026, 5 h 45</div>
         </div>
     </div>
 
@@ -8532,12 +8534,12 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <div id="cloudAuthPanel" class="cloud-auth-fields">
                 <input type="email" id="cloudEmailInput" onkeydown="if(event.key==='Enter'){event.preventDefault();signInToCloud();}" placeholder="E-mail" autocomplete="username">
                 <input type="password" id="cloudPasswordInput" onkeydown="if(event.key==='Enter'){event.preventDefault();signInToCloud();}" placeholder="Mot de passe" autocomplete="current-password">
-                <button type="button" class="mb-pri modal-cat-btn" style="justify-content:center; color:var(--da-1); border-color:var(--da-1);" onclick="signInToCloud()">Se connecter</button>
+                <button type="button" class="mb-pri modal-cat-btn" style="justify-content:center; color:var(--da-1); border-color:var(--da-1);" onclick="signInToCloud()">✅ Se connecter</button>
                 <label style="display:flex; align-items:center; gap:8px; color:#c7d5e0; font-size:0.78rem; cursor:pointer;">
                     <input type="checkbox" id="cloudStartPackCheckbox" checked style="width:16px; height:16px; margin:0; accent-color:#00ff66;">
                     <span>Nouveau compte : démarrer avec le pack bruitage</span>
                 </label>
-                <button type="button" class="modal-cat-btn" style="justify-content:center; background:rgba(0,255,102,0.15); border-color:#00ff66; color:#00ff66;" onclick="signUpToCloud()">Créer un compte</button>
+                <button type="button" class="modal-cat-btn" style="justify-content:center; background:rgba(0,255,102,0.15); border-color:#00ff66; color:#00ff66;" onclick="signUpToCloud()">➕ Créer un compte</button>
             </div>
 
             <div id="cloudConnectedPanel" style="display:none; flex-direction:column; gap:7px;">
@@ -8547,14 +8549,14 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                     <div style="font-size:0.78rem; line-height:1.45; color:#c7d5e0;">
                         Choisis si tu veux charger ta sauvegarde en ligne, ou la remplacer par ce qui est sur cet appareil.
                     </div>
-                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#a9ffca; border-color:#00ff66;" onclick="useCloudConfig()">Récupérer ma sauvegarde</button>
-                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#ffd27a; border-color:#ffa502;" onclick="uploadLocalConfigToCloud()">Envoyer ma configuration actuelle</button>
+                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#a9ffca; border-color:#00ff66;" onclick="useCloudConfig()">💾 Récupérer ma sauvegarde</button>
+                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#ffd27a; border-color:#ffa502;" onclick="uploadLocalConfigToCloud()">☁️ Envoyer ma configuration actuelle</button>
                 </div>
                 <div id="cloudSyncActivePanel" class="cloud-actions" style="display:none;">
-                    <div style="font-size:0.78rem; line-height:1.45; color:#ffd27a;">
-                        Les modifications sont envoyées automatiquement. Si le fichier est modifié ailleurs, rien n’est écrasé : l’appli montre ce qui a changé et te demande quoi garder.
+                    <div style="font-size:0.78rem; line-height:1.45; color:#9fb0cc;">
+                        Envoi automatique. Si la sauvegarde change ailleurs, l’application te demande quoi garder.
                     </div>
-                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#a9ffca; border-color:#00ff66;" onclick="useCloudConfig()">Récupérer ma sauvegarde</button>
+                    <button type="button" class="modal-cat-btn" style="justify-content:center; color:#a9ffca; border-color:#00ff66;" onclick="useCloudConfig()">💾 Récupérer ma sauvegarde</button>
                 </div>
                 <button type="button" class="modal-cat-btn" id="cloudSyncRetryBtn" style="display:none; justify-content:center; color:#70d6ff; border-color:#00a8ff;" onclick="retryCloudSync()">Réessayer la synchronisation</button>
                 <button type="button" class="mb-dan modal-cat-btn" style="justify-content:center; color:#ff829f; border-color:#ff0055;" onclick="signOutFromCloud()">Se déconnecter</button>
@@ -8575,7 +8577,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-title" id="cloudConflictTitle" style="color:#ff829f;">⚠️ Ta sauvegarde en ligne a changé</div>
             <div class="cc-text" id="cloudConflictIntro"></div>
-            <div class="cc-box" id="cloudConflictOnlineBox"><b>☁️ Changé en ligne</b><div class="cc-list" id="cloudConflictOnline"></div></div>
+            <div class="cc-box" id="cloudConflictOnlineBox"><b>Changé en ligne</b><div class="cc-list" id="cloudConflictOnline"></div></div>
             <div class="cc-box"><b id="cloudConflictMineTitle"></b><div class="cc-list" id="cloudConflictMine"></div></div>
             <label class="cc-keep" id="cloudConflictKeepRow"><input type="checkbox" class="sw-chk" id="cloudConflictKeep" checked onchange="renderCloudConflict()"><span>Garder aussi mes modifications</span></label>
             <div id="cloudConflictChoices"></div>
@@ -8762,7 +8764,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <input type="file" id="quickAddFileInput" accept="audio/*" style="display:none;" onchange="onQuickAddLocalFileChosen(event)">
 
                 <div class="quick-add-mic-inline">
-                    <button type="button" class="mic-icon-trigger" id="quickAddMicBtn" onclick="toggleQuickAddMicRecording()" title="Micro">🎙️</button>
+                    <button type="button" class="mic-icon-trigger" id="quickAddMicBtn" onclick="toggleQuickAddMicRecording()" title="Micro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
                     <button type="button" class="mic-play-btn" id="quickAddMicPlayBtn" onclick="toggleQuickAddMicPreview()" style="display:none;" title="Écouter">▶</button>
                     <button type="button" class="mic-download-btn" id="quickAddMicDownloadBtn" onclick="downloadQuickAddMic()" style="display:none;" title="Télécharger l'enregistrement">⬇</button>
                     <span class="mic-status-txt" id="quickAddMicStatus">0:00</span>
@@ -8919,14 +8921,14 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <button type="button" class="modal-cat-btn" style="width:100%; justify-content:center; margin-top:6px;" onclick="testAudioOutputs()">🔊 Tester les sorties (bip Master puis bip Cue)</button>
                 <input type="file" id="leakTestFile" accept="audio/*" style="width:100%; font-size:0.75rem; margin-top:6px; color:#c7d5e0;">
                 <button type="button" class="modal-cat-btn" style="width:100%; justify-content:center;" onclick="testLeakPaths()">🔬 Test de fuite (3 méthodes, sur la sortie Cue)</button>
+                <div id="audioRoutingModeInfo" style="color:#c7d5e0; font-size:0.72rem; line-height:1.4;"></div>
                 </details>
                 <label id="firefoxCompatRow" style="display:none; gap:8px; align-items:flex-start; color:#c7d5e0; font-size:0.74rem; line-height:1.4; margin-top:6px;">
                     <input type="checkbox" id="firefoxCompatChk" onchange="toggleFirefoxCompat(this.checked)" style="margin-top:3px;">
                     <span><b>Mode compatibilité Firefox</b> : évite que le casque (Cue) fuite sur la sortie par défaut de l’ordinateur. Décoche-le pour revenir au fonctionnement normal. Limite : changer la vitesse d’un son change aussi sa hauteur. S’applique aux prochains sons lancés.</span>
                 </label>
-                <div id="audioRoutingModeInfo" style="color:#c7d5e0; font-size:0.72rem; line-height:1.4;"></div>
                 <div id="audioDeviceStatus" role="status" aria-live="polite" style="color:#8b9bb4; font-size:0.72rem; line-height:1.4;">
-                    Les sorties sélectionnées seront appliquées aux prochaines lectures.
+                    
                 </div>
             </div>
             <button class="modal-close-btn" style="margin-top:10px;" onclick="closeAudioSettingsModal()">Fermer</button>
@@ -8988,12 +8990,12 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <div class="pad-fx-section-title">Effets</div>
 
                 <div class="pad-menu-fx-row" id="padMenuFxRow">
-                    <button type="button" class="fx-icon-btn" data-fx="reverb" onclick="togglePadEffect('reverb')"><span class="fx-icon-glyph">🏛️</span><span class="fx-icon-label">réverb</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="lointain" onclick="togglePadEffect('lointain')"><span class="fx-icon-glyph">🚪</span><span class="fx-icon-label">lointain</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="pan" onclick="togglePadEffect('pan')"><span class="fx-icon-glyph">↔️</span><span class="fx-icon-label">pan</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="radio" onclick="togglePadEffect('radio')"><span class="fx-icon-glyph">📻</span><span class="fx-icon-label">radio</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="echo" onclick="togglePadEffect('echo')"><span class="fx-icon-glyph">🏔️</span><span class="fx-icon-label">écho</span></button>
-                    <button type="button" class="fx-icon-btn" data-fx="cut" onclick="togglePadEffect('cut')"><span class="fx-icon-glyph">✂️</span><span class="fx-icon-label">cut</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="reverb" onclick="togglePadEffect('reverb')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z"/></svg></span><span class="fx-icon-label">réverb</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="lointain" onclick="togglePadEffect('lointain')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h10v17M3 21h18M12 12h.01M18 8v10"/></svg></span><span class="fx-icon-label">lointain</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="pan" onclick="togglePadEffect('pan')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span><span class="fx-icon-label">pan</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="radio" onclick="togglePadEffect('radio')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9l12-5M13 13.500h5M13 16.500h5"/><circle cx="8" cy="15" r="2"/></svg></span><span class="fx-icon-label">radio</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="echo" onclick="togglePadEffect('echo')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-4 6 10z"/></svg></span><span class="fx-icon-label">écho</span></button>
+                    <button type="button" class="fx-icon-btn" data-fx="cut" onclick="togglePadEffect('cut')"><span class="fx-icon-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M8.500 7.500 20 18M8.500 16.500 20 6"/></svg></span><span class="fx-icon-label">cut</span></button>
                 </div>
             </div>
 
@@ -11074,11 +11076,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             }
             if (muteBtn) {
                 if (liveMicroState.soundEnabled) {
-                    muteBtn.textContent = "🔇 Couper le son";
+                    muteBtn.textContent = "Couper le son";
                     muteBtn.style.borderColor = "#ff0055";
                     muteBtn.style.color = "#ff6b9d";
                 } else {
-                    muteBtn.textContent = "🔊 Réactiver le son";
+                    muteBtn.textContent = "Réactiver le son";
                     muteBtn.style.borderColor = "#00ff66";
                     muteBtn.style.color = "#00ff66";
                 }
@@ -13787,7 +13789,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const status = document.getElementById('quickAddMicStatus');
             if (btn) {
                 btn.classList.remove('recording');
-                btn.textContent = "🎙️";
+                btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
             }
             if (playBtn) playBtn.style.display = 'none';
             const downloadBtn = document.getElementById('quickAddMicDownloadBtn');
@@ -13820,7 +13822,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             if (quickAddMediaRecorder && quickAddMediaRecorder.state === 'recording') {
                 quickAddMediaRecorder.stop();
                 btn.classList.remove('recording');
-                btn.textContent = "🎙️";
+                btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
                 if (quickAddMicRecTimer) {
                     clearInterval(quickAddMicRecTimer);
                     quickAddMicRecTimer = null;
@@ -13964,7 +13966,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 let isSelected = quickAddSelectedCategories.includes(idx);
                 let btn = document.createElement('div');
                 btn.className = `modal-cat-btn ${isSelected ? 'selected' : ''}`;
-                btn.innerHTML = `<span>${catName}</span> <span class="${isSelected ? 'coche' : ''}">${isSelected ? '✔' : '○'}</span>`;
+                btn.innerHTML = `<span>${catName}</span> <span class="${isSelected ? 'coche' : ''}">${isSelected ? '✔' : ''}</span>`;
+                btn.style.setProperty('--cat', normalizeCategoryColor(categoryColors[idx]) || 'var(--da-1)');
                 btn.onclick = () => {
                     if (isSelected) {
                         if (quickAddSelectedCategories.length > 1) {
@@ -27809,6 +27812,73 @@ window.CTL = (() => {
     if (R.on) brancher();
 
     return { ouvrir, fermer, activer, basculer: () => activer(!R.on) };
+})();
+</script>
+<style id="rp-menus-2">
+.fx-icon-glyph svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto; }
+#quickAddMicBtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+/* M5 : catégories en étiquettes */
+html #quickAddPadModal #quickAddCatGrid .modal-cat-btn { border-left: 4px solid var(--cat) !important; min-height: 38px; text-transform: none; }
+/* M8 : recherche sans majuscules forcées */
+html #globalSearchInput, html #globalSearchInput::placeholder { text-transform: none; }
+/* M1, M2 : compte */
+html #cloudSyncModal .cloud-auth-fields, html #cloudSyncModal .cloud-actions { gap: 10px; }
+html #cloudSyncModal label:has(#cloudStartPackCheckbox) { margin-top: 6px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--da-1) 22%, transparent); }
+/* M7 : les deux côtés du conflit, chacun sa couleur */
+html #cloudConflictModal .cc-box { border-left: 3px solid var(--da-1) !important; }
+html #cloudConflictModal .cc-box + .cc-box { border-left-color: #ffb52e !important; }
+/* M10 */
+html #audioSettingsModal .modal-content label { margin-bottom: -2px; }
+html #audioSettingsModal #audioDeviceStatus:empty { display: none; }
+/* M11 : liste et boutons à la même hauteur */
+html .assign-rename-box .assign-single-cat-row { display: flex; gap: 8px; align-items: stretch; }
+html .assign-rename-box .assign-single-cat-row > * { min-height: 40px; margin: 0; box-sizing: border-box; }
+html .assign-rename-box .assign-single-cat-row select { flex: 1 1 0; min-width: 0; }
+html .assign-rename-box .assign-single-cat-row button { flex: 1 1 0; }
+html .assign-rename-box .assign-apply-all-btn { width: 100%; min-height: 40px; }
+/* M4, M9, M10, M11 : listes déroulantes au style du site (Chrome et Edge ; ailleurs, la liste du navigateur reste) */
+@supports (appearance: base-select) {
+  :is(.modal-content, #daRapide) select, :is(.modal-content, #daRapide) select::picker(select) { appearance: base-select; }
+  :is(.modal-content, #daRapide) select { align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; }
+  :is(.modal-content, #daRapide) select::picker-icon { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--da-1); }
+  :is(.modal-content, #daRapide) select::picker(select) { background: #0d1224; color: #eef4fb; border: 1px solid color-mix(in srgb, var(--da-1) 55%, transparent); border-radius: 10px; padding: 4px; box-shadow: 0 14px 40px rgba(0,0,0,0.65); max-height: 50vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--da-1) transparent; }
+  :is(.modal-content, #daRapide) select option { padding: 8px 10px; border-radius: 6px; min-height: 0; cursor: pointer; }
+  :is(.modal-content, #daRapide) select option::checkmark { display: none; }
+  :is(.modal-content, #daRapide) select option:is(:hover, :focus) { background: color-mix(in srgb, var(--da-1) 18%, transparent); }
+  :is(.modal-content, #daRapide) select option:checked { background: color-mix(in srgb, var(--da-1) 32%, transparent); color: #fff; }
+}
+/* Nouvelle version en ligne */
+#majBandeau { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 100050; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; max-width: calc(100vw - 16px); box-sizing: border-box; background: #0d1224; color: #fff; border: 1px solid var(--da-1); border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65); font: 600 0.85rem system-ui, sans-serif; }
+#majBandeau button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 10px; cursor: pointer; font: 700 0.8rem system-ui, sans-serif; color: #fff; background: transparent; border: 1px solid #3a4a6a; }
+#majBandeau button.oui { border-color: var(--da-1); background: linear-gradient(100deg, var(--da-mic), var(--da-mic-fin)); }
+</style>
+<script id="rp-maj">
+/* Prévient quand une version plus récente est en ligne. Ne recharge jamais tout seul : un son peut être en cours. */
+(() => {
+    if (location.protocol !== 'https:') return;
+    const num = t => +((/V(\d+)/.exec(t || '') || [])[1] || 0);
+    let ici = 0, vue = 0, dernier = 0;
+    async function verifier() {
+        if (document.hidden || !navigator.onLine || Date.now() - dernier < 60000) return;
+        dernier = Date.now();
+        try {
+            const r = await fetch('./regiepad.html?maj=' + dernier, { cache: 'no-store', headers: { Range: 'bytes=0-1500' } });
+            if (!r.ok) return;
+            const n = num((/CE FICHIER : (V\d+)/.exec((await r.text()).slice(0, 1500)) || [])[1]);
+            if (n > ici && n > vue) { vue = n; montrer(n); }
+        } catch (e) {}
+    }
+    function montrer(n) {
+        let b = document.getElementById('majBandeau');
+        if (!b) { b = document.createElement('div'); b.id = 'majBandeau'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+        b.innerHTML = '<span></span><button type="button" class="oui">Mettre à jour</button><button type="button">Plus tard</button>';
+        b.firstChild.textContent = 'Nouvelle version V' + n + ' disponible';
+        const [oui, non] = b.querySelectorAll('button');
+        non.onclick = () => b.remove();
+        oui.onclick = async () => { oui.disabled = true; try { await Promise.all(['./regiepad.html', './langues.js'].map(u => fetch(u, { cache: 'reload' }))); } catch (e) {} location.reload(); };
+    }
+    addEventListener('load', () => { ici = num(document.getElementById('hbVersion')?.textContent); if (!ici) return; setTimeout(verifier, 15000); setInterval(verifier, 300000); });
+    document.addEventListener('visibilitychange', verifier);
 })();
 </script>
 </body>
