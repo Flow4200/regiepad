@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V174, enregistrée le 30 décembre 2026, 1 h 56 (heure de Paris)
+  CE FICHIER : V175, enregistrée le 30 décembre 2026, 2 h 05 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V175 30 décembre 2026, 2 h 05
+       Téléphone : les réglages du contrôleur USB sont cachés (menu et onglet du Mix).
   V174 30 décembre 2026, 1 h 56
        Contrôleur USB (Samson Conspiracy) : détection, messages d'erreur, apprentissage des touches, actions sur les Platines et les Pads. Menu « Contrôleur USB » et onglet « Contrôleur » en haut du Mix.
   V173 30 décembre 2026, 1 h 48
@@ -8470,7 +8472,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 </div>
             </details>
 
-            <details class="hb-section">
+            <details class="hb-section" id="ctlMenuSection">
                 <summary>🎛️ Contrôleur USB</summary>
                 <div class="hb-row">
                     <span class="compressor-toggle-label">Utiliser le contrôleur</span>
@@ -8488,7 +8490,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V174 · 30 décembre 2026, 1 h 56</div>
+            <div class="hb-version" id="hbVersion">Version V175 · 30 décembre 2026, 2 h 05</div>
         </div>
     </div>
 
@@ -22719,7 +22721,7 @@ function maj(){if(!visible()||cho.page!='mel')return;if(bouge){aRefaire=true;ret
 /* Couleur du deck B, commune au Mélangeur et aux Platines, enregistrée avec le compte */
 const COUL={1:['Cyan / violet','#8f5cff'],2:['Cyan / rose','#ff5fa8'],3:['Cyan / orange','#ffa502'],4:['Cyan / magenta','#ff3df0']};
 const coul=()=>{const r=D().reglages;return r&&COUL[r.coul]?r.coul:1},teinter=()=>$('ap').style.setProperty('--B',COUL[coul()][1]);
-function tout(){aide=false;teinter();const A=$('ap');A.className=(tel()?'tel':'')+(!petit()&&tel()?' colonne':'')+(cho.page=='plat'?' plat':'');$('seg').innerHTML=`<div class="pages"><button data-a="page" data-v="mel" class="${cho.page=='mel'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M3 9h4M10 15h4M17 8h4"/></svg>Mélangeur</button><button data-a="page" data-v="plat" class="${cho.page=='plat'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Platines</button><button data-a="ctl" title="Contrôleur USB" aria-label="Contrôleur USB"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2.5 15h5M9.5 8h5M16.5 13h5"/></svg><span>Contrôleur</span></button></div><button id="slm" data-a="slam"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Slam</button><button class="ic" id="vues" data-a="vues" aria-label="Options d’affichage"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button><button class="ic" id="aide" aria-label="Aide">?</button>${tel()||!clavier()?'':'<span class="tp aid">Touche : lancer ou arrêter · Maj + touche : fondu · 1 à 9 : scènes · Page ↑ ↓ : A ou B</span>'}`;maj()}
+function tout(){aide=false;teinter();const A=$('ap');A.className=(tel()?'tel':'')+(!petit()&&tel()?' colonne':'')+(cho.page=='plat'?' plat':'');$('seg').innerHTML=`<div class="pages"><button data-a="page" data-v="mel" class="${cho.page=='mel'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M3 9h4M10 15h4M17 8h4"/></svg>Mélangeur</button><button data-a="page" data-v="plat" class="${cho.page=='plat'?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Platines</button>${document.documentElement.classList.contains('phone-device')?'':`<button data-a="ctl" title="Contrôleur USB" aria-label="Contrôleur USB"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2.5 15h5M9.5 8h5M16.5 13h5"/></svg><span>Contrôleur</span></button>`}</div><button id="slm" data-a="slam"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Slam</button><button class="ic" id="vues" data-a="vues" aria-label="Options d’affichage"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button><button class="ic" id="aide" aria-label="Aide">?</button>${tel()||!clavier()?'':'<span class="tp aid">Touche : lancer ou arrêter · Maj + touche : fondu · 1 à 9 : scènes · Page ↑ ↓ : A ou B</span>'}`;maj()}
 function bas(){const Q=suite(),n=Q[0]&&S1(Q[0].id),fin=!n&&lignesS().length;$('xl').innerHTML=`<button class="tag A" data-a="xa" aria-label="Aller vers A">A<small></small></button><div id="xf" tabindex="0" role="slider" aria-label="Crossfader"></div><button class="tag B" data-a="xb" aria-label="Aller vers B">B<small></small></button>`;
   $('nx').innerHTML=`<div class="tx" data-a="suite"><small>SUIVANT${Q.length>1?' · encore '+(Q.length-1):''}</small><div class="nm">${n?esc(n.nom):fin?'Fin de la suite':'Rien de prévu'}</div></div><button class="sq" data-a="plusS" aria-label="Ajouter à la suite">${IC.plus}</button><button class="go" data-a="go" ${n||fin?'':'disabled'}>${fin?'Début':'GO'} ${tel()||!clavier()?'':'<kbd>Entrée</kbd>'}</button>`;
   const k=t=>tel()||!clavier()?'':`<kbd>${t}</kbd>`;$('ou').innerHTML=`<button id="vx" class="${voix?'on':''}">${IC.voix}<span>Je parle ${k('²')}</span></button><button id="ps" class="${gele?'on':''}" data-a="gel">${gele?IC.play:IC.pause}<span>${gele?'Reprendre':'Pause'} ${k('Espace')}</span></button><button data-a="dur"><b style="font-size:16px;line-height:18px">${fondu()} s</b><span>Fondu</span></button><button id="tf" data-a="tf">${IC.fade}<span>Tout fondre ${k('Échap')}</span></button>`}
@@ -27475,6 +27477,7 @@ html .categories-wrapper .cat-scroll-arrow.left { left: 84px; }
 .ctl-fiche select { width: 100%; }
 .ctl-petit { color: #8b9bb4; font-size: 12px; }
 html.ctl-actif .pad:not(.rapide-pad) .pad-key { visibility: hidden; }
+html.phone-device #ctlMenuSection { display: none; }
 .pad.ctl-bloc { box-shadow: 0 0 0 1px color-mix(in srgb, var(--da-1) 70%, transparent), 0 0 12px color-mix(in srgb, var(--da-1) 45%, transparent) !important; }
 </style>
 <script>
