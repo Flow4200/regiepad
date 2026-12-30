@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V208, enregistrée le 30 décembre 2026, 17 h 06 (heure de Paris)
+  CE FICHIER : V209, enregistrée le 30 décembre 2026, 17 h 19 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V209 30 décembre 2026, 17 h 19
+       Contrôleur en Toggle : une boucle ou un effet s'éteint sur la platine où le pad l'a allumé, même si la platine active a changé.
   V208 30 décembre 2026, 17 h 06
        Contrôleur USB : réglage « Mes pads sont en Toggle » (pad allumé = en marche, éteint = arrêté) pour les boucles, effets, pads et lancements rapides.
   V207 30 décembre 2026, 16 h 49
@@ -8654,7 +8656,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V208 · 30 décembre 2026, 17 h 06</div>
+            <div class="hb-version" id="hbVersion">Version V209 · 30 décembre 2026, 17 h 19</div>
         </div>
     </div>
 
@@ -28311,7 +28313,7 @@ window.CTL = (() => {
     }
 
     /* En Toggle, l'état de la touche commande : allumée = en route. Éteinte ne lance jamais rien, allumée ne relance pas ce qui joue déjà. */
-    const joue = id => !!activeAudioElements[id];
+    const joue = id => !!activeAudioElements[id], allumePar = {};
     function sonEtat(id, on, lancer) {
         if (!id || !soundBoardPads[id]) return;
         dernierPad = id;
@@ -28331,7 +28333,14 @@ window.CTL = (() => {
             return sonEtat(pid, on, () => lancerPad(pid));
         }
         if (o === 'mel' && t === 'snd') return MIXPLAT.mel(a, { appui: true, etat: on, id });
-        if (o === 'plat' && (t === 'boucle' || (t === 'fx' && !/^frein/.test(n)))) { const l = lien(); if (l) l.ctl(a, { appui: true, etat: on, id }); return; }
+        if (o === 'plat' && (t === 'boucle' || (t === 'fx' && !/^frein/.test(n)))) {
+            const l = lien(); if (!l) return;
+            if (a.includes('@')) return l.ctl(a, { appui: true, etat: on, id });
+            /* La platine où la touche a été allumée est retenue : c'est là qu'elle éteint, même si la platine active a changé */
+            const k = id + '|' + a, actif = (platRacine().getElementById('plat').contentDocument.querySelector('.desk.actif') || {}).id, ici = actif ? actif.slice(1) : 'A';
+            const desk = on ? ici : allumePar[k] || ici; if (on) allumePar[k] = desk;
+            l.ctl(a + '@' + desk, { appui: true, etat: on, id }); return;
+        }
         toujours(); // simple clic (page, stop, lecture…) : chaque coup compte
     }
 
