@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V181, enregistrée le 30 décembre 2026, 5 h 45 (heure de Paris)
+  CE FICHIER : V182, enregistrée le 30 décembre 2026, 5 h 52 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V182 30 décembre 2026, 5 h 52
+       Contrôleur USB activé dans le menu : le bouton à 3 curseurs de l'en-tête l'allume (orange) ou l'éteint, onglet par onglet.
   V181 30 décembre 2026, 5 h 45
        Menus M1 à M11 remis au style du site ; l'application propose la nouvelle version quand elle est en ligne.
   V180 30 décembre 2026, 5 h 39
@@ -5787,7 +5789,7 @@
             <button type="button" class="icon-btn header-audio-btn global-cue-btn pc-only" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
             </button>
-            <button type="button" class="icon-btn header-audio-btn header-audio-settings-btn pc-only" onclick="openAudioSettingsModal()" title="Sorties audio">
+            <button type="button" class="icon-btn header-audio-btn header-audio-settings-btn pc-only" onclick="CTL.entete()" title="Sorties audio">
                 <svg class="output-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><circle cx="5" cy="9" r="2.5"/><circle cx="12" cy="15" r="2.5"/><circle cx="19" cy="7" r="2.5"/></svg>
             </button>
 
@@ -8501,7 +8503,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V181 · 30 décembre 2026, 5 h 45</div>
+            <div class="hb-version" id="hbVersion">Version V182 · 30 décembre 2026, 5 h 52</div>
         </div>
     </div>
 
@@ -27467,6 +27469,9 @@ html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
 .ctl-petit { color: #8b9bb4; font-size: 12px; }
 html.ctl-actif .pad:not(.rapide-pad) .pad-key { visibility: hidden; }
 html.phone-device #ctlMenuSection { display: none; }
+/* Bouton à 3 curseurs de l'en-tête, quand le contrôleur est activé dans le menu : orange = actif sur cet onglet */
+html body header .header-audio-settings-btn.is-ctl { color: #b4cde0 !important; opacity: .65; }
+html body header .header-audio-settings-btn.is-ctl.ctl-on { color: #ffa502 !important; opacity: 1; background: rgba(255,165,2,.16); border-radius: 8px; }
 .pad.ctl-bloc { box-shadow: 0 0 0 1px color-mix(in srgb, var(--da-1) 70%, transparent), 0 0 12px color-mix(in srgb, var(--da-1) 45%, transparent) !important; }
 </style>
 <script>
@@ -27477,7 +27482,7 @@ html.phone-device #ctlMenuSection { display: none; }
    =================================================================== */
 window.CTL = (() => {
     const CLE = 'ctlUSB', $ = id => document.getElementById(id), tr = s => window.sonoTr ? window.sonoTr(s) : s;
-    let R = { on: false, tabs: { plat: true, pads: true }, sig: {}, act: { plat: {}, pads: {} } };
+    let R = { on: false, tabs: {}, sig: {}, act: { plat: {}, pads: {} } };
     try { Object.assign(R, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
     const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(R)); } catch (e) {} };
 
@@ -27524,6 +27529,29 @@ window.CTL = (() => {
     };
 
     /* ---------- Onglet ouvert ---------- */
+    const actifSur = o => R.tabs[o] !== false; // actif par défaut, puis le dernier choix de chaque onglet
+    const NOM_ONGLET = { pads: 'Pads', library: 'Playlist', web: 'Web', mel: 'Mélangeur', plat: 'Platines' };
+    /* L'onglet à l'écran, même ceux où la console ne fait encore rien */
+    const ongletVu = () => {
+        for (const v of ['pads', 'library', 'web']) if ($('view-' + v).classList.contains('active')) return v;
+        return $('view-mix').classList.contains('active') ? (onglet() === 'plat' ? 'plat' : 'mel') : '';
+    };
+    function majEntete() {
+        const b = document.querySelector('.header-audio-settings-btn'); if (!b) return;
+        const o = ongletVu(), on = R.on && actifSur(o) && (o === 'pads' || o === 'plat');
+        b.classList.toggle('is-ctl', R.on); b.classList.toggle('ctl-on', on);
+        const t = R.on ? 'Contrôleur USB : ' + (on ? 'actif' : 'éteint') : 'Sorties audio';
+        if (b.dataset.ctlTitre !== t) { b.dataset.ctlTitre = t; b.title = t; b.setAttribute('aria-label', t); }
+    }
+    function entete() {
+        if (!R.on) return openAudioSettingsModal();
+        const o = ongletVu();
+        if (o !== 'pads' && o !== 'plat') return dire('La console ne fait encore rien sur cet onglet.');
+        R.tabs[o] = !actifSur(o); garder(); majClasses(); dessiner();
+        dire('Contrôleur USB : ' + (actifSur(o) ? 'actif' : 'éteint') + ' · ' + tr(NOM_ONGLET[o]));
+    }
+    document.addEventListener('click', () => setTimeout(majEntete, 60), true);
+    setInterval(() => { if (R.on) majEntete(); }, 600);
     const platRacine = () => $('mixHost') && $('mixHost').shadowRoot;
     const onglet = () => {
         if (document.documentElement.classList.contains('pv-home')) return '';
@@ -27601,7 +27629,7 @@ window.CTL = (() => {
         montrer(id);
         if (!id) return;
         const o = onglet();
-        if (!o || !R.tabs[o]) return;
+        if (!o || !actifSur(o)) return;
         /* Les potards sans fin envoient 0 à 127 et bloquent aux bouts : on en tire un sens */
         if (id[0] === 'E') {
             const av = dernierTour[id]; dernierTour[id] = val;
@@ -27653,7 +27681,7 @@ window.CTL = (() => {
     };
     function bloc() {
         document.querySelectorAll('.pad.ctl-bloc').forEach(e => e.classList.remove('ctl-bloc'));
-        if (!pret() || onglet() !== 'pads' || !R.tabs.pads || !grille()) return;
+        if (!pret() || onglet() !== 'pads' || !actifSur('pads') || !grille()) return;
         page.pads = Math.min(page.pads, nbPages() - 1);
         const els = grille().querySelectorAll('.pad');
         for (let i = 0; i < 25; i++) { const e = els[rangPad(i)]; if (e && e.dataset.instanceId) e.classList.add('ctl-bloc'); }
@@ -27737,7 +27765,7 @@ window.CTL = (() => {
         if (c === 'fermer') return fermer();
         if (c === 'on') return activer(!R.on);
         if (c === 'reessayer') { acces = null; return activer(true); }
-        if (c === 'tab') { R.tabs[b.dataset.o] = !R.tabs[b.dataset.o]; garder(); majClasses(); return dessiner(); }
+        if (c === 'tab') { R.tabs[b.dataset.o] = !actifSur(b.dataset.o); garder(); majClasses(); return dessiner(); }
         if (c === 'choisir') { choisi = b.dataset.id; apprendre = null; }
         if (c === 'apprendre') { apprendre = apprendre ? null : choisi; assistant = -1; pris.clear(); }
         if (c === 'assistant') { assistant = 0; apprendre = null; pris.clear(); choisi = TOUS[0][0]; }
@@ -27769,7 +27797,7 @@ window.CTL = (() => {
         $('ctlCorps').innerHTML =
             `<div class="ctl-etat ${etat === 'ok' ? 'ok' : etat === 'arret' || etat === 'attente' ? '' : 'non'}" role="status"><span>${esc(MESSAGES[etat])}</span>${appareils.length && pret() ? `<div class="ctl-petit" data-perso>${esc(appareils.join(', '))}</div>` : ''}</div>
             <div class="ctl-rang"><button type="button" data-c="on" class="${R.on ? 'on' : ''}">${R.on ? 'Contrôleur activé' : 'Activer le contrôleur'}</button>${R.on && /refus|erreur|aucun/.test(etat) ? '<button type="button" data-c="reessayer">Réessayer</button>' : ''}</div>
-            <div class="ctl-rang"><span>Actif sur :</span><button type="button" data-c="tab" data-o="plat" class="${R.tabs.plat ? 'on' : ''}">Platines</button><button type="button" data-c="tab" data-o="pads" class="${R.tabs.pads ? 'on' : ''}">Pads</button></div>
+            <div class="ctl-rang"><span>Actif sur :</span><button type="button" data-c="tab" data-o="plat" class="${actifSur('plat') ? 'on' : ''}">Platines</button><button type="button" data-c="tab" data-o="pads" class="${actifSur('pads') ? 'on' : ''}">Pads</button></div>
             <div class="ctl-rang">${assistant >= 0 ? `<b>${esc('Appuie sur : ' + NOM[TOUS[assistant][0]])}</b><button type="button" data-c="passer">Passer</button><button type="button" data-c="arreter">Arrêter</button>` : '<button type="button" data-c="assistant">Apprendre toutes les touches</button>'}</div>
             <div class="ctl-rang"><span>Voir les actions de :</span><select id="ctlOnglet"><option value="plat" ${o === 'plat' ? 'selected' : ''}>Platines</option><option value="pads" ${o === 'pads' ? 'selected' : ''}>Pads</option></select>${o === 'plat' ? [0, 1].map(p => `<button type="button" data-c="page" data-p="${p}" class="${page.plat === p ? 'on' : ''}">Page ${p + 1}</button>`).join('') : ''}</div>
             <div class="ctl-console">${rang(POTS, 6)}${rang(ENC, 8)}${rang(FB, 5)}<div class="ctl-pads">${PADS.map(touche).join('')}</div>${rang(CUR, 7)}${rang(TRANS, 7)}</div>
@@ -27798,11 +27826,12 @@ window.CTL = (() => {
 
     /* Quand la console est branchée, les lettres du clavier se cachent sur les pads et les platines */
     function majClasses() {
-        document.documentElement.classList.toggle('ctl-actif', pret());
-        const l = lien(); if (l && l.ctlTouches) l.ctlTouches(pret() && R.tabs.plat);
+        document.documentElement.classList.toggle('ctl-actif', pret() && actifSur('pads'));
+        const l = lien(); if (l && l.ctlTouches) l.ctlTouches(pret() && actifSur('plat'));
         bloc();
     }
     function majMenu() {
+        majEntete();
         const b = $('ctlMenuBtn'), s = $('ctlMenuEtat');
         if (b) { b.textContent = R.on ? 'ON' : 'OFF'; b.classList.toggle('active', R.on); }
         if (s) s.textContent = R.on ? MESSAGES[etat] : '';
@@ -27811,7 +27840,7 @@ window.CTL = (() => {
     majMenu();
     if (R.on) brancher();
 
-    return { ouvrir, fermer, activer, basculer: () => activer(!R.on) };
+    return { ouvrir, fermer, activer, entete, basculer: () => activer(!R.on) };
 })();
 </script>
 <style id="rp-menus-2">
