@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V168, enregistrée le 30 décembre 2026, 1 h 23 (heure de Paris)
+  CE FICHIER : V169, enregistrée le 30 décembre 2026, 1 h 33 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V169 30 décembre 2026, 1 h 33
+       Mix DJ : la montée du nouveau morceau glisse de nouveau, seul le dernier palier de chaque bande reste net. Les basses ne passent plus de 0 à 100 % d'un coup.
   V168 30 décembre 2026, 1 h 23
        « Réassocier » au démarrage : sur téléphone et tablette, le scan part dès que le dossier est choisi, sans second appui.
   V167 30 décembre 2026, 1 h 02
@@ -8451,7 +8453,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V168 · 30 décembre 2026, 1 h 23</div>
+            <div class="hb-version" id="hbVersion">Version V169 · 30 décembre 2026, 1 h 33</div>
         </div>
     </div>
 
@@ -24349,18 +24351,19 @@ return{besoin,sortie,parler,stopPlatines,platines,
         X.dit = direMix(X.plan); dessiner();
     }
     // Les paliers de chaque bande (h aigus, g basses, m médiums) : [à quel temps, combien, en combien de temps]
-    // Quand le kick tape, chaque palier est net ; sans kick (nappe, ambiance), il glisse. La fin est toujours nette : 75 à 100 % pour les médiums, 50 à 100 % pour les aigus
+    // La montée du nouveau est en douceur : chaque palier glisse. Seul le dernier palier de chaque bande est net (mix doux sur un kick : tous nets).
+    // La fin est toujours nette : 75 à 100 % pour les médiums, 50 à 100 % pour les aigus
     // et les basses, et pour les médiums si le mélange finit sur un gros drop ou un gros break. Les grands passages attendent un drop ou un break s'il y en a un tout près.
     const NET = 0.5;
     function paliers(p, A, B) {
         const N = p.N, d = p.large ? p.pas : 4, u = x => Math.round(x * N / 8 / d) * d, long = N * 0.094, a = A.t.findIndex(v => v >= p.s - 0.05);
-        const kick = x => a < 0 || !A.K.length || A.K[a + Math.floor(x / 4)] !== false, w = x => p.cale && kick(x) ? NET : long;
+        const kick = x => a < 0 || !A.K.length || A.K[a + Math.floor(x / 4)] !== false, w = x => p.cale && kick(x) && lent ? NET : long;
         const fort = x => { if (a < 0 || !A.K.length) return false; const j = a + x / 4, k = B && B.K && B.K.length ? p.kb + x / p.g / 4 : -1; return Math.max(breakA(A, j), dropA(A, j)) === 2 || k > 0 && Number.isInteger(k) && Math.max(breakA(B, k), dropA(B, k)) === 2; };
         const vise = (x, moins, plus) => { for (let e = 0; e <= Math.max(moins, plus); e += d) { if (e <= plus && x + e < N && fort(x + e)) return x + e; if (e && e <= moins && x - e > 0 && fort(x - e)) return x - e; } return x; };
         const seul = !p.cale || !!p.tiers || p.large, P = { seul: !p.cale || !!p.tiers };
         const lent = p.doux && N >= 96, U = lent ? x => Math.round(x * N / 16 / 4) * 4 : u;   // morceaux tout en kick : un palier environ tous les 8 temps
         const [h, g, m] = lent ? [[0, 2, 4], [6, 8, 10], [1, 5, 9, 12]] : [[0, 1, 2], [3, 4, 5], [1, 3, 5, 7]];
-        const x3 = vise(U(h[2]), 0, 16), y3 = vise(U(g[2]), 8, 8), pal = (x, c, n) => [x, c, n ? NET : w(x)];
+        const x3 = vise(U(h[2]), 0, 16), y3 = Math.max(vise(U(g[2]), 8, 8), Math.min(N, U(g[seul ? 0 : 1]) + d)), pal = (x, c, n) => [x, c, n ? NET : w(x)];
         P.h = [pal(U(h[0]), 0.25), pal(U(h[1]), 0.25), pal(x3, 0.5, true)];
         P.g = seul ? [pal(Math.min(U(g[0]), y3), 0.25), pal(y3, 0.75, true)] : [pal(Math.min(U(g[0]), y3), 0.25), pal(Math.min(U(g[1]), y3), 0.25), pal(y3, 0.5, true)];
         P.m = p.tombe ? [pal(U(m[0]), 0.25), pal(U(m[2]), 0.25), pal(N, 0.5, true)] : [pal(U(m[0]), 0.25), pal(U(m[1]), 0.25), pal(U(m[2]), 0.25), pal(U(m[3]), 0.25, true)];
