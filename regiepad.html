@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V166, enregistrée le 30 décembre 2026, 0 h 52 (heure de Paris)
+  CE FICHIER : V167, enregistrée le 30 décembre 2026, 1 h 02 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V167 30 décembre 2026, 1 h 02
+       Menu : onglet « Langue » en dernier (Automatique, Français, English, Español l'un sous l'autre). PC : menus et fenêtres s'ouvrent sans animation ni attente.
   V166 30 décembre 2026, 0 h 52
        Les pads retrouvent leur réactivité. Moins de craquements attendus au changement de desk et pendant les mélanges automatiques.
   V165 30 décembre 2026, 0 h 55
@@ -2150,6 +2152,8 @@
             gap: 8px;
             animation: modalOpenIn 0.2s ease-out both;
         }
+        /* PC : fenêtres et menus s'ouvrent sans délai */
+        html:not(.phone-device) :is(#daRapide, .modal-overlay > .modal-content:not(#firstStartupModal > *)) { animation-duration: 0.01s !important; }
         @keyframes modalOpenIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
         .modal-title {
             font-size: 0.95rem;
@@ -5317,7 +5321,7 @@
                         const t = e.target.closest('button'); if (e.pointerType !== 'mouse' || !t) return;
                         const n = +t.dataset.s; if (etats && etats[n] && etats[n][0].classList.contains('vu')) { clearTimeout(att); vise = -1; return; }
                         const file = m.classList.contains('vol') && e.movementX > Math.abs(e.movementY) * 0.4 && e.movementX > 0;
-                        if (n !== vise) viser(n, file ? 100 : m.classList.contains('vol') ? 70 : 20);
+                        if (n !== vise) viser(n, file ? 80 : m.classList.contains('vol') ? 25 : 0);
                     });
                     liste.addEventListener('pointerleave', () => { clearTimeout(att); vise = -1; });
                     m.addEventListener('pointerdown', () => { fixe = true; }); // on s'en sert : il reste ouvert jusqu'au clic à côté
@@ -5329,7 +5333,6 @@
                     const nom = $('logoBtn').querySelector('.sn-nom');
                     if (nom && nom.offsetWidth) { const b = $('logoBtn').getBoundingClientRect(); m.style.width = (b.width + 2 * (b.left - h.left)) + 'px'; }
                     const tete = $('hbTete').cloneNode(true); tete.removeAttribute('id'); tete.addEventListener('click', fermerRapide); m.prepend(tete);
-                    { const lg = $('hbLangue').cloneNode(true); lg.removeAttribute('id'); tete.after(lg); }
                     m.appendChild($('hbVersion').cloneNode(true)).removeAttribute('id');
                     root.classList.add('da-colle');
                 }
@@ -8179,8 +8182,6 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 <button type="button" class="hb-top" data-t="partager" onclick="partagerSonopad()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Partager Sonopad</button>
             </div>
 
-            <div id="hbLangue" class="hb-langue" role="group" aria-label="Langue"></div>
-
             <details class="hb-section" open>
                 <summary>📁 Projet</summary>
                 <div class="hb-grid hb-grid-3">
@@ -8440,10 +8441,15 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 </div>
             </details>
 
+            <details class="hb-section">
+                <summary>🌍 Langue</summary>
+                <div id="hbLangue" class="hb-langue" role="group" aria-label="Langue"></div>
+            </details>
+
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V166 · 30 décembre 2026, 0 h 52</div>
+            <div class="hb-version" id="hbVersion">Version V167 · 30 décembre 2026, 1 h 02</div>
         </div>
     </div>
 

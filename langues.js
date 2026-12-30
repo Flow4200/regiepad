@@ -201,7 +201,7 @@
         var boite = document.getElementById('hbLangue');
         if (!boite) return;
         var style = document.createElement('style');
-        style.textContent = '#daRapide .hb-langue,.hb-langue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:0 0 10px}.hb-langue button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;padding:7px 4px;border-radius:8px;border:1px solid color-mix(in srgb, var(--da-1) 30%, transparent);background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.hb-langue button[aria-pressed="true"]{border-color:var(--da-1);background:color-mix(in srgb, var(--da-1) 20%, transparent)}.hb-langue svg{width:21px;height:14px;border-radius:2px;flex:none}';
+        style.textContent = '.hb-langue{display:flex;flex-direction:column;gap:6px}.hb-langue button{display:flex;align-items:center;justify-content:flex-start!important;gap:12px!important;width:100%;min-height:46px;padding:0 14px;text-align:left}.hb-langue svg,.hb-langue i{width:24px;height:16px;border-radius:2px;flex:none}';
         document.head.appendChild(style);
         /* le menu rapide est une copie : on écoute les clics sur toute la page */
         document.addEventListener('click', function (e) {
@@ -211,14 +211,15 @@
             try { localStorage.setItem(CLE, b.getAttribute('data-langue')); } catch (x) { return; }
             location.reload();
         }, true);
-        [['auto', 'Auto', 'Auto'], ['fr', 'FR', 'Français'], ['en', 'EN', 'English'], ['es', 'ES', 'Español']].forEach(function (l) {
+        [['auto', 'Automatique', 'Automatique'], ['fr', 'Français', 'Français'], ['en', 'English', 'English'], ['es', 'Español', 'Español']].forEach(function (l) {
             var b = document.createElement('button');
             b.type = 'button';
-            b.setAttribute('data-i18n-non', '');
+            b.className = 'modal-cat-btn' + (choix === l[0] ? ' selected' : '');
+            if (l[0] !== 'auto') b.setAttribute('data-i18n-non', '');
             b.setAttribute('aria-pressed', String(choix === l[0]));
             b.setAttribute('aria-label', l[2]);
             b.title = l[2];
-            b.innerHTML = (DRAPEAUX[l[0]] || '') + '<span>' + l[1] + '</span>';
+            b.innerHTML = (DRAPEAUX[l[0]] || '<i></i>') + '<span>' + l[1] + '</span>';
             b.setAttribute('data-langue', l[0]);
             boite.appendChild(b);
         });
@@ -2502,6 +2503,7 @@ window.SONOPAD_DICO = {
 "oui": ["yes", "sí"],
 "non": ["no", "no"],
 "Langue": ["Language", "Idioma"],
+"Automatique": ["Automatic", "Automático"],
 "Projet": ["Project", "Proyecto"],
 "Compte": ["Account", "Cuenta"],
 "Clavier": ["Keyboard", "Teclado"],
