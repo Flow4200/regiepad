@@ -232,7 +232,7 @@
 
     var meta = document.querySelector('meta[name="description"]'), lien = document.querySelector('link[rel="manifest"]');
     if (meta) meta.content = LANGUE === 'fr' ? 'Pad, Playlist & Mix everywhere, ton application de régie sonore en ligne !' : LANGUE === 'es' ? 'Pad, Playlist & Mix everywhere, ¡tu aplicación de mesa de sonido en línea!' : 'Pad, Playlist & Mix everywhere';
-    if (lien) lien.href = './manifest' + (LANGUE === 'fr' ? '' : '.' + LANGUE) + '.json';
+    if (lien) lien.href = './manifest' + (window.__manifPC || '') + (LANGUE === 'fr' ? '' : '.' + LANGUE) + '.json';
     document.documentElement.lang = LANGUE;
 
     document.addEventListener('DOMContentLoaded', menu);

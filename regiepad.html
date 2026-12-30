@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V182, enregistrée le 30 décembre 2026, 5 h 52 (heure de Paris)
+  CE FICHIER : V183, enregistrée le 30 décembre 2026, 5 h 56 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V183 30 décembre 2026, 5 h 56
+       Son d'ouverture calé sur l'animation (PC et téléphone). PC installé : plus de clic au démarrage ; le plein écran est demandé dès l'ouverture, et marche quand l'ordinateur l'autorise. Téléphone : standalone, inchangé.
   V182 30 décembre 2026, 5 h 52
        Contrôleur USB activé dans le menu : le bouton à 3 curseurs de l'en-tête l'allume (orange) ou l'éteint, onglet par onglet.
   V181 30 décembre 2026, 5 h 45
@@ -370,6 +372,8 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20xmlns:c2pa='http://c2pa.org/manifest'%3E%3Cstyle%3E.t%7Bfill:%23e9feff;stroke:%23e9feff%7D%40media%20(prefers-color-scheme:light)%7B.t%7Bfill:%23ff6ad5;stroke:%23ff6ad5%7D%7D%3C/style%3E%3Cdefs%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2322ecff'/%3E%3Cstop%20offset='1'%20stop-color='%2324b4f4'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2335a9f8'/%3E%3Cstop%20offset='1'%20stop-color='%234a67ee'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='v'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238b93ff'/%3E%3Cstop%20offset='1'%20stop-color='%238a50fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M5%201H6.1A.9%20.9%200%200%201%207%201.9V8.1A.9%20.9%200%200%201%206.1%209H5A4%204%200%200%201%201%205A4%204%200%200%201%205%201z'%20fill='url(%23c)'/%3E%3Cpath%20d='M2.75%2011H6.1A.9%20.9%200%200%201%207%2011.9V14.1A.9%20.9%200%200%201%206.1%2015H2.75A1.75%201.75%200%200%201%201%2013.25V12.75A1.75%201.75%200%200%201%202.75%2011z'%20fill='url(%23b)'/%3E%3Cpath%20d='M9.9%207H11A4%204%200%200%201%2015%2011A4%204%200%200%201%2011%2015H9.900A.9%20.9%200%200%201%209%2014.1V7.9A.9%20.9%200%200%201%209.9%207z'%20fill='url(%23v)'/%3E%3Cpath%20d='M9.9%202.4V4.1L14.1%203.25z'%20class='t'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Cmetadata%3E%3Cc2pa:manifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxMzAyOTdjMy0zM2M0LTQ2YzUtYWI4Ni0yMWMwMGNhOTI1YTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHrS5yUH7lDDa6tVPSPYQnQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZDRhYjlmOC0yNDZiLTQzZmMtODYyZi1mYmIyMDZmNjIyYjdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVS6XcnD9iW24BJZm9rv/7wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgggEKKAXCpAL/IV71lXjIdxdwwQ5Cc8T2+bqo0e5irjgmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHOxr+jUEnGCgltRAqEIbdMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINsYgU0lJIEHTF3+5XY4KRvEwrPLWhuaIib/7ueQUOmwZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQQYZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjEzMDI5N2MzLTMzYzQtNDZjNS1hYjg2LTIxYzAwY2E5MjVhMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgwNGNhZDc1LWE4YjItNGQ4Ni04OGIxLTFhYTcyZjMzZTA1NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCAQooBcKkAv8hXvWVeMh3F3DBDkJzxPb5uqjR7mKuOCaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguIAv/aXkBWSdXqj2S/atn8zx1vwbvgBUCgq5Oy7Y3mmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoMQwEcmpT3iZ4EsGS0PfeGXRsKv37hV+3anNpNhpjxB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQB96AQfagbqKcWX2S0x5RvAHcOZbf6zWYlYL5+u08L0I5TiAZ+YKMLZ3FVYUUcnOnYdYrQ8sv/CvENzA/nbQX64=%3C/c2pa:manifest%3E%3C/metadata%3E%3C/svg%3E">
     <link rel="apple-touch-icon" sizes="180x180" href="./icone_sonopad-180.png">
     <link rel="manifest" href="./manifest.json">
+    <script>/* Sur PC, l'application installée demande le plein écran dès l'ouverture (manifest-pc) ; téléphone et tablette restent en « standalone ». */
+    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { window.__manifPC = '-pc'; document.querySelector('link[rel="manifest"]').href = './manifest-pc.json'; }</script>
     <!-- Langues (français, anglais, espagnol) : traductions et mécanisme dans langues.js -->
     <script src="./langues.js"></script>
     <meta name="mobile-web-app-capable" content="yes">
@@ -8503,7 +8507,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V182 · 30 décembre 2026, 5 h 52</div>
+            <div class="hb-version" id="hbVersion">Version V183 · 30 décembre 2026, 5 h 56</div>
         </div>
     </div>
 
@@ -20610,7 +20614,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         // S'il n'est pas prêt, l'animation continue sans lui.
         const INTRO_SON = (() => {
             const FONDU = 0.45;
-            let son = null, pic = 1.449, src = null, gain = null, suivi = 0;
+            let son = null, pic = 1.449, src = null, gain = null, suivi = 0, heurePic = 0;   // heurePic : instant du pic, sur l'horloge audio
             const actif = () => { try { return localStorage.getItem('introSon') !== '0'; } catch (e) { return true; } };
             const volume = () => (isMuted ? 0 : masterVolume);
             const joue = a => !!a && !a.paused;
@@ -20632,9 +20636,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             function jouer(pos, quand) {
                 const ctx = sharedAudioCtx, g = ctx.createGain(), n = ctx.createBufferSource();
                 n.buffer = son; g.gain.setValueAtTime(0, quand); g.gain.linearRampToValueAtTime(volume(), quand + 0.03);
-                n.connect(g).connect(getGlobalOutputBusNode('master')); n.onended = () => { if (src === n) fin(); try { g.disconnect(); } catch (e) {} };
+                // Sortie directe quand c'est la sortie par défaut : la balise audio intermédiaire ajoute un retard que le navigateur n'annonce pas
+                const directe = !lrSplitActive && (!masterAudioDeviceId || masterAudioDeviceId === 'default');
+                n.connect(g).connect(directe ? ctx.destination : getGlobalOutputBusNode('master')); n.onended = () => { if (src === n) fin(); try { g.disconnect(); } catch (e) {} };
                 n.start(quand, pos);
-                src = n; gain = g;
+                src = n; gain = g; heurePic = quand - pos + pic;
                 clearInterval(suivi); let vol = volume();
                 suivi = setInterval(() => { if (autreSon()) { couper(); return; } if (volume() !== vol) { vol = volume(); g.gain.setTargetAtTime(vol, ctx.currentTime, 0.03); } }, 50);
             }
@@ -20651,10 +20657,20 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             // pour que son pic tombe sur le battement (picAnim, en secondes après le début de l'animation), au moins « mini » ms.
             function partir(picAnim, mini) {
                 const ctx = sharedAudioCtx;
-                if (src || !son || !actif() || autreSon() || !ctx || ctx.state !== 'running') return mini;
+                // Son déjà lancé (l'écran a changé de taille entre-temps) : on attend ce qu'il reste avant son pic, pas un nouveau délai
+                if (src) return Math.max(0, debut(picAnim) - performance.now());
+                if (!son || !actif() || autreSon() || !ctx || ctx.state !== 'running') return mini;
                 const avance = Math.max(0, pic - picAnim + attente(ctx)), delai = Math.max(avance, mini / 1000);
                 try { jouer(0, ctx.currentTime + delai - avance); } catch (e) { console.warn('Son d’intro', e); fin(); return mini; }
                 return delai * 1000;
+            }
+            // Instant (horloge de la page) où l'animation doit commencer pour que son pic tombe sur celui du son entendu ; null sans son
+            function debut(picAnim) {
+                const ctx = sharedAudioCtx; if (!src || !ctx) return null;
+                let t = performance.now() + (heurePic - ctx.currentTime + attente(ctx)) * 1000;
+                const h = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+                if (h && h.contextTime > 0 && h.performanceTime > 0) { const u = h.performanceTime + (heurePic - h.contextTime) * 1000; if (Math.abs(u - t) < 500) t = u; }
+                return t - picAnim * 1000;
             }
             // Au début de l'animation (t0) : si le son n'était pas encore prêt, il part directement au bon endroit
             function rattraper(t0, picAnim) {
@@ -20674,7 +20690,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 if (!actif()) couper();
                 setStateBtn(document.getElementById('introSonBtn'), actif());
             }
-            return { preparer, armer, partir, rattraper, couper, basculer, actif, joue: () => !!src };
+            return { preparer, armer, partir, debut, rattraper, couper, basculer, actif, joue: () => !!src };
         })();
         function bgWavesEnabled() {
             try { return localStorage.getItem('bgWaves') !== '0'; } catch (e) { return true; }
@@ -20697,7 +20713,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             setStateBtn($('bgWavesBtn'), bgWavesEnabled());
             setStateBtn($('introSonBtn'), INTRO_SON.actif());
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const standalone = !!((window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || (matchMedia('(display-mode: standalone)').matches && (root.classList.contains('phone-device') || matchMedia('(pointer: coarse)').matches)))) || navigator.standalone);
+            const standalone = !!((window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone);
                         function installEngine(win) {
                 const doc = win.document, $ = id => doc.getElementById(id);
                 const root = doc.documentElement;
@@ -21542,7 +21558,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         // depuis l'icône : elle part tout de suite, pendant que le son prend son élan, et arrive sur le pic
                         if (depuis) { iconeT0 = now; iconeDuree = gliding - now + eng.pic() * 1000; } eng.glide(d > 2 ? 400 : 900);
                     }
-                    if (state === 'wait' && gliding && now >= gliding) { eng.base(idleLast.wa, idleLast.tw); playT0 = now; state = 'play'; INTRO_SON.rattraper(now, eng.pic()); }
+                    if (state === 'wait' && gliding && now >= gliding) { eng.base(idleLast.wa, idleLast.tw); const d = INTRO_SON.debut(eng.pic()); playT0 = d !== null && Math.abs(d - now) < 1500 ? d : now; state = 'play'; INTRO_SON.rattraper(now, eng.pic()); }
                     if (state === 'wait' && pinned && --pinned) { /* image figée affichée */ }
                     else if (state === 'wait' && !rzAtGo && now - goAsk < 250) { /* le plein écran arrive : on laisse le navigateur libre */ }
                     else if (state === 'idle' || state === 'wait') {
@@ -21551,6 +21567,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         idleLast = { tw, wa }; eng.idle(tw, wa);
                         moveText();
                     } else if (state === 'play' || state === 'done') {
+                        // jusqu'au battement : petits recalages sur le son, sans saut visible
+                        if (state === 'play' && now - playT0 < eng.pic() * 1000 - 150) { const d = INTRO_SON.debut(eng.pic()); if (d !== null && Math.abs(d - playT0) < 600) playT0 += Math.max(-5, Math.min(5, d - playT0)); }
                         const t = Math.max(0, now - playT0) / 1000; eng.set(t);
                         if (state === 'play' && t >= eng.end()) { state = 'done'; hideStart(); }
                     } else if (state === 'bgonly') eng.bg((now - bg0) / 1000);
@@ -21726,12 +21744,12 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             requestAnimationFrame(frame);
         })();
 
-        // Application installée sur PC : le premier clic passe en plein écran (le navigateur interdit de le faire sans clic)
-        (function pleinAuPremierClic() {
+        // Application installée sur PC : plein écran demandé dès l'ouverture, sans clic. Chrome et Edge ne l'acceptent que si l'ordinateur
+        // l'autorise (règle AutomaticFullscreenAllowedForUrls) ; sinon la demande est ignorée et l'application reste en fenêtre.
+        (function pleinDesLOuverture() {
             const h = document.documentElement;
-            if (h.classList.contains('phone-device') || !matchMedia('(display-mode: standalone)').matches || !h.requestFullscreen) return;
-            const aller = e => { if (!e.isTrusted) return; removeEventListener('click', aller, true); if (e.target.closest && e.target.closest('#pvStart')) return; if (!document.fullscreenElement) h.requestFullscreen().catch(() => {}); };   // l'écran « Cliquez pour démarrer » le demande lui-même
-            addEventListener('click', aller, true);
+            if (!window.__manifPC || !matchMedia('(display-mode: standalone)').matches || !h.requestFullscreen) return;
+            try { h.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
         })();
 
         // Clic sur le titre RÉGIE PAD : bascule plein écran / fenêtré (mobile uniquement)
