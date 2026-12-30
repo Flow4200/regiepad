@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V204, enregistrée le 30 décembre 2026, 16 h 04 (heure de Paris)
+  CE FICHIER : V205, enregistrée le 30 décembre 2026, 16 h 07 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V205 30 décembre 2026, 16 h 07
+       Contrôleur USB : les molettes partent de la valeur actuelle (plus de saut à 0), cran par cran pour la vitesse et le fondu ; l'essai des lumières parcourt les 16 canaux et deux jeux de couleurs et s'affiche dans la page.
   V204 30 décembre 2026, 16 h 04
        Ouverture plus fluide sur téléphone et tablette, et pic du son calé sur le pic du tracé.
   V203 30 décembre 2026, 15 h 34
@@ -8067,9 +8069,11 @@ window.LIEN={ctlEtiquettes(L){let z=$('ctlNums');if(!z){z=document.createElement
   const h=[...vus.values()].map(v=>`<b style="position:fixed;left:${Math.round(v.r.left+v.r.width/2)}px;top:${Math.round(v.r.top)}px;transform:translate(-50%,-45%);font:800 10px/1 system-ui;padding:2px 4px;border-radius:5px;background:#ffa502;color:#160f00;white-space:nowrap;box-shadow:0 0 6px #000">${v.n.join(' · ')}</b>`).join('');if(z.innerHTML!=h)z.innerHTML=h},
 ctlTouches(off){let c=$('ctlSansTouches');if(!c){c=document.createElement('style');c.id='ctlSansTouches';c.textContent='[data-key]::after{display:none!important}';document.head.append(c)}c.disabled=!off},
 ctlVit(f,v){for(const e of Object.values(desks))e.regVit(v,f)},
-ctl(a0,m){audio();const[a,D]=a0.split('@'),[t,n]=a.split(':'),x=m.x,d=desks[D]||desks[actif],appui=m.appui!==false&&(m.appui||m.sens),id=/[AB]$/.test(a)?desks[a.slice(-1)]:null,bout=v=>v<.03?0:v>.97?1:v,centre=v=>Math.abs(v-.5)<.02?.5:v;
+ctl(a0,m){audio();let x=m.x;const R=m.rel!==undefined,[a,D]=a0.split('@'),[t,n]=a.split(':'),d=desks[D]||desks[actif],appui=m.appui!==false&&(m.appui||m.sens),id=/[AB]$/.test(a)?desks[a.slice(-1)]:null,bout=v=>R?v:v<.03?0:v>.97?1:v,centre=v=>R?v:Math.abs(v-.5)<.02?.5:v;
   if(t=='allume'){const k=a.split(':')[2];if(!desks[k].fx.has(n))executer('fx:'+n+':'+k);return}
-  if(a=='vitA'||a=='vitB'){const e=desks[a.slice(-1)];return e.regVit(x*4,m.fx)}
+  if(a=='vitA'||a=='vitB'){const e=desks[a.slice(-1)],f=m.fx||e.derFx;if(R){if(m.sens)e.regVit((f?VITESSES.indexOf(e.vit[f]||1):2)+m.sens,m.fx);return}return e.regVit(x*4,m.fx)}
+  if(R){const v=a=='xf'?sx.val:t.startsWith('eq')?se[+t[2]].val:a=='casqvol'?scas.val:!id?null:t.startsWith('pitch')?(id.sp.val/id.plage+1)/2:t.startsWith('vol')?id.sv.val:t.startsWith('filtre')?(id.sf.val+1)/2:t.startsWith('dose')?id.sds.val:null;
+    if(v!==null){if(!m.rel)return;x=clamp(v+m.rel,0,1);if((v-.5)*(x-.5)<0)x=.5}}
   if(x!==undefined&&/^(xf|eq|pitch|vol|filtre|dose|casqvol)/.test(a)){if(a=='xf'){auto=null;return sx.set(bout(centre(x)))}if(t.startsWith('eq'))return se[+t[2]].set(bout(centre(x)));if(a=='casqvol')return scas.set(x);
     if(t.startsWith('pitch'))return id.sp.set((centre(x)*2-1)*id.plage);if(t.startsWith('vol'))return id.sv.set(x);if(t.startsWith('filtre'))return id.sf.set(centre(x)*2-1);if(t.startsWith('dose')){id.sds.set(x);if(id.sd)id.sd.set(x,1);return}return}
   if(m.sens){if(a=='zoom')return $(m.sens>0?'zi':'zo').click();if(a=='taille'){const T=[.125,.25,.5,1,2,4,8,16,32,64],i=clamp(T.indexOf(d.ctlT||4)+m.sens,0,T.length-1);d.ctlT=T[i];if(d.main&&(d.main.loop||d.main.over)&&d.taille!=d.ctlT)d.boucler(d.ctlT);return toast('Boucle '+d.id+' : '+({.125:'1/8',.25:'¼',.5:'½'}[d.ctlT]||d.ctlT),1200)}return}
@@ -8623,7 +8627,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V204 · 30 décembre 2026, 16 h 04</div>
+            <div class="hb-version" id="hbVersion">Version V205 · 30 décembre 2026, 16 h 07</div>
         </div>
     </div>
 
@@ -22994,8 +22998,8 @@ const ENREG=(()=>{let rec=null,dest=null,morceaux=[],debut=0,veille=0;
 window.MIXPLAT={
   /* Contrôleur USB sur le Mélangeur */
   mel(a,m){const appui=m.appui!==false&&(m.appui||m.sens);
-    if(a=='xf'){if(m.x!==undefined){croise(m.x);poserX()}return}
-    if(a.startsWith('encours:')){const z=actifs()[+a.slice(8)];if(z&&m.x!==undefined){z.vol(m.x);finGeste();maj()}return}
+    if(a=='xf'){const x=m.rel?clamp(X+m.rel,0,1):m.x;if(x!==undefined){croise(x);poserX()}return}
+    if(a.startsWith('encours:')){const z=actifs()[+a.slice(8)];const x=z&&m.rel?clamp((z.pad.volume??1)+m.rel,0,1):m.x;if(z&&x!==undefined){z.vol(x);finGeste();maj()}return}
     if(!appui)return;
     if(a.startsWith('sc:')){const c=D().scenes[+a.slice(3)];return c?rappeler(c):toast('Pas de scène à ce numéro.')}
     if(a.startsWith('snd:')){const z=S1(a.slice(4));if(z&&z.pad.instanceId)z.bascule();return maj()}
@@ -27851,6 +27855,7 @@ aside h2{font-size:14px;margin:0 0 8px;color:#fff}
 <div id="etat" role="status"><@div>
 <div class="bar"><button class="btn" id="on"><@button><button class="btn" id="reessayer">Réessayer<@button><span>Actif sur :<@span><button class="btn" id="tplat">Platines<@button><button class="btn" id="tpads">Pads<@button><button class="btn" id="tmel">Mélangeur<@button><button class="btn" id="tlist">Playlist<@button><button class="btn" id="assistant">Apprendre toutes les touches<@button><span id="pas-a-pas"><b id="demande"><@b> <button class="btn" id="passer">Passer<@button> <button class="btn" id="arreter">Arrêter<@button><@span><button class="btn" id="apprendre">Apprendre cette touche<@button><button class="btn" id="numeros">Voir les touches sur l’écran<@button><button class="btn" id="copier">Copier le réglage<@button><button class="btn" id="oublier">Tout oublier<@button><@div>
 <div class="bar">Autre console : <button class="btn" id="config">Configurer à l’écran<@button><button class="btn" id="lumieres">Tester les lumières<@button><span id="liaisons"><@span><@div>
+<div class="bar" id="essai" style="font-weight:700"><@div>
 <div class="bar">Réglages pour l’onglet : <span id="onglets" class="bar" style="margin:0"><@span><@div><div class="bar">Page de pads (potard E1) : <span id="pages"><@span><button class="btn" id="raz">Remettre mes réglages<@button><button class="btn" id="grand">Grand écran<@button><@div>
 <div class="wrap"><div id="dev"><@div>
 <aside><h2 id="titre"><@h2><div id="liste"><@div><@aside><@div>
@@ -28014,6 +28019,7 @@ const etat=()=>{const i=P.info(),e=$('etat');e.textContent=i.message+(i.appareil
  $('on').textContent=i.on?'Contrôleur activé':'Activer le contrôleur';$('on').classList.toggle('cur',i.on);$('reessayer').style.display=i.rate?'':'none';
  $('tplat').classList.toggle('cur',i.plat);$('tpads').classList.toggle('cur',i.pads);$('tmel').classList.toggle('cur',i.mel);$('tlist').classList.toggle('cur',i.list);
  const li=$('liaisons');li.textContent='';for(const[sig,nom]of P.liaisons()){const b=document.createElement('button');b.className='btn';b.textContent=nom+'  ✕';b.title='Retirer cette liaison';b.onclick=()=>{P.delier(sig);etat()};li.append(b)}$('assistant').style.display=i.demande?'none':'';$('pas-a-pas').style.display=i.demande?'':'none';$('demande').textContent=i.demande?'Appuie sur : '+i.demande:'';
+ $('essai').textContent=i.essai;$('essai').style.display=i.essai?'':'none';
  $('apprendre').textContent=i.attend?'Appuie sur la touche…':'Apprendre cette touche';$('apprendre').classList.toggle('cur',i.attend)};
 for(const c of['config','lumieres','fermer','on','reessayer','tplat','tpads','tmel','tlist','assistant','passer','arreter','apprendre','numeros','copier','oublier'])$(c).onclick=()=>{P.commande(c,sel);if(c==='oublier'){M=P.reglage();draw()}};
 window.etat=etat;
@@ -28247,21 +28253,21 @@ window.CTL = (() => {
         }
         const o = onglet();
         if (!o || !actifSur(o)) return;
-        /* Les potards sans fin envoient 0 à 127 et bloquent aux bouts : on en tire un sens */
+        /* Les molettes sans fin (E et P) envoient un compteur 0 à 127 et bloquent aux bouts : on en tire un écart */
         const L = actions(o, id);
         const CONTINU = /^(xf|eq|pitch|vol|filtre|dose|casqvol|master|duree|encours|vit|dur)/;
-        if (id[0] === 'E') {
+        if (/^[EP]\d/.test(id)) {
             const av = dernierTour[id]; dernierTour[id] = val;
-            const sens = av === undefined ? 0 : val > av || val === 127 ? 1 : val < av || val === 0 ? -1 : 0;
+            const pas = (av === undefined ? 0 : val - av) || (val === 127 ? 1 : val === 0 ? -1 : 0), sens = Math.sign(pas);
             for (const a of L) if (sens || CONTINU.test(a)) {
-                const m = { sens, x: val / 127, id };
+                const m = { sens, rel: borne(pas, -8, 8) / 127, id }; // part de la valeur actuelle : pas de saut
                 /* Un pad d'effet gardé appuyé : la vitesse va à cet effet, qui reste allumé */
                 if (fxTenu && /^vit/.test(a) && lien()) { fxTenu.tourne = true; m.fx = fxTenu.fx; lien().ctl('allume:' + fxTenu.fx + ':' + a.slice(-1), {}); }
                 jouer(o, a, m);
             }
             return;
         }
-        if (/^[PS]\d|^xf/.test(id)) { for (const a of L) if (CONTINU.test(a)) jouer(o, a, { x: val / 127, id, sens: 0 }); else if (appui) jouer(o, a, { appui: true, id }); return; }
+        if (/^S\d|^xf/.test(id)) { for (const a of L) if (CONTINU.test(a)) jouer(o, a, { x: val / 127, id, sens: 0 }); else if (appui) jouer(o, a, { appui: true, id }); return; }
         const bas = tenus.has(id);
         const effet = o === 'plat' && L.length === 1 && /^fx:/.test(L[0]) && !/^fx:frein/.test(L[0]);
         if (appui && !bas) {
@@ -28377,21 +28383,29 @@ window.CTL = (() => {
         const b = $('ctlConfig'); if (b) b.classList.remove('on'); ouvrir();
     }
 
-    /* ---------- Lumières : un essai. Elles ont leurs propres numéros (0 à 46, canal 1) et la « force » est un code couleur ---------- */
-    const COULEURS = [[0x15, 'rouge'], [0x16, 'vert'], [0x18, 'bleu']], ETEINT = 0x1c, BLANC = 0x1b;
-    let essai = [];
-    function testerLumieres() {
+    /* ---------- Lumières : un essai, pour trouver le canal et les codes couleur. Le texte s'affiche dans la page du contrôleur ---------- */
+    let essai = [], texteEssai = '';
+    async function testerLumieres() {
+        const montrerTexte = t => { texteEssai = t; dessiner(); };
+        essai.forEach(clearTimeout); essai = [];
         const sorties = acces ? [...acces.outputs.values()] : [];
         const L = sorties.filter(o => connu(o.name)).length ? sorties.filter(o => connu(o.name)) : sorties;
-        if (!L.length) return dire('Aucune sortie vers la console : vérifie qu’elle est branchée et autorisée.');
-        const envoyer = (n, couleur) => { for (const o of L) try { o.send([0x90, n, couleur]); } catch (e) {} };
-        const tout = couleur => { for (let n = 0; n < 47; n++) envoyer(n, couleur); };
-        const dans = (ms, f) => essai.push(setTimeout(f, ms));
-        essai.forEach(clearTimeout); essai = [];
-        COULEURS.forEach(([code, nom], i) => dans(i * 3000, () => { tout(code); dire('Lumières, partie 1 : tout en ' + nom + '.'); }));
-        dans(9000, () => tout(ETEINT));
-        for (let n = 0; n < 47; n++) dans(10000 + n * 1000, () => { if (n) envoyer(n - 1, ETEINT); envoyer(n, BLANC); dire('Lumières, partie 2 : numéro ' + n + '. Quelle touche s’allume ?'); });
-        dans(57000, () => { tout(ETEINT); dire('Essai des lumières terminé.'); });
+        if (!L.length) return montrerTexte('Aucune sortie vers la console : vérifie qu’elle est branchée et autorisée.');
+        const prets = (await Promise.all(L.map(o => o.open().then(() => o, () => null)))).filter(Boolean);
+        const noms = L.map(o => o.name).join(', ');
+        if (!prets.length) return montrerTexte('Sortie « ' + noms + ' » bloquée : ferme les autres logiciels qui utilisent la console (éditeur Samson, logiciel DJ), puis recommence.');
+        let erreur = '';
+        const envoyer = (type, canal, valeur) => { for (const o of prets) for (let n = 0; n < 64; n++) try { o.send([type | canal, n, valeur]); } catch (e) { erreur = ' Erreur d’envoi : ' + e.message; } };
+        let t = 0;
+        const etape = (texte, type, canal, valeur, ms) => {
+            essai.push(setTimeout(() => { envoyer(type, canal, valeur); montrerTexte(texte + ' · sortie : ' + noms + erreur); }, t));
+            essai.push(setTimeout(() => envoyer(type, canal, 0), t + ms - 100));
+            t += ms;
+        };
+        for (let c = 0; c < 16; c++) etape('Partie 1 sur 3, canal ' + (c + 1), 0x90, c, 1, 1500);
+        for (let c = 0; c < 16; c++) etape('Partie 2 sur 3, canal ' + (c + 1), 0x90, c, 0x15, 1500);
+        for (let c = 0; c < 16; c++) etape('Partie 3 sur 3, canal ' + (c + 1), 0xb0, c, 127, 1000);
+        essai.push(setTimeout(() => montrerTexte('Essai terminé.' + erreur), t));
     }
 
     /* ---------- Actions ---------- */
@@ -28400,6 +28414,7 @@ window.CTL = (() => {
     const sauver = () => { clearTimeout(sauveT); sauveT = setTimeout(saveData, 600); };
     const borne = (v, a, b) => Math.max(a, Math.min(b, v));
     function volumeGeneral(x) { const s = $('masterSlider'); s.value = x; onMasterSliderInput(x); }
+    function regler(x, rel) { if (rel) volumeGeneral(borne(+$('masterSlider').value + rel, 0, 1)); else if (x !== undefined) volumeGeneral(x); }
     function rapide(n, appui) { const code = 'Numpad' + n; if (appui) RAPIDE.touche({ code }, false); else RAPIDE.relacher(code, true); }
     function volumePad(id, v) {
         const p = soundBoardPads[id]; if (!p) return;
@@ -28442,13 +28457,13 @@ window.CTL = (() => {
         const i = t.findIndex(e => +e.dataset.catIndex === activeCategory), e = t[borne(i + n, 0, t.length - 1)];
         if (e && +e.dataset.catIndex !== activeCategory) { page.pads = 0; e.click(); setTimeout(bloc, 250); }
     }
-    function surPads(a, { appui, x, sens }) {
+    function surPads(a, { appui, x, sens, rel }) {
         const [t, n] = a.split(':');
-        if (t === 'encours') { const id = Object.keys(activeAudioElements)[+n]; if (id) volumePad(id, x); return; }
-        if (t === 'master') return volumeGeneral(x);
+        if (t === 'encours') { const id = Object.keys(activeAudioElements)[+n]; const p = soundBoardPads[id]; if (p && rel !== 0) volumePad(id, rel ? (p.volume ?? 1) + rel : x); return; }
+        if (t === 'master') return regler(x, rel);
         if (t === 'rapide') return rapide(+n, appui);
         if (a === 'choisir') { choix = appui; return; }
-        if (a === 'duree') { fondu = Math.round(1 + x * 9); return dire('Fondu : ' + fondu + ' s'); }
+        if (a === 'duree') { if (rel !== undefined && !sens) return; fondu = rel !== undefined ? borne(fondu + sens, 1, 10) : Math.round(1 + x * 9); return dire('Fondu : ' + fondu + ' s'); }
         if (sens) {
             if (a === 'cat') return categorie(sens);
             if (a === 'page') { page.pads = borne(page.pads + sens, 0, nbPages() - 1); bloc(); return dire('Page de pads ' + (page.pads + 1)); }
@@ -28483,7 +28498,7 @@ window.CTL = (() => {
     }
     /* Commandes qui valent sur tous les onglets */
     function partout(a, m) {
-        if (a === 'master') { if (m.x !== undefined) volumeGeneral(m.x); return true; }
+        if (a === 'master') { regler(m.x, m.rel); return true; }
         if (a === 'micro') { if (m.appui) handleHeaderMicroClick(); return true; }
         if (a === 'son') { const id = reglage().son; if (m.appui) { if (id && soundBoardPads[id]) lancerPad(id); else dire('Choisis d’abord le son de la régie sur la page du contrôleur.'); } return true; }
         const [t, n] = a.split(':');
@@ -28567,13 +28582,13 @@ window.CTL = (() => {
         son: () => reglage().son || '',
         choisirSon: id => { reglage().son = id; garder(); },
         info: () => ({ mel: actifSur('mel'), list: actifSur('list'), on: R.on, ok: etat === 'ok', message: tr(MESSAGES[etat]), appareils: pret() ? appareils.join(', ') : '', rate: R.on && /refus|erreur|aucun/.test(etat), vide: pret() && !Object.keys(R.sig).length && assistant < 0,
-            plat: actifSur('plat'), pads: actifSur('pads'), demande: assistant >= 0 ? NOM[TOUS[assistant][0]] : '', attend: !!apprendre }),
+            plat: actifSur('plat'), pads: actifSur('pads'), demande: assistant >= 0 ? NOM[TOUS[assistant][0]] : '', attend: !!apprendre, essai: tr(texteEssai) }),
         commande: (c, sel) => {
             if (c === 'fermer') return fermer();
             if (c === 'on') return activer(!R.on);
             if (c === 'reessayer') { acces = null; return activer(true); }
             if (c === 'config') return configurer();
-            if (c === 'lumieres') { fermer(); return testerLumieres(); }
+            if (c === 'lumieres') { apprendre = null; assistant = -1; return testerLumieres(); }
             if (c === 'tplat' || c === 'tpads' || c === 'tmel' || c === 'tlist') { const o = c.slice(1); R.tabs[o] = !actifSur(o); garder(); majClasses(); }
             if (c === 'apprendre') { apprendre = apprendre ? null : APP[sel] || null; assistant = -1; pris.clear(); }
             if (c === 'assistant') { assistant = 0; apprendre = null; pris.clear(); montrer(TOUS[0][0]); }
