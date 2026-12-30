@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V213, enregistrée le 30 décembre 2026, 18 h 31 (heure de Paris)
+  CE FICHIER : V214, enregistrée le 30 décembre 2026, 18 h 34 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V214 30 décembre 2026, 18 h 34
+       Téléphone : icônes du haut sur une seule ligne avec le même écart ; « Plus tard » sous « Mettre à jour ».
   V213 30 décembre 2026, 18 h 31
        Logo Sonopad revenu à sa taille d'avant sur tous les téléphones.
   V212 30 décembre 2026, 18 h 26
@@ -733,6 +735,18 @@
         #liveMenu button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #fff; font: 600 0.88rem inherit; text-align: left; cursor: pointer; } #liveMenu button:hover { background: color-mix(in srgb, var(--da-1) 14%, transparent); }
         #liveMenu i { width: 14px; height: 14px; flex: none; box-sizing: border-box; border-radius: 4px; border: 2px solid #6f8197; } #liveMenu button.on i { border-color: #00ff88; background: #00ff88; box-shadow: inset 0 0 0 2px var(--panel-color); }
         #liveMenu button:last-child i { border-radius: 50%; border-color: #ff3b5c; background: #ff3b5c; box-shadow: inset 0 0 0 2px var(--panel-color); } #liveMenu button.rec i { border-radius: 3px; box-shadow: none; } #liveMenu small { margin-left: auto; color: #ff3b5c; font-weight: 800; }
+        /* Téléphone debout : toutes les icônes du haut sur une seule ligne, même écart entre elles (les marges négatives enlèvent le vide propre à chaque icône) */
+        @media (max-width: 600px) {
+            html.phone-device.phone-device header .header-title-clean, html.phone-device.phone-device header .header-actions { display: contents; }
+            html.phone-device.phone-device header { justify-content: space-between; gap: 0; }
+            html.phone-device.phone-device header #logoBtn { flex: none; margin: 0 -2px; }
+            html.phone-device.phone-device header #homeHeaderBtn { margin: 0 -2.5px; }
+            html.phone-device.phone-device header #undoHeaderBtn { margin: 0 -4px 0 -2.5px; }
+            html.phone-device.phone-device header #quickScanHeaderBtn { margin: 0 -3px; }
+            html.phone-device.phone-device header #globalCueBtn { margin: 0 -2px 0 -5px; }
+            html.phone-device.phone-device header #masterControlGroup, html.phone-device.phone-device header #masterBtnLed { flex: none; margin: 0; }
+            html.phone-device.phone-device header .stop-square-btn { flex: none; margin: 0; }
+        }
         html.phone-device.sans-casque-haut #globalCueBtn, html:not(.phone-device) #rowCueTop { display: none !important; }
         .phone-device .hide-on-phone { display: none !important; }
 
@@ -8672,7 +8686,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V213 · 30 décembre 2026, 18 h 31</div>
+            <div class="hb-version" id="hbVersion">Version V214 · 30 décembre 2026, 18 h 34</div>
         </div>
     </div>
 
@@ -28789,6 +28803,7 @@ html .assign-rename-box .assign-apply-all-btn { width: 100%; min-height: 40px; }
 /* Nouvelle version en ligne */
 #majBandeau { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 100050; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; max-width: calc(100vw - 16px); box-sizing: border-box; background: #0d1224; color: #fff; border: 1px solid var(--da-1); border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65); font: 600 0.85rem system-ui, sans-serif; }
 #majBandeau button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 10px; cursor: pointer; font: 700 0.8rem system-ui, sans-serif; color: #fff; background: transparent; border: 1px solid #3a4a6a; }
+@media (max-width: 600px) { #majBandeau { display: grid; grid-template-columns: 1fr auto; width: max-content; } #majBandeau span { grid-column: 1; grid-row: 1 / 3; } #majBandeau button { grid-column: 2; } }
 #majBandeau button.oui { border-color: var(--da-1); background: linear-gradient(100deg, var(--da-mic), var(--da-mic-fin)); }
 </style>
 <script id="rp-maj">
