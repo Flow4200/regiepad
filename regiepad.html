@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V221, enregistrée le 30 décembre 2026, 19 h 33 (heure de Paris)
+  CE FICHIER : V222, enregistrée le 30 décembre 2026, 19 h 54 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V222 30 décembre 2026, 19 h 54
+       La roue de réglages passe par-dessus les noms de listes, fond transparent ; chaque liste garde sa propre recherche (texte et styles choisis).
   V221 30 décembre 2026, 19 h 33
        Roue de réglages des listes (réanalyser années, BPM, beat et kick ; options à l'ajout), année modifiable ou ajoutable dans ⋯, « no beat / no kick » affiché sur le lecteur (retour de test).
   V220 30 décembre 2026, 19 h 29
@@ -4065,7 +4067,10 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         html.pads-plein header, html.pads-plein .main-nav, html.pads-plein #categoriesWrapper, html.lp-plein header, html.lp-plein .main-nav, html.lp-plein #view-library > .pl-tabs { max-height: 0 !important; min-height: 0 !important; height: auto; overflow: hidden !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-top-width: 0 !important; border-bottom-width: 0 !important; opacity: 0; pointer-events: none; }
         .lp-tabs { display: flex; align-items: stretch; gap: 5px; margin-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--da-1) 25%, transparent); }
         .lp-tabs .lp-ong { flex: 1; min-width: 0; margin: 0; border: 0; }
-        #lpPage .lp-regl { flex: none; width: 34px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #9db0c4; }
+        #lpPage .lp-regl { position: absolute; right: 0; top: 0; bottom: 0; z-index: 3; width: 22px; padding: 0; display: flex; align-items: center; justify-content: flex-end; border: 0; border-radius: 0; background: transparent; color: #cfe0f2; }
+        #lpPage .lp-tabs { position: relative; }
+        #lpPage .lp-tabs .lp-ong { padding-right: 22px; }
+        #lpPage .lp-regl svg { width: 19px; height: 19px; }
         #lpPage .lp-neuf { flex: none; width: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px 10px 0 0; border: 1px solid var(--da-1); border-bottom: 0; background: color-mix(in srgb, var(--da-1) 12%, transparent); color: var(--da-1); }
         #lpPage .lp-ong button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #lpPage .lp-ong button.tire { border-color: var(--da-2); box-shadow: 0 0 10px var(--da-2); opacity: 0.85; }
         /* grandes listes : seules les lignes à l'écran sont mises en page, le changement d'onglet reste immédiat */
@@ -8746,7 +8751,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V221 · 30 décembre 2026, 19 h 33</div>
+            <div class="hb-version" id="hbVersion">Version V222 · 30 décembre 2026, 19 h 54</div>
         </div>
     </div>
 
@@ -25484,11 +25489,24 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }, 600);
 
     // La recherche et les styles cochés : gardés sur cet appareil, pour retrouver la même liste
-    let rechPrete = false;
+    let rechPrete = false, rechId = null, rechListes = {};
+    try { rechListes = JSON.parse(localStorage.getItem('rechListes')) || {}; } catch (e) {}
+    const rechActuelle = () => ({ o: !$('lpRech').hidden, q: $('lpRechIn').value, s: [...filtre.set], n: [...filtre.non] });
+    const garderRechListes = () => { try { if (rechId) rechListes[rechId] = rechActuelle(); localStorage.setItem('rechListes', JSON.stringify(rechListes)); } catch (e) {} };
+    // Chaque liste a sa recherche (texte et styles) : on range celle qu'on quitte, on reprend celle de la liste ouverte
+    function suivreRecherche(id) {
+        if (!rechPrete || id === rechId) return;
+        if (rechId) rechListes[rechId] = rechActuelle();
+        const g = rechListes[id] || {};
+        $('lpRechIn').value = g.q || ''; $('lpRech').hidden = !g.o; filtre.id = id; filtre.set.clear(); filtre.non.clear();
+        (g.s || []).forEach(t => filtre.set.add(t)); (g.n || []).forEach(t => filtre.non.add(t));
+        rechId = id; garderRechListes();
+    }
     function garderFiltres() {
         if (!rechPrete) return;
         const i = $('lpRechIn'), c = $('lpCherche'); if (!i || !c) return;
         try { localStorage.setItem('repriseRecherche', JSON.stringify({ ouvert: !$('lpRech').hidden, q: i.value, liste: filtre.id, styles: [...filtre.set], non: [...filtre.non], tous: stylesTous, pads: c.value })); } catch (e) {}
+        garderRechListes();
     }
     setInterval(() => { if (!document.hidden) garderFiltres(); }, 2000);
     addEventListener('pagehide', garderFiltres);
@@ -25503,6 +25521,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             }
         } catch (e) {}
         rechPrete = true;
+        const ici = courante().id;
+        if (rechListes[ici]) { suivreRecherche(ici); dessiner(); } else rechId = ici;
     }, 700);
 
     // --- La page ---
@@ -25912,7 +25932,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const mettre = (but, neuve) => {
             const deja = new Set(but.sons.map(cleSon)), plus = pris.filter(y => !deja.has(cleSon(y)));
             plus.forEach(y => but.sons.push({ ...y, u: cle('l'), ...(y.f ? { f: { ...y.f } } : {}) }));
-            if (neuve) { $('lpRech').hidden = true; $('lpRechIn').value = ''; filtre.set.clear(); filtre.non.clear(); R.sel = but.id; garder(); }
+            if (neuve) { R.sel = but.id; garder(); }
             change();
             const n = plus.length; showAppNotice(n ? n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à « ' + but.nom + ' ».' : 'Ces morceaux sont déjà dans « ' + but.nom + ' ».', n ? 'success' : 'info');
         };
@@ -25970,6 +25990,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const s = courante(), l = lignes(s.id);
         if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join('') + '<button type="button" class="lp-enregs" data-e="enregs">Mes enregistrements</button>');
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
+        suivreRecherche(courante().id);
         met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge') + outil('slam', '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', 'Slam'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
