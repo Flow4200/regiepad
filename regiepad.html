@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V217, enregistrée le 30 décembre 2026, 18 h 47 (heure de Paris)
+  CE FICHIER : V218, enregistrée le 30 décembre 2026, 18 h 50 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V218 30 décembre 2026, 18 h 50
+       La barre du scan reste en bas dès qu'on quitte le menu.
   V217 30 décembre 2026, 18 h 47
        En recherche, un appui long (ou clic droit sur PC) sur un style le met en rouge et l'exclut ; un autre l'annule.
   V216 30 décembre 2026, 18 h 44
@@ -8701,7 +8703,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V217 · 30 décembre 2026, 18 h 47</div>
+            <div class="hb-version" id="hbVersion">Version V218 · 30 décembre 2026, 18 h 50</div>
         </div>
     </div>
 
@@ -11961,6 +11963,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             if (bgScanState.running) barre.firstChild.style.width = bgScanState.percent + '%';
             document.querySelectorAll('.scan-fond-choix').forEach(l => { l.style.display = bgScanState.running ? 'flex' : 'none'; if (!ouverte) l.firstChild.checked = false; });
         }
+        // La barre du bas suit aussi les menus qu'on ouvre ou ferme, sans attendre des nouvelles du scan
+        setInterval(() => { if (!document.hidden && (bgScanState.running || document.documentElement.classList.contains('scan-fond'))) majBarreScan(); }, 300);
 
         function syncScanModalsWithBackgroundState() {
             const hdrBtn = document.getElementById('quickScanHeaderBtn');
