@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V196, enregistrée le 30 décembre 2026, 7 h 54 (heure de Paris)
+  CE FICHIER : V197, enregistrée le 30 décembre 2026, 7 h 54 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V197 30 décembre 2026, 7 h 54
+       Playlist : bouton « Affichage » au-dessus de la liste, pour montrer ou cacher le casque et la colonne « Contenu » (B = pas de rythme, K = pas de grosse caisse, V = voix).
   V196 30 décembre 2026, 7 h 54
        Mix : option « Morceau chanté : finir au frein, puis drop » (désactivée au départ), annoncée dans le lecteur.
   V195 30 décembre 2026, 7 h 51
@@ -4005,6 +4007,15 @@
         html:not(.phone-device) #lpLignes .lp-cas { height: 26px; } html:not(.phone-device) #lpLignes .lp-vide { width: 26px; }
         #lpColonnes .lp-casm { position: absolute; right: 67px; top: 0; height: 26px; padding: 0; color: #9db0c4; } #lpColonnes .lp-casm.on { color: #00f3ff; }
         .phone-device #lpColonnes { padding: 0; min-height: 30px; } .phone-device #lpColonnes .lp-casm { right: 71px; height: 30px; }
+        .lp-bkv { flex: none; width: 30px; display: grid; grid-template-columns: repeat(3, 10px); justify-items: center; font-size: 0.66rem; font-weight: 800; color: #c9a8ff; } .lp-bkv i { font-style: normal; }
+        #lpColonnes .lp-bkvt { position: absolute; right: 99px; top: 0; width: 30px; line-height: 26px; text-align: center; font-size: 0.66rem; font-weight: 800; color: #9db0c4; }
+        #lpColonnes.avec-cont { padding-right: 141px; } #lpColonnes.sans-cas { padding-right: 75px; } #lpColonnes.sans-cas.avec-cont { padding-right: 109px; } #lpColonnes.sans-cas .lp-bkvt { right: 67px; }
+        .phone-device #lpColonnes, .phone-device #lpColonnes.avec-cont, .phone-device #lpColonnes.sans-cas { padding: 0; } .phone-device #lpColonnes .lp-bkvt { right: 103px; line-height: 30px; } .phone-device #lpColonnes.sans-cas .lp-bkvt { right: 71px; }
+        #lpColonnes .lp-affb { position: absolute; left: 0; top: 0; height: 26px; width: 40px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0; } #lpColonnes .lp-affb span { display: none; }
+        .lp-affb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .phone-device #lpColonnes .lp-affb { width: auto; height: 30px; padding: 0 8px; font-size: 0.78rem; } .phone-device #lpColonnes .lp-affb span { display: inline; }
+        .lp-affm { position: absolute; left: 0; top: 100%; z-index: 30; min-width: 190px; padding: 6px; display: flex; flex-direction: column; gap: 2px; border-radius: 10px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); }
+        #lpColonnes .lp-affm button { display: flex; align-items: center; gap: 9px; padding: 9px 8px; font-size: 0.86rem; color: #fff; text-align: left; } .lp-affm button i { width: 15px; height: 15px; flex: none; border-radius: 4px; border: 2px solid #6f8197; box-sizing: border-box; } .lp-affm button.on i { border-color: var(--da-1); background: var(--da-1); box-shadow: inset 0 0 0 2px var(--panel-color); }
         #lpColonnes button { padding: 4px 0; border: 0; background: none; color: #9db0c4; font: 600 0.74rem inherit; text-align: center; white-space: nowrap; cursor: pointer; } #lpColonnes .lp-fl { font-style: normal; font-size: 0.62rem; margin-left: 4px; opacity: 0.35; } #lpColonnes button.on .lp-fl { opacity: 1; } .lp-cols .c-bpm, .lp-cols .c-t { text-align: center; } #lpColonnes button.on, #lpColonnes button:hover { color: var(--da-1); }
         .lp-cols span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: #a9b7cb; } .lp-cols .c-ti b { display: inline; color: #fff; }
         .lp-cols .c-bpm { color: var(--da-1); font-weight: 700; font-size: 0.86rem; } .lp-vide { width: 30px; flex: none; }
@@ -8565,7 +8576,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V196 · 30 décembre 2026, 7 h 54</div>
+            <div class="hb-version" id="hbVersion">Version V197 · 30 décembre 2026, 7 h 54</div>
         </div>
     </div>
 
@@ -25560,6 +25571,13 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     // Seules les lignes visibles (et une vingtaine autour) sont dans la page ; le reste est remplacé par du vide de même hauteur.
     let lv = null, lvCle = '', lvA = 0, lvB = 0, lvTout = false, lvPas = 56;
+    // Affichage de la liste (choix gardé sur l'appareil) : le casque, et la colonne « Contenu » (B, K, V)
+    var affChoix = null, affOuvert = false;
+    function aff() {
+        if (!affChoix) { try { affChoix = JSON.parse(localStorage.getItem('lpAffichage')) || {}; } catch (e) { affChoix = {}; } }
+        return { cas: affChoix.cas !== false, cont: affChoix.cont === undefined ? !tel() : !!affChoix.cont };
+    }
+    const bkv = x => '<span class="lp-bkv" title="B : pas de rythme · K : pas de grosse caisse · V : voix">' + [['B', 'Nobeat'], ['K', 'Nokick'], ['V', 'Vocal']].map(([l, n]) => '<i>' + (x.tags.includes(n) ? l : '') + '</i>').join('') + '</span>';
     function ligneHtml(x) {
         const { s, ensuite, pc } = lv;
             const cas = casqueDe(s, x), p = x.pad, on = L.src === s.id && L.cur === x.u, c = p ? plCatColor(p.category) : '#56647a';
@@ -25568,7 +25586,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : passe} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
                 ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
-                <button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>
+                ${aff().cont ? bkv(x) : ''}
+                ${aff().cas ? `<button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>` : ''}
                 ${p || x.abs ? '<i class="lp-vide"></i>' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
     }
@@ -25618,7 +25637,11 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || otes.size || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
         const tete = `<button type="button" class="lp-cas lp-casm${s.casque ? ' on' : ''}" data-e="casm" title="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}" aria-label="${s.casque === 'oui' ? 'Tous au casque' : s.casque === 'non' ? 'Tous dans la salle' : 'Chacun son casque'}">${CASQUE(s.casque === 'non', s.casque === 'oui')}</button>`;
-        met($('lpColonnes'), !tout.length ? '' : tete + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
+        const A = aff(), col = $('lpColonnes');
+        col.classList.toggle('sans-cas', !A.cas); col.classList.toggle('avec-cont', A.cont);
+        const coche = (k, n) => `<button type="button" class="${A[k] ? 'on' : ''}" data-e="affc" data-v="${k}" aria-pressed="${A[k]}"><i></i><span>${n}</span></button>`;
+        const reglage = `<button type="button" class="lp-affb" data-e="affb" title="Affichage" aria-label="Affichage" aria-expanded="${affOuvert}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.5 12 18.5 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Affichage</span></button>${affOuvert ? `<div class="lp-affm">${coche('cas', 'Casque')}${coche('cont', 'Contenu (B, K, V)')}</div>` : ''}`;
+        met(col, !tout.length ? '' : reglage + (A.cont ? '<span class="lp-bkvt" title="Contenu">BKV</span>' : '') + (A.cas ? tete : '') + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
         const racine = texteRech(), vus = chercher(l);
         const ensuite = L.src === s.id && L.etat ? apres() : null;
         lv = { s, vus, ensuite, pc, vide: racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>' };
@@ -26188,6 +26211,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (L.src === s.id && L.cur === u) appliquerCasque();
             dessiner();
         },
+        affb: () => { affOuvert = !affOuvert; },
+        affc: b => { const A = aff(); A[b.dataset.v] = !A[b.dataset.v]; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} },
         casm: () => {
             const s = courante(); recordUndoSnapshot('Casque de la liste');
             if (!s.casque) s.casque = 'oui'; else if (s.casque === 'oui') s.casque = 'non'; else delete s.casque;
@@ -26276,6 +26301,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const el = [...$('view-library').querySelectorAll('.lp-li.cur')].find(x => x.offsetParent);
         if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
+    document.addEventListener('click', e => { if (affOuvert && e.target.closest && !e.target.closest('.lp-affb, .lp-affm')) { affOuvert = false; dessiner(); } });
     lec.addEventListener('click', e => { if (!e.target.closest('button, [data-e], input, .lp-bar, .lp-pil')) montrerVert(); });
     var bougeT = 0;   // dernier défilement fait par l'utilisateur dans la playlist
     ['touchmove', 'wheel'].forEach(n => addEventListener(n, e => { if (e.target.closest && e.target.closest('#view-library')) bougeT = Date.now(); }, { capture: true, passive: true }));

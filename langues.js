@@ -2655,6 +2655,9 @@ window.SONOPAD_DICO = {
 "Voir les touches sur l’écran": ["Show the keys on screen", "Ver las teclas en la pantalla"],
 "Dernière étape : apprends les touches.": ["Last step: teach the keys.", "Último paso: enseña las teclas."],
 "Sans cela, la console ne commande rien. Appuie sur « Apprendre toutes les touches », puis sur chaque touche demandée.": ["Without this, the console controls nothing. Press “Learn all the keys”, then each key you are asked for.", "Sin esto, la consola no controla nada. Pulsa «Aprender todas las teclas» y luego cada tecla que se pida."],
-"Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.": ["Key not learned yet: open “Controller” and teach the keys.", "Tecla aún no aprendida: abre «Controlador» y enseña las teclas."]
+"Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.": ["Key not learned yet: open “Controller” and teach the keys.", "Tecla aún no aprendida: abre «Controlador» y enseña las teclas."],
+  "Contenu": ["Content","Contenido"],
+  "Contenu (B, K, V)": ["Content (B, K, V)","Contenido (B, K, V)"],
+  "B : pas de rythme · K : pas de grosse caisse · V : voix": ["B: no beat · K: no kick · V: vocals","B: sin ritmo · K: sin bombo · V: voz"]
 };
 window.sonoDemarrer();
