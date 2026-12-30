@@ -2674,6 +2674,14 @@ window.SONOPAD_DICO = {
   "Mode live : garder l’écran allumé": ["Live mode: keep the screen on","Modo directo: mantener la pantalla encendida"],
   "Enregistrer le live": ["Record the live show","Grabar el directo"],
   "Arrêter l’enregistrement": ["Stop recording","Detener la grabación"],
-  "Ce navigateur ne sait pas garder l’écran allumé.": ["This browser can't keep the screen on.","Este navegador no puede mantener la pantalla encendida."]
+  "Ce navigateur ne sait pas garder l’écran allumé.": ["This browser can't keep the screen on.","Este navegador no puede mantener la pantalla encendida."],
+  "Annuler (en attente du son)": ["Cancel (waiting for sound)", "Cancelar (esperando el sonido)"],
+  "Nouvel enregistrement": ["New recording", "Nueva grabación"],
+  "Ici, le fichier ira dans tes téléchargements.": ["Here the file will go to your downloads.", "Aquí el archivo irá a tus descargas."],
+  "Lancer au départ du son": ["Start when the sound starts", "Empezar cuando empiece el sonido"],
+  "Choisir le fichier": ["Choose the file", "Elegir el archivo"],
+  "Mix enregistré dans le fichier choisi.": ["Mix saved to the chosen file.", "Mezcla guardada en el archivo elegido."],
+  "L’enregistrement partira au premier son.": ["Recording will start at the first sound.", "La grabación empezará con el primer sonido."],
+  "Enregistrement annulé.": ["Recording cancelled.", "Grabación cancelada."]
 };
 window.sonoDemarrer();

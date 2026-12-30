@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V211, enregistrée le 30 décembre 2026, 18 h 13 (heure de Paris)
+  CE FICHIER : V212, enregistrée le 30 décembre 2026, 18 h 26 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V212 30 décembre 2026, 18 h 26
+       Bouton LIVE plus petit ; enregistrement : choix du fichier, départ au premier son, durée en rouge ; pourcentage du volume dans le bouton vert sur téléphone ; logo à sa taille d'avant.
   V211 30 décembre 2026, 18 h 13
        Mix : le marquage automatique « vocal » devient une option, désactivée au départ. Désactivée, seules les marques mises à la main comptent.
   V210 30 décembre 2026, 17 h 50
@@ -709,16 +711,24 @@
         html.phone-device .pc-only { display: none !important; }
         html.phone-device #globalCueBtn { width: 26px; min-width: 0; padding: 0; margin: 0; flex: none; } html.phone-device #globalCueBtn svg.headset-icon { width: 23px; height: 23px; }
         @media (max-width: 359px) { html.phone-device:not(.sans-casque-haut) #homeHeaderBtn { margin-right: -4px; } }
-        html #hdrRec { display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; height: 26px; min-width: 0; flex: none; padding: 0 7px; margin: 0 2px; border-radius: 13px; border: 1.5px solid currentColor; background: none; font: 800 0.68rem/1 inherit; letter-spacing: 0.06em; }
-        #hdrRec i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+        html #hdrRec { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: 28px; min-width: 0; flex: none; padding: 0; margin: 0 2px; border: 0; background: none; overflow: visible; }
+        #hdrRec svg { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+        #recTemps { display: none; font: 800 0.95rem/1 system-ui, sans-serif; color: #ff3b5c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #hdrRec.is-regle #recTemps { display: block; }
         html[data-entete] #hdrRec.live-on { color: #00ff88; } html[data-entete] body #hdrRec.is-regle { color: #ff3b5c; }
-        #hdrRec.is-regle i { animation: liveClignote 1s steps(2, start) infinite; } @keyframes liveClignote { to { visibility: hidden; } }
-        html.phone-device #hdrRec { padding: 0 4px; margin: 0; gap: 3px; font-size: 0.6rem; letter-spacing: 0; } html.phone-device #hdrRec i { width: 6px; height: 6px; }
+        #hdrRec.is-attente svg { animation: liveClignote 1s steps(2, start) infinite; } @keyframes liveClignote { to { opacity: 0.35; } }
+        html.phone-device #hdrRec { margin: 0; height: 23px; width: 23px; } html.phone-device #hdrRec svg { width: 23px; height: 23px; }
+        html.phone-device #recTemps { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 8px; line-height: 1.2; font-weight: 700; pointer-events: none; }
         html.phone-device .header-actions { gap: 4px; } html.phone-device .header-actions > * { margin-left: 0; margin-right: 0; }
         html.phone-device #hdrRec i { display: none; } html.phone-device #hdrRec { padding: 0 3px; font-size: 0.58rem; }
-        @media (max-width: 429px) { html.phone-device #logoBtn { zoom: 0.9; } }
-        @media (max-width: 399px) { html.phone-device #logoBtn { zoom: 0.8; } }
+        @media (max-width: 393px) { html.phone-device #logoBtn { zoom: 0.8; } }
         @media (max-width: 359px) { html.phone-device #logoBtn { zoom: 0.68; } }
+        #recDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
+        #recDlg form { width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 14px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); color: #fff; }
+        #recDlg h3 { margin: 0; font-size: 1rem; } #recDlg p { margin: -8px 0 0; font-size: 0.75rem; color: #9fb0c4; }
+        #recDlg .nom { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; } #recDlg input[type=text] { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #44566c; background: #0b111b; color: #fff; font-size: 16px; }
+        #recDlg .coche { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 0.9rem; cursor: pointer; } #recDlg input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--da-1); }
+        #recDlg div { display: flex; justify-content: flex-end; gap: 8px; } #recDlg button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #44566c; background: none; color: #fff; font-weight: 700; cursor: pointer; } #recDlg button[type=submit] { border-color: #ff3b5c; background: #ff3b5c; }
         #liveMenu { position: fixed; z-index: 100001; width: max-content; max-width: calc(100vw - 16px); padding: 6px; display: flex; flex-direction: column; gap: 4px; border-radius: 12px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); }
         #liveMenu button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #fff; font: 600 0.88rem inherit; text-align: left; cursor: pointer; } #liveMenu button:hover { background: color-mix(in srgb, var(--da-1) 14%, transparent); }
         #liveMenu i { width: 14px; height: 14px; flex: none; box-sizing: border-box; border-radius: 4px; border: 2px solid #6f8197; } #liveMenu button.on i { border-color: #00ff88; background: #00ff88; box-shadow: inset 0 0 0 2px var(--panel-color); }
@@ -5749,7 +5759,8 @@
         .hb-top svg .plein { fill: var(--da-1); }
         html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
         #daRapide .hb-tete { margin-bottom: 8px; }
-        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""])::after { content: attr(data-pct); position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 700 9px/1.2 system-ui, sans-serif; color: #00ff66; pointer-events: none; }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""])::after { content: attr(data-pct); position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 800 8px/1 system-ui, sans-serif; color: #000; pointer-events: none; }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]) svg { width: 17px; height: 17px; transform: translateY(-4px); }
         html.phone-device #masterBtnLed { position: relative; overflow: visible; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
@@ -5878,7 +5889,7 @@
         <div class="header-actions">
             <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
-            <button type="button" class="icon-btn header-audio-btn" id="hdrRec" onclick="ouvrirLive()" title="Live" aria-label="Live" aria-haspopup="true" aria-expanded="false"><i></i><span>LIVE</span></button>
+            <button type="button" class="icon-btn header-audio-btn" id="hdrRec" onclick="ouvrirLive()" title="Live" aria-label="Live" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M4.6 9v6H7M9.2 9v6M11.2 9l1.9 6L15 9M19.4 9h-2.6v6h2.6M16.8 12h2.2"/></svg><small id="recTemps"></small></button>
             <button type="button" class="icon-btn header-audio-btn global-cue-btn" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
             </button>
@@ -8661,7 +8672,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V211 · 30 décembre 2026, 18 h 13</div>
+            <div class="hb-version" id="hbVersion">Version V212 · 30 décembre 2026, 18 h 26</div>
         </div>
     </div>
 
@@ -13590,17 +13601,19 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         function modeLive() { try { return localStorage.getItem('modeLive') === '1'; } catch (e) { return false; } }
         function majLive() {
             const b = document.getElementById('hdrRec'); if (!b) return;
-            const t = window.MIXPLAT ? MIXPLAT.tempsRec() : null, on = modeLive();
+            const t = window.MIXPLAT ? MIXPLAT.tempsRec() : null, on = modeLive(), attend = !!(window.MIXPLAT && MIXPLAT.attendRec());
+            const duree = t === null ? '' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+            document.getElementById('recTemps').textContent = duree; b.classList.toggle('is-attente', attend);
             b.classList.toggle('live-on', on); b.classList.toggle('is-regle', t !== null);
             const m = document.getElementById('liveMenu'); if (!m) return;
             const [mode, rec] = m.querySelectorAll('button');
             mode.classList.toggle('on', on); mode.setAttribute('aria-pressed', on);
-            const txt = t === null ? 'Enregistrer le live' : 'Arrêter l’enregistrement';
+            const txt = t === null ? 'Enregistrer le live' : attend ? 'Annuler (en attente du son)' : 'Arrêter l’enregistrement';
             const s = rec.querySelector('span'); if (s.textContent !== txt) s.textContent = txt;
-            rec.querySelector('small').textContent = t === null ? '' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+            rec.querySelector('small').textContent = duree;
             rec.classList.toggle('rec', t !== null);
         }
-        setInterval(() => { if (document.getElementById('liveMenu') || document.querySelector('#hdrRec.is-regle')) majLive(); }, 500);
+        setInterval(majLive, 500);
         setTimeout(majLive, 0);
         function fermerLive() {
             const m = document.getElementById('liveMenu'); if (m) m.remove();
@@ -23020,15 +23033,38 @@ let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidt
 const plat=$('plat');let platLu=false,platMax=false;
 const reg=()=>D().reglages||(D().reglages={});
 /* Enregistrer ce qui sort dans la salle (pads et platines passent par le bus principal). Les vidéos YouTube n'y passent pas. */
-const ENREG=(()=>{let rec=null,dest=null,morceaux=[],debut=0,veille=0;
-  const brancher=()=>{const R=audioOutputRoutes.master;for(const n of[R&&R.compressorNode,R&&R.bypassGainNode])if(n)try{n.connect(dest)}catch(e){}};
-  function finir(){clearInterval(veille);const R=audioOutputRoutes.master;for(const n of[R&&R.compressorNode,R&&R.bypassGainNode])if(n)try{n.disconnect(dest)}catch(e){}
-    const type=rec.mimeType||'audio/webm',b=new Blob(morceaux,{type}),a=document.createElement('a'),d=new Date,z=n=>String(n).padStart(2,'0');rec=null;morceaux=[];
-    a.href=URL.createObjectURL(b);a.download=`mix-sonopad-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.${/mp4/.test(type)?'m4a':'webm'}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Mix enregistré dans tes téléchargements.',5000)}
-  addEventListener('beforeunload',e=>{if(rec){e.preventDefault();e.returnValue=''}});
-  return{temps:()=>rec?Math.floor((Date.now()-debut)/1000):null,
-    basculer(){if(rec)return rec.stop();if(!window.MediaRecorder)return toast('Ce navigateur ne sait pas enregistrer.');const ctx=getSharedAudioContext();if(!ctx)return;getGlobalOutputBusNode('master');dest=ctx.createMediaStreamDestination();brancher();veille=setInterval(brancher,1000);
-      const t=['audio/webm;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));rec=new MediaRecorder(dest.stream,t?{mimeType:t,audioBitsPerSecond:192000}:{});morceaux=[];rec.ondataavailable=e=>{if(e.data.size)morceaux.push(e.data)};rec.onstop=finir;rec.start(1000);debut=Date.now();toast('Enregistrement du mix lancé.')}}})();
+const ENREG=(()=>{let rec=null,dest=null,retard=null,ecoute=null,morceaux=[],debut=0,veille=0,guet=0,fichier=null,nom='';
+  const sorties=()=>{const R=audioOutputRoutes.master;return[R&&R.compressorNode,R&&R.bypassGainNode].filter(Boolean)};
+  /* Le son passe par un court retard avant l'enregistreur : on l'entend venir, rien n'est coupé au début */
+  const brancher=()=>{for(const n of sorties())for(const c of[retard,ecoute])if(c)try{n.connect(c)}catch(e){}};
+  function nettoyer(){clearInterval(veille);clearInterval(guet);guet=0;for(const n of sorties())for(const c of[retard,ecoute])if(c)try{n.disconnect(c)}catch(e){}try{retard&&retard.disconnect()}catch(e){}retard=ecoute=null}
+  function telecharger(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Mix enregistré dans tes téléchargements.',5000)}
+  async function finir(){nettoyer();const b=new Blob(morceaux,{type:rec.mimeType||'audio/webm'}),h=fichier;rec=null;fichier=null;morceaux=[];majLive();
+    if(!h)return telecharger(b);
+    try{const w=await h.createWritable();await w.write(b);await w.close();toast('Mix enregistré dans le fichier choisi.',5000)}catch(e){console.warn('Enregistrement',e);telecharger(b)}}
+  const format=()=>['audio/webm;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+  const ext=()=>/mp4/.test(format()||'')?'.m4a':'.webm';
+  const propose=()=>{const d=new Date,z=n=>String(n).padStart(2,'0');return`mix-sonopad-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}`};
+  function lancer(auSon){const ctx=getSharedAudioContext();if(!ctx||rec)return;getGlobalOutputBusNode('master');dest=ctx.createMediaStreamDestination();retard=ctx.createDelay(1);retard.delayTime.value=auSon?.15:0;retard.connect(dest);
+    const t=format();rec=new MediaRecorder(dest.stream,t?{mimeType:t,audioBitsPerSecond:192000}:{});morceaux=[];rec.ondataavailable=e=>{if(e.data.size)morceaux.push(e.data)};rec.onstop=finir;
+    const partir=()=>{clearInterval(guet);guet=0;rec.start(1000);debut=Date.now();toast('Enregistrement du mix lancé.');majLive()};
+    if(auSon){ecoute=ctx.createAnalyser();ecoute.fftSize=2048;const v=new Float32Array(2048);guet=setInterval(()=>{ecoute.getFloatTimeDomainData(v);if(v.some(x=>Math.abs(x)>.004))partir()},20)}
+    brancher();veille=setInterval(brancher,1000);
+    if(auSon){toast('L’enregistrement partira au premier son.');majLive()}else partir()}
+  function fermer(){const d=document.getElementById('recDlg');if(d)d.remove()}
+  function demander(){fermer();const choix=!!window.showSaveFilePicker,d=document.createElement('div');d.id='recDlg';
+    let auSon=true;try{auSon=localStorage.getItem('recAuSon')!=='0'}catch(e){}
+    d.innerHTML='<form><h3>Nouvel enregistrement</h3>'+(choix?'':'<label class="nom"><span>Nom du fichier</span><input type="text" name="nom" autocomplete="off"></label><p>Ici, le fichier ira dans tes téléchargements.</p>')+'<label class="coche"><input type="checkbox" name="son"><span>Lancer au départ du son</span></label><div><button type="button">Annuler</button><button type="submit">'+(choix?'Choisir le fichier':'Enregistrer')+'</button></div></form>';
+    const hote=document.fullscreenElement;(hote&&hote!==document.documentElement?hote:document.body).appendChild(d);const f=d.querySelector('form'),son=f.elements.son;son.checked=auSon;if(!choix)f.elements.nom.value=propose();
+    d.querySelector('button[type=button]').onclick=fermer;d.onclick=e=>{if(e.target===d)fermer()};d.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')fermer()};
+    f.onsubmit=async e=>{e.preventDefault();const s=son.checked;try{localStorage.setItem('recAuSon',s?'1':'0')}catch(x){}
+      nom=(choix?propose():f.elements.nom.value.replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(webm|m4a)$/i,'').trim()||propose())+ext();fichier=null;
+      if(choix)try{fichier=await showSaveFilePicker({suggestedName:nom,types:[{description:'Audio',accept:{[ext()==='.m4a'?'audio/mp4':'audio/webm']:[ext()]}}]})}catch(x){if(x&&x.name==='AbortError')return;console.warn('Choix du fichier',x)}
+      fermer();lancer(s)}}
+  addEventListener('beforeunload',e=>{if(rec&&rec.state!=='inactive'){e.preventDefault();e.returnValue=''}});
+  return{temps:()=>!rec?null:guet?0:Math.floor((Date.now()-debut)/1000),attend:()=>!!guet,
+    basculer(){if(rec){if(guet){nettoyer();rec=null;fichier=null;toast('Enregistrement annulé.');majLive();return}return rec.stop()}
+      if(!window.MediaRecorder)return toast('Ce navigateur ne sait pas enregistrer.');demander()}}})();
 window.MIXPLAT={
   /* Contrôleur USB sur le Mélangeur */
   mel(a,m){const appui=m.appui!==false&&(m.appui||m.sens);
@@ -23040,7 +23076,7 @@ window.MIXPLAT={
     const q={xa:'[data-a=xa]',xb:'[data-a=xb]',go:'[data-a=go]',gel:'#ps',tf:'#tf',slam:'#slm',dur:'[data-a=dur]'}[a],b=q&&root.querySelector(q);if(b)b.click()},
   nomTouche:c=>kbLabel(c),
   couleurs:COUL,
-  enregistrer:()=>ENREG.basculer(),tempsRec:()=>ENREG.temps(),
+  enregistrer:()=>ENREG.basculer(),tempsRec:()=>ENREG.temps(),attendRec:()=>ENREG.attend(),
   ctx:getSharedAudioContext,bus:r=>getGlobalOutputBusNode(r),vol:()=>isMuted?0:masterVolume*RAPIDE.baisse,rapide:(e,t)=>RAPIDE.touche(e,t),rapideFin:e=>RAPIDE.relacher(e.code,true),
   /* Le casque n'est proposé que s'il ne risque pas de sortir dans la salle */
   casque:()=>lrSplitActive?'gd':separateAudioOutputRoutingEnabled&&cueAudioDeviceId!==masterAudioDeviceId?'deux':'',reglages:()=>{plein(false);openAudioSettingsModal()},
