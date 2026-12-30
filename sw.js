@@ -3,7 +3,7 @@
    la copie gardée ne sert que quand il ne répond pas. Rien de Supabase (comptes, sons) n'est gardé ici. */
 const CACHE = 'sonopad-v1';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-const BASE = ['./regiepad.html', './manifest.json', './manifest.en.json', './manifest.es.json', './langues.js', './icone_sonopad-180.png', './icone_sonopad-192.png', SDK];
+const BASE = ['./regiepad.html', './manifest.json', './manifest.en.json', './manifest.es.json', './manifest-pc.json', './manifest-pc.en.json', './manifest-pc.es.json', './langues.js', './icone_sonopad-180.png', './icone_sonopad-192.png', SDK];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(BASE.map(u => c.add(u)))).then(() => self.skipWaiting()));
