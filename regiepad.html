@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V216, enregistrée le 30 décembre 2026, 18 h 44 (heure de Paris)
+  CE FICHIER : V217, enregistrée le 30 décembre 2026, 18 h 47 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V217 30 décembre 2026, 18 h 47
+       En recherche, un appui long (ou clic droit sur PC) sur un style le met en rouge et l'exclut ; un autre l'annule.
   V216 30 décembre 2026, 18 h 44
        Enregistrement du live en MP3 et liste « Mes enregistrements » (écouter, télécharger, supprimer), sur l'appareil.
   V215 30 décembre 2026, 18 h 36
@@ -4072,6 +4074,7 @@
         .lp-li em.bpmv, .lp-de em.bpmv { border: 0; padding: 0; background: none; color: var(--da-1); font-style: normal; font-weight: 700; opacity: 1; }
         #lpStyles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-bottom: 6px; } #lpStyles .pl-chips { flex: 1; min-width: 0; margin: 0; max-height: 58px; overflow: hidden; } #lpStyles.tous .pl-chips { max-height: none; }
         html #lpStyles .pl-chip::before { display: none !important; }
+        html #lpStyles .pl-chips .pl-chip.exclu { color: #fff !important; background: #d01844 !important; border-color: #ff3b5c !important; box-shadow: 0 0 7px rgba(255, 59, 92, 0.6) !important; }
         html #lpStyles .pl-chip.vise { border-color: var(--da-1) !important; box-shadow: 0 0 7px var(--da-1); color: #fff; }
         .lp-sttous { flex: 1 0 100%; border: 0; background: none; color: #c3d0e2; font-size: 0.8rem; text-align: left; padding: 6px 4px; cursor: pointer; }
         .lp-suite { flex: none; border: 0; background: none; color: var(--da-1); font-size: 0.8rem; padding: 6px 8px; cursor: pointer; } .lp-rendre { opacity: 0.75; }
@@ -8698,7 +8701,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V216 · 30 décembre 2026, 18 h 44</div>
+            <div class="hb-version" id="hbVersion">Version V217 · 30 décembre 2026, 18 h 47</div>
         </div>
     </div>
 
@@ -24243,7 +24246,9 @@ return{besoin,sortie,parler,stopPlatines,platines,
         r = { st: st.join(' '), tags: motsStyle(st.join(' ')), art: i > 0 ? n.slice(0, i).trim() : '', tit: (i > 0 ? n.slice(i + l).trim() : n) || n };
         lus.set(nom, r); return r;
     }
-    const filtre = { id: null, set: new Set() };
+    const filtre = { id: null, set: new Set(), non: new Set() };
+    // Styles exclus par appui long : seulement tant que la recherche est ouverte
+    const exclus = () => $('lpRech') && !$('lpRech').hidden ? filtre.non : null;
     // Plusieurs styles : le morceau doit les avoir tous ; option décochée (R.stOu) : au moins un
     const garde = x => { const c = [...filtre.set]; return R.stOu ? c.some(t => x.tags.includes(t)) : c.every(t => x.tags.includes(t)); };
     let stylesTous = false, D_OTES = null;
@@ -24296,7 +24301,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (garde && garde.sig === sig) { const par = new Map(l.map(x => [x.u, x])); l = garde.ordre.map(u => par.get(u)); }
             else { trier(l, s); triGarde.set(s.id, { sig, ordre: l.map(x => x.u) }); }
         }
-        if (filtre.id === s.id && filtre.set.size) return l.filter(garde);
+        if (filtre.id === s.id) { if (filtre.set.size) l = l.filter(garde); const non = exclus(); if (non && non.size) l = l.filter(x => !x.tags.some(t => non.has(t))); }
         return l;
     }
     const trouver = (src, u) => { const s = suite(src), x = s && s.sons.find(y => y.u === u); return x ? ligne(x) : null; };
@@ -24946,7 +24951,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     let suivCache = { t: 0 };
     const suivVu = () => { if (!L.src || !L.cur) return null; const c = suivCache, n = performance.now(); if (c.cur !== L.cur || c.force !== L.force || n - c.t > 4000) suivCache = { t: n, cur: L.cur, force: L.force, u: apres() }; return suivCache.u; };
     const choixListe = id => { const l = onglets(), j = L.src && suite(L.src); return id && (l.find(s => s.id === id) || j && j.id === id && j) || j || courante(); };
-    E.sigPlatines = id => { const s = choixListe(id); return [s.id, s.sons.length, L.src, L.cur, L.etat, suivVu(), onglets().map(o => o.nom + o.sons.length).join(), s.sons.reduce((n, x) => n + (x.f && MIXPLAT.fichiers()[cleBpm(x.f)] ? 1 : 0), 0), [...filtre.set].join()].join('|'); };
+    E.sigPlatines = id => { const s = choixListe(id); return [s.id, s.sons.length, L.src, L.cur, L.etat, suivVu(), onglets().map(o => o.nom + o.sons.length).join(), s.sons.reduce((n, x) => n + (x.f && MIXPLAT.fichiers()[cleBpm(x.f)] ? 1 : 0), 0), [...filtre.set].join(), [...(exclus() || [])].join()].join('|'); };
     // Ce qui se passe, affiché en haut des Platines : morceau en cours, suivant, et quand arrive le mix
     // Où tomberont les paliers, en secondes dans chaque morceau : un repère numéroté par palier, puis la fin. Rangés par platine.
     function reperesMix() {
@@ -25403,7 +25408,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     function garderFiltres() {
         if (!rechPrete) return;
         const i = $('lpRechIn'), c = $('lpCherche'); if (!i || !c) return;
-        try { localStorage.setItem('repriseRecherche', JSON.stringify({ ouvert: !$('lpRech').hidden, q: i.value, liste: filtre.id, styles: [...filtre.set], tous: stylesTous, pads: c.value })); } catch (e) {}
+        try { localStorage.setItem('repriseRecherche', JSON.stringify({ ouvert: !$('lpRech').hidden, q: i.value, liste: filtre.id, styles: [...filtre.set], non: [...filtre.non], tous: stylesTous, pads: c.value })); } catch (e) {}
     }
     setInterval(() => { if (!document.hidden) garderFiltres(); }, 2000);
     addEventListener('pagehide', garderFiltres);
@@ -25412,7 +25417,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         try {
             const g = JSON.parse(localStorage.getItem('repriseRecherche'));
             if (g && !$('lpRechIn').value && !filtre.set.size) {
-                $('lpRechIn').value = g.q || ''; $('lpRech').hidden = !g.ouvert; filtre.id = g.liste; (g.styles || []).forEach(t => filtre.set.add(t)); stylesTous = !!g.tous;
+                $('lpRechIn').value = g.q || ''; $('lpRech').hidden = !g.ouvert; filtre.id = g.liste; (g.styles || []).forEach(t => filtre.set.add(t)); (g.non || []).forEach(t => filtre.non.add(t)); stylesTous = !!g.tous;
                 const c = $('lpCherche'); if (g.pads) { c.value = g.pads; c.dispatchEvent(new Event('input', { bubbles: true })); }
                 dessiner();
             }
@@ -25820,7 +25825,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const mettre = (but, neuve) => {
             const deja = new Set(but.sons.map(cleSon)), plus = pris.filter(y => !deja.has(cleSon(y)));
             plus.forEach(y => but.sons.push({ ...y, u: cle('l'), ...(y.f ? { f: { ...y.f } } : {}) }));
-            if (neuve) { $('lpRech').hidden = true; $('lpRechIn').value = ''; filtre.set.clear(); R.sel = but.id; garder(); }
+            if (neuve) { $('lpRech').hidden = true; $('lpRechIn').value = ''; filtre.set.clear(); filtre.non.clear(); R.sel = but.id; garder(); }
             change();
             const n = plus.length; showAppNotice(n ? n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à « ' + but.nom + ' ».' : 'Ces morceaux sont déjà dans « ' + but.nom + ' ».', n ? 'success' : 'info');
         };
@@ -25881,18 +25886,18 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
         met($('lpAide'), cible ? `<span>Touche <i class="lp-plus">${IC.plus}</i> sur un son pour en faire un pad dans <b>${esc(categories[E.cible])}</b>. Tu peux l’écouter avant.</span><button type="button" data-e="fini" aria-label="Fermer">✕</button>` : '');
         $('lpAide').style.display = cible ? '' : 'none';
-        const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set();
+        const tout = suite(s.id).sons.map(ligne).filter(Boolean), compte = new Map(), coches = filtre.id === s.id ? filtre.set : new Set(), non = filtre.id === s.id && exclus() || new Set();
         // Après un premier style, seuls restent les styles des morceaux encore affichés, avec leur nombre
-        coches.forEach(t => compte.set(t, 0));
+        coches.forEach(t => compte.set(t, 0)); non.forEach(t => compte.set(t, 0));
         (coches.size && !R.stOu ? tout.filter(garde) : tout).forEach(x => x.tags.forEach(t => compte.set(t, (compte.get(t) || 0) + 1)));
         const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const mots = sansAccent(texteRech()).split(/[\s()"]+/).filter(m => m.length > 1 && !/^(et|ou|bpm|note|\d+)$/.test(m) && m[0] !== '-'), vise = t => mots.some(m => sansAccent(t).includes(m));
         const trouves = texteRech() ? chercher(l) : null, ici = new Set(trouves ? trouves.flatMap(x => x.tags) : []);
         $('lpNbRech').textContent = trouves ? '(' + trouves.length + ')' : '';
-        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => coches.has(b[0]) - coches.has(a[0]) || vise(b[0]) - vise(a[0]) || ici.has(b[0]) - ici.has(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
+        const otes = new Set(MIXPLAT.stylesOtes()), toutes = [...compte].filter(([t]) => !otes.has(t)).sort((a, b) => coches.has(b[0]) - coches.has(a[0]) || non.has(b[0]) - non.has(a[0]) || vise(b[0]) - vise(a[0]) || ici.has(b[0]) - ici.has(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
         const total = new Map(); tout.forEach(x => x.tags.forEach(t => total.set(t, (total.get(t) || 0) + 1)));
-        const voir = toutes.filter(([t]) => total.get(t) > 3 || coches.has(t));
-        met($('lpStyles'), voir.length || otes.size ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''} ${vise(t) ? 'vise' : ''}" data-e="style" data-v="${esc(t)}" title="Appui long ou clic droit : supprimer ce style">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` + (coches.size ? `<button type="button" class="lp-sttous" data-e="stylesou" role="checkbox" aria-checked="${!R.stOu}">${R.stOu ? '☐' : '☑'} Seulement les morceaux qui ont tous les styles choisis</button>` : '') : '');
+        const voir = toutes.filter(([t]) => total.get(t) > 3 || coches.has(t) || non.has(t));
+        met($('lpStyles'), voir.length || otes.size ? `<div class="pl-chips"><button type="button" class="pl-chip ${coches.size || non.size ? '' : 'active'}" data-e="style" data-v="">Tous <b>${tout.length}</b></button>` + voir.map(([t, n]) => `<button type="button" class="pl-chip ${coches.has(t) ? 'active' : ''} ${vise(t) ? 'vise' : ''}${non.has(t) ? ' exclu' : ''}" data-e="style" data-v="${esc(t)}" title="${$('lpRech').hidden ? 'Appui long ou clic droit : supprimer ce style' : 'Clic droit : exclure ce style, ou le remettre'}">${esc(t)} <b>${n}</b></button>`).join('') + (stylesTous && otes.size ? `<button type="button" class="pl-chip lp-rendre" data-e="rendrestyles">Remettre les styles supprimés (${otes.size})</button>` : '') + '</div>' + `<button type="button" class="lp-suite" data-e="stylesplus" title="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}" aria-label="${stylesTous ? 'Voir moins de styles' : 'Voir tous les styles'}">${stylesTous ? '▲' : '▼'}</button>` + (coches.size ? `<button type="button" class="lp-sttous" data-e="stylesou" role="checkbox" aria-checked="${!R.stOu}">${R.stOu ? '☐' : '☑'} Seulement les morceaux qui ont tous les styles choisis</button>` : '') : '');
         $('lpStyles').classList.toggle('tous', stylesTous);
         const bs = $('lpStyles').querySelector('.pl-chips'); if (bs) $('lpStyles').querySelector('.lp-suite').style.display = stylesTous || otes.size || bs.scrollHeight > bs.clientHeight + 2 ? '' : 'none';
         const pc = !tel();
@@ -26127,6 +26132,13 @@ return{besoin,sortie,parler,stopPlatines,platines,
     $('lpStyles').addEventListener('contextmenu', e => {
         const b = e.target.closest('.pl-chip'), v = b && b.dataset.v; if (!v) return;
         e.preventDefault();
+        if (!$('lpRech').hidden) {   // en recherche : appui long (téléphone) ou clic droit (PC) exclut le style (en rouge), un autre l'annule
+            const s = courante();
+            if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); filtre.non.clear(); }
+            if (!filtre.non.delete(v)) { filtre.non.add(v); filtre.set.delete(v); }
+            if (navigator.vibrate) navigator.vibrate(15);
+            garder(); dessiner(); return;
+        }
         feuille('Style « ' + v + ' »', [[IC.corb, 'Supprimer ce style', () => { MIXPLAT.oterStyle(v); filtre.set.delete(v); dessiner(); }, 'rouge']]);
     });
     const inVdj = document.createElement('input'); inVdj.type = 'file'; inVdj.accept = '.xml,text/xml,application/xml'; inVdj.hidden = true; document.body.appendChild(inVdj);
@@ -26490,7 +26502,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             change();
         },
         stylesou: () => { R.stOu = !R.stOu; },
-        style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); } if (!v) filtre.set.clear(); else if (!filtre.set.delete(v)) filtre.set.add(v); },
+        style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); filtre.non.clear(); } if (!v) { filtre.set.clear(); filtre.non.clear(); } else if (exclus() && exclus().has(v)) filtre.non.delete(v); else if (!filtre.set.delete(v)) filtre.set.add(v); },
         stylesplus: () => { stylesTous = !stylesTous; },
         rendrestyles: () => { MIXPLAT.rendreStyles(); },
         trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpm !== true ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
