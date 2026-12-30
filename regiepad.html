@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V209, enregistrée le 30 décembre 2026, 17 h 19 (heure de Paris)
+  CE FICHIER : V210, enregistrée le 30 décembre 2026, 17 h 50 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V210 30 décembre 2026, 17 h 50
+       Téléphone : BKV n’est plus une colonne, il s’affiche sur la 2e ligne du morceau, à droite du BPM.
   V209 30 décembre 2026, 17 h 19
        Contrôleur en Toggle : une boucle ou un effet s'éteint sur la platine où le pad l'a allumé, même si la platine active a changé.
   V208 30 décembre 2026, 17 h 06
@@ -4049,6 +4051,7 @@
         #lpColonnes .lp-casm { position: absolute; right: 67px; top: 0; height: 26px; padding: 0; color: #9db0c4; } #lpColonnes .lp-casm.on { color: #00f3ff; }
         .phone-device #lpColonnes { padding: 0; min-height: 30px; } .phone-device #lpColonnes .lp-casm { right: 71px; height: 30px; }
         .lp-bkv { flex: none; width: 30px; display: grid; grid-template-columns: repeat(3, 10px); justify-items: center; font-size: 0.66rem; font-weight: 800; color: #c9a8ff; } .lp-bkv i { font-style: normal; }
+        .lp-de small.l-2 .lp-bkv { margin-left: 6px; }
         #lpColonnes .lp-bkvt { position: absolute; right: 99px; top: 0; width: 30px; line-height: 26px; text-align: center; font-size: 0.66rem; font-weight: 800; color: #9db0c4; }
         #lpColonnes.avec-cont { padding-right: 141px; } #lpColonnes.sans-cas { padding-right: 75px; } #lpColonnes.sans-cas.avec-cont { padding-right: 109px; } #lpColonnes.sans-cas .lp-bkvt { right: 67px; }
         .phone-device #lpColonnes, .phone-device #lpColonnes.avec-cont, .phone-device #lpColonnes.sans-cas { padding: 0; } .phone-device #lpColonnes .lp-bkvt { right: 103px; line-height: 30px; } .phone-device #lpColonnes.sans-cas .lp-bkvt { right: 71px; }
@@ -8656,7 +8659,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V209 · 30 décembre 2026, 17 h 19</div>
+            <div class="hb-version" id="hbVersion">Version V210 · 30 décembre 2026, 17 h 50</div>
         </div>
     </div>
 
@@ -25645,7 +25648,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const dite = n => n ? 'Note : ' + n + ' sur 5' : 'Pas encore noté';
     const une = n => `<span class="l-n" role="button" data-e="noter" title="${dite(n)}" aria-label="${dite(n)}">${etoile(n)}<b>${n || ''}</b></span>`;
     // Deuxième ligne d'un morceau : temps, BPM et étoile dans des cases de largeur fixe, donc alignés d'une ligne à l'autre
-    const ligne2 = (d, bpm, note, suite) => `<small class="l-2"><span class="l-t">${temps2(d)}</span>${R.voirBpm === false || R.voirBpm === 0 ? '' : `<em class="bpmv l-b">${bpm ? Math.round(bpm) + ' BPM' : ''}</em>`}${une(note)}<span class="l-s">${suite}</span></small>`;
+    const ligne2 = (d, bpm, note, suite, cont = '') => `<small class="l-2"><span class="l-t">${temps2(d)}</span>${R.voirBpm === false || R.voirBpm === 0 ? '' : `<em class="bpmv l-b">${bpm ? Math.round(bpm) + ' BPM' : ''}</em>`}${cont}${une(note)}<span class="l-s">${suite}</span></small>`;
     function menuNote(k, nom) {
         const n = MIXPLAT.note(k), mettre = v => () => { MIXPLAT.noterNote(k, v); dessiner(); };
         actions = [[0, 0, mettre(0)], ...[1, 2, 3, 4, 5].map(i => [0, 0, mettre(i)]), [0, 0, () => {}]];
@@ -25737,8 +25740,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
             const h = L.hist && L.hist.src === s.id ? L.hist : null, passe = on || x.u === ensuite || !h ? '' : h.prec === x.u ? 'prec' : h.faits.has(x.u) ? 'fait' : '';
             return `<div class="lp-li ${on ? 'cur' : x.u === ensuite ? 'suivant' : passe} ${x.abs ? 'abs' : ''}" data-u="${esc(x.u)}" style="--c:${c}">
                 <button type="button" class="ench-poi lp-poi" title="Déplacer" aria-label="Déplacer ${esc(x.nom)}">${IC.poi}</button>
-                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''))}</button>`}
-                ${aff().cont ? bkv(x) : ''}
+                ${pc ? `<button type="button" class="lp-de lp-cols" data-e="de" title="${esc(x.nom)}"><span class="c-st">${esc(x.st)}</span><span class="c-ar">${esc(x.art)}</span><span class="c-ti"><b>${esc(x.tit)}</b>${x.abs ? ' <strong>à réassocier</strong>' : ''}</span><span class="c-no" role="button" data-e="noter" title="${dite(x.note)}">${cinq(x.note)}</span><span class="c-bpm">${x.bpm ? Math.round(x.bpm) : ''}</span><span class="c-t">${temps2(x.d)}</span></button>` : `<button type="button" class="lp-de" data-e="de"><b>${esc(x.nom)}</b>${ligne2(x.d, x.bpm, x.note, (x.abs ? '<strong>à réassocier</strong> ' : '') + quand.replace(' · ', ''), aff().cont ? bkv(x) : '')}</button>`}
+                ${pc && aff().cont ? bkv(x) : ''}
                 ${aff().cas ? `<button type="button" class="lp-cas${cas ? ' on' : ''}${s.casque ? ' force' : ''}" data-e="cas" title="${cas ? 'Au casque' : 'Dans la salle'}" aria-label="${cas ? 'Au casque' : 'Dans la salle'}" aria-pressed="${cas}">${CASQUE(false, cas)}</button>` : ''}
                 ${p || x.abs ? '<i class="lp-vide"></i>' : `<button type="button" class="lp-plus" data-e="pad" title="Ajouter aux pads" aria-label="Ajouter aux pads">${IC.plus}</button>`}
                 <button type="button" class="lp-pts" data-e="menu" title="Styles, BPM, retirer" aria-label="Actions">${IC.pts}</button><i class="lp-av"></i></div>`;
@@ -25793,7 +25796,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         col.classList.toggle('sans-cas', !A.cas); col.classList.toggle('avec-cont', A.cont);
         const coche = (k, n) => `<button type="button" class="${A[k] ? 'on' : ''}" data-e="affc" data-v="${k}" aria-pressed="${A[k]}"><i></i><span>${n}</span></button>`;
         const reglage = `<button type="button" class="lp-affb" data-e="affb" title="Affichage" aria-label="Affichage" aria-expanded="${affOuvert}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.5 12 18.5 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Affichage</span></button>${affOuvert ? `<div class="lp-affm">${coche('cas', 'Casque')}${coche('cont', 'Contenu (B, K, V)')}</div>` : ''}`;
-        met(col, !tout.length ? '' : reglage + (A.cont ? '<span class="lp-bkvt" title="Contenu">BKV</span>' : '') + (A.cas ? tete : '') + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
+        met(col, !tout.length ? '' : reglage + (A.cont && pc ? '<span class="lp-bkvt" title="Contenu">BKV</span>' : '') + (A.cas ? tete : '') + (pc ? COLS.map(([k, t], i) => `<div class="lp-col"><button type="button" data-e="col" data-v="${k}" class="${s.tri === k ? 'on' : ''}"><span>${t}</span><i class="lp-fl">${s.tri === k && s.sens === -1 ? '▼' : '▲'}</i></button>${i < COLS.length - 1 ? `<i class="lp-sep" data-c="${i}" title="Glisse pour changer la largeur, double-clic pour remettre comme au début"></i>` : ''}</div>`).join('') : ''));
         const racine = texteRech(), vus = chercher(l);
         const ensuite = L.src === s.id && L.etat ? apres() : null;
         lv = { s, vus, ensuite, pc, vide: racine ? '<div class="pl-empty">Aucun morceau trouvé.</div>' : '<div class="pl-empty">Touche « Importer » pour ajouter des sons de ton appareil, ou des pads.</div>' };
