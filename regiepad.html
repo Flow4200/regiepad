@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V190, enregistrée le 30 décembre 2026, 6 h 56 (heure de Paris)
+  CE FICHIER : V191, enregistrée le 30 décembre 2026, 7 h 13 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V191 30 décembre 2026, 7 h 13
+       Platines : pendant le mix automatique, repères roses numérotés sur les ondes (un par palier, puis FIN).
   V190 30 décembre 2026, 6 h 56
        Icônes dossier : alignées avec l'étoile et la croix sur la page Start ; remises droites dans la fenêtre Réassocier et le menu.
   V189 30 décembre 2026, 6 h 52
@@ -7581,6 +7583,10 @@ function apercu(c,p,d,col){const[g,W,H]=toile(c),f=p.montre()/p.dur,L=x=>x/p.dur
   const X=Math.round(clamp(f,0,1)*N),k=N/W;g.imageSmoothingEnabled=false;if(X>0){g.globalAlpha=.38;g.drawImage(p.fin.c,0,0,X,V,0,0,X/k,H)}if(X<N){g.globalAlpha=1;g.drawImage(p.fin.c,X,0,N-X,V,X/k,0,(N-X)/k,H)}g.globalAlpha=1;g.fillStyle='#fff';g.fillRect(f*W-1,0,2,H);
   const b=p.loop||(p.over&&[p.over.a,p.over.z]);if(b){g.globalAlpha=.6;g.fillStyle='#00ff66';g.fillRect(L(b[0]),0,Math.max(3,L(b[1]-b[0])),H);g.globalAlpha=1}
   if(p.fan&&d.slip){g.fillStyle='#00ff66';g.fillRect(L(p.replier2(p.fantome(ctx.currentTime)))-1,0,3,H)}if(p.cue){g.fillStyle='#ffa502';g.fillRect(L(p.cue)-1,0,3,H)}}
+/* Repères du mix automatique : où tombent les paliers (1, 2, 3…) et la fin */
+let REPS={};
+function reperes(g,b,B,W){const l=REPS[b.d.id],p=b.p;if(!l||!p||b.petit)return;const[y,h]=zone(b,B),pps=W/vue,c=p.vue(),r=p.taux(1),bas=b.d.id=='B';g.font='800 11px system-ui';g.textAlign='center';
+  for(const[t,n]of l){const x=W/2+(t-c)/r*pps;if(x<-20||x>W+20)continue;const w=Math.max(14,g.measureText(n).width+6),Y=bas?y+h-15:y+1;g.fillStyle='#ff4fd8';g.fillRect(x-1,y,2,h);g.fillRect(x-w/2,Y,w,14);g.fillStyle='#12040f';g.fillText(n,x,Y+11)}g.textAlign='left'}
 function dessineOndes(){
   const B=bandes();poignees(B);const[g,W,H]=toile(cv),ec=(t,x,y,c,f)=>{g.font=f;const l=g.measureText(t).width;g.fillStyle='rgba(5,8,18,.78)';g.fillRect(x-4,y-12,l+8,16);g.fillStyle=c;g.fillText(t,x,y)};
   const ord=cho.o==2?[...B].sort((a,b)=>{const k=x=>x.petit?-1:+(x.d.id==(actif=='C'?'A':actif));return k(a)-k(b)}):B;
@@ -7591,7 +7597,7 @@ function dessineOndes(){
     else onde(g,b.p,c,W,b.y+b.h/2,b.h/2-5,0);
     if(!face||(l=='B'&&cho.o==1)){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,b.y-.5,W,1)}}
   for(const b of B){const l=b.d.id;const nt=b.p?coupe(titre(b.p.nom).t,20):'';ec(b.petit?l+' · '+nt:l+(b.p?' · '+nt:'')+(l==actif?' · MASTER':'')+(b.d.gel?b.d.gel.fin?' · REPRISE…':' · FREIN':''),8,!b.petit&&l=='B'&&cho.o!=3?b.y+b.h-7:b.y+15,b.p?teinte(b.d,b.p):css('--'+l),'800 12px system-ui')}
-  for(const b of B)if(b.p)fantomes(g,b,B,W);for(const z of zonesGrille(B))grille(g,z,W);
+  for(const b of B)if(b.p){fantomes(g,b,B,W);reperes(g,b,B,W)}for(const z of zonesGrille(B))grille(g,z,W);
   g.fillStyle='#fff';g.fillRect(W/2-1,0,2,H);
 }
 /* Zone d'une onde. Superposées : A et B partagent toute la hauteur. */
@@ -7959,7 +7965,7 @@ function synchro(){
   const J=pads.filter(p=>p.id?p._j:p.joue);H.actif(J.length>0,J.some(p=>!p.auto))}
 setInterval(synchro,250);synchro();
 $('em').querySelector('button').onclick=()=>H.enchainer();
-setInterval(()=>{if(!H.vu()||document.hidden)return;const m=H.etatMix(),e=$('em');e.hidden=!m;if(!m)return;const t=titre(m.cur).t+(m.suiv?'  ·  ensuite : '+titre(m.suiv).t:''),sp=e.querySelector('span');if(sp.textContent!=t)sp.textContent=t;e.querySelector('i').textContent=m.quand;e.querySelector('button').hidden=!m.enchainer},500);
+setInterval(()=>{if(!H.vu()||document.hidden)return;const m=H.etatMix(),e=$('em');e.hidden=!m;REPS=m?m.reperes:{};if(!m)return;const t=titre(m.cur).t+(m.suiv?'  ·  ensuite : '+titre(m.suiv).t:''),sp=e.querySelector('span');if(sp.textContent!=t)sp.textContent=t;e.querySelector('i').textContent=m.quand;e.querySelector('button').hidden=!m.enchainer},500);
 setInterval(()=>{if(!estListe()||!expVu()||!H.vu()||document.hidden||enMain)return;const s=H.listeSig(lisE);if(s!=sigL){sigL=s;drawExp()}},500);
 /* BPM des pads branchés sur un fichier de l'appareil : cherchés un par un, en arrière-plan, puis retenus avec le pad */
 const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));if(!H.vu()||document.hidden||pads.some(p=>p.charge_))continue;const p=pads.find(p=>p.id&&p.vide&&!ratesB.has(p.id)&&H.aEtudier(p.id));if(!p)continue;ratesB.add(p.id);try{const i=await etude(await H.charger(p.id,true));if(p.vide){p.inf={bpm:i.bpm,off:i.off};H.noter(p.id,i.bpm||-1,i.off);if(i.bpm){sigA='';synchro()}}}catch(e){}}})();
@@ -8545,7 +8551,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V190 · 30 décembre 2026, 6 h 56</div>
+            <div class="hb-version" id="hbVersion">Version V191 · 30 décembre 2026, 7 h 13</div>
         </div>
     </div>
 
@@ -24593,12 +24599,22 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const choixListe = id => { const l = onglets(), j = L.src && suite(L.src); return id && (l.find(s => s.id === id) || j && j.id === id && j) || j || courante(); };
     E.sigPlatines = id => { const s = choixListe(id); return [s.id, s.sons.length, L.src, L.cur, L.etat, suivVu(), onglets().map(o => o.nom + o.sons.length).join(), s.sons.reduce((n, x) => n + (x.f && MIXPLAT.fichiers()[cleBpm(x.f)] ? 1 : 0), 0), [...filtre.set].join()].join('|'); };
     // Ce qui se passe, affiché en haut des Platines : morceau en cours, suivant, et quand arrive le mix
+    // Où tomberont les paliers, en secondes dans chaque morceau : un repère numéroté par palier, puis la fin. Rangés par platine.
+    function reperesMix() {
+        const p = X.T ? X.T.p : X.plan, sort = X.T ? X.T.a : L.el, entre = X.T ? X.T.b : p && p.c, R2 = {};
+        if (!p || !p.N || !(p.s < Infinity)) return R2;
+        const paliersVus = (X.T ? X.T.eq : p.eq) && p.N >= 32 && p.pal;
+        const l = paliersVus ? [...new Set([...p.pal.h, ...p.pal.g, ...p.pal.m].map(x => x[0]))].sort((a, b) => a - b).filter(x => x < p.N) : [0];
+        const pose = (a, t0, bpm) => { if (a && a.h && bpm) R2[a.h.desk] = [...l.map((x, i) => [t0 + x * 60 / bpm, paliersVus ? String(i + 1) : 'MIX']), [t0 + p.N * 60 / bpm, 'FIN']]; };
+        pose(sort, p.s, p.bA); pose(entre, p.e, p.bB);
+        return R2;
+    }
     E.etatPlatines = () => {
         if (!surPlatines() || !L.src || !L.etat || !E.lib) return null;
         const c = trouver(L.src, L.cur), u = suivVu(), n = u && trouver(L.src, u), el = L.el; if (!c) return null;
         let quand = X.T ? X.dit : L.etat !== 'joue' ? 'en pause' : '';
         if (!quand && X.plan && isFinite(X.plan.s) && el) quand = 'mix dans ' + formatTime(Math.max(0, Math.ceil((X.plan.s - el.currentTime) / (el.playbackRate || 1))));
-        return { cur: c.nom, suiv: n ? n.nom : '', quand: quand || X.dit || '', enchainer: !!n && !X.T && L.etat === 'joue' };
+        return { cur: c.nom, suiv: n ? n.nom : '', quand: quand || X.dit || '', enchainer: !!n && !X.T && L.etat === 'joue', reperes: reperesMix() };
     };
     E.enchainerPlatines = () => { const u = suivVu(); if (u && !X.T && L.etat === 'joue') forcer(u, true); };
     E.pourPlatines = id => {
