@@ -733,6 +733,14 @@
         #recDlg .nom { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; } #recDlg input[type=text] { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #44566c; background: #0b111b; color: #fff; font-size: 16px; }
         #recDlg .coche { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 0.9rem; cursor: pointer; } #recDlg input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--da-1); }
         #recDlg div { display: flex; justify-content: flex-end; gap: 8px; } #recDlg button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #44566c; background: none; color: #fff; font-weight: 700; cursor: pointer; } #recDlg button[type=submit] { border-color: #ff3b5c; background: #ff3b5c; }
+        #lpPage .lp-ong button.lp-enregs { color: #ff3b5c; border-color: rgba(255, 59, 92, 0.45); }
+        #enrDlg { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
+        #enrDlg form { width: min(420px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 18px; box-sizing: border-box; border-radius: 14px; background: var(--panel-color); border: 1px solid rgba(255, 59, 92, 0.6); color: #fff; }
+        #enrDlg h3 { margin: 0; font-size: 1rem; color: #ff3b5c; } #enrDlg p { margin: 0; font-size: 0.75rem; color: #9fb0c4; }
+        #enrDlg ul { margin: 0; padding: 0; list-style: none; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--da-1) transparent; }
+        #enrDlg li { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: #0b111b; } #enrDlg li b { font-size: 0.85rem; overflow-wrap: anywhere; } #enrDlg li small { color: #9fb0c4; font-size: 0.72rem; } #enrDlg audio { width: 100%; height: 36px; }
+        #enrDlg li div { display: flex; flex-wrap: wrap; gap: 6px; } #enrDlg button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #44566c; background: none; color: #fff; font-weight: 700; cursor: pointer; } #enrDlg button.sur { border-color: #ff3b5c; background: #ff3b5c; }
+        #enrDlg .enr-bas { display: flex; justify-content: flex-end; }
         #liveMenu { position: fixed; z-index: 100001; width: max-content; max-width: calc(100vw - 16px); padding: 6px; display: flex; flex-direction: column; gap: 4px; border-radius: 12px; background: var(--panel-color); border: 1px solid color-mix(in srgb, var(--da-1) 60%, transparent); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); }
         #liveMenu button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #fff; font: 600 0.88rem inherit; text-align: left; cursor: pointer; } #liveMenu button:hover { background: color-mix(in srgb, var(--da-1) 14%, transparent); }
         #liveMenu i { width: 14px; height: 14px; flex: none; box-sizing: border-box; border-radius: 4px; border: 2px solid #6f8197; } #liveMenu button.on i { border-color: #00ff88; background: #00ff88; box-shadow: inset 0 0 0 2px var(--panel-color); }
@@ -23049,38 +23057,77 @@ let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidt
 const plat=$('plat');let platLu=false,platMax=false;
 const reg=()=>D().reglages||(D().reglages={});
 /* Enregistrer ce qui sort dans la salle (pads et platines passent par le bus principal). Les vidéos YouTube n'y passent pas. */
-const ENREG=(()=>{let rec=null,dest=null,retard=null,ecoute=null,morceaux=[],debut=0,veille=0,guet=0,fichier=null,nom='';
+const ENREG=(()=>{let rec=null,dest=null,retard=null,ecoute=null,morceaux=[],debut=0,veille=0,guet=0,fichier=null,nom='',pret=null,prepa=false,module=null;
+  /* MP3 : le convertisseur (mp3-enreg.js + lame.min.js) n'est chargé qu'à la demande. Sans lui, on enregistre comme le navigateur sait le faire. */
+  const mp3Possible=()=>{const c=getSharedAudioContext();return!!(c&&c.audioWorklet&&window.AudioWorkletNode&&window.Worker&&[32000,44100,48000].includes(c.sampleRate))};
+  function preparer(){if(pret||!mp3Possible())return pret;pret=new Promise(ok=>{const w=new Worker('./mp3-enreg.js'),rate=()=>{w.terminate();pret=null;ok(null)},t=setTimeout(rate,15000);w.onerror=()=>{clearTimeout(t);rate()};w.onmessage=e=>{clearTimeout(t);e.data.pret?ok(w):rate()}});return pret}
+  const CAPTURE=`registerProcessor('sonopad-capture',class extends AudioWorkletProcessor{
+    constructor(){super();this.n=0;this.on=false;this.neuf();this.port.onmessage=e=>{if(e.data.port)this.vers=e.data.port;else if(e.data==='go')this.on=true;else if(e.data==='fin'){this.envoi();this.vers.postMessage('fin');this.fini=true}}}
+    neuf(){this.g=new Float32Array(4096);this.d=new Float32Array(4096);this.n=0}
+    envoi(){if(!this.n)return;const g=this.g.slice(0,this.n),d=this.d.slice(0,this.n);this.vers.postMessage([g,d],[g.buffer,d.buffer]);this.n=0}
+    process(entrees){if(this.fini)return false;if(this.on&&this.vers){const x=entrees[0],g=x[0],d=x[1]||g;for(let i=0;i<128;i++){this.g[this.n]=g?g[i]:0;this.d[this.n]=d?d[i]:0;this.n++}if(this.n>=4096)this.envoi()}return true}})`;
+  /* Les deux façons d'enregistrer ont les mêmes commandes : partir, arreter, lache */
+  async function moteurMp3(ctx){const w=await preparer();if(!w)return null;
+    try{if(!module){const u=URL.createObjectURL(new Blob([CAPTURE],{type:'text/javascript'}));module=ctx.audioWorklet.addModule(u)}await module}catch(e){console.warn('MP3',e);module=null;return null}
+    const n=new AudioWorkletNode(ctx,'sonopad-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'}),c=new MessageChannel();
+    n.port.postMessage({port:c.port2},[c.port2]);w.postMessage({frequence:ctx.sampleRate,port:c.port1},[c.port1]);n.connect(ctx.destination);
+    const finie=()=>{try{n.disconnect()}catch(e){}w.terminate();pret=null};
+    w.onmessage=e=>{if(!e.data.blob)return;finie();finir(e.data.blob)};
+    return{entree:n,mp3:true,partir:()=>n.port.postMessage('go'),arreter:()=>n.port.postMessage('fin'),lache:finie}}
+  function moteurNavigateur(ctx){const dest=ctx.createMediaStreamDestination(),t=format(),m=new MediaRecorder(dest.stream,t?{mimeType:t,audioBitsPerSecond:192000}:{}),morceaux=[];
+    m.ondataavailable=e=>{if(e.data.size)morceaux.push(e.data)};m.onstop=()=>finir(new Blob(morceaux,{type:m.mimeType||'audio/webm'}));
+    return{entree:dest,partir:()=>m.start(1000),arreter:()=>m.stop(),lache:()=>{}}}
   const sorties=()=>{const R=audioOutputRoutes.master;return[R&&R.compressorNode,R&&R.bypassGainNode].filter(Boolean)};
   /* Le son passe par un court retard avant l'enregistreur : on l'entend venir, rien n'est coupé au début */
   const brancher=()=>{for(const n of sorties())for(const c of[retard,ecoute])if(c)try{n.connect(c)}catch(e){}};
   function nettoyer(){clearInterval(veille);clearInterval(guet);guet=0;for(const n of sorties())for(const c of[retard,ecoute])if(c)try{n.disconnect(c)}catch(e){}try{retard&&retard.disconnect()}catch(e){}retard=ecoute=null}
   function telecharger(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Mix enregistré dans tes téléchargements.',5000)}
-  async function finir(){nettoyer();const b=new Blob(morceaux,{type:rec.mimeType||'audio/webm'}),h=fichier;rec=null;fichier=null;morceaux=[];majLive();
+  async function finir(b){nettoyer();const h=fichier;rec=null;fichier=null;majLive();ranger({nom,date:Date.now(),duree:Math.round((Date.now()-debut)/1000),blob:b});
     if(!h)return telecharger(b);
     try{const w=await h.createWritable();await w.write(b);await w.close();toast('Mix enregistré dans le fichier choisi.',5000)}catch(e){console.warn('Enregistrement',e);telecharger(b)}}
   const format=()=>['audio/webm;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-  const ext=()=>/mp4/.test(format()||'')?'.m4a':'.webm';
+  const extNav=()=>/mp4/.test(format()||'')?'.m4a':'.webm';
+  const ext=()=>mp3Possible()?'.mp3':extNav();
   const propose=()=>{const d=new Date,z=n=>String(n).padStart(2,'0');return`mix-sonopad-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}`};
-  function lancer(auSon){const ctx=getSharedAudioContext();if(!ctx||rec)return;getGlobalOutputBusNode('master');dest=ctx.createMediaStreamDestination();retard=ctx.createDelay(1);retard.delayTime.value=auSon?.15:0;retard.connect(dest);
-    const t=format();rec=new MediaRecorder(dest.stream,t?{mimeType:t,audioBitsPerSecond:192000}:{});morceaux=[];rec.ondataavailable=e=>{if(e.data.size)morceaux.push(e.data)};rec.onstop=finir;
-    const partir=()=>{clearInterval(guet);guet=0;rec.start(1000);debut=Date.now();toast('Enregistrement du mix lancé.');majLive()};
+  async function lancer(auSon){const ctx=getSharedAudioContext();if(!ctx||rec||prepa)return;prepa=true;getGlobalOutputBusNode('master');
+    let m=null;try{m=mp3Possible()?await moteurMp3(ctx):null;
+      if(!m){if(!window.MediaRecorder)return toast('Ce navigateur ne sait pas enregistrer.');if(/\.mp3$/.test(nom)){nom=nom.replace(/mp3$/,extNav().slice(1));fichier=null}m=moteurNavigateur(ctx)}}finally{prepa=false}
+    rec=m;retard=ctx.createDelay(1);retard.delayTime.value=auSon?.15:0;retard.connect(m.entree);
+    const partir=()=>{clearInterval(guet);guet=0;rec.partir();debut=Date.now();toast('Enregistrement du mix lancé.');majLive()};
     if(auSon){ecoute=ctx.createAnalyser();ecoute.fftSize=2048;const v=new Float32Array(2048);guet=setInterval(()=>{ecoute.getFloatTimeDomainData(v);if(v.some(x=>Math.abs(x)>.004))partir()},20)}
     brancher();veille=setInterval(brancher,1000);
     if(auSon){toast('L’enregistrement partira au premier son.');majLive()}else partir()}
   function fermer(){const d=document.getElementById('recDlg');if(d)d.remove()}
-  function demander(){fermer();const choix=!!window.showSaveFilePicker,d=document.createElement('div');d.id='recDlg';
+  function demander(){fermer();preparer();const choix=!!window.showSaveFilePicker,d=document.createElement('div');d.id='recDlg';
     let auSon=true;try{auSon=localStorage.getItem('recAuSon')!=='0'}catch(e){}
     d.innerHTML='<form><h3>Nouvel enregistrement</h3>'+(choix?'':'<label class="nom"><span>Nom du fichier</span><input type="text" name="nom" autocomplete="off"></label><p>Ici, le fichier ira dans tes téléchargements.</p>')+'<label class="coche"><input type="checkbox" name="son"><span>Lancer au départ du son</span></label><div><button type="button">Annuler</button><button type="submit">'+(choix?'Choisir le fichier':'Enregistrer')+'</button></div></form>';
     const hote=document.fullscreenElement;(hote&&hote!==document.documentElement?hote:document.body).appendChild(d);const f=d.querySelector('form'),son=f.elements.son;son.checked=auSon;if(!choix)f.elements.nom.value=propose();
     d.querySelector('button[type=button]').onclick=fermer;d.onclick=e=>{if(e.target===d)fermer()};d.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')fermer()};
     f.onsubmit=async e=>{e.preventDefault();const s=son.checked;try{localStorage.setItem('recAuSon',s?'1':'0')}catch(x){}
-      nom=(choix?propose():f.elements.nom.value.replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(webm|m4a)$/i,'').trim()||propose())+ext();fichier=null;
-      if(choix)try{fichier=await showSaveFilePicker({suggestedName:nom,types:[{description:'Audio',accept:{[ext()==='.m4a'?'audio/mp4':'audio/webm']:[ext()]}}]})}catch(x){if(x&&x.name==='AbortError')return;console.warn('Choix du fichier',x)}
+      nom=(choix?propose():f.elements.nom.value.replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(mp3|webm|m4a)$/i,'').trim()||propose())+ext();fichier=null;
+      if(choix)try{fichier=await showSaveFilePicker({suggestedName:nom,types:[{description:'Audio',accept:{[{'.mp3':'audio/mpeg','.m4a':'audio/mp4'}[ext()]||'audio/webm']:[ext()]}}]})}catch(x){if(x&&x.name==='AbortError')return;console.warn('Choix du fichier',x)}
       fermer();lancer(s)}}
-  addEventListener('beforeunload',e=>{if(rec&&rec.state!=='inactive'){e.preventDefault();e.returnValue=''}});
-  return{temps:()=>!rec?null:guet?0:Math.floor((Date.now()-debut)/1000),attend:()=>!!guet,
-    basculer(){if(rec){if(guet){nettoyer();rec=null;fichier=null;toast('Enregistrement annulé.');majLive();return}return rec.stop()}
-      if(!window.MediaRecorder)return toast('Ce navigateur ne sait pas enregistrer.');demander()}}})();
+  addEventListener('beforeunload',e=>{if(rec){e.preventDefault();e.returnValue=''}});
+  /* « Mes enregistrements » : gardés dans le navigateur de cet appareil, jamais envoyés */
+  const base=()=>new Promise((ok,non)=>{const q=indexedDB.open('sonopad-enregistrements',1);q.onupgradeneeded=()=>q.result.createObjectStore('e',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>non(q.error)});
+  const faire=async(mode,f)=>{const d=await base();try{return await new Promise((ok,non)=>{const t=d.transaction('e',mode),q=f(t.objectStore('e'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>non(t.error)})}finally{d.close()}};
+  async function ranger(x){try{await faire('readwrite',s=>s.add(x));if(document.getElementById('enrDlg'))liste()}catch(e){console.warn('Enregistrements',e);toast('Impossible de le garder dans « Mes enregistrements » (place manquante ?).',5000)}}
+  async function liste(){let L=[];try{L=await faire('readonly',s=>s.getAll())}catch(e){console.warn('Enregistrements',e)}
+    fermerListe();const d=document.createElement('div');d.id='enrDlg';d.innerHTML='<form onsubmit="return false"><h3>Mes enregistrements</h3><p>Gardés sur cet appareil seulement.</p><ul></ul><div class="enr-bas"><button type="button" class="enr-fermer">Fermer</button></div></form>';
+    const ul=d.querySelector('ul');if(!L.length){const p=document.createElement('p');p.textContent='Aucun enregistrement pour le moment.';ul.replaceWith(p)}
+    for(const x of L.reverse()){const li=document.createElement('li'),q=new Date(x.date),m=x.duree|0;li.innerHTML='<b></b><small></small><div><button type="button">Écouter</button><button type="button">Télécharger</button><button type="button">Supprimer</button></div>';
+      li.querySelector('b').textContent=x.nom;li.querySelector('small').textContent=q.toLocaleDateString()+' · '+q.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' · '+(x.blob.size/1048576).toFixed(1).replace('.',',')+' Mo';
+      const[ecouter,charger,oter]=li.querySelectorAll('button');
+      ecouter.onclick=()=>{d.querySelectorAll('audio').forEach(a=>{URL.revokeObjectURL(a.src);a.remove()});const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(x.blob);li.append(a);a.play().catch(()=>{})};
+      charger.onclick=()=>{const n=nom;nom=x.nom;telecharger(x.blob);nom=n};
+      let sur=0;oter.onclick=async()=>{if(!sur){oter.textContent='Supprimer définitivement';oter.classList.add('sur');sur=setTimeout(()=>{sur=0;oter.textContent='Supprimer';oter.classList.remove('sur')},4000);return}clearTimeout(sur);try{await faire('readwrite',s=>s.delete(x.id))}catch(e){console.warn('Enregistrements',e)}liste()};
+      ul.append(li)}
+    d.querySelector('.enr-fermer').onclick=fermerListe;d.onclick=e=>{if(e.target===d)fermerListe()};d.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')fermerListe()};
+    const hote=document.fullscreenElement;(hote&&hote!==document.documentElement?hote:document.body).appendChild(d)}
+  function fermerListe(){const d=document.getElementById('enrDlg');if(d){d.querySelectorAll('audio').forEach(a=>{a.pause();URL.revokeObjectURL(a.src)});d.remove()}}
+  return{liste,temps:()=>!rec?null:guet?0:Math.floor((Date.now()-debut)/1000),attend:()=>!!guet,
+    basculer(){if(rec){if(guet){nettoyer();rec.lache();rec=null;fichier=null;toast('Enregistrement annulé.');majLive();return}return rec.arreter()}
+      if(prepa)return;if(!window.MediaRecorder&&!mp3Possible())return toast('Ce navigateur ne sait pas enregistrer.');demander()}}})();
 window.MIXPLAT={
   /* Contrôleur USB sur le Mélangeur */
   mel(a,m){const appui=m.appui!==false&&(m.appui||m.sens);
@@ -23092,7 +23139,7 @@ window.MIXPLAT={
     const q={xa:'[data-a=xa]',xb:'[data-a=xb]',go:'[data-a=go]',gel:'#ps',tf:'#tf',slam:'#slm',dur:'[data-a=dur]'}[a],b=q&&root.querySelector(q);if(b)b.click()},
   nomTouche:c=>kbLabel(c),
   couleurs:COUL,
-  enregistrer:()=>ENREG.basculer(),tempsRec:()=>ENREG.temps(),attendRec:()=>ENREG.attend(),
+  enregistrer:()=>ENREG.basculer(),tempsRec:()=>ENREG.temps(),attendRec:()=>ENREG.attend(),mesEnregs:()=>ENREG.liste(),
   ctx:getSharedAudioContext,bus:r=>getGlobalOutputBusNode(r),vol:()=>isMuted?0:masterVolume*RAPIDE.baisse,rapide:(e,t)=>RAPIDE.touche(e,t),rapideFin:e=>RAPIDE.relacher(e.code,true),
   /* Le casque n'est proposé que s'il ne risque pas de sortir dans la salle */
   casque:()=>lrSplitActive?'gd':separateAudioOutputRoutingEnabled&&cueAudioDeviceId!==masterAudioDeviceId?'deux':'',reglages:()=>{plein(false);openAudioSettingsModal()},
@@ -25826,7 +25873,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     function laPage() {
         nommerPremiere();
         const s = courante(), l = lignes(s.id);
-        if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join(''));
+        if (!tireO) met($('lpOnglets'), onglets().filter(y => !(y === E.act && vierge(y))).map(y => `<button type="button" class="${y === s ? 'on' : ''}" data-e="sel" data-v="${esc(y.id)}">${L.src === y.id && L.etat === 'joue' ? '▶ ' : ''}${esc(y.nom)}</button>`).join('') + '<button type="button" class="lp-enregs" data-e="enregs">Mes enregistrements</button>');
         const outil = (e, i, n, c = '') => `<button type="button" class="${c}" data-e="${e}">${i}<span>${n}</span></button>`;
         met($('lpOutils'), outil('importer', IC.imp, 'Importer', 'main') + outil('enreg', IC.save, 'Renommer') + outil('trier', IC.tri, 'Trier') + outil('chercher', IC.loupe, 'Chercher', $('lpRech').hidden ? '' : 'main') + outil('vider', IC.corb, 'Supprimer', 'rouge') + outil('slam', '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', 'Slam'));
         const cible = E.cible !== undefined && categories[E.cible] !== undefined;
@@ -26415,6 +26462,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); s.auto = false; delete s.dossier; change(); }]], s.nom);
         },
         neuve: nouvelleListe,
+        enregs: () => { if (window.MIXPLAT) MIXPLAT.mesEnregs(); },
         plein: () => { if (tel()) plein = !plein; else pleinPC = !pleinPC; },
         cas: b => {
             const s = courante(), u = uDe(b), x = lignes(s.id).find(y => y.u === u); if (!x) return;
@@ -26534,7 +26582,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     let attente = 0, depart = null, avale = false;
     const oublier = () => { clearTimeout(attente); attente = 0; depart = null; };
     barre.addEventListener('pointerdown', e => {
-        const b = e.target.closest('button'); if (!b || e.button) return;
+        const b = e.target.closest('button'); if (!b || e.button || b.classList.contains('lp-enregs')) return;
         oublier(); depart = { x: e.clientX, y: e.clientY };
         attente = setTimeout(() => { tireO = { b, id: e.pointerId, bouge: false, x: e.clientX }; b.classList.add('tire'); if (navigator.vibrate) navigator.vibrate(15); }, 220);
     });
@@ -26545,7 +26593,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (e.pointerId !== tireO.id) return;
         if (Math.abs(e.clientX - tireO.x) > 6) tireO.bouge = true;
         const r = barre.getBoundingClientRect(); if (e.clientX > r.right - 30) barre.scrollLeft += 8; else if (e.clientX < r.left + 30) barre.scrollLeft -= 8;
-        const av = [...barre.children].filter(x => x !== tireO.b).find(x => { const q2 = x.getBoundingClientRect(); return e.clientX < q2.left + q2.width / 2; }) || null;
+        const av = [...barre.children].filter(x => x !== tireO.b).find(x => { const q2 = x.getBoundingClientRect(); return e.clientX < q2.left + q2.width / 2; }) || barre.querySelector('.lp-enregs');
         if (tireO.b.nextElementSibling !== av) barre.insertBefore(tireO.b, av);
     });
     const poser = () => {

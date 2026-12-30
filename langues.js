@@ -2682,6 +2682,11 @@ window.SONOPAD_DICO = {
   "Choisir le fichier": ["Choose the file", "Elegir el archivo"],
   "Mix enregistré dans le fichier choisi.": ["Mix saved to the chosen file.", "Mezcla guardada en el archivo elegido."],
   "L’enregistrement partira au premier son.": ["Recording will start at the first sound.", "La grabación empezará con el primer sonido."],
-  "Enregistrement annulé.": ["Recording cancelled.", "Grabación cancelada."]
+  "Enregistrement annulé.": ["Recording cancelled.", "Grabación cancelada."],
+  "Mes enregistrements": ["My recordings", "Mis grabaciones"],
+  "Gardés sur cet appareil seulement.": ["Kept on this device only.", "Guardadas solo en este aparato."],
+  "Aucun enregistrement pour le moment.": ["No recording yet.", "Todavía no hay grabaciones."],
+  "Supprimer définitivement": ["Delete for good", "Eliminar definitivamente"],
+  "Impossible de le garder dans « Mes enregistrements » (place manquante ?).": ["Could not keep it in “My recordings” (not enough space?).", "No se pudo guardar en «Mis grabaciones» (¿falta espacio?)."]
 };
 window.sonoDemarrer();
