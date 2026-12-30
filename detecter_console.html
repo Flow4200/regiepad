@@ -1,68 +1,60 @@
 <!doctype html>
-<!-- Créé le 30/12/2026. Outil de détection de la Samson Conspiracy (lumières). Il ne modifie RIEN dans la console. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Détecter ma Conspiracy</title>
+<!-- Créé le 30/12/2026. Essai des lumières de la Samson Conspiracy, en un bouton. Il ne modifie RIEN dans les réglages de la console. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Essai des lumières</title>
 <style>
-body{margin:0;background:#0a0a12;color:#eee;font:15px/1.5 system-ui,sans-serif;padding:20px;max-width:760px;margin:auto}
-h1{font-size:20px}h2{font-size:16px;margin:24px 0 6px;color:#00e5ff}
-button,input{font:inherit;background:#1b1b2b;color:#eee;border:1px solid #446;border-radius:6px;padding:7px 11px}button{cursor:pointer}button.on{background:#c56b00;border-color:#ffa502}
-input{width:70px}#etat{font-weight:700;color:#ffa502;min-height:1.5em}
-pre{background:#12121e;border:1px solid #334;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;scrollbar-width:thin;scrollbar-color:#7b4dff #12121e}
+body{margin:auto;max-width:640px;background:#0a0a12;color:#eee;font:17px/1.5 system-ui,sans-serif;padding:24px;text-align:center}
+h1{font-size:22px}small{color:#99a}
+#b{font:800 22px system-ui;background:#ffa502;color:#160f00;border:0;border-radius:12px;padding:22px 30px;margin:18px 0;cursor:pointer;width:100%}
+#etat{font-weight:700;min-height:3em}
+pre{text-align:left;background:#12121e;border:1px solid #334;border-radius:8px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px;scrollbar-width:thin;scrollbar-color:#7b4dff #12121e}
 </style></head><body>
-<h1>Détecter ma Conspiracy</h1>
-<p>Créé le 30/12/2026. Sujet : comprendre comment les lumières de la console se commandent. Cet outil ne modifie rien dans la console.</p>
-<p id="etat">Commence par le bouton 1.</p>
-<h2>1. Brancher</h2><button id="co">Connecter la console</button>
-<h2>2. Lire la console</h2><button id="lire">Lire sa version et ses réglages</button>
-<h2>3. Renvoyer ce que tu tapes</h2>
-<p>Active, puis tape un pad et relâche. L'outil renvoie ce pad avec la « force » choisie. Regarde si le pad reste allumé ou change de couleur.</p>
-<button id="echo">Renvoi : éteint</button> force <input id="ef" type="number" min="0" max="127" value="1">
-<h2>4. Essayer toutes les forces sur le dernier pad tapé</h2>
-<button id="forces">Lancer (1 à 127)</button>
-<h2>5. Envoyer à la main</h2>
-canal <input id="c" type="number" min="1" max="16" value="1"> numéro <input id="n" type="number" min="0" max="127" value="0"> force <input id="v" type="number" min="0" max="127" value="1"> <button id="env">Envoyer</button> <button id="stop">Arrêter et éteindre</button>
-<h2>Journal</h2><button id="copie">Copier tout le journal</button><pre id="j"></pre>
+<h1>Essai des lumières de ta console</h1>
+<p>Branche la console, clique sur le bouton, <b>ne touche à rien sur la console</b> et regarde-la pendant 2 minutes.</p>
+<button id="b">Essayer les lumières</button>
+<p id="etat"></p>
+<pre id="j" hidden></pre>
+<p><small>Créé le 30/12/2026. Cet essai ne modifie pas les réglages de la console.</small></p>
 <script>
-const $=i=>document.getElementById(i),lignes=[];
-let acces,entrees=[],sorties=[],echo=false,dernier=null,minuteries=[],attendu=null;
-const dire=t=>{$('etat').textContent=t},note=t=>{lignes.push(t);if(lignes.length>600)lignes.shift();$('j').textContent=lignes.join('\n');$('j').scrollTop=1e9};
+const $=i=>document.getElementById(i),R=[];
+let mode='pret',sorties=[],etape='',vus=0,identite=false,prereglage=false,minuterie;
+const note=t=>{R.push(t);$('j').textContent=R.join('\n')},dire=t=>{$('etat').textContent=t},bouton=t=>{$('b').textContent=t};
 const hex=d=>[...d].map(x=>x.toString(16).padStart(2,'0')).join(' ');
-function envoyer(d,muet){if(!sorties.length)return dire('Aucune sortie : fais d’abord le bouton 1.');for(const o of sorties)try{o.send(d)}catch(e){note('Erreur d’envoi : '+e.message)}if(!muet)note('envoyé : '+hex(d))}
-$('co').onclick=async()=>{
-  try{acces=await navigator.requestMIDIAccess({sysex:true})}catch(e){return dire('Refusé ('+e.name+'). Clique sur l’icône à gauche de l’adresse, autorise les appareils MIDI, puis recharge la page.')}
+const pause=ms=>new Promise(r=>minuterie=setTimeout(r,ms));
+function envoyer(d){for(const o of sorties)try{o.send(d)}catch(e){if(!R.includes('Erreur d’envoi : '+e.message))note('Erreur d’envoi : '+e.message)}}
+function recu(e){const d=e.data;if(d[0]!==0xF0)return;
+  if(d[1]===0x7E&&d[3]===6&&d[4]===2&&!identite){identite=true;note('Identité de la console : '+hex(d))}
+  else if(d.length===348&&!prereglage){prereglage=true;const can=x=>x===16?'global':x+1,pads=[];
+    for(let i=0;i<25;i++){const a=63+6*i;pads.push((d[a]?'CC':'n')+d[a+3]+'/c'+can(d[a+2])+'/m'+d[a+1]+'/coul'+d[a+5])}
+    note('Préréglage '+(d[9]+1)+' · pads : '+pads.join(' '))}
+}
+async function essai(){
+  let acces;
+  try{acces=await navigator.requestMIDIAccess({sysex:true})}
+  catch(e){dire('Chrome a refusé ('+e.name+'). Clique sur l’icône à gauche de l’adresse, autorise les appareils MIDI, puis recharge la page.');mode='pret';return}
   const tri=m=>{const L=[...m.values()],S=L.filter(p=>/conspiracy/i.test(p.name));return S.length?S:L};
-  entrees=tri(acces.inputs);sorties=tri(acces.outputs);
-  note('Entrées : '+([...acces.inputs.values()].map(p=>p.name).join(', ')||'aucune'));note('Sorties : '+([...acces.outputs.values()].map(p=>p.name).join(', ')||'aucune'));
-  for(const o of sorties)try{await o.open();note('Sortie ouverte : '+o.name)}catch(e){note('Sortie bloquée : '+o.name+' (ferme Sonopad, l’éditeur Samson et les logiciels DJ)')}
-  for(const i of entrees)i.onmidimessage=recu;
-  dire(sorties.length?'Connectée. Passe au bouton 2.':'Console introuvable.');
+  sorties=tri(acces.outputs);
+  note('Sorties : '+([...acces.outputs.values()].map(p=>p.name).join(', ')||'aucune'));
+  if(!sorties.length){dire('Console introuvable : vérifie le câble, puis recharge la page.');mode='pret';return}
+  for(const i of tri(acces.inputs))i.onmidimessage=recu;
+  for(const o of sorties)try{const p=o.open&&o.open();if(p)p.catch(()=>note('Sortie bloquée : '+o.name))}catch(e){}
+  bouton('J’ai vu une lumière !');
+  envoyer([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);await pause(600);envoyer([0xF0,0,0,0,0,0x7F,0x62,0,0,0xF7]);await pause(1500);
+  note('Identité reçue : '+(identite?'oui':'non')+' · réglages reçus : '+(prereglage?'oui':'non'));
+  const series=[[0x90,1],[0x90,3],[0x90,127],[0x90,0x15],[0x90,0x1B],[0xB0,127]],total=series.length*16;let k=0;
+  for(const[type,val]of series)for(let c=0;c<16;c++){
+    etape=(type===0x90?'note':'CC')+', valeur '+val+', canal '+(c+1);
+    dire('Essai '+(++k)+' sur '+total+' (ne touche pas la console). Si une lumière s’allume, clique sur le gros bouton.');
+    for(let n=0;n<128;n++)envoyer([type|c,n,val]);
+    await pause(1000);
+    for(let n=0;n<128;n++)envoyer([type|c,n,0]);
+    await pause(150);
+  }
+  note('Essai terminé : '+total+' envois faits. Lumière signalée : '+(vus?vus+' fois':'jamais'));
+  mode='fini';bouton('Copier le résultat');dire('Terminé. Clique sur le bouton, puis colle le résultat à Claude.');$('j').hidden=false;
+}
+$('b').onclick=()=>{
+  if(mode==='pret'){mode='essai';R.length=0;vus=0;essai()}
+  else if(mode==='essai'){vus++;note('LUMIÈRE VUE pendant : '+etape)}
+  else navigator.clipboard.writeText(R.join('\n')).then(()=>dire('Résultat copié. Colle-le à Claude.'),()=>dire('Sélectionne le texte ci-dessous et copie-le.'));
 };
-function recu(e){const d=e.data;
-  if(d[0]===0xF0){
-    if(d[1]===0x7E&&d[3]===6&&d[4]===2){note('Identité : '+hex(d));return}
-    if(d.length===348)return reglages(d);
-    note('Message système ('+d.length+') : '+hex(d).slice(0,120));return}
-  if(d[0]>=0xF8)return;
-  const t=d[0]&0xF0,c=(d[0]&15)+1,n=d[1],v=d[2];
-  note('reçu : '+(t===0x90&&v?'appui':t===0x80||t===0x90?'relâché':t===0xB0?'molette ou curseur':'autre')+' · canal '+c+' · numéro '+n+' · valeur '+v);
-  if(t===0x90&&v)dernier={c,n};
-  if(echo&&(t===0x80||(t===0x90&&!v))){const f=+$('ef').value;setTimeout(()=>envoyer([0x90|(c-1),n,f]),150)}
-}
-function reglages(d){clearTimeout(attendu);
-  const COUL=['rouge','vert','bleu'],can=x=>x===16?'global':x+1;
-  let nom='';for(let i=11;i<27&&d[i];i++)nom+=String.fromCharCode(d[i]);
-  note('Préréglage n° '+(d[9]+1)+' « '+nom+' »');
-  for(let i=0;i<25;i++){const a=63+6*i;note('Pad '+(i+1)+' : '+(d[a]?'CC':'note')+' '+d[a+3]+' · canal '+can(d[a+2])+' · '+(d[a+1]?'bascule':'maintenu')+' · couleur '+(COUL[d[a+5]]||d[a+5]))}
-  [217,222,227,232,237,242,247,252,281,286].forEach((a,i)=>note('F'+(i+1)+' : '+(d[a]?'CC':'note')+' '+d[a+3]+' · canal '+can(d[a+2])+' · '+(d[a+1]?'bascule':'maintenu')+' · couleur '+(d[a+4]?'vert':'rouge')));
-  dire('Réglages lus. Clique sur « Copier tout le journal » et envoie-le à Claude.');
-}
-$('lire').onclick=()=>{envoyer([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);setTimeout(()=>envoyer([0xF0,0,0,0,0,0x7F,0x62,0,0,0xF7]),300);
-  clearTimeout(attendu);attendu=setTimeout(()=>dire('La console n’a pas donné ses réglages. Note-le, et continue avec le 3.'),2500)};
-$('echo').onclick=()=>{echo=!echo;$('echo').textContent=echo?'Renvoi : activé':'Renvoi : éteint';$('echo').classList.toggle('on',echo)};
-const arreter=()=>{minuteries.forEach(clearTimeout);minuteries=[]};
-$('forces').onclick=()=>{if(!dernier)return dire('Tape d’abord un pad.');arreter();const{c,n}=dernier;
-  for(let f=1;f<128;f++)minuteries.push(setTimeout(()=>{envoyer([0x90|(c-1),n,f],true);dire('Force '+f+' sur le numéro '+n+', canal '+c+'. Note les forces qui allument.')},(f-1)*700));
-  minuteries.push(setTimeout(()=>{envoyer([0x90|(c-1),n,0],true);dire('Terminé.')},127*700))};
-$('env').onclick=()=>envoyer([0x90|($('c').value-1),+$('n').value&127,+$('v').value&127]);
-$('stop').onclick=()=>{arreter();for(let c=0;c<16;c++)for(let n=0;n<128;n++)envoyer([0x90|c,n,0],true);dire('Arrêté.')};
-$('copie').onclick=()=>navigator.clipboard.writeText(lignes.join('\n')).then(()=>dire('Journal copié.'),()=>dire('Sélectionne le journal et copie-le à la main.'));
 </script></body></html>
