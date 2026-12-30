@@ -2700,6 +2700,13 @@ window.SONOPAD_DICO = {
 "Année": ["Year", "Año"],
 "Structure": ["Structure", "Estructura"],
 "Structure (B, K, V)": ["Structure (B, K, V)", "Estructura (B, K, V)"],
-"Colonne Année": ["Year column", "Columna Año"]
+"Colonne Année": ["Year column", "Columna Año"],
+"Ajouter l’année": ["Add the year", "Añadir el año"],
+"Réanalyser les années": ["Re-read the years", "Volver a leer los años"],
+"Réanalyser les BPM": ["Re-analyse BPM", "Volver a analizar BPM"],
+"Réanalyser beat et kick": ["Re-analyse beat and kick", "Volver a analizar beat y kick"],
+"À l’ajout : calculer les BPM": ["On import: compute BPM", "Al añadir: calcular BPM"],
+"À l’ajout : beat et kick": ["On import: beat and kick", "Al añadir: beat y kick"],
+"Réglages de la liste": ["List settings", "Ajustes de la lista"]
 };
 window.sonoDemarrer();
