@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V225, enregistrée le 30 décembre 2026, 20 h 06 (heure de Paris)
+  CE FICHIER : V226, enregistrée le 30 décembre 2026, 20 h 17 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V226 30 décembre 2026, 20 h 17
+       Le haut-parleur ne recouvre plus le pourcentage du volume, même quand il pulse ; le chiffre est descendu de 1 point.
   V225 30 décembre 2026, 20 h 06
        Bouton recherche un peu plus large : environ 120 % de sa hauteur.
   V224 30 décembre 2026, 19 h 58
@@ -5824,8 +5826,8 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         .hb-top svg .plein { fill: var(--da-1); }
         html.pwa .hb-installer, html.installee .hb-installer { display: none !important; }
         #daRapide .hb-tete { margin-bottom: 8px; }
-        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted)::after { content: attr(data-pct); position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 800 8px/1 system-ui, sans-serif; color: #000; pointer-events: none; }
-        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted) svg { transform: translateY(-4px); }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted)::after { content: attr(data-pct); position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font: 800 8px/1 system-ui, sans-serif; color: #000; pointer-events: none; }
+        html.phone-device #masterBtnLed[data-pct]:not([data-pct=""]):not(.is-muted) svg { translate: 0 -5px; }
         html.phone-device #masterBtnLed { position: relative; overflow: visible; }
         html.phone-device #masterBtnLed { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #volPop { position: fixed; z-index: 100000; width: 46px; height: 180px; border-radius: 14px; background: #0c0f1d; border: 1px solid rgba(0,255,102,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.6); overflow: hidden; touch-action: none; }
@@ -8757,7 +8759,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V225 · 30 décembre 2026, 20 h 06</div>
+            <div class="hb-version" id="hbVersion">Version V226 · 30 décembre 2026, 20 h 17</div>
         </div>
     </div>
 
