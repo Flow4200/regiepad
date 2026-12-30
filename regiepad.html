@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V176, enregistrée le 30 décembre 2026, 3 h 30 (heure de Paris)
+  CE FICHIER : V177, enregistrée le 30 décembre 2026, 4 h 15 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V177 30 décembre 2026, 4 h 15
+       Son et stop en relief avec nouvelles icônes ; loupe et fusée de même taille ; fondu des catégories gardé sous la fusée ; bouton « vider » aussi sur téléphone, avec confirmation.
   V176 30 décembre 2026, 3 h 30
        PC installé : le clic de démarrage passe en plein écran. Menu Start : icône dossier alignée ; sur téléphone, chaque dossier rechoisi est scanné tout seul. Playlist : colonne casque (chacun son casque, tous au casque, tous en salle) et « Charger sur le desk A ou B ».
   V175 30 décembre 2026, 2 h 05
@@ -4344,7 +4346,7 @@
         .rq-cad { flex: none; width: 32px; border: 0; border-radius: 6px; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, var(--da-bleu) 20%, var(--panel-color)); color: #cfe3f2; }
         .rq-cad svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .rq-cad { background: none; color: #8fa0c0; } .rq-vider { width: 28px; }
-        .rapide-bar.verrou .rq-vider, .rapide-bar.glisse .rq-vider, .phone-device .rapide-bar .rq-vider { display: none; }
+        .rapide-bar.verrou .rq-vider, .rapide-bar.glisse .rq-vider { display: none; }
         .rapide-bar { touch-action: none; } .rapide-bar .rq { touch-action: none; }
         .header-mid .rapide-bar { justify-content: center; } .header-mid .rapide-bar .rq { max-width: 190px; }
         .rapide-bar.glisse .rq.part:not(.vise) { opacity: 0.35; }
@@ -5795,11 +5797,8 @@
                 <input type="range" class="master-slider" id="masterSlider" min="0" max="1" step="0.05" value="1" oninput="onMasterSliderInput(this.value)" title="Volume Master">
             </div>
 
-            <button type="button" class="stop-square-btn" onclick="stopAllWithFade()" title="STOP">
-                <svg viewBox="0 0 24 24">
-                    <polygon points="7.86,1.5 16.14,1.5 22.5,7.86 22.5,16.14 16.14,22.5 7.86,22.5 1.5,16.14 1.5,7.86" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-                </svg>
-                STOP
+            <button type="button" class="stop-square-btn" onclick="stopAllWithFade()" title="STOP" aria-label="STOP">
+                <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="#ffffff"/></svg>
             </button>
         </div>
     </header>
@@ -8501,7 +8500,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V176 · 30 décembre 2026, 3 h 30</div>
+            <div class="hb-version" id="hbVersion">Version V177 · 30 décembre 2026, 4 h 15</div>
         </div>
     </div>
 
@@ -23482,7 +23481,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const b = e.target.closest('.rq');
                 if (b) { if (e.detail === 0) { R.appui(+b.dataset.n, 'rq'); R.relacher('rq', true); } return; } // Entrée au clavier
                 if (e.target.closest('.rq-cache')) { R.opts.masque = !R.opts.masque; garder(); dessinerBarre(); return; }
-                if (e.target.closest('.rq-vider')) { R.viderBarre(); return; }
+                if (e.target.closest('.rq-vider')) { if (places().some(Boolean)) showAppConfirm('Vider la barre de lancement rapide ? Les sons restent en attente.').then(oui => { if (oui) R.viderBarre(); }); return; }
                 if (e.target.closest('.rq-cad')) { R.opts.verrou = !R.opts.verrou; garder(); dessinerBarre(); showAppNotice(R.opts.verrou ? 'Lancement rapide verrouillé : la barre et le pavé numérique ne lancent plus rien.' : 'Lancement rapide prêt.', 'info'); }
             });
 
@@ -27493,15 +27492,23 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
 </script>
 <style id="rp-v165">
 /* Loupe et fusée : elles font partie du cadre des catégories. Le bord arrondi de la fusée passe par-dessus la première catégorie */
+/* Son et stop : touches en relief */
+html #masterBtnLed svg polygon { fill: currentColor; }
+html #masterBtnLed { box-shadow: 0 3px 0 #007a35, inset 0 1px 0 #ffffff88; }
+html[data-vol="niveau"] #masterBtnLed:not(.is-muted):not(.is-full) { box-shadow: 0 3px 0 color-mix(in srgb, var(--da-bleu) 55%, #000), inset 0 1px 0 #ffffff88; }
+html #masterBtnLed.is-muted { box-shadow: 0 3px 0 #6b0524, inset 0 1px 0 #ffffff33; }
+html .stop-square-btn:not(.scan-stop-square-btn) { box-shadow: 0 3px 0 #8a0a2e, inset 0 1px 0 #ffffff66; }
+html #masterBtnLed:active, html .stop-square-btn:not(.scan-stop-square-btn):active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
 html .categories-wrapper #searchTabBtn, html .categories-wrapper #rapideTab { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; border: 0; color: #fff; box-shadow: inset 0 2px 3px rgba(255,255,255,0.22); }
 html .categories-wrapper #searchTabBtn:not(.active), html .categories-wrapper #rapideTab:not(.active) { background: linear-gradient(135deg, var(--da-mic) 0%, var(--da-bleu-fonce) 82%, var(--da-mic-fin) 100%); }
-html .categories-wrapper #searchTabBtn { border-radius: 0; }
-html .categories-wrapper #rapideTab { border-radius: 0 14px 14px 0; border-left: 1px solid rgba(255,255,255,0.28); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
-html .categories-wrapper #rapideTab svg { width: 22px; height: 22px; stroke-width: 2.2; }
+html .categories-wrapper #searchTabBtn { border-radius: 12.5px 0 0 12.5px; border-left: 1px solid var(--da-1); }
+html .categories-wrapper #rapideTab { border-radius: 0 12.5px 12.5px 0; border-left: 1px solid rgba(255,255,255,0.28); border-right: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 2px 0 6px rgba(0,0,0,0.35); }
+html .categories-wrapper #searchTabBtn svg, html .categories-wrapper #rapideTab svg { width: 20px; height: 20px; }
+html .categories-wrapper #rapideTab svg { stroke-width: 2.4; }
 html .categories-wrapper #rapideTab svg .f { fill: currentColor; }
 html .categories-wrapper #categoriesContainer { margin-left: -14px; }
 html .categories-wrapper #categoriesContainer .cat-tab:nth-child(1 of .cat-tab) { padding-left: 30px; border-left: 0; }
-html .categories-wrapper.scroll-left::before { left: 84px; }
+html .categories-wrapper.scroll-left::before { left: 70px; width: 44px; }
 html .categories-wrapper .cat-scroll-arrow.left { left: 84px; }
 </style>
 <style id="ctl-style">
