@@ -24306,7 +24306,6 @@ return{besoin,sortie,parler,stopPlatines,platines,
             if (c && c[5] === 3) c = MIXPLAT.caler(k, c, r.deb);
             if (!(c && c[4] && c[0] > 0)) { const b = r.bpm > 0 ? +MIXPLAT.tempo(i.n, r.bpm).toFixed(3) : 0; if (!b) return { d: r.d, bpm: 0 }; c = [b, +r.d.toFixed(1), i.n, +r.off.toFixed(4), 0, 4]; MIXPLAT.noterFichier(k, c); }
             const M = mesures(r, c[0], c[3]);
-            if (R.voix !== 'oui') return M;
             if (!i.voix) i.voix = voixSon(x.f.url).catch(() => null);
             return i.voix.then(q => mesuresVoix(M, q));
         });
@@ -24381,7 +24380,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         }
         if (!essais.length) return null;
         essais.sort((x, y) => y.note - x.note);
-        if (i.V && B && B.V) {   // voix : on ne départage que des endroits presque aussi bons, sans changer la durée
+        if (R.voix === 'oui' && i.V && B && B.V) {   // voix : on ne départage que des endroits presque aussi bons, sans changer la durée
             const top = essais[0];
             for (const x of essais) if (x.N === top.N && x.note >= top.note - 2) x.note += voixNote(i, B, x.a, Math.round(x.N * 60 / bA / i.per), kb, g).note;
             essais.sort((x, y) => y.note - x.note);
@@ -24466,22 +24465,31 @@ return{besoin,sortie,parler,stopPlatines,platines,
         X.dit = direMix(X.plan); dessiner();
     }
     // Les paliers de chaque bande (h aigus, g basses, m médiums) : [à quel temps, combien, en combien de temps]
-    // La montée du nouveau est en douceur : chaque palier glisse. Seul le dernier palier de chaque bande est net (mix doux sur un kick : tous nets).
-    // La fin est toujours nette : 75 à 100 % pour les médiums, 50 à 100 % pour les aigus
-    // et les basses, et pour les médiums si le mélange finit sur un gros drop ou un gros break. Les grands passages attendent un drop ou un break s'il y en a un tout près.
+    // Surtout des paliers de 25 %. Au cas par cas, quand les deux morceaux ont un style commun et que A ne chante pas : sur un mix long (64 temps et plus),
+    // des passe-passe (on donne au nouveau, on reprend, on redonne) ; sur un mix court, un saut de 50 % pour finir les aigus et les basses.
+    // La montée glisse. La fin de A est nette si A chante (ou si on ne le sait pas), sinon elle glisse aussi.
     const NET = 0.5;
     function paliers(p, A, B) {
-        const N = p.N, d = p.large ? p.pas : 4, u = x => Math.round(x * N / 8 / d) * d, long = N * 0.094, a = A.t.findIndex(v => v >= p.s - 0.05);
-        const kick = x => a < 0 || !A.K.length || A.K[a + Math.floor(x / 4)] !== false, w = x => p.cale && kick(x) && lent ? NET : long;
+        const N = p.N, d = p.large ? p.pas : N < 32 ? 2 : 4, u = x => Math.round(x * N / 8 / d) * d, long = N * 0.094, a = A.t.findIndex(v => v >= p.s - 0.05);
+        const kick = x => a < 0 || !A.K.length || A.K[a + Math.floor(x / 4)] !== false, lent = p.doux && N >= 96, U = lent ? x => Math.round(x * N / 16 / 4) * 4 : u;
+        let v = 0, c = 0; if (A.V && a >= 0) for (let j = a; j < a + Math.round(N / 4) && j < A.V.length; j++, c++) if (A.V[j]) v++;
+        const voix = !c || v >= c / 4, net = x => p.cale && kick(x) ? NET : long, w = x => lent ? net(x) : long;
         const fort = x => { if (a < 0 || !A.K.length) return false; const j = a + x / 4, k = B && B.K && B.K.length ? p.kb + x / p.g / 4 : -1; return Math.max(breakA(A, j), dropA(A, j)) === 2 || k > 0 && Number.isInteger(k) && Math.max(breakA(B, k), dropA(B, k)) === 2; };
-        const vise = (x, moins, plus) => { for (let e = 0; e <= Math.max(moins, plus); e += d) { if (e <= plus && x + e < N && fort(x + e)) return x + e; if (e && e <= moins && x - e > 0 && fort(x - e)) return x - e; } return x; };
+        const vise = (x, plus) => { for (let e = 0; e <= plus; e += d) if (x + e < N && fort(x + e)) return x + e; return x; };
         const seul = !p.cale || !!p.tiers || p.large, P = { seul: !p.cale || !!p.tiers };
-        const lent = p.doux && N >= 96, U = lent ? x => Math.round(x * N / 16 / 4) * 4 : u;   // morceaux tout en kick : un palier environ tous les 8 temps
-        const [h, g, m] = lent ? [[0, 2, 4], [6, 8, 10], [1, 5, 9, 12]] : [[0, 1, 2], [3, 4, 5], [1, 3, 5, 7]];
-        const x3 = vise(U(h[2]), 0, 16), y3 = Math.max(vise(U(g[2]), 8, 8), Math.min(N, U(g[seul ? 0 : 1]) + d)), pal = (x, c, n) => [x, c, n ? NET : w(x)];
-        P.h = [pal(U(h[0]), 0.25), pal(U(h[1]), 0.25), pal(x3, 0.5, true)];
-        P.g = seul ? [pal(Math.min(U(g[0]), y3), 0.25), pal(y3, 0.75, true)] : [pal(Math.min(U(g[0]), y3), 0.25), pal(Math.min(U(g[1]), y3), 0.25), pal(y3, 0.5, true)];
-        P.m = p.tombe ? [pal(U(m[0]), 0.25), pal(U(m[2]), 0.25), pal(N, 0.5, true)] : [pal(U(m[0]), 0.25), pal(U(m[1]), 0.25), pal(U(m[2]), 0.25), pal(U(m[3]), 0.25, true)];
+        const libre = !!p.meme && !voix && !seul && !lent, passe = libre && N >= 64, saut = libre && N < 64;
+        const pal = (x, q, fin) => [x, q, fin && (voix || lent) || q < 0 ? net(x) : w(x)];
+        // Une bande : 4 paliers de 25 % ; passe-passe : + + − + + + ; saut : 25, 25 puis 50
+        const bande = (l, va) => {
+            const t = l.map(U), dernier = Math.min(N, Math.max(vise(t[3], 8), t[2] + d));
+            if (saut) return [pal(t[0], 0.25), pal(t[1], 0.25), pal(t[2], 0.5, true)];
+            if (passe && va) return [pal(t[0], 0.25), pal(t[1], 0.25), pal(U(va[0]), -0.25), pal(U(va[1]), 0.25), pal(U(va[2]), 0.25), pal(dernier, 0.25, true)];
+            return [pal(t[0], 0.25), pal(t[1], 0.25), pal(t[2], 0.25), pal(dernier, 0.25, true)];
+        };
+        P.h = bande(lent ? [0, 2, 4, 6] : [0, 1, 2, 3], [1.5, 2, 2.5]);
+        P.g = bande(lent ? [7, 9, 11, 13] : [3.5, 4.5, 5.5, 6.5], [5, 5.5, 6]);   // décalées d'un demi-cran : jamais avec les médiums
+        const m = (lent ? [1, 5, 9, 14] : [1, 3, 5, 7]).map(U);
+        P.m = p.tombe && !voix ? [pal(m[0], 0.25), pal(m[2], 0.25), pal(N, 0.5, true)] : [pal(m[0], 0.25), pal(m[1], 0.25), pal(m[2], 0.25), pal(m[3], 0.25, true)];
         if (!p.large) return P;
         P.seul = true;
         if (p.drop && p.drop < N - d) { const x = Math.round(p.drop / d) * d; P.g = [[x - d, 0.5, 2], [x, 0.5, NET]]; return P; }
@@ -24538,7 +24546,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             p.s = c0.s; p.N = c0.N; p.tombe = c0.tombe;
             if (p.drop && p.drop !== p.N / 2) {   // durée changée : le drop du nouveau reste au milieu
                 const r0 = Math.round(p.drop / g / 4), r1 = Math.round(p.N / 2 / g / 4); kb += r0 - r1; p.drop = r1 * 4 * g; p.e = B.t[kb] || 0; c.currentTime = p.e;
-            } if (p.N < 64) p.doux = false; p.g = g; p.kb = kb; p.pal = paliers(p, A, B);
+            } if (p.N < 64) p.doux = false; p.g = g; p.kb = kb; p.meme = styles(de).some(t => !Object.values(NOMS_TRAITS).includes(t) && styles(u).includes(t)); p.pal = paliers(p, A, B);
             // Niveau sonore : le plus fort des deux se rapproche de l'autre pendant le mélange (jamais plus de moitié)
             const ecart = A.fort && B.fort ? B.fort / A.fort : 1; p.nA = Math.max(0.5, Math.min(1, ecart)); p.nB = Math.max(0.5, Math.min(1, 1 / ecart));
             if (!p.cale) p.eq = p.N >= 32;   // BPM introuvable : rien à caler ; paliers doux, basses d'un seul morceau à la fois
@@ -24647,7 +24655,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     function reperesMix() {
         const p = X.T ? X.T.p : X.plan, sort = X.T ? X.T.a : L.el, entre = X.T ? X.T.b : p && p.c, R2 = {};
         if (!p || !p.N || !(p.s < Infinity)) return R2;
-        const paliersVus = (X.T ? X.T.eq : p.eq) && p.N >= 32 && p.pal;
+        const paliersVus = (X.T ? X.T.eq : p.eq) && p.N >= 16 && p.pal;
         const l = paliersVus ? [...new Set([...p.pal.h, ...p.pal.g, ...p.pal.m].map(x => x[0]))].sort((a, b) => a - b).filter(x => x < p.N) : [0];
         const pose = (a, t0, bpm) => { if (a && a.h && bpm) R2[a.h.desk] = [...l.map((x, i) => [t0 + x * 60 / bpm, paliersVus ? String(i + 1) : 'MIX']), [t0 + p.N * 60 / bpm, 'FIN']]; };
         pose(sort, p.s, p.bA); pose(entre, p.e, p.bB);
@@ -24747,7 +24755,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const pas = Math.min(N, Math.max(0, Math.floor(t / 4) * 4));   // où en est le mélange, à l'écran
         if (T.pas !== pas) { T.pas = pas; X.dit = 'mix en cours : ' + pas + ' / ' + Math.round(N) + ' temps'; const i = lec.querySelector('.lp-info'); if (i && i.textContent.startsWith('mix en cours')) i.textContent = i.textContent.replace(/^mix en cours[^·]*/, X.dit + ' '); }
         let fin = N, F = null;
-        if (T.eq && N >= 32) {   // chaque bande avance par paliers, sur les temps 1 (aigus, puis basses, puis médiums)
+        if (T.eq && N >= 16) {   // chaque bande avance par paliers, sur les temps 1 (aigus, puis basses, puis médiums)
             const P = p.pal || (p.pal = paliers(p, { t: [], K: [] })), palier = l => l.reduce((v, [x, c, w]) => v + c * q(t - x, w), 0), h = palier(P.h), g = palier(P.g), m = palier(P.m); F = [h, m, P.seul ? +(g > 0.5) : g, 0.5];
             regler(a, c(P.seul ? Math.min(1, 2 * g) : g), c(m), c(h)); regler(b, s(P.seul ? Math.max(0, 2 * g - 1) : g), s(m), s(h));
             E.montee = q(t + 0.05, 1); T.va = 1 - q(t - N + 0.5, 0.5);
