@@ -2634,6 +2634,27 @@ window.SONOPAD_DICO = {
 "Contrôleur USB : éteint": ["USB controller: off", "Controlador USB: apagado"],
 "Contrôleur USB : actif · {}": ["USB controller: on · {}", "Controlador USB: activo · {}"],
 "Contrôleur USB : éteint · {}": ["USB controller: off · {}", "Controlador USB: apagado · {}"],
-"La console ne fait encore rien sur cet onglet.": ["The console does nothing on this tab yet.", "La consola todavía no hace nada en esta pestaña."]
+"La console ne fait encore rien sur cet onglet.": ["The console does nothing on this tab yet.", "La consola todavía no hace nada en esta pestaña."],
+"Vitesse {}": ["Speed {}", "Velocidad {}"],
+"Allume d’abord un effet sur le desk {}.": ["Turn on an effect on deck {} first.", "Enciende primero un efecto en el plato {}."],
+"{} {} : vitesse {}": ["{} {}: speed {}", "{} {}: velocidad {}"],
+"Enregistrer le mix": ["Record the mix", "Grabar la mezcla"],
+"● Rec": ["● Rec", "● Rec"],
+"Ce navigateur ne sait pas enregistrer.": ["This browser can’t record.", "Este navegador no puede grabar."],
+"Enregistrement du mix lancé.": ["Mix recording started.", "Grabación de la mezcla iniciada."],
+"Mix enregistré dans tes téléchargements.": ["Mix saved to your downloads.", "Mezcla guardada en tus descargas."],
+"Ouvre une liste de sons à l’écran.": ["Open a list of sounds on screen.", "Abre una lista de sonidos en pantalla."],
+"Vitesse de l’effet A": ["Effect speed A", "Velocidad del efecto A"],
+"Vitesse de l’effet B": ["Effect speed B", "Velocidad del efecto B"],
+"Vitesse de l’effet desk {}": ["Effect speed, deck {}", "Velocidad del efecto, plato {}"],
+"Faire défiler la liste": ["Scroll the list", "Desplazar la lista"],
+"Morceau précédent": ["Previous track", "Canción anterior"],
+"Morceau suivant": ["Next track", "Canción siguiente"],
+"Charger sur la platine A": ["Load on deck A", "Cargar en el plato A"],
+"Charger sur la platine B": ["Load on deck B", "Cargar en el plato B"],
+"Voir les touches sur l’écran": ["Show the keys on screen", "Ver las teclas en la pantalla"],
+"Dernière étape : apprends les touches.": ["Last step: teach the keys.", "Último paso: enseña las teclas."],
+"Sans cela, la console ne commande rien. Appuie sur « Apprendre toutes les touches », puis sur chaque touche demandée.": ["Without this, the console controls nothing. Press “Learn all the keys”, then each key you are asked for.", "Sin esto, la consola no controla nada. Pulsa «Aprender todas las teclas» y luego cada tecla que se pida."],
+"Touche pas encore apprise : ouvre « Contrôleur » et apprends les touches.": ["Key not learned yet: open “Controller” and teach the keys.", "Tecla aún no aprendida: abre «Controlador» y enseña las teclas."]
 };
 window.sonoDemarrer();
