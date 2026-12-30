@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V207, enregistrée le 30 décembre 2026, 16 h 49 (heure de Paris)
+  CE FICHIER : V208, enregistrée le 30 décembre 2026, 17 h 06 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V208 30 décembre 2026, 17 h 06
+       Contrôleur USB : réglage « Mes pads sont en Toggle » (pad allumé = en marche, éteint = arrêté) pour les boucles, effets, pads et lancements rapides.
   V207 30 décembre 2026, 16 h 49
        Platines : listes et dossiers défilent jusqu’au bout, sans « Voir les autres ». Colonnes Titre, Artiste, Durée, BPM et Desk, à échanger en glissant leur en-tête (appui long au doigt).
   V206 30 décembre 2026, 16 h 37
@@ -8107,6 +8109,8 @@ ctl(a0,m){audio();let x=m.x;const R=m.rel!==undefined,[a,D]=a0.split('@'),[t,n]=
     if(!$('ctlSelCss')){const c=document.createElement('style');c.id='ctlSelCss';c.textContent='.ctlSel{outline:2px solid #ffa502!important;outline-offset:-2px;background-color:rgba(255,165,2,.16)!important}';document.head.append(c)}
     L[i].classList.add('ctlSel');L[i].scrollIntoView({block:'nearest'});return}
   if(!appui)return;
+  if(m.etat!==undefined){if(t=='boucle'){const k=+n,en=!!(d.main&&(d.main.loop||d.main.over)&&d.taille==k);if(m.etat&&!en){d.ctlT=k;d.boucler(k)}else if(!m.etat&&en)d.finBoucle();return}
+    if(t=='fx'){if(d.fx.has(n)!==m.etat)executer('fx:'+n+':'+d.id);return}}
   if(a=='rec')return $('enr').click();
   const clic=q=>executer(`#d${d.id} ${q}`);
   if(/^(sync|eg|j-|j\+|f-|f1|f\+|slip|over)$/.test(a))return clic(`[data-a="${a}"]`);if(a=='bpm')return clic('[data-a="eg"]');if(a=='jm'||a=='jp')return clic(`[data-a="${a=='jm'?'j-':'j+'}"]`);if(a=='fm'||a=='fp')return clic(`[data-a="${a=='fm'?'f-':'f+'}"]`);
@@ -8650,7 +8654,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V207 · 30 décembre 2026, 16 h 49</div>
+            <div class="hb-version" id="hbVersion">Version V208 · 30 décembre 2026, 17 h 06</div>
         </div>
     </div>
 
@@ -23025,7 +23029,7 @@ window.MIXPLAT={
     if(a.startsWith('encours:')){const z=actifs()[+a.slice(8)];const x=z&&m.rel?clamp((z.pad.volume??1)+m.rel,0,1):m.x;if(z&&x!==undefined){z.vol(x);finGeste();maj()}return}
     if(!appui)return;
     if(a.startsWith('sc:')){const c=D().scenes[+a.slice(3)];return c?rappeler(c):toast('Pas de scène à ce numéro.')}
-    if(a.startsWith('snd:')){const z=S1(a.slice(4));if(z&&z.pad.instanceId)z.bascule();return maj()}
+    if(a.startsWith('snd:')){const z=S1(a.slice(4));if(z&&z.pad.instanceId&&(m.etat===undefined||!!z.joue!==m.etat))z.bascule();return maj()}
     const q={xa:'[data-a=xa]',xb:'[data-a=xb]',go:'[data-a=go]',gel:'#ps',tf:'#tf',slam:'#slm',dur:'[data-a=dur]'}[a],b=q&&root.querySelector(q);if(b)b.click()},
   nomTouche:c=>kbLabel(c),
   couleurs:COUL,
@@ -27876,7 +27880,7 @@ aside h2{font-size:14px;margin:0 0 8px;color:#fff}
 <div class="tete"><h1>Sonopad : réglages du contrôleur Samson Conspiracy<@h1><button class="btn" id="fermer" aria-label="Fermer">✕<@button><@div>
 <div class="sub">Clique une touche (ou manipule-la sur la console), puis choisis à droite. Tant que cette page est ouverte, la console ne lance rien.<@div>
 <div id="etat" role="status"><@div>
-<div class="bar"><button class="btn" id="on"><@button><button class="btn" id="reessayer">Réessayer<@button><span>Actif sur :<@span><button class="btn" id="tplat">Platines<@button><button class="btn" id="tpads">Pads<@button><button class="btn" id="tmel">Mélangeur<@button><button class="btn" id="tlist">Playlist<@button><button class="btn" id="assistant">Apprendre toutes les touches<@button><span id="pas-a-pas"><b id="demande"><@b> <button class="btn" id="passer">Passer<@button> <button class="btn" id="arreter">Arrêter<@button><@span><button class="btn" id="apprendre">Apprendre cette touche<@button><button class="btn" id="numeros">Voir les touches sur l’écran<@button><button class="btn" id="copier">Copier le réglage<@button><button class="btn" id="oublier">Tout oublier<@button><@div>
+<div class="bar"><button class="btn" id="on"><@button><button class="btn" id="reessayer">Réessayer<@button><button class="btn" id="toggle">Mes pads sont en Toggle : non<@button><span>Actif sur :<@span><button class="btn" id="tplat">Platines<@button><button class="btn" id="tpads">Pads<@button><button class="btn" id="tmel">Mélangeur<@button><button class="btn" id="tlist">Playlist<@button><button class="btn" id="assistant">Apprendre toutes les touches<@button><span id="pas-a-pas"><b id="demande"><@b> <button class="btn" id="passer">Passer<@button> <button class="btn" id="arreter">Arrêter<@button><@span><button class="btn" id="apprendre">Apprendre cette touche<@button><button class="btn" id="numeros">Voir les touches sur l’écran<@button><button class="btn" id="copier">Copier le réglage<@button><button class="btn" id="oublier">Tout oublier<@button><@div>
 <div class="bar">Autre console : <button class="btn" id="config">Configurer à l’écran<@button><button class="btn" id="lumieres">Tester les lumières<@button><span id="liaisons"><@span><@div>
 <div id="essai" role="status" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:12px 16px;border-radius:10px;background:#ffa502;color:#160f00;font-weight:800;text-align:center"><@div>
 <div class="bar">Réglages pour l’onglet : <span id="onglets" class="bar" style="margin:0"><@span><@div><div class="bar">Page de pads (potard E1) : <span id="pages"><@span><button class="btn" id="raz">Remettre mes réglages<@button><button class="btn" id="grand">Grand écran<@button><@div>
@@ -28040,11 +28044,11 @@ $('ecran').querySelector('img').onclick=()=>$('ecran').classList.toggle('large')
 /* La barre du haut : état de la console et apprentissage */
 const etat=()=>{const i=P.info(),e=$('etat');e.textContent=i.message+(i.appareils?' ('+i.appareils+')':'')+(i.vide?' Dernière étape : apprends les touches, sinon la console ne commande rien.':'');e.className=i.ok?'ok':i.on?'non':'';
  $('on').textContent=i.on?'Contrôleur activé':'Activer le contrôleur';$('on').classList.toggle('cur',i.on);$('reessayer').style.display=i.rate?'':'none';
- $('tplat').classList.toggle('cur',i.plat);$('tpads').classList.toggle('cur',i.pads);$('tmel').classList.toggle('cur',i.mel);$('tlist').classList.toggle('cur',i.list);
+ $('toggle').classList.toggle('cur',i.toggle);$('toggle').textContent='Mes pads sont en Toggle : '+(i.toggle?'oui':'non');$('tplat').classList.toggle('cur',i.plat);$('tpads').classList.toggle('cur',i.pads);$('tmel').classList.toggle('cur',i.mel);$('tlist').classList.toggle('cur',i.list);
  const li=$('liaisons');li.textContent='';for(const[sig,nom]of P.liaisons()){const b=document.createElement('button');b.className='btn';b.textContent=nom+'  ✕';b.title='Retirer cette liaison';b.onclick=()=>{P.delier(sig);etat()};li.append(b)}$('assistant').style.display=i.demande?'none':'';$('pas-a-pas').style.display=i.demande?'':'none';$('demande').textContent=i.demande?'Appuie sur : '+i.demande:'';
  $('essai').textContent=i.essai;$('essai').style.display=i.essai?'':'none';
  $('apprendre').textContent=i.attend?'Appuie sur la touche…':'Apprendre cette touche';$('apprendre').classList.toggle('cur',i.attend)};
-for(const c of['config','lumieres','fermer','on','reessayer','tplat','tpads','tmel','tlist','assistant','passer','arreter','apprendre','numeros','copier','oublier'])$(c).onclick=()=>{P.commande(c,sel);if(c==='oublier'){M=P.reglage();draw()}};
+for(const c of['toggle','config','lumieres','fermer','on','reessayer','tplat','tpads','tmel','tlist','assistant','passer','arreter','apprendre','numeros','copier','oublier'])$(c).onclick=()=>{P.commande(c,sel);if(c==='oublier'){M=P.reglage();draw()}};
 window.etat=etat;
 window.signal=(id,appui,choisir)=>{if(appui&&choisir&&sel!==id){sel=id;const v=store(id)[id];if(v)fam=A[v.a[0].split('@')[0]].f;draw()}const b=$('dev').querySelector('[data-id="'+CSS.escape(id)+'"]');if(b){b.classList.add('bouge');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('bouge'),250)}};
 addEventListener('keydown',e=>{if(e.key==='Escape')P.commande('fermer')});
@@ -28291,6 +28295,8 @@ window.CTL = (() => {
             return;
         }
         if (/^S\d|^xf/.test(id)) { for (const a of L) if (CONTINU.test(a)) jouer(o, a, { x: val / 127, id, sens: 0 }); else if (appui) jouer(o, a, { appui: true, id }); return; }
+        /* Pads de la console réglés en Toggle : « appui » = allumé, « relâché » = éteint */
+        if (R.toggle && estPad(id)) { for (const a of L) basculer(o, a, appui, id); return; }
         const bas = tenus.has(id);
         const effet = o === 'plat' && L.length === 1 && /^fx:/.test(L[0]) && !/^fx:frein/.test(L[0]);
         if (appui && !bas) {
@@ -28302,6 +28308,31 @@ window.CTL = (() => {
             if (fxTenu && fxTenu.id === id) { if (!fxTenu.tourne) jouer(e[0], e[1][0], { appui: true, id }); fxTenu = null; }
             else if (e) for (const a of e[1]) jouer(e[0], a, /^rapide:/.test(a) || e[2] !== 'm' ? { appui: false, id } : { appui: true, id });
         }
+    }
+
+    /* En Toggle, l'état de la touche commande : allumée = en route. Éteinte ne lance jamais rien, allumée ne relance pas ce qui joue déjà. */
+    const joue = id => !!activeAudioElements[id];
+    function sonEtat(id, on, lancer) {
+        if (!id || !soundBoardPads[id]) return;
+        dernierPad = id;
+        if (on && !joue(id)) lancer(); else if (!on && joue(id)) stopPadWithFade(id, fondu * 1000);
+    }
+    function basculer(o, a, on, id) {
+        const [t, n] = a.split(':'), toujours = () => jouer(o, a, { appui: true, id });
+        if (t === 'rapide') return sonEtat(Object.keys(soundBoardPads).find(i => soundBoardPads[i].rapide === +n), on, () => { rapide(+n, true); rapide(+n, false); });
+        if (a === 'son') { const s = reglage().son; if (s && soundBoardPads[s]) return sonEtat(s, on, () => lancerPad(s)); return on ? toujours() : undefined; }
+        if (a === 'choisir') { choix = on; return; }
+        if (a === 'ench') { ench = on; return dire(ench ? 'Fondu enchaîné : activé' : 'Fondu enchaîné : désactivé'); }
+        if (o === 'pads' && t === 'pad') {
+            const [rg, bl] = n.split('@'), ici = page.pads; if (bl !== undefined) page.pads = +bl; const place = rangPad(+rg); page.pads = ici;
+            const el = grille() && grille().querySelectorAll('.pad')[place], pid = el && el.dataset.instanceId;
+            if (!pid) return;
+            if (choix) return toujours();
+            return sonEtat(pid, on, () => lancerPad(pid));
+        }
+        if (o === 'mel' && t === 'snd') return MIXPLAT.mel(a, { appui: true, etat: on, id });
+        if (o === 'plat' && (t === 'boucle' || (t === 'fx' && !/^frein/.test(n)))) { const l = lien(); if (l) l.ctl(a, { appui: true, etat: on, id }); return; }
+        toujours(); // simple clic (page, stop, lecture…) : chaque coup compte
     }
 
     /* ---------- Toute console : on clique à l'écran ce qu'on veut piloter, puis on bouge la touche ---------- */
@@ -28605,7 +28636,7 @@ window.CTL = (() => {
         sons: () => Object.entries(soundBoardPads).map(([id, p]) => [id, p.name || p.label || id]),
         son: () => reglage().son || '',
         choisirSon: id => { reglage().son = id; garder(); },
-        info: () => ({ mel: actifSur('mel'), list: actifSur('list'), on: R.on, ok: etat === 'ok', message: tr(MESSAGES[etat]), appareils: pret() ? appareils.join(', ') : '', rate: R.on && /refus|erreur|aucun/.test(etat), vide: pret() && !Object.keys(R.sig).length && assistant < 0,
+        info: () => ({ toggle: !!R.toggle, mel: actifSur('mel'), list: actifSur('list'), on: R.on, ok: etat === 'ok', message: tr(MESSAGES[etat]), appareils: pret() ? appareils.join(', ') : '', rate: R.on && /refus|erreur|aucun/.test(etat), vide: pret() && !Object.keys(R.sig).length && assistant < 0,
             plat: actifSur('plat'), pads: actifSur('pads'), demande: assistant >= 0 ? NOM[TOUS[assistant][0]] : '', attend: !!apprendre, essai: tr(texteEssai) }),
         commande: (c, sel) => {
             if (c === 'fermer') return fermer();
@@ -28614,6 +28645,7 @@ window.CTL = (() => {
             if (c === 'config') return configurer();
             if (c === 'lumieres') { apprendre = null; assistant = -1; return testerLumieres(); }
             if (c === 'tplat' || c === 'tpads' || c === 'tmel' || c === 'tlist') { const o = c.slice(1); R.tabs[o] = !actifSur(o); garder(); majClasses(); }
+            if (c === 'toggle') { R.toggle = !R.toggle; tenus.clear(); fxTenu = null; garder(); }
             if (c === 'apprendre') { apprendre = apprendre ? null : APP[sel] || null; assistant = -1; pris.clear(); }
             if (c === 'assistant') { assistant = 0; apprendre = null; pris.clear(); montrer(TOUS[0][0]); }
             if (c === 'passer') suivant();
