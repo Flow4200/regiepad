@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V188, enregistrée le 30 décembre 2026, 6 h 39 (heure de Paris)
+  CE FICHIER : V189, enregistrée le 30 décembre 2026, 6 h 52 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V189 30 décembre 2026, 6 h 52
+       Loupe : le bouton d'origine (dans la barre, arrondi à gauche par le cadre, bord droit droit), avec le nouveau dégradé.
   V188 30 décembre 2026, 6 h 39
        Page du contrôleur : « Platine active, A ou B » s'applique aux actions de la touche et reste ; la page s'affiche aussi depuis le plein écran des Platines ; le menu de la touche reste visible.
   V187 30 décembre 2026, 6 h 35
@@ -8541,7 +8543,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V188 · 30 décembre 2026, 6 h 39</div>
+            <div class="hb-version" id="hbVersion">Version V189 · 30 décembre 2026, 6 h 52</div>
         </div>
     </div>
 
@@ -27506,11 +27508,10 @@ html[data-vol="niveau"] #masterBtnLed:not(.is-muted):not(.is-full) { box-shadow:
 html #masterBtnLed.is-muted { box-shadow: 0 3px 0 #6b0524, inset 0 1px 0 #ffffff33; }
 html .stop-square-btn:not(.scan-stop-square-btn) { box-shadow: 0 3px 0 #8a0a2e, inset 0 1px 0 #ffffff66; }
 html #masterBtnLed:active, html .stop-square-btn:not(.scan-stop-square-btn):active { transform: translateY(2px); box-shadow: 0 1px 0 #0009; }
-html .categories-wrapper #searchTabBtn { flex: 0 0 42px; width: 42px; height: 100%; min-height: 0; margin: 0; padding: 0; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; position: relative; z-index: 7; color: #fff; border: 0; border-radius: 12.5px 0 0 12.5px; border-left: 1px solid var(--da-1); box-shadow: inset 0 2px 3px rgba(255,255,255,0.22); }
+html .categories-wrapper #searchTabBtn { flex: 0 0 auto; width: auto; height: 100%; min-height: 0; margin: 0; padding: 0 16px; align-self: stretch; border: 0; border-right: 2px solid #050508; border-radius: 0; color: #fff; position: relative; z-index: 6; }
 html .categories-wrapper #searchTabBtn:not(.active) { background: linear-gradient(100deg, var(--da-mic) 0%, var(--da-bleu-fonce) 55%, var(--da-mic-fin) 100%); }
-html .categories-wrapper #searchTabBtn svg { width: 20px; height: 20px; }
-html .categories-wrapper.scroll-left::before { left: 42px; }
-html .categories-wrapper .cat-scroll-arrow.left { left: 42px; }
+html .categories-wrapper.scroll-left::before { left: 52px; }
+html .categories-wrapper .cat-scroll-arrow.left { left: 52px; }
 /* Grand écran (PC) : texte un peu plus grand */
 @media (min-width: 1500px) { html:not(.phone-device) { font-size: 105%; } }
 @media (min-width: 1900px) { html:not(.phone-device) { font-size: 110%; } }
