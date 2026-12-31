@@ -2748,6 +2748,8 @@ window.SONOPAD_DICO = {
 "Vider A et B": ["Clear A and B","Vaciar A y B"],
 "A et B sont vides. Annuler les remet.": ["A and B are empty. Undo brings them back.","A y B están vacíos. Deshacer los recupera."],
 "Aucun dossier mémorisé.": ["No folder remembered.","Ninguna carpeta memorizada."],
-"Choisir mon dossier de sons": ["Choose my sounds folder","Elegir mi carpeta de sonidos"]
+"Choisir mon dossier de sons": ["Choose my sounds folder","Elegir mi carpeta de sonidos"],
+"en attente": ["waiting","en espera"],
+"Retirer le titre en attente": ["Remove the waiting track","Quitar la pista en espera"]
 };
 window.sonoDemarrer();
