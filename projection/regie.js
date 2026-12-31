@@ -155,6 +155,6 @@ window.PROJECTION={
  menu(){/* sur téléphone : un seul choix, le grand écran sur place */
   if(!moteur&&!ici&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)return void grandIci();
   if(moteur||fenetre||ici){if(fenetre){regie.hidden=false;regie.classList.toggle('petit');return}}menu.hidden=!menu.hidden},
- options,brancher,touche,fermee,arreter
+ options,brancher,touche,fermee,arreter,fenetre:()=>fenetre&&!fenetre.closed&&moteur?fenetre:null
 };
 })();
