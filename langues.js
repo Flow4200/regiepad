@@ -533,6 +533,7 @@ window.SONOPAD_DICO = {
 "Voir les {}{} autres": ["Show {}{} more", "Ver {}{} más"],
 "{}Reconnecter": ["{}Reconnect", "{}Reconectar"],
 "Retirer {} de la liste": ["Remove {} from the list", "Quitar {} de la lista"],
+"Numéros": ["Numbers", "Números"],
 "Voir les {} autres": ["Show {} more", "Ver {} más"],
 "Titre": ["Title", "Título"],
 "Artiste": ["Artist", "Artista"],
