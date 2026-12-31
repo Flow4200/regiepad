@@ -1118,6 +1118,7 @@ window.SONOPAD_DICO = {
 "Déplacement pad": ["Pad move", "Desplazamiento de pad"],
 "Source audio indisponible pour le pad \"{}\" ; le pad est marqué non assigné.": ["Audio source unavailable for pad \"{}\"; the pad is marked unassigned.", "Fuente de audio no disponible para el pad \"{}\"; queda marcado como sin asignar."],
 "Arrêter": ["Stop", "Parar"],
+"Réaction au son": ["Sound reaction", "Reacción al sonido"],
 "Effets du lecteur": ["Player effects", "Efectos del reproductor"],
 "Affichés": ["Shown", "Visibles"],
 "Masqués": ["Hidden", "Ocultos"],
