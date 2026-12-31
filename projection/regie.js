@@ -54,17 +54,18 @@ function micOff(){if(!ecoute)return;ecoute=false;try{reco.stop()}catch(e){}regie
 
 /* ---------- moteur : dans la fenêtre projetée ou en grand ici ---------- */
 let moteur=null,fenetre=null,ici=null,minuteur=0;
-const reglages=Object.assign({auto:true,titres:true,phrases:['Bienvenue !','Faites du bruit !','Joyeux anniversaire !','Bonne année !']},(()=>{try{return JSON.parse(lire('projReglages','{}'))}catch(e){return{}}})());
+const reglages=Object.assign({auto:true,titres:true,reaction:50,phrases:['Bienvenue !','Faites du bruit !','Joyeux anniversaire !','Bonne année !']},(()=>{try{return JSON.parse(lire('projReglages','{}'))}catch(e){return{}}})());
 const garder=()=>{try{localStorage.setItem('projReglages',JSON.stringify(reglages))}catch(e){}};
 function appliquerNotes(){const l=moteur.liste();moteur.notes(notesPour([...l.milk,...l.maison.map(n=>'rp:'+n)]))}
 function options(){return{son,pret:()=>{appliquerNotes();remplirListe();majRegie()},surNote:(c,n)=>{garderNote(c,n);majRegie()},surChangement:()=>majRegie(),erreur:()=>window.showAppNotice&&showAppNotice('MilkDrop n’a pas pu se charger. Les autres visuels restent disponibles.','warning')}}
-function brancher(m){if(moteur&&moteur!==m)moteur.detruire();moteur=m;moteur.auto(reglages.auto);dernierTitre='';clearInterval(minuteur);minuteur=setInterval(surveiller,400);surveiller()}
+function brancher(m){if(moteur&&moteur!==m)moteur.detruire();moteur=m;moteur.auto(reglages.auto);moteur.reaction(reglages.reaction);dernierTitre='';clearInterval(minuteur);minuteur=setInterval(surveiller,400);surveiller()}
 function arreter(){micOff();clearInterval(minuteur);const m=moteur,f=fenetre,i=ici;moteur=fenetre=ici=null;dernierTitre='';if(m)try{m.detruire()}catch(e){}if(f&&!f.closed)f.close();if(i){if(document.fullscreenElement===i)document.exitFullscreen().catch(()=>{});i.remove()}regie.hidden=true;document.getElementById('projBtn')?.classList.remove('on')}
 function fermee(m){if(m===moteur)arreter()}
 
 async function moteurIci(){if(window.MoteurProjection)return;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=DOSSIER+'moteur.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 function reveiller(){try{window.getSharedAudioContext&&getSharedAudioContext()}catch(e){}}
 
+function brancherCurseur(zone){const c=zone.querySelector('[data-r=reaction]');c.value=reglages.reaction;c.addEventListener('input',()=>{reglages.reaction=+c.value;moteur&&moteur.reaction(reglages.reaction);garder()})}
 function surAutreEcran(){arreter();reveiller();
  const f=window.open(DOSSIER+'page.html','regiepad-projection','popup=yes,width=960,height=540');
  if(!f){window.showAppNotice&&showAppNotice('La fenêtre a été bloquée : autorise les fenêtres surgissantes pour ce site.','warning');return}
@@ -73,10 +74,11 @@ function surAutreEcran(){arreter();reveiller();
  if(window.getScreenDetails&&screen.isExtended)getScreenDetails().then(d=>{const e=d.screens.find(s=>s!==d.currentScreen);if(e&&fenetre===f){f.moveTo(e.availLeft,e.availTop);f.resizeTo(e.availWidth,e.availHeight)}}).catch(()=>{});
 }
 async function grandIci(){arreter();reveiller();
- const o=document.createElement('div');o.id='projIci';o.innerHTML='<div class="pj-h"></div><div class="pj-bar"><button data-a="prec" aria-label="Visuel précédent">◀</button><button data-a="suiv" aria-label="Visuel suivant">▶</button><button data-a="moins" aria-label="Moins bien noté">−</button><button data-a="plus" aria-label="Mieux noté">+</button><button data-a="fin" aria-label="Quitter">✕</button></div>';
+ const o=document.createElement('div');o.id='projIci';o.innerHTML='<div class="pj-h"></div><div class="pj-bar"><button data-a="prec" aria-label="Visuel précédent">◀</button><button data-a="suiv" aria-label="Visuel suivant">▶</button><button data-a="moins" aria-label="Moins bien noté">−</button><button data-a="plus" aria-label="Mieux noté">+</button><button data-a="fin" aria-label="Quitter">✕</button></div><label class="pj-reac">Réaction au son <input type="range" min="0" max="100" data-r="reaction" aria-label="Réaction au son"></label>';
  document.body.appendChild(o);ici=o;document.getElementById('projBtn')?.classList.add('on');
  if(o.requestFullscreen)o.requestFullscreen().catch(()=>{});
  let t;const barre=()=>{o.classList.add('vu');clearTimeout(t);t=setTimeout(()=>o.classList.remove('vu'),3500)};o.addEventListener('pointerdown',barre);o.addEventListener('pointermove',barre);barre();
+ brancherCurseur(o);
  o.querySelector('.pj-bar').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='fin')return arreter();if(!moteur)return;if(a==='prec')moteur.precedent();else if(a==='suiv')moteur.suivant();else moteur.noter(a==='plus'?1:-1)};
  try{await moteurIci();if(ici!==o)return;brancher(MoteurProjection(o.querySelector('.pj-h'),options()))}catch(e){arreter();window.showAppNotice&&showAppNotice('La projection n’a pas pu démarrer sur cet appareil.','warning')}
 }
@@ -109,6 +111,10 @@ const css=document.createElement('style');css.textContent=`
 #projRegie ::-webkit-scrollbar{width:8px}#projRegie ::-webkit-scrollbar-thumb{background:linear-gradient(var(--da-1),var(--da-2));border-radius:8px}
 #projIci{position:fixed;inset:0;z-index:100400;background:#000}#projIci .pj-h{position:absolute;inset:0}
 #projIci .pj-bar{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s}
+#projRegie .pj-reac{display:flex;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap}#projRegie .pj-reac input{padding:0;border:0;background:none;accent-color:var(--da-2)}
+#projIci .pj-reac{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 56px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff;font:600 13px system-ui,sans-serif;background:rgba(8,10,20,.7);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px;opacity:0;pointer-events:none;transition:opacity .4s}
+#projIci .pj-reac input{width:150px;accent-color:var(--da-2)}
+#projIci.vu .pj-reac{opacity:1;pointer-events:auto}
 #projIci.vu .pj-bar{opacity:1;pointer-events:auto}#projIci .pj-bar button{width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,20,.7);color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer}`;
 document.head.appendChild(css);
 
@@ -119,6 +125,7 @@ regie.innerHTML=`<header><b>Régie projection</b><button type="button" data-a="p
 <div class="pj-c"><div class="pj-nom" id="pjNom" data-i18n-non>Chargement des visuels…</div>
 <div class="pj-l"><button type="button" data-a="prec" aria-label="Visuel précédent">◀</button><button type="button" class="g" data-a="suiv">Visuel suivant ▶</button><button type="button" data-a="moins" aria-label="Moins bien noté">−</button><b id="pjNote">3</b><button type="button" data-a="plus" aria-label="Mieux noté">+</button></div>
 <div class="pj-l"><button type="button" class="g" data-a="auto" id="pjAuto">Changement au drop</button><button type="button" class="g" data-a="titres" id="pjTitres">Titres des morceaux</button></div>
+<label class="pj-reac">Réaction au son <input type="range" min="0" max="100" data-r="reaction" aria-label="Réaction au son"></label>
 <input id="pjCherche" type="search" placeholder="Choisir un visuel (nom ou auteur)" autocomplete="off">
 <div class="pj-r" id="pjListe" data-i18n-non></div>
 <div class="pj-l"><input id="pjTexte" class="g" maxlength="160" placeholder="Un mot, une phrase à projeter"><button type="button" data-a="envoyer">Envoyer</button></div>
@@ -128,6 +135,7 @@ regie.innerHTML=`<header><b>Régie projection</b><button type="button" data-a="p
 <div class="pj-l"><button type="button" class="g" data-a="coeurs">♥ Lancer des cœurs</button><button type="button" class="g" data-a="danse">Danseuses</button></div></div>`;
 document.body.append(menu,regie);
 const $=id=>regie.querySelector('#'+id);
+brancherCurseur(regie);
 function phrases(){$('pjPhrases').innerHTML=reglages.phrases.map((p,i)=>`<button type="button" data-i18n-non data-p="${i}">${esc(p)}</button>`).join('')+'<button type="button" data-a="garderPhrase" title="Garder la phrase tapée comme bouton">+ Garder</button>'+(reglages.phrases.length?'<button type="button" data-a="oter" title="Retirer le dernier bouton">− Retirer</button>':'')}
 phrases();
 function majRegie(){if(regie.hidden)return;if(fenetre&&fenetre.closed)return arreter();$('pjAuto').classList.toggle('on',reglages.auto);$('pjTitres').classList.toggle('on',reglages.titres);if(!moteur)return;const n=moteur.nom();$('pjNom').textContent=n||'Chargement des visuels…';$('pjNote').textContent=moteur.note()}

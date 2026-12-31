@@ -1118,6 +1118,7 @@ window.SONOPAD_DICO = {
 "Déplacement pad": ["Pad move", "Desplazamiento de pad"],
 "Source audio indisponible pour le pad \"{}\" ; le pad est marqué non assigné.": ["Audio source unavailable for pad \"{}\"; the pad is marked unassigned.", "Fuente de audio no disponible para el pad \"{}\"; queda marcado como sin asignar."],
 "Arrêter": ["Stop", "Parar"],
+"Réaction au son": ["Sound reaction", "Reacción al sonido"],
 "Effets du lecteur": ["Player effects", "Efectos del reproductor"],
 "Affichés": ["Shown", "Visibles"],
 "Masqués": ["Hidden", "Ocultos"],
@@ -2748,6 +2749,8 @@ window.SONOPAD_DICO = {
 "Vider A et B": ["Clear A and B","Vaciar A y B"],
 "A et B sont vides. Annuler les remet.": ["A and B are empty. Undo brings them back.","A y B están vacíos. Deshacer los recupera."],
 "Aucun dossier mémorisé.": ["No folder remembered.","Ninguna carpeta memorizada."],
-"Choisir mon dossier de sons": ["Choose my sounds folder","Elegir mi carpeta de sonidos"]
+"Choisir mon dossier de sons": ["Choose my sounds folder","Elegir mi carpeta de sonidos"],
+"en attente": ["waiting","en espera"],
+"Retirer le titre en attente": ["Remove the waiting track","Quitar la pista en espera"]
 };
 window.sonoDemarrer();

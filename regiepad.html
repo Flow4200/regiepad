@@ -2,11 +2,19 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V243, enregistrée le 31 décembre 2026, 16 h 51 (heure de Paris)
+  CE FICHIER : V247, enregistrée le 31 décembre 2026, 16 h 58 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V243 31 décembre 2026, 16 h 51
+  V247 31 décembre 2026, 16 h 58
        Platines, menu ⋮, « Dessin » : 4e choix « Virtual DJ » (grande onde d’un seul côté, kicks détachés, petit aperçu sans les aigus ni les pointes).
+  V246 31 décembre 2026, 16 h 55
+       Calcul du BPM de l'application : un tempo trouvé entre 74,5 et 77,5 est doublé (149 à 155). Le seuil de 155 reste.
+  V245 31 décembre 2026, 16 h 53
+       Projection : curseur « Réaction au son » (régie et plein écran) pour des visuels bien plus nerveux, sans toucher au son.
+  V244 31 décembre 2026, 16 h 52
+       Après un rechargement, chaque desk affiche son titre en attente avec « Réassocier » ; il se charge tout seul dès que le fichier est retrouvé.
+  V243 31 décembre 2026, 16 h 51
+       Pads rognés au début : le petit silence des MP3 est aussi retiré de la grille Virtual DJ.
   V242 31 décembre 2026, 16 h 44
        Grille Virtual DJ : quand l'analyse du son est à 0,1 % près (moitié et double compris), son BPM est gardé avec le temps 1 de Virtual DJ (platines, pads et mix de la Playlist).
   V241 31 décembre 2026, 16 h 38
@@ -7166,7 +7174,7 @@ function analyse(x, sr) {
     let sz = 0; for (let i = zd; i < zf; i++) sz += o[i];
     conf = Math.max(four(o, bpm / 60, zd, zf)[0], four(o, bpm / 30, zd, zf)[0]) / (sz || 1);
   }
-  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm) : 0, off, conf, zone };
+  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm >= 74.5 && bpm < 77.5 ? bpm * 2 : bpm) : 0, off, conf, zone };   // 74,5 à 77,5 : presque toujours un 149 à 155 pris à moitié
 }
 'use strict';
 /* Platines de Régie Pad. Cette page vit dans l'appli : H est le lien vers ses pads, son moteur audio et ses réglages. */
@@ -7568,7 +7576,7 @@ class Desk{
       if(Z-t<.1){Z=Math.max(Z,bloc(t+.03));this.bend=0;for(const o of l){const p=o.p,x=ou(o,Z);if(!p.joue)continue;if(!p.boucle&&x>=p.dur-.05){p.gh=null;p.arret()}else{o.z=Z;p.source(p.replier(x),Z)}}this.gel=null;return this.lire()}
       this.bend=Math.min(-.001,d*(1-(t-a)/(Z-a)));this.regler();setTimeout(f,30)};f()}
   lire(){
-    const m=this.main,q=this.q,b=this.bpm();if(!q)return;q('.dh .t b').innerHTML=m?nomHtml(m.nom,24,26):'Desk '+this.id+' vide';q('.dh .t b').dataset.nom=m?m.nom:'';
+    const m=this.main,q=this.q,b=this.bpm();if(!q)return;q('.dh .t b').innerHTML=m?nomHtml(m.nom,24,26):'Desk '+this.id+' vide';{const att=(attendus&&attendus[this.id])||[],h=q('.dh');let z=q('.att');if(!att.length){if(z)z.remove()}else{if(!z){z=document.createElement('div');z.className='manq att';h.after(z)}z.innerHTML=`<span>${att.map(x=>esc(x.nom)).join(' · ')} <small>en attente</small></span><button data-x="re">${ICD}Réassocier</button><button data-x="non" aria-label="Retirer le titre en attente">✕</button>`;z.onclick=v=>{const x=v.target.closest('[data-x]');if(!x)return;v.stopPropagation();x.dataset.x=='non'?oublier(this.id):H.reassocier()}}}q('.dh .t b').dataset.nom=m?m.nom:'';
     q('.bpm b').textContent=b?b.toFixed(1).replace('.',','):'– –';{const i=m&&m.inf,g=Math.round((i&&i.dec||0)*1000);q('.ob').innerHTML=b?(+i.bpm.toFixed(2)).toLocaleString('fr')+'<small>BPM du morceau</small>':'– –';q('.og').innerHTML=(g>0?'+':'')+g+' ms<small>beatgrid</small>';q('.zn').textContent=!i?'':!i.bpm?'Pas de tempo trouvé : tape-le avec TAP.':'Glisse les repères blancs sur l’onde. '+(i.main?'Corrigé à la main.':i.zone?'Analyse calée sur '+temps(i.zone[0])+' à '+temps(i.zone[1])+'.':'')}q('.bpm small').innerHTML=b?'<i>BPM, </i>orig. <u>'+(+this.bpm0().toFixed(1)).toLocaleString('fr')+'</u>':m?NOBPM:'BPM';
     q('.pv').textContent=(this.pitch>0?'+':'')+(this.pitch*100).toFixed(1).replace('.',',')+'%';q('.rg').textContent='±'+Math.round(this.plage*100);q('.vv').textContent=Math.round(this.v*100);
     this.sp2.min=-this.plage;this.sp2.max=this.plage;this.sp2.set(this.pitch,1);this.sv2.set(this.v,1);q('.pv2').textContent=q('.pv').textContent;q('.rg2').textContent=q('.rg').textContent;q('.vv2').textContent=q('.vv').textContent;q('.cle2').classList.toggle('on',this.cle);for(const x of $('d'+this.id).querySelectorAll('.fx [data-f]'))x.classList.toggle('on',this.fx.has(x.dataset.f));majFx();majTabs();
@@ -7739,7 +7747,7 @@ function chip(p){
   return e;
 }
 function drawTabs(){$('tabs').innerHTML=qui().map(l=>`<div class="tb ${l==onglet?'on':''}" style="--k:var(--${l})" data-d="${l}"><button class="tv"><b>${l}</b><span></span><strong></strong></button><div><button class="tp" aria-label="Lecture ou pause du desk ${l}"></button><button class="ts" aria-label="SYNC du desk ${l}">S</button></div></div>`).join('');for(const e of $('tabs').children){const l=e.dataset.d;e.querySelector('.tv').onclick=()=>{onglet=l;drawTabs();chargerVide(desks[l])};e.querySelector('.tp').onclick=()=>desks[l].q('.pl').click();e.querySelector('.ts').onclick=()=>desks[l].q('.sy').click()}for(const d in desks)$('d'+d).classList.toggle('show',d==onglet);majTabs();badger()}
-function majTabs(){for(const e of $('tabs').children){const d=desks[e.dataset.d],b=d.bpm();e.querySelector('span').textContent=d.main?d.main.nom:'vide';e.querySelector('strong').textContent=b?b.toFixed(1).replace('.',','):d.sons.length?'– –':'+';e.querySelector('.tv').setAttribute('aria-label',d.sons.length?'Afficher le desk '+d.id:'Charger un son dans le desk '+d.id);const p=e.querySelector('.tp');p.innerHTML=d.joue()?IC.pause:IC.play;p.classList.toggle('on',d.joue());const z=e.querySelector('.ts'),x=!!d.suit&&d.decale();z.classList.toggle('on',!!d.suit&&!x);z.classList.toggle('rec',x)}}
+function majTabs(){for(const e of $('tabs').children){const d=desks[e.dataset.d],b=d.bpm();e.querySelector('span').textContent=d.main?d.main.nom:attendus&&attendus[d.id]&&attendus[d.id][0]?attendus[d.id][0].nom:'vide';e.querySelector('strong').textContent=b?b.toFixed(1).replace('.',','):d.sons.length?'– –':'+';e.querySelector('.tv').setAttribute('aria-label',d.sons.length?'Afficher le desk '+d.id:'Charger un son dans le desk '+d.id);const p=e.querySelector('.tp');p.innerHTML=d.joue()?IC.pause:IC.play;p.classList.toggle('on',d.joue());const z=e.querySelector('.ts'),x=!!d.suit&&d.decale();z.classList.toggle('on',!!d.suit&&!x);z.classList.toggle('rec',x)}}
 /* Pendant qu'on tient un son, la liste ne se redessine pas : au doigt, le geste serait perdu */
 let enMain=false,attend=false;const tenir=v=>{enMain=v;if(!v&&attend){attend=false;rendre()}};
 let prevu=0;function rendre(){if(enMain){attend=true;return}if(prevu)return;prevu=1;queueMicrotask(()=>{prevu=0;const on=pads.filter(p=>p.joue);$('lt').textContent=on.length?on.length+(on.length>1?' pads en lecture':' pad en lecture'):'0 pad en lecture';$('on').replaceChildren(...on.map(chip));if(!on.length)$('on').innerHTML='<div class="vide">Rien ne joue. Lance un pad, ou un desk.</div>';
@@ -8318,7 +8326,7 @@ addEventListener('pointerup',()=>{try{parent.RETOUR&&parent.RETOUR.armer()}catch
 /* Téléphone : une croix en haut, pas de bouton « Fermer » en bas */
 if(parent.document.documentElement.classList.contains('phone-device')){const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:8px;z-index:3';b.onclick=()=>fermer();const pn=$('pick').querySelector('.pn');pn.style.position='relative';pn.append(b);$('px').style.display='none'}
 /* ---------- Reprise : les morceaux des desks et leur place, gardés sur cet appareil ---------- */
-let attendus={},occupeR=false;const remis=new Set;
+var attendus={},occupeR=false,sigAtt='';const remis=new Set;
 {let g=null;try{g=JSON.parse(parent.localStorage.getItem('repriseDesks'))}catch(e){}attendus=g&&g.d||{};
   /* Les morceaux sont gardés sans limite, leur place seulement 6 h */
   if(g&&Date.now()-g.t>parent.REPRISE_DUREE)for(const L of Object.values(attendus))L.forEach(x=>x.at=0)}
@@ -8332,12 +8340,15 @@ async function reprendreDesks(){if(occupeR)return;occupeR=true;try{
   for(const l in attendus){const d=desks[l],L=attendus[l];if(!d||!Array.isArray(L)||d.sons.some(x=>!remis.has(x))){delete attendus[l];continue} // desk rempli à la main : on n'y ajoute plus rien
     for(const x of L.slice()){let q=null;
       if(x.id){const p=pads.find(p=>p.id==x.id);if(!p||manque(p)||p.desk==d)continue;const c=p.desk?copie(p):p;remis.add(c);await poser(c,d);if(c.desk==d)q=c}
-      else{const f=parent.DESK_FICHIERS.get(x.k),t=trouverPiste(x.k)||f&&{...piste(f.name,{f}),k:x.k};if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
+      else{const f=parent.DESK_FICHIERS.get(x.k);let t=trouverPiste(x.k)||f&&{...piste(f.name,{f}),k:x.k};if(!t){const b=await parent.deskBiblio(x.k);if(b)t={...piste(b.name,{f:b}),k:x.k}}if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
       const i=L.indexOf(x);if(i>=0)L.splice(i,1); // chargé, ou illisible : on n'insiste pas
       if(q&&q.desk==d&&!q.joue){q.aller(x.at);if(x.main&&d.main!=q)d.principal(q);rendre()}}
     if(!L.length)delete attendus[l]}
-}finally{occupeR=false}}
-setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden||pads.some(p=>p.joue))garderDesks();reprendreDesks()},2000)},800);
+}finally{occupeR=false;majAttente()}}
+/* Titres en attente : affichés sur leur desk, redessinés seulement quand la liste change */
+function majAttente(){const s=JSON.stringify(Object.entries(attendus).map(([l,L])=>[l,L.map(x=>x.nom)]));if(s==sigAtt)return;sigAtt=s;for(const d of Object.values(desks))d.lire()}
+function oublier(l){delete attendus[l];majAttente();garderDesks()}
+setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!document.hidden||pads.some(p=>p.joue))garderDesks();reprendreDesks()},2000)},800);
 
 <@/script></body></html>
 </script>
@@ -8842,7 +8853,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V243 · 31 décembre 2026, 16 h 51</div>
+            <div class="hb-version" id="hbVersion">Version V247 · 31 décembre 2026, 16 h 58</div>
         </div>
     </div>
 
@@ -9974,6 +9985,14 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
         document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('scanAutoChk'); if (c) c.checked = scanAutoOn(); });
         // Sons des pistes du Mix venus d'un dossier : la réassociation les met de côté pour les Platines
         window.DESK_FICHIERS = new Map();
+        window.deskBiblio = async k => {
+            const i = k.lastIndexOf('|'), n = k.slice(0, i), s = +k.slice(i + 1);
+            for (const f of libraryFiles) {
+                if (!f || !f.url || f.name !== n || (s && f.size && f.size !== s)) continue;
+                try { return new File([await (await fetch(f.url)).blob()], f.name); } catch (e) {}   // adresse périmée : on attend la réassociation
+            }
+            return null;
+        };
         window.deskVoulus = () => {
             const k = new Set();
             try { Object.values(JSON.parse(localStorage.getItem('repriseDesks')).d).forEach(l => l.forEach(x => { if (x.k) k.add(x.k); })); } catch (e) {}
@@ -23318,7 +23337,7 @@ window.MIXPLAT={
   reprendre:(id,p)=>{const s=S1(id);if(soundBoardPads[id]&&!s.absent)triggerPad(id,s.pad.sourceUrl,false,s.deb+p)},
   aEtudier:id=>{const p=soundBoardPads[id];if(p&&p.fileName&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&MIXPLAT.vdjPad(id))return false;return !!p&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&/^blob:/.test(getEffectiveSourceUrlForPad(p)||'')&&!S1(id).absent&&S1(id).dur>8&&S1(id).dur<900},
   async charger(id,seulBpm){const s=S1(id),p=s.pad,url=getEffectiveSourceUrlForPad(p);if(s.absent)throw{dit:'« '+s.nom+' » est à réassocier.'};if(ytIdDe(url))throw{dit:'« '+s.nom+' » est une vidéo YouTube : elle ne peut pas aller sur une platine.'};const f=loadPadFile(url);f.users++;wakePadFileLoads();let data;try{data=await f.promise}finally{f.users--;wakePadFileLoads()}
-    if(p.mixGrille===5&&!(s.deb>.05)){const t=MIXPLAT.silence(data);p.mixGrille=6;p.mixTemps=+((p.mixTemps||0)-t).toFixed(4);bientot()}
+    if(p.mixGrille===5){const t=MIXPLAT.silence(data);p.mixGrille=6;p.mixTemps=+((p.mixTemps||0)-t).toFixed(4);bientot()}
     const ctx=getSharedAudioContext(),b=await(seulBpm?decodeSound(new OfflineAudioContext(1,1,44100),data):decodePadFile(ctx,data,p.duration||0));
     /* Rognage du pad : on ne garde que la partie utile */
     const a=Math.floor(s.deb*b.sampleRate),z=Math.min(b.length,p.trimEnd>0?Math.ceil(p.trimEnd*b.sampleRate):b.length);if(a<b.sampleRate*.05&&b.length-z<b.sampleRate*.05||z-a<b.sampleRate*.2)return b;
@@ -25186,7 +25205,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     E.pourPlatines = id => {
         const s = choixListe(id), l = onglets(), j = L.src && suite(L.src), ref = new Map(s.sons.map(x => [x.u, x.f])), su = suivVu(); if (j && !l.some(o => o.id === j.id)) l.unshift(j);
         return { id: s.id, tous: l.map(o => ({ id: o.id, nom: o.nom, n: o.sons.length, joue: L.src === o.id && L.etat === 'joue' })),
-            sons: lignes(s.id).map(x => { const r = ref.get(x.u); return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: r ? cleBpm(r) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, tags: x.tags, abs: x.abs, st: L.src !== s.id ? '' : x.u === L.cur ? 'cur' : x.u === su ? 'suiv' : '' }; }) };
+            sons: lignes(s.id).map(x => { const r = ref.get(x.u); return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: r ? cleBpm(r) : x.f && x.f.name ? x.f.name + '|' + (x.f.size || 0) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, tags: x.tags, abs: x.abs, st: L.src !== s.id ? '' : x.u === L.cur ? 'cur' : x.u === su ? 'suiv' : '' }; }) };
     };
     // Un clic sur un autre morceau pendant le mix automatique : on demande, pour ne pas casser le mélange
     // Un morceau réanalysé dans les Platines : son BPM revient aussitôt dans les listes
@@ -26775,7 +26794,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     // Pose le morceau sur le desk A, ou sur le B si A est pris, sans le lancer
     function chargerDesk(s, x) {
         const y = s.sons.find(z => z.u === x.u), ref = y && y.f;
-        const son = { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
+        const son = { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : x.f && x.f.name ? x.f.name + '|' + (x.f.size || 0) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
         showAppNotice('Chargement de « ' + x.nom + ' »…');
         MIX.platines().then(M => M.mettre(son)).then(l => showAppNotice(l ? '« ' + x.nom + ' » est dans le desk ' + l : l === '' ? 'Les desks A et B jouent déjà : arrête-en un.' : 'Impossible de charger ce son sur un desk.', l ? 'success' : 'warning'))
             .catch(e => { console.error(e); showAppNotice('Impossible de charger ce son sur un desk.', 'warning'); });
@@ -26867,7 +26886,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     function sonDesk(s, x) {
         const y = s && s.sons.find(z => z.u === x.u), ref = y && y.f;
-        return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
+        return { u: x.u, id: x.id, nom: x.nom, fic: x.fich || x.nom, k: ref ? cleBpm(ref) : x.f && x.f.name ? x.f.name + '|' + (x.f.size || 0) : '', url: x.f && x.f.url, d: x.d, bpm: x.bpm, note: x.note, abs: x.abs, st: '' };
     }
     E.biblioLies = () => biblio().map(o => ({ ...sonDesk(o.s, o.x), cle: o.k }));
     function vaBienAvec(k, nom) {
