@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V235, enregistrée le 31 décembre 2026, 15 h 53 (heure de Paris)
+  CE FICHIER : V236, enregistrée le 31 décembre 2026, 15 h 57 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V236 31 décembre 2026, 15 h 57
+       PC : le trait du menu s'arrête après son virage et le dégradé du header reste ; depuis la page Start, traits droits qui se fondent dans le fond.
   V235 31 décembre 2026, 15 h 53
        Menu Start : « Réassocier mes sons » ouvre directement le choix d'un dossier quand aucun n'est mémorisé, avec un bouton dossier si on annule.
   V234 31 décembre 2026, 15 h 45
@@ -5205,7 +5207,7 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         #daPont .fond { fill: color-mix(in srgb, var(--da-2) 24%, var(--panel-color)); }
         #daPont .trait { fill: none; stroke: var(--mn-bord); stroke-width: 1; }
         html.da-colle header { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-        html.da-colle header::after { display: none; }
+        html.da-colle header::after { clip-path: inset(-10px -10px -10px var(--mn-fin, 100%)); }
         html.da-colle .header-title-clean { position: relative; z-index: 2; isolation: isolate; }
         html.da-colle:not(.phone-device)[data-entete] :is(.hamburger-icon-btn, .header-title-clean h1) { background: transparent; }
         /* interrupteurs : le dégradé va jusqu'au bord, sinon il se répète dans la bordure (violet à gauche, bleu à droite) */
@@ -5508,10 +5510,14 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
             function encadrer(m) {
                 const H = document.querySelector('header').getBoundingClientRect(), c = m.getBoundingClientRect();
                 const y = H.bottom - 0.5, g = c.left + 0.5, d = c.right - 0.5, bas = H.bottom + m.offsetHeight - 0.5, r = 14, a = 6, e = 12;
-                const tour = (g - H.left < 2 ? `M${g} ${y}V` : `M${Math.max(0, H.left - 8)} ${y}H${g - a}Q${g} ${y} ${g} ${y + a}V`) + `${bas - r}Q${g} ${bas} ${g + r} ${bas}H${d - r}Q${d} ${bas} ${d} ${bas - r}V${y + e}Q${d} ${y} ${d + e} ${y}`;
+                // page Start : deux traits droits, sans virage, qui se fondent dans le fond en haut
+                const start = document.documentElement.classList.contains('pv-home'), bout = `${bas - r}Q${g} ${bas} ${g + r} ${bas}H${d - r}Q${d} ${bas} ${d} ${bas - r}V`;
+                const tour = start ? `M${g} ${y}V${bout}${y}` : (g - H.left < 2 ? `M${g} ${y}V` : `M${Math.max(0, H.left - 8)} ${y}H${g - a}Q${g} ${y} ${g} ${y + a}V`) + `${bout}${y + e}Q${d} ${y} ${d + e} ${y}`;
+                const fondu = (id, v, h) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y}" x2="0" y2="${y + h}"><stop offset="0" style="stop-color:${v};stop-opacity:0"/><stop offset="1" style="stop-color:${v}"/></linearGradient>`;
+                document.documentElement.style.setProperty('--mn-fin', Math.max(0, d + e - H.left - H.width * 0.04) + 'px');   // le dégradé du header reprend après le virage
                 const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 s.id = 'daCadre'; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--mn-haut', H.bottom + 'px');
-                s.innerHTML = `<path class="fond" d="${tour}Z"/><path class="trait" d="${tour}H${H.right}"/>`;
+                s.innerHTML = start ? `<defs>${fondu('daFonduT', 'var(--mn-bord)', 56)}${fondu('daFonduF', 'var(--panel-color)', 18)}</defs><path class="fond" style="fill:url(#daFonduF)" d="${tour}Z"/><path class="trait" style="stroke:url(#daFonduT)" d="${tour}"/>` : `<path class="fond" d="${tour}Z"/><path class="trait" d="${tour}"/>`;
                 document.body.appendChild(s);
             }
             const suivre = window.ResizeObserver && new ResizeObserver(() => placer());
@@ -8799,7 +8805,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V235 · 31 décembre 2026, 15 h 53</div>
+            <div class="hb-version" id="hbVersion">Version V236 · 31 décembre 2026, 15 h 57</div>
         </div>
     </div>
 
