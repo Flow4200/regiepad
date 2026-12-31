@@ -11,6 +11,7 @@
  if(!app||!app.PROJECTION){aide.textContent='Ouvre la projection depuis Régie Pad (bouton écran).';document.body.style.cursor='auto';return}
  const moteur=MoteurProjection(document.getElementById('h'),app.PROJECTION.options(window));
  app.PROJECTION.brancher(moteur,window);
+ app.gardeEveil&&app.gardeEveil(window);
  const plein=()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()};
  addEventListener('dblclick',plein);
  addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')plein();else app.PROJECTION.touche(e)});

@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V247, enregistrée le 31 décembre 2026, 16 h 58 (heure de Paris)
+  CE FICHIER : V248, enregistrée le 31 décembre 2026, 17 h 31 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V248 31 décembre 2026, 17 h 31
+       En projection (visuels ou slam sur grand écran), l'écran reste allumé : pas de mise en veille.
   V247 31 décembre 2026, 16 h 58
        Platines, menu ⋮, « Dessin » : 4e choix « Virtual DJ » (grande onde d’un seul côté, kicks détachés, petit aperçu sans les aigus ni les pointes).
   V246 31 décembre 2026, 16 h 55
@@ -8853,7 +8855,7 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V247 · 31 décembre 2026, 16 h 58</div>
+            <div class="hb-version" id="hbVersion">Version V248 · 31 décembre 2026, 17 h 31</div>
         </div>
     </div>
 
@@ -13788,7 +13790,9 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
             majLive();
             const etat = bgScanState.running || bpm ? [bgScanState.running, bgScanState.foundCount, bgScanState.reassignedCount, bgScanState.fichiersOk, bpm && document.querySelector('#lpBpm span')?.textContent].join('|') : '';
             if (etat !== veille.etat) { veille.etat = etat; veille.depuis = Date.now(); }
-            const voulu = !document.hidden && (modeLive() || (!!etat && Date.now() - veille.depuis < 5 * 60000));
+            // en projection (visuels ou slam sur grand écran), jamais de mise en veille
+            const projette = !!(window.PROJECTION && PROJECTION.active && PROJECTION.active()) || !!(window.SLAM && SLAM.projette && SLAM.projette());
+            const voulu = !document.hidden && (modeLive() || projette || (!!etat && Date.now() - veille.depuis < 5 * 60000));
             if (veille.enCours) return;
             veille.enCours = true;
             try {
@@ -13799,6 +13803,13 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
         }
         setInterval(garderEcranAllume, 3000);
         document.addEventListener('visibilitychange', garderEcranAllume);
+
+        // Anti-veille pour une fenêtre projetée : redemandé à chaque retour au premier plan
+        window.gardeEveil = w => {
+            let v = null;
+            const demander = async () => { try { if (w.navigator.wakeLock && !w.document.hidden && (!v || v.released)) v = await w.navigator.wakeLock.request('screen'); } catch (e) {} };
+            w.document.addEventListener('visibilitychange', demander); w.document.addEventListener('click', demander); demander();
+        };
 
         // Bouton « Live » du haut : garder l'écran allumé, et enregistrer le live
         function modeLive() { try { return localStorage.getItem('modeLive') === '1'; } catch (e) { return false; } }
@@ -28173,6 +28184,9 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         const st = d.createElement('style'); st.id = 'slamEcranCss'; st.textContent = CSS_ECRAN + (propre ? 'html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#131b3a,#070913 60%,#030308)}' : ''); d.head.appendChild(st);
         const el = d.createElement('div'); el.id = 'slamEcran'; el.innerHTML = PARTS.map(() => '<div></div>').join(''); d.body.appendChild(el);
         ecran = { w, el, propre, vu: [] };
+        // la fenêtre projetée garde aussi l'écran allumé de son côté, même quand l'appli passe derrière
+        if (propre && window.gardeEveil) gardeEveil(w);
+        garderEcranAllume();
         ecran.horloge = w.setInterval(() => { battement(); }, 50);
         refleter();
     }
@@ -28548,7 +28562,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         else fermer();
         return true;
     }
-    window.SLAM = { ouvrir, fermer, retour, sons: SONS };
+    window.SLAM = { ouvrir, fermer, retour, sons: SONS, projette: () => !!ecran };
 })();
 </script>
 
