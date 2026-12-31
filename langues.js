@@ -534,6 +534,8 @@ window.SONOPAD_DICO = {
 "{}Reconnecter": ["{}Reconnect", "{}Reconectar"],
 "Retirer {} de la liste": ["Remove {} from the list", "Quitar {} de la lista"],
 "Numéros": ["Numbers", "Números"],
+"Calculer les BPM manquants": ["Calculate missing BPM", "Calcular los BPM que faltan"],
+"Tous les morceaux de cette liste ont déjà un BPM.": ["All tracks in this list already have a BPM.", "Todas las canciones de esta lista ya tienen BPM."],
 "Voir les {} autres": ["Show {} more", "Ver {} más"],
 "Titre": ["Title", "Título"],
 "Artiste": ["Artist", "Artista"],
