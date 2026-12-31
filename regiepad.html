@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V228, enregistrée le 31 décembre 2026, 05 h 56 (heure de Paris)
+  CE FICHIER : V229, enregistrée le 31 décembre 2026, 6 h 41 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V229 31 décembre 2026, 6 h 41
+       Mix, vue Deux groupes : un bouton vide A et B d'un coup ; Annuler les remet.
   V228 31 décembre 2026, 05 h 56
        Projection : visuels au son sur un autre écran (avec régie : mots, micro, cœurs, danseuses, notes) ou en grand sur l'appareil ; bouton écran en haut (PC) et entrée dans le menu.
   V227 30 décembre 2026, 20 h 52
@@ -8767,7 +8769,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V228 · 31 décembre 2026, 05 h 56</div>
+            <div class="hb-version" id="hbVersion">Version V229 · 31 décembre 2026, 6 h 41</div>
         </div>
     </div>
 
@@ -9663,6 +9665,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             renderCarouselTrack();
             renderLibrary();
             refreshPlayingPads();
+            if (window.mixRefait) window.mixRefait();
             updateUndoButtonUI();
             showUndoToast(`Annulé : ${snap.label}`);
         }
@@ -23009,6 +23012,7 @@ const fader=s=>`<div class="fd${et(s)}" data-s="${s.id}" style="--c:${s.c}"><div
 const RA='<button data-a="re" class="ra" aria-label="Réassocier le son"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Réassocier</button>';
 const pad=(s,k)=>`<div class="pad${s.joue?' play':''}${et(s)}" data-s="${s.id}" data-a="pad" tabindex="0" role="button" aria-label="${esc(s.nom)}" style="--c:${s.c}"><div class="h"><button data-a="loop" class="${s.loop?'on':''}" aria-label="Boucle">${IC.loop}</button><div><div class="tp"></div><div class="bar"><i></i></div></div>${k?`<kbd>${k}</kbd>`:''}<button data-a="fiche" class="${s.fx.size?'on':''}" aria-label="Effets et options">${IC.fx}</button></div><div class="m">${s.art?`<div class="ar">${esc(s.art)}</div>`:''}<div class="ti">${esc(s.nom)}</div></div><div class="b">${s.absent&&!s.el?RA:'<div class="hs" data-vol="h"></div><button data-a="fade">FADE</button>'}</div></div>`;
 const bulle=s=>`<div class="bu${et(s)}" data-s="${s.id}" style="--c:${s.c}"><div class="nm">${esc(s.nom)}</div><div class="pc"></div></div>`;
+window.mixRefait=()=>{if(visible()){appliquer();maj()}};
 const bplus=`<button data-a="plus">${IC.plus}</button>`,vide='<div class="vide">Aucun son en cours.<br>Touche + pour en lancer, ou une scène.</div>';
 const joues=()=>recents.length?`<h3>Déjà joués</h3><div class="jo">${recents.map(S1).filter(s=>s.pad.instanceId).map(s=>`<button data-s="${s.id}" data-a="re" class="${s.absent?'absent':''}" style="--c:${s.c}">${IC.play}<span class="nm">${esc(s.nom)}</span></button>`).join('')}</div>`:'';
 let suppr=-1;const vScenes=()=>`<h3>Scènes<button data-a="edsc">${edSc?'Terminé':'Modifier'}</button></h3><div class="scs">${D().scenes.map((c,i)=>edSc?`<div class="sc"><input data-i="${i}" value="${esc(c.nom)}" maxlength="22" aria-label="Nom de la scène"><div class="ed"><button data-a="scm" data-i="${i}">Remplacer</button><button data-a="scx" data-i="${i}" aria-label="Supprimer">${suppr===i?'Sûr ?':IC.x}</button></div></div>`:`<button class="sc ${c==scOn?'on':''}" data-a="sc" data-i="${i}">${i<9&&kbIsPc()?`<kbd>${i+1}</kbd>`:''}<b>${esc(c.nom)}</b><small>${c.l.filter(l=>soundBoardPads[l.s]).map(l=>esc(S1(l.s).nom)).join(', ')||'Silence'}</small></button>`).join('')}<button class="sc new" data-a="scn">${IC.plus}Mémoriser ce qui joue</button></div>`;
@@ -23023,7 +23027,7 @@ const clavier=()=>kbIsPc()&&kbOpts.on,toucheScene=c=>/^Digit[1-9]$/.test(c),touc
 const VUES={
  t1:()=>enCours()+(actifs().map(ligne).join('')||vide)+joues(),
  t2:()=>actifs().length?`<div id="fds">${actifs().map(fader).join('')}<button data-a="plus" style="flex:0 0 52px">${IC.plus}</button></div>`:enCours()+vide+joues(),
- t3:()=>{const L=actifs(),sa=L.filter(s=>!s.g);return`<div class="ab" style="margin-top:4px">${['A','B'].map(g=>`<div class="co" style="--k:var(--${g})" data-g="${g}"><header><b>${g}</b><span class="tp"></span><button data-a="fxg" class="${fxG[g].size?'on':''}" aria-label="Effets du groupe ${g}">${IC.fx}</button><button data-a="plusG" aria-label="Ajouter au groupe ${g}">${IC.plus}</button></header><div class="pads">${categories.flatMap((_,i)=>deCat(i)).filter(s=>s.g==g).map(s=>pad(s)).join('')}</div></div>`).join('')}</div><h3>Toujours audibles · ${sa.length}${bplus}</h3><div class="sans"><div class="pads">${sa.map(s=>pad(s)).join('')}</div></div>${joues()}`},
+ t3:()=>{const L=actifs(),sa=L.filter(s=>!s.g);return`<div class="ab" style="margin-top:4px">${['A','B'].map(g=>`<div class="co" style="--k:var(--${g})" data-g="${g}"><header><b>${g}</b><span class="tp"></span><button data-a="fxg" class="${fxG[g].size?'on':''}" aria-label="Effets du groupe ${g}">${IC.fx}</button><button data-a="plusG" aria-label="Ajouter au groupe ${g}">${IC.plus}</button></header><div class="pads">${categories.flatMap((_,i)=>deCat(i)).filter(s=>s.g==g).map(s=>pad(s)).join('')}</div></div>`).join('')}</div>${Object.values(soundBoardPads).some(p=>p&&p.mixPos)?'<button data-a="viderAB" style="display:block;width:100%;min-height:40px;margin-top:6px">Vider A et B</button>':''}<h3>Toujours audibles · ${sa.length}${bplus}</h3><div class="sans"><div class="pads">${sa.map(s=>pad(s)).join('')}</div></div>${joues()}`},
  t4:()=>vScenes()+vSuite()+enCours()+(actifs().map(ligne).join('')||vide),
  t5:()=>{const ab=cho.b!=2,P='position:absolute;';return`<div id="bul">${ab?'<div class="fa"></div><div class="fb"></div><div class="lx"></div>':''}<span style="left:50%;top:6px;transform:translateX(-50%)">▲ Plus fort</span><span style="left:50%;bottom:6px;transform:translateX(-50%)">▼ Muet</span><span style="left:8px;bottom:6px${ab?';color:var(--A)':''}">◂ ${ab?'A':'Enceinte gauche'}</span><span style="right:8px;bottom:6px${ab?';color:var(--B)':''}">${ab?'B':'Enceinte droite'} ▸</span>${actifs().map(bulle).join('')||'<div class="vide" style="margin:90px 30px">Aucun son en cours. Touche + pour en lancer.</div>'}<div class="sens"><button data-a="sens" data-v="1" class="${ab?'on':''}">A ↔ B</button><button data-a="sens" data-v="2" class="${ab?'':'on'}">Enceintes</button></div><button data-a="plus" style="position:absolute;right:8px;top:8px;min-height:42px" aria-label="Lancer un son">${IC.plus}</button></div>`},
  p1:()=>`<div id="pc"><section class="z1">${ongl()}<div class="pads">${dansCat().map(s=>pad(s,toucheDe(s))).join('')}</div></section><section>${enCours()}${actifs().map(ligne).join('')||vide}${joues()}${vScenes()}${vSuite()}</section></div>`,
@@ -23070,7 +23074,7 @@ function drawFiche(){const o=ouvert;if(o.vues)return ficheVues();const d=$('fi')
     d.innerHTML=o.g?`<header><span class="nm">Effets du groupe ${o.g}</span>${x}</header>${f}`:`<header>${bt(s).replace('data-a="pp"','data-a="fpp"')}<span class="nm">${esc(s.nom)}<small>${esc(s.art)}</small></span>${x}</header><div class="fi-p" id="fip" data-a="aller" style="--c:${s.c}"><i></i></div><h3>Effets</h3>${f}<h3>Crossfader</h3><div class="rg tr" style="margin:0">${[['A','A'],['','Aucun'],['B','B']].map(([g,n])=>`<button data-a="fg" data-g="${g}" class="tag ${s.g==g?(g||'on'):''}">${n}</button>`).join('')}</div><h3>Régie</h3><div class="rg" style="margin:0"><button data-a="seul">Garder seulement lui</button><button data-a="fsu">Mettre dans la suite</button><button data-a="fbo" class="${s.loop?'on':''}">Boucle : ${s.loop?s.pad.loopCrossfade?'fondu 2 s':'oui':'non'}</button><button data-a="fga" class="${s.garde?'on':''}">Baisse quand je parle : ${s.garde?'non':'oui'}</button><button data-a="fcue" class="cas ${s.cue?'on':''}">Casque : ${s.cue?'oui':'non'}</button><button data-a="fmenu">Réglages du pad</button><button data-a="fde">Reprendre au début</button><button data-a="ffa" class="fade">Fondu de sortie</button></div>`}
   d.scrollTop=y}
 /* ---------- Commandes ---------- */
-const FAIT={ctl:()=>window.CTL&&CTL.ouvrir(),slam:()=>{if(window.SLAM)SLAM.ouvrir()},reass:()=>{fermer();reassocier()},plus:()=>fiche({choix:'jouer'}),plusS:()=>fiche({choix:'suite'}),plusG:(s,b)=>fiche({choix:b.closest('.co').dataset.g}),fermer,vues:()=>{if(cho.page!='plat')return fiche({vues:1});try{plat.contentWindow.LIEN.menu()}catch(e){}},coul:(s,b)=>{reg().coul=+b.dataset.v;saveData();teinter();try{plat.contentWindow.LIEN.reglages(reg())}catch(e){}drawFiche()},vue:(s,b)=>{if(petit())cho.t=b.dataset.v;else cho.p=b.dataset.v;garder();partager();fermer();tout()},page:(s,b)=>allerPage(b.dataset.v),sens:(s,b)=>{cho.b=+b.dataset.v;garder();partager();maj()},
+const FAIT={ctl:()=>window.CTL&&CTL.ouvrir(),slam:()=>{if(window.SLAM)SLAM.ouvrir()},reass:()=>{fermer();reassocier()},plus:()=>fiche({choix:'jouer'}),plusS:()=>fiche({choix:'suite'}),viderAB:()=>{recordUndoSnapshot('A et B vidés');for(const p of Object.values(soundBoardPads))if(p)delete p.mixPos;saveData();appliquer();maj();toast('A et B sont vides. Annuler les remet.')},plusG:(s,b)=>fiche({choix:b.closest('.co').dataset.g}),fermer,vues:()=>{if(cho.page!='plat')return fiche({vues:1});try{plat.contentWindow.LIEN.menu()}catch(e){}},coul:(s,b)=>{reg().coul=+b.dataset.v;saveData();teinter();try{plat.contentWindow.LIEN.reglages(reg())}catch(e){}drawFiche()},vue:(s,b)=>{if(petit())cho.t=b.dataset.v;else cho.p=b.dataset.v;garder();partager();fermer();tout()},page:(s,b)=>allerPage(b.dataset.v),sens:(s,b)=>{cho.b=+b.dataset.v;garder();partager();maj()},
  fiche:s=>fiche({s}),fxg:(s,b)=>{getSharedAudioContext();fiche({g:b.closest('.co').dataset.g})},pp:s=>s.bascule(),fade:s=>{s.sort?s.lance(.3):s.fade()},re:s=>s.relance(),g:s=>{s.groupe({'':'A',A:'B',B:''}[s.g]);maj()},loop:s=>{cyclePadLoopDirect(s.id);maj()},
  pad:s=>{const c=ouvert&&ouvert.choix;if(c=='suite'){ajouteS(s)}else if(c=='A'||c=='B'){s.groupe(c);if(!s.joue)s.lance();toast(s.nom+' est dans le groupe '+c);maj()}else s.joue&&!s.sort?s.fade(.04):s.lance()},
  cat:(s,b)=>{catP=+b.dataset.c;ouvert&&ouvert.choix?drawFiche():maj()},imp:()=>{const i=cat();fermer();openQuickAddPadModal(i<0?0:i)},sc:(s,b)=>rappeler(D().scenes[b.dataset.i]),edsc:()=>{edSc=!edSc;suppr=-1;maj()},scn:()=>{if(!actifs().some(s=>s.joue))return toast('Lance d’abord les sons à mémoriser.');scOn=photo('Scène '+(D().scenes.length+1));D().scenes.push(scOn);edSc=true;saveData();maj();const L=tous('.sc input');if(L.length)L[L.length-1].select()},scm:(s,b)=>{const c=D().scenes[b.dataset.i];Object.assign(c,photo(c.nom));saveData();toast('« '+c.nom+' » retient maintenant ce qui joue.');maj()},
