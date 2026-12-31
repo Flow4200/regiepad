@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V231, enregistrée le 31 décembre 2026, 7 h 13 (heure de Paris)
+  CE FICHIER : V232, enregistrée le 31 décembre 2026, 7 h 17 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V232 31 décembre 2026, 7 h 17
+       Bouton lecture : fondu entre pause et lecture, et au repos une sphère de verre presque immobile.
   V231 31 décembre 2026, 7 h 13
        Sur téléphone, la croix du menu d'un pad (et le bouton Retour) ferme le menu sans toucher à Supprimer.
   V230 31 décembre 2026, 6 h 50
@@ -4026,7 +4028,10 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         .lp > .lp-fx { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
         .lp.fx > .lp-vague { height: 120px; }
         .lp-gros > .lp-gel { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
-        .lp .lp-gros svg { position: relative; }
+        .lp .lp-gros svg { position: relative; animation: lpIcone .4s ease; }
+        @keyframes lpIcone { from { opacity: 0; transform: scale(.55); } }
+        #lpLec .lp-gros { transition: background-color .5s ease, filter .2s; }
+        #lpLec .lp-gros:not(.joue) { transition: background-color .5s ease, filter .2s, transform .35s ease; }
         .lp.fx :is(.lp-titre, .lp-bpm, .lp-bas) { text-shadow: 0 0 8px #05070f, 0 0 3px #05070f; }
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -8779,7 +8784,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V231 · 31 décembre 2026, 7 h 13</div>
+            <div class="hb-version" id="hbVersion">Version V232 · 31 décembre 2026, 7 h 17</div>
         </div>
     </div>
 
@@ -25860,7 +25865,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             g.globalAlpha = al * (.55 + .3 * ampli); g.fillStyle = gr; g.fill();
         });
         g.globalAlpha = 1;
-        if (fx && L.etat === 'joue') effets(dts, c1, c2); else effacerEffets();
+        if (fx) effets(dts, c1, c2); else effacerEffets();
     }
     // --- Les effets du lecteur (arcs électriques, anneaux, grille, gelée en globe), réglables dans les réglages du lecteur ---
     const SAUT = .55;   // hauteur du saut des vagues au kick
@@ -25868,7 +25873,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const fxToile = lec.querySelector('.lp-fx'), gelee = document.createElement('canvas');
     gelee.className = 'lp-gel'; gelee.width = gelee.height = 128; gelee.setAttribute('aria-hidden', 'true');
     const onde = new Float32Array(1024);
-    let saut = 0, elan = 0, force = 0, phase = 0, grille = 0, eclat = .5, choc = 0, eclairs = [], dernierBattement = -1, ecoute = null, ecoutee = null;
+    let fondu = 0, saut = 0, elan = 0, force = 0, phase = 0, grille = 0, eclat = .5, choc = 0, eclairs = [], dernierBattement = -1, ecoute = null, ecoutee = null;
     // Les temps sont connus d'avance : la vague part un peu avant le kick, puis retombe doucement, presque à plat au suivant
     function sauter(dt, actif) {
         const m = actif && L.etat === 'joue' && L.el && !L.el.paused && mesure();
@@ -25898,7 +25903,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     function effacerEffets() {
         const g = fxToile.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fxToile.width, fxToile.height);
-        gelee.getContext('2d').clearRect(0, 0, 128, 128); eclairs = [];
+        gelee.getContext('2d').clearRect(0, 0, 128, 128); eclairs = []; fondu = 0;
     }
     function effets(dt, c1, c2) {
         const gros = lec.querySelector('.lp-gros');
@@ -25907,9 +25912,14 @@ return{besoin,sortie,parler,stopPlatines,platines,
         if (!W || !H) return;
         if (fxToile.width !== (W * dpr | 0) || fxToile.height !== (H * dpr | 0)) { fxToile.width = W * dpr; fxToile.height = H * dpr; }
         const g = fxToile.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-        const b = gros.getBoundingClientRect(), cx = b.left + b.width / 2 - r.left - 1, cy = b.top + b.height / 2 - r.top - 1, k = Math.min(1, choc), vol = Math.max(0, niveau() - .15);
-        phase += dt; lireOnde(vol);
-        const v = Math.min(1, vol * 1.4), m = mesure(); grille += dt * (m && m.k.bpm ? m.k.bpm / 60 : 1.5);
+        // fondu entre le repos et la lecture : les effets apparaissent et se posent doucement
+        const jeu = L.etat === 'joue' && !!L.el && !L.el.paused;
+        fondu += ((jeu ? 1 : 0) - fondu) * Math.min(1, dt * 5); if (Math.abs((jeu ? 1 : 0) - fondu) < .02) fondu = jeu ? 1 : 0;
+        fxToile.style.opacity = fondu;
+        if (!fondu) { eclairs = []; geler(dt, 0, 0); return; }   // au repos : une sphère de verre, gelée immobile
+        const b = gros.getBoundingClientRect(), cx = b.left + b.width / 2 - r.left - 1, cy = b.top + b.height / 2 - r.top - 1, k = Math.min(1, choc) * fondu, vol = Math.max(0, niveau() - .15) * fondu;
+        phase += dt * fondu; lireOnde(vol);
+        const v = Math.min(1, vol * 1.4), m = jeu && mesure(); grille += dt * fondu * (m && m.k.bpm ? m.k.bpm / 60 : 1.5);
         // grille discrète qui fuit vers le bouton
         const loin = Math.hypot(Math.max(cx, W - cx), H);
         g.lineWidth = 1; g.strokeStyle = c1; g.globalAlpha = (.1 + .12 * k) * .35;
@@ -25977,8 +25987,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const actif = !document.hidden && !!vue() && L.etat === 'joue' && !calme.matches;
         battre(actif);
         if (t - dernier > 33) { dernier = t; dessinerVague(t); }
-        if (!actif) effacerEffets();
-        if (actif) anime = requestAnimationFrame(bouger);
+        if (actif || (fondu > 0 && !document.hidden && !!vue())) anime = requestAnimationFrame(bouger);
     }
     const reveiller = () => { if (!anime && vue()) { dernier = 0; anime = requestAnimationFrame(bouger); } };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { reveiller(); dessiner(); } });
