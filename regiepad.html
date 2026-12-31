@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V230, enregistrée le 31 décembre 2026, 6 h 50 (heure de Paris)
+  CE FICHIER : V231, enregistrée le 31 décembre 2026, 7 h 13 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V231 31 décembre 2026, 7 h 13
+       Sur téléphone, la croix du menu d'un pad (et le bouton Retour) ferme le menu sans toucher à Supprimer.
   V230 31 décembre 2026, 6 h 50
        Lecteur : arcs électriques, anneaux, grille discrète, gelée en globe dans le bouton, vagues qui sautent au kick ; réglage « Effets du lecteur » pour les masquer.
   V229 31 décembre 2026, 6 h 41
@@ -8777,7 +8779,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V230 · 31 décembre 2026, 6 h 50</div>
+            <div class="hb-version" id="hbVersion">Version V231 · 31 décembre 2026, 7 h 13</div>
         </div>
     </div>
 
@@ -27600,7 +27602,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
 (function () {
     const FIN = /^\W*(fermer|annuler|plus tard|terminé|ok\b|continuer sans)/i;
     const bouton = boite => {
-        const l = [...boite.querySelectorAll('button')].filter(b => !b.classList.contains('mx') && (b.classList.contains('modal-close-btn') || FIN.test(b.textContent.trim())));
+        const l = [...boite.querySelectorAll('button')].filter(b => !b.classList.contains('mx') && !b.classList.contains('mb-dan') && (b.classList.contains('modal-close-btn') || FIN.test(b.textContent.trim())));   // jamais un bouton qui supprime (mb-dan)
         return l.filter(b => b.offsetParent).pop() || l.pop() || null;
     };
     function poser(fond) {
