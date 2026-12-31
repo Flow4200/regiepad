@@ -2742,5 +2742,7 @@ window.SONOPAD_DICO = {
 "À l’ajout : beat et kick": ["On import: beat and kick", "Al añadir: beat y kick"],
 "Réglages de la liste": ["List settings", "Ajustes de la lista"],
 "Installer la mise à jour": ["Install the update","Instalar la actualización"],
+"Vider A et B": ["Clear A and B","Vaciar A y B"],
+"A et B sont vides. Annuler les remet.": ["A and B are empty. Undo brings them back.","A y B están vacíos. Deshacer los recupera."],
 };
 window.sonoDemarrer();
