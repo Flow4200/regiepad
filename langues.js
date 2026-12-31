@@ -1988,6 +1988,7 @@ window.SONOPAD_DICO = {
 "Enlever": ["Remove", "Quitar"],
 "{} le style {}": ["{} style {}", "{} el estilo {}"],
 "Styles associés (toucher pour enlever)": ["Attached styles (tap to remove)", "Estilos asociados (toca para quitar)"],
+"Styles associés (toucher pour enlever, glisser pour ranger)": ["Attached styles (tap to remove, drag to reorder)", "Estilos asociados (toca para quitar, arrastra para ordenar)"],
 "Aucun style pour ce morceau": ["No style for this track", "Ningún estilo para esta canción"],
 "Styles existants (toucher pour ajouter)": ["Existing styles (tap to add)", "Estilos existentes (toca para añadir)"],
 "Styles": ["Styles", "Estilos"],
