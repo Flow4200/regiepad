@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V245, enregistrée le 31 décembre 2026, 16 h 53 (heure de Paris)
+  CE FICHIER : V246, enregistrée le 31 décembre 2026, 16 h 55 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V246 31 décembre 2026, 16 h 55
+       Calcul du BPM de l'application : un tempo trouvé entre 74,5 et 77,5 est doublé (149 à 155). Le seuil de 155 reste.
   V245 31 décembre 2026, 16 h 53
        Projection : curseur « Réaction au son » (régie et plein écran) pour des visuels bien plus nerveux, sans toucher au son.
   V244 31 décembre 2026, 16 h 52
@@ -7170,7 +7172,7 @@ function analyse(x, sr) {
     let sz = 0; for (let i = zd; i < zf; i++) sz += o[i];
     conf = Math.max(four(o, bpm / 60, zd, zf)[0], four(o, bpm / 30, zd, zf)[0]) / (sz || 1);
   }
-  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm) : 0, off, conf, zone };
+  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm >= 74.5 && bpm < 77.5 ? bpm * 2 : bpm) : 0, off, conf, zone };   // 74,5 à 77,5 : presque toujours un 149 à 155 pris à moitié
 }
 'use strict';
 /* Platines de Régie Pad. Cette page vit dans l'appli : H est le lien vers ses pads, son moteur audio et ses réglages. */
@@ -8839,7 +8841,7 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V245 · 31 décembre 2026, 16 h 53</div>
+            <div class="hb-version" id="hbVersion">Version V246 · 31 décembre 2026, 16 h 55</div>
         </div>
     </div>
 
