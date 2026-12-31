@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V236, enregistrée le 31 décembre 2026, 15 h 57 (heure de Paris)
+  CE FICHIER : V237, enregistrée le 31 décembre 2026, 15 h 59 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V237 31 décembre 2026, 15 h 59
+       Colonnes (Platines et Playlist sur PC) : traits sur toute la hauteur, largeur réglable entre chaque colonne, déplacement visible avec un repère bleu, ordre au choix.
   V236 31 décembre 2026, 15 h 57
        PC : le trait du menu s'arrête après son virage et le dégradé du header reste ; depuis la page Start, traits droits qui se fondent dans le fond.
   V235 31 décembre 2026, 15 h 53
@@ -4210,6 +4212,10 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         .l-2 .l-n { width: 46px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 5px 0 9px; margin: -5px 0 -9px; cursor: pointer; }
         .l-2 .l-n b { width: 8px; font-size: 0.74rem; color: #ffb52e; overflow: visible; } .l-2 .l-s { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lp-cols .c-no, .lp-cols .c-bpm, .lp-cols .c-t { text-align: center; font-variant-numeric: tabular-nums; }
+        .lp-li .lp-de.lp-cols { align-items: stretch; } .lp-cols > span { display: block; align-content: center; min-width: 0; } .lp-cols > span + span { border-left: 1px solid rgba(120, 140, 180, 0.3); margin-left: -5px; padding-left: 4px; }
+        #lpColonnes [data-e="col"] { cursor: grab; user-select: none; -webkit-user-select: none; } html.lp-porte-col, html.lp-porte-col * { cursor: grabbing !important; }
+        .lp-colfant { position: fixed; z-index: 10050; height: 26px; line-height: 26px; text-align: center; font-size: 0.74rem; font-weight: 700; color: #fff; background: var(--panel-color); border: 1px solid var(--da-1); border-radius: 6px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); pointer-events: none; white-space: nowrap; }
+        .lp-coltrait { position: fixed; z-index: 10049; width: 3px; border-radius: 2px; background: var(--da-1); box-shadow: 0 0 8px var(--da-1); pointer-events: none; }
         .lp-bpm { display: flex; align-items: center; justify-content: center; gap: 14px; } .lp-bpm span:empty { display: none; }
         .lp-nb { border: 0; background: none; padding: 6px 8px; margin: -6px 0; color: #ffb52e; display: flex; align-items: center; gap: 4px; font-size: 0.82rem; } .lp .lp-nb svg.lp-et { width: 16px; height: 16px; }
         .lp-tl { display: flex; align-items: center; justify-content: center; } .lp-tl .lp-titre { min-width: 0; } .lp .lp-nb.g svg.lp-et { width: 18px; height: 18px; }
@@ -6424,7 +6430,7 @@ kbd{font:inherit;font-weight:800;display:inline-block;min-width:30px;padding:3px
 /* Explorateur : colonnes étirables, catégories repliables */
 .ent{position:sticky;top:0;z-index:2;display:flex;align-items:center;min-width:var(--lx);padding:0 3px 0 8px;background:#0c0f1d;margin-bottom:3px}.ent button{min-height:24px;padding:0 2px;border:0;background:none;color:#93a0b8;font-size:11px;font-weight:700;text-align:left;overflow:hidden;white-space:nowrap}.ent button.on{color:#fff}.ent button.on::after{content:" ▾"}.ent [data-tri=nom]{flex:0 0 calc(var(--ct) - 5px)}.ent [data-tri=art]{flex:0 0 calc(var(--ca) - 5px)}.ent .du{flex:0 0 44px;text-align:right}.ent .bp{flex:0 0 44px;text-align:right}
 .gl{flex:0 0 9px;height:22px;cursor:col-resize;touch-action:none;background:linear-gradient(90deg,transparent 4px,#4a5674 4px 5px,transparent 5px)}.gl:is(:hover,.on,:focus-visible){outline:none;background:rgba(0,243,255,.5);border-radius:3px}
-.lg{min-width:var(--lx);gap:0}.lg>*{box-sizing:border-box}.lg .n.c-t{flex:0 0 calc(var(--ct) + 4px - var(--d,0px));padding:0 6px 0 2px}.lg .n.c-a{flex:0 0 calc(var(--ca) + 4px);padding:0 6px 0 2px}.lg .n b,.lg .n em{display:block;margin:0;overflow:hidden;text-overflow:ellipsis}.lg .du,.lg .bp,.ent .du,.ent .bp{flex:0 0 44px;width:44px;padding:0 4px;text-align:right}.lg .c-k,.ent .c-k{flex:0 0 var(--ck);display:flex;gap:4px;justify-content:flex-end;align-items:center}.ent button.c-k{justify-content:center}.ent button{cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-sizing:border-box}.ent button.tiens{opacity:.45;cursor:grabbing}.ent button.vise{box-shadow:inset 0 0 0 1px var(--A);color:#fff}.lg.abs{min-width:0}.lg.abs .du{flex:0 0 auto;width:auto}
+.lg{min-width:var(--lx);gap:0;align-items:stretch}.lg>*{box-sizing:border-box;position:relative;display:flex;align-items:center;padding:0 10px 0 2px;min-width:0}.lg>:not(:last-child)::after{content:"";position:absolute;right:4px;top:0;bottom:0;width:1px;background:#4a567466}.lg>:last-child{padding-right:2px}.lg .n.c-t{flex:0 0 calc(var(--wt) - var(--d,0px))}.lg .n.c-a{flex:0 0 var(--wa)}.lg .n b,.lg .n em{flex:1;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lg .du{flex:0 0 var(--wd);width:auto;justify-content:flex-end}.lg .bp{flex:0 0 var(--wb);width:auto;justify-content:flex-end}.lg .c-k{flex:0 0 var(--wk);gap:4px;justify-content:center}.ent [data-col]{flex:0 0 calc(var(--w) - 9px);width:auto;padding:0 2px;box-sizing:border-box}.ent [data-col]:last-child{flex-basis:var(--w)}.ent [data-col=t]{--w:var(--wt)}.ent [data-col=a]{--w:var(--wa)}.ent [data-col=d]{--w:var(--wd);text-align:right}.ent [data-col=b]{--w:var(--wb);text-align:right}.ent [data-col=k]{--w:var(--wk);text-align:center}.ent button{cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ent button.tiens{opacity:.3}.colfant{position:fixed;z-index:99;height:24px;line-height:24px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:#151e38;border:1px solid var(--A);border-radius:5px;box-shadow:0 6px 16px rgba(0,0,0,.6);pointer-events:none;overflow:hidden;white-space:nowrap}.coltrait{position:fixed;z-index:98;width:3px;border-radius:2px;background:var(--A);box-shadow:0 0 8px var(--A);pointer-events:none}.lg.abs{min-width:0}.lg.abs .du{flex:0 0 auto}
 #exl>.sepx{cursor:ew-resize;touch-action:none;border-radius:4px;background:linear-gradient(90deg,transparent 3px,rgba(255,255,255,.16) 3px 5px,transparent 5px)}#exl>.sepx:is(:hover,.on,:focus-visible){background:rgba(0,243,255,.45);outline:none}
 .pli{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:0 4px;margin-bottom:3px;border:0;background:none;color:#93a0b8;font-size:11px;font-weight:700;text-align:left}.pli span{font-size:13px;color:var(--A)}#exi.deux .plie{overflow:hidden!important}#exi.deux .plie .pli{height:100%;margin:0;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;padding:8px 0;border:1px solid var(--line);background:rgba(255,255,255,.04)}#exi:not(.deux) .pli{margin-top:8px}
 .dt .re{flex:none;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:1px solid var(--or,#ffa502);border-radius:5px;background:rgba(255,165,2,.16);color:#ffc65c;font-size:11px;font-weight:700}
@@ -7988,25 +7994,31 @@ function dossier(n,niv,L){const T=trier(n.pistes.filter(garde)),S=n.sub.map(s=>d
   if(o&&!n.attente){S.forEach(s=>s&&e.append(s));derouler(e,T,n.vu,k=>n.vu=k)}return e}
 const fermes={}; // catégories ouvertes
 /* Colonnes Titre et Artiste : on tire le trait qui suit leur nom. Chaque liste retient ses largeurs. */
-const qx=()=>26*qui().length+44+44+8+11;
-function largeurs(c,k){const l=(cho.cl=cho.cl||{})[k]||{},w=Math.max(110,c.clientWidth-qx()),t=l.t||Math.round(w*.6),a=l.a||Math.max(50,w-t);c.style.setProperty('--ck',26*qui().length+'px');c.style.setProperty('--ct',t+'px');c.style.setProperty('--ca',a+'px');c.style.setProperty('--lx',t+a+qx()+'px');return{t,a}}
+function largeurs(c,k){const l=(cho.cl=cho.cl||{})[k]||{},d=l.d||52,b=l.b||52,n=Math.max(l.k||0,26*qui().length+10),w=Math.max(120,c.clientWidth-d-b-n-11),t=l.t||Math.round(w*.6),a=l.a||Math.max(54,w-t),W={t,a,d,b,k:n};
+  for(const x in W)c.style.setProperty('--w'+x,W[x]+'px');c.style.setProperty('--lx',t+a+d+b+n+11+'px');return W}
 /* Colonnes : on glisse un en-tête sur un autre pour échanger leur place. Souris : tout de suite. Doigt : après un appui long. */
 let colGlisse=false;
-function glisserCol(ent,b){b.oncontextmenu=v=>v.preventDefault();
+function glisserCol(ent,b,c){b.oncontextmenu=v=>v.preventDefault();
   b.addEventListener('click',v=>{if(colGlisse){v.stopImmediatePropagation();v.preventDefault();colGlisse=false}},true);
-  b.onpointerdown=v=>{if(v.button)return;colGlisse=false;const x0=v.clientX,y0=v.clientY,souris=v.pointerType=='mouse';let ok=souris,sous=null,tm=0;
-    const stop=z=>{if(ok)z.preventDefault()},prendre=()=>{colGlisse=true;tenir(true);b.classList.add('tiens')};
+  b.onpointerdown=v=>{if(v.button)return;colGlisse=false;const x0=v.clientX,y0=v.clientY,souris=v.pointerType=='mouse',cle=b.dataset.col;let ok=souris,pris=false,pos=-1,tm=0,fant=null,trait=null;
+    const autres=()=>[...ent.querySelectorAll('[data-col]')].filter(o=>o!=b);
+    const stop=z=>{if(ok)z.preventDefault()},prendre=()=>{pris=colGlisse=true;tenir(true);b.classList.add('tiens');const r=b.getBoundingClientRect();
+      fant=document.createElement('div');fant.className='colfant';fant.textContent=b.textContent;fant.style.width=r.width+'px';fant.style.left=r.left+'px';fant.style.top=r.top+'px';
+      trait=document.createElement('div');trait.className='coltrait';b.getRootNode().body.append(trait,fant)};
     if(!souris)tm=setTimeout(()=>{ok=true;prendre()},350);
-    const mv=z=>{const loin=Math.hypot(z.clientX-x0,z.clientY-y0);if(!ok){if(loin>10)fin();return}if(!colGlisse){if(loin<6)return;prendre()}
-      sous=[...ent.querySelectorAll('[data-col]')].find(o=>{const r=o.getBoundingClientRect();return o!=b&&z.clientX>=r.left&&z.clientX<=r.right})||null;for(const o of ent.querySelectorAll('[data-col]'))o.classList.toggle('vise',o==sous)};
+    const mv=z=>{const loin=Math.hypot(z.clientX-x0,z.clientY-y0);if(!ok){if(loin>10)fin();return}if(!pris){if(loin<6)return;prendre()}
+      fant.style.left=z.clientX-fant.offsetWidth/2+'px';fant.style.top=z.clientY-12+'px';
+      const L=autres(),R=L.map(o=>o.getBoundingClientRect());pos=R.filter(r=>r.left+r.width/2<z.clientX).length;
+      const e=ent.getBoundingClientRect(),x=pos<R.length?R[pos].left-2:R[R.length-1].right+2,bas=Math.min(c.getBoundingClientRect().bottom,$('exl').getBoundingClientRect().bottom);
+      trait.style.left=x-1+'px';trait.style.top=e.top+'px';trait.style.height=Math.max(20,bas-e.top)+'px'};
     const fin=z=>{clearTimeout(tm);removeEventListener('pointermove',mv);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);removeEventListener('touchmove',stop);
-      if(!b.classList.contains('tiens'))return;b.classList.remove('tiens');tenir(false);
-      if(sous&&z&&z.type=='pointerup'){const o=ordre(),i=o.indexOf(b.dataset.col),j=o.indexOf(sous.dataset.col);o[i]=sous.dataset.col;o[j]=b.dataset.col;cho.co=o;garder()}
+      if(!pris)return;b.classList.remove('tiens');fant.remove();trait.remove();tenir(false);
+      if(pos>=0&&z&&z.type=='pointerup'){const o=ordre().filter(k=>k!=cle);o.splice(pos,0,cle);cho.co=o;garder()}
       drawExp();setTimeout(()=>colGlisse=false,50)};
     addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);addEventListener('touchmove',stop,{passive:false})}}
-function entete(c,k){const e=document.createElement('div');e.className='ent';const H2={t:'<button data-col="t" data-tri="nom">Titre</button><i class="gl" data-g="t"></i>',a:'<button data-col="a" data-tri="art">Artiste</button><i class="gl" data-g="a"></i>',d:'<button data-col="d" data-tri="dur" class="du">Durée</button>',b:'<button data-col="b" data-tri="bpm" class="bp">BPM</button>',k:'<button data-col="k" class="c-k">Desk</button>'};e.innerHTML=ordre().map(k=>H2[k]).join('');for(const b of e.querySelectorAll('[data-col]'))glisserCol(e,b);
+function entete(c,k){const e=document.createElement('div');e.className='ent';const H2={t:['nom','Titre'],a:['art','Artiste'],d:['dur','Durée'],b:['bpm','BPM'],k:['','Desk']},O=ordre();e.innerHTML=O.map((n,i)=>`<button data-col="${n}"${H2[n][0]?` data-tri="${H2[n][0]}"`:''} class="${n=='d'?'du':n=='b'?'bp':n=='k'?'c-k':''}">${H2[n][1]}</button>`+(i<O.length-1?`<i class="gl" data-g="${n}"></i>`:'')).join('');for(const b of e.querySelectorAll('[data-col]'))glisserCol(e,b,c);
   for(const b of e.querySelectorAll('[data-tri]')){b.classList.toggle('on',b.dataset.tri==(k==2?trieL:trie));b.onclick=()=>{if(k==2)trieL=trieL==b.dataset.tri?'':b.dataset.tri;else trie=b.dataset.tri;drawExp()}}
-  for(const g of e.querySelectorAll('.gl')){const n=g.dataset.g;g.setAttribute('aria-label',n=='t'?'Largeur des titres':'Largeur des artistes');reglette(g,()=>{const v=largeurs(c,k)[n];return dx=>{(cho.cl[k]=cho.cl[k]||{})[n]=Math.round(clamp(v+dx,50,900));largeurs(c,k)}},()=>{if(cho.cl&&cho.cl[k])delete cho.cl[k][n]})}
+  for(const g of e.querySelectorAll('.gl')){const n=g.dataset.g;g.setAttribute('aria-label','Largeur de la colonne '+H2[n][1]);reglette(g,()=>{const v=largeurs(c,k)[n];return dx=>{(cho.cl[k]=cho.cl[k]||{})[n]=Math.round(clamp(v+dx,n=='k'?26*qui().length+10:n=='t'||n=='a'?50:44,900));largeurs(c,k)}},()=>{if(cho.cl&&cho.cl[k])delete cho.cl[k][n]})}
   return e}
 /* Catégories de l'appli : repliées au départ quand le bloc Pads est ouvert, il montre les mêmes pads */
 const plie=()=>cho.ec===undefined?libre()&&!cache('ges'):!!cho.ec;
@@ -8805,7 +8817,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V236 · 31 décembre 2026, 15 h 57</div>
+            <div class="hb-version" id="hbVersion">Version V237 · 31 décembre 2026, 15 h 59</div>
         </div>
     </div>
 
@@ -26027,7 +26039,8 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const TRIS = [['manuel', 'Mon ordre'], ['ajout', 'Ajoutés récemment'], ['modif', 'Derniers modifiés'], ['nom', 'Nom A → Z'], ['nom', 'Nom Z → A', -1], ['artiste', 'Artiste A → Z'], ['style', 'Style A → Z'],
         ['bpm', 'BPM ▲ lent → rapide'], ['bpm', 'BPM ▼ rapide → lent', -1], ['temps', 'Durée ▲ courte → longue'], ['temps', 'Durée ▼ longue → courte', -1], ['note', 'Note ▼ meilleures d’abord', -1], ['note', 'Note ▲ moins bonnes d’abord']];
     const COLS = [['style', 'Style'], ['artiste', 'Artiste'], ['titre', 'Titre'], ['note', 'Note'], ['bpm', 'BPM'], ['annee', 'Année'], ['temps', 'Temps']];
-    const colVues = () => COLS.filter(([k]) => aff().col[k]);
+    const ordreCols = () => { const o = (R.colo || []).filter(k => COLS.some(c => c[0] === k)); COLS.forEach(([k]) => { if (!o.includes(k)) o.push(k); }); return o; };
+    const colVues = () => ordreCols().map(k => COLS.find(c => c[0] === k)).filter(([k]) => aff().col[k]);
     function lecteur() {
         const x = L.src && L.cur ? trouver(L.src, L.cur) : null, s = vue() === 'current' ? suite(catChoisie()) : courante(), joue = !!x && L.etat === 'joue';
         const l = lignes(x ? L.src : s.id), titre = x ? x.nom : l.length ? 'Lire toute la liste' : 'La liste est vide';
@@ -26430,6 +26443,35 @@ return{besoin,sortie,parler,stopPlatines,platines,
         addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
     };
     $('lpColonnes').addEventListener('pointerdown', e => { const t = e.target.closest('.lp-sep'); if (t && !e.button) tirerCol(+t.dataset.c, e); });
+    // On glisse un titre de colonne pour la déplacer : il suit la souris, un trait bleu montre où il va se poser
+    $('lpColonnes').addEventListener('pointerdown', v => {
+        const b = v.target.closest('[data-e="col"]'); if (!b || v.button) return;
+        const cle = b.dataset.v, x0 = v.clientX, y0 = v.clientY; let fant = null, trait = null, pos = -1;
+        const cellules = () => [...$('lpColonnes').querySelectorAll('[data-e="col"]')];
+        const bouge = z => {
+            if (!fant) {
+                if (Math.hypot(z.clientX - x0, z.clientY - y0) < 6) return;
+                fant = document.createElement('div'); fant.className = 'lp-colfant'; fant.textContent = b.querySelector('span').textContent; fant.style.width = Math.max(60, b.offsetWidth) + 'px';
+                trait = document.createElement('div'); trait.className = 'lp-coltrait'; document.body.append(trait, fant); document.documentElement.classList.add('lp-porte-col');
+            }
+            fant.style.left = z.clientX - fant.offsetWidth / 2 + 'px'; fant.style.top = z.clientY - 13 + 'px';
+            const R2 = cellules().filter(o => o.dataset.v !== cle).map(o => o.getBoundingClientRect()); if (!R2.length) return;
+            pos = R2.filter(r => r.left + r.width / 2 < z.clientX).length;
+            const h = $('lpColonnes').getBoundingClientRect(), x = pos < R2.length ? R2[pos].left - 4 : R2[R2.length - 1].right + 4;
+            trait.style.left = x - 1 + 'px'; trait.style.top = h.top + 'px'; trait.style.height = Math.max(26, Math.min(innerHeight, $('lpLignes').getBoundingClientRect().bottom) - h.top) + 'px';
+        };
+        const fin = z => {
+            removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin);
+            if (!fant) return;
+            fant.remove(); trait.remove(); document.documentElement.classList.remove('lp-porte-col');
+            const pasTri = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', pasTri, true); setTimeout(() => removeEventListener('click', pasTri, true), 60);
+            if (z.type !== 'pointerup' || pos < 0) return;
+            const vues = colVues().map(c => c[0]).filter(k => k !== cle), o = ordreCols().filter(k => k !== cle);
+            o.splice(pos < vues.length ? o.indexOf(vues[pos]) : o.indexOf(vues[vues.length - 1]) + 1, 0, cle);
+            R.colo = o; garder(); largeurs(); dessiner();
+        };
+        addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    });
     $('lpColonnes').addEventListener('dblclick', e => { if (e.target.closest('.lp-sep')) { delete R.colw; largeurs(); garder(); } });
     // Ordinateur : clic droit sur l'en-tête = choisir les colonnes, comme dans Windows
     $('lpColonnes').addEventListener('contextmenu', e => {
