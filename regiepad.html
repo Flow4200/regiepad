@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V229, enregistrée le 31 décembre 2026, 6 h 41 (heure de Paris)
+  CE FICHIER : V230, enregistrée le 31 décembre 2026, 6 h 50 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V230 31 décembre 2026, 6 h 50
+       Lecteur : arcs électriques, anneaux, grille discrète, gelée en globe dans le bouton, vagues qui sautent au kick ; réglage « Effets du lecteur » pour les masquer.
   V229 31 décembre 2026, 6 h 41
        Mix, vue Deux groupes : un bouton vide A et B d'un coup ; Annuler les remet.
   V228 31 décembre 2026, 05 h 56
@@ -4018,6 +4020,12 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         .lp, .lp-reg, #lpPage { width: 100%; max-width: 860px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
         .lp { position: relative; overflow: hidden; margin-top: 8px; margin-bottom: 8px; padding: 23px 8px 7px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--da-1) 35%, transparent); background: linear-gradient(110deg, color-mix(in srgb, var(--da-1) 15%, var(--panel-color)), color-mix(in srgb, var(--da-2) 22%, var(--panel-color))); }
         .lp > * { position: relative; z-index: 1; } .lp > .lp-vague { position: absolute; z-index: 0; left: 0; bottom: 0; width: 100%; height: 58px; pointer-events: none; }
+        /* Effets du lecteur : arcs, anneaux et grille derrière tout ; gelée en globe dans le bouton ; les vagues ont de la place pour sauter */
+        .lp > .lp-fx { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+        .lp.fx > .lp-vague { height: 120px; }
+        .lp-gros > .lp-gel { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
+        .lp .lp-gros svg { position: relative; }
+        .lp.fx :is(.lp-titre, .lp-bpm, .lp-bas) { text-shadow: 0 0 8px #05070f, 0 0 3px #05070f; }
         .lp button, #lpPage button, .lp-reg button, #lpFeuille button, .lp-dash { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         .lp svg, #lpPage svg, #lpFeuille svg, #enchMini svg, .ench-li svg { width: 20px; height: 20px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
         .lp svg .p, #enchMini svg .p { fill: currentColor; } .lp svg.cas, #lpFeuille svg.cas { fill: currentColor; stroke: none; }
@@ -8769,7 +8777,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V229 · 31 décembre 2026, 6 h 41</div>
+            <div class="hb-version" id="hbVersion">Version V230 · 31 décembre 2026, 6 h 50</div>
         </div>
     </div>
 
@@ -25563,7 +25571,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     const surPage = () => vue() === 'import';
     const lec = document.createElement('div'); lec.id = 'lpLec'; lec.className = 'lp';
     const bt = (e, i, ti, plus = '') => `<button type="button" class="lp-o ${plus}" data-e="${e}" title="${ti}" aria-label="${ti}">${i}</button>`;
-    lec.innerHTML = `<canvas class="lp-vague" aria-hidden="true"></canvas><button type="button" class="lp-plein-b" data-e="plein"></button><div class="lp-ctl">
+    lec.innerHTML = `<canvas class="lp-vague" aria-hidden="true"></canvas><canvas class="lp-fx" aria-hidden="true"></canvas><button type="button" class="lp-plein-b" data-e="plein"></button><div class="lp-ctl">
         <span class="lp-dodo">${bt('dodo', IC.dodo, 'Arrêter le son après un moment')}<svg id="lpBulle" viewBox="0 0 42 33" aria-hidden="true" style="display:none"><path d="M13.5 1H28.5A12.5 12.5 0 0 1 28.5 26H26Q22 28 21 32.5Q20 28 16 26H13.5A12.5 12.5 0 0 1 13.5 1Z"/><text x="21" y="17.5"></text></svg></span>
         ${bt('has', IC.has, 'Au hasard')}
         <span class="lp-pil">${bt('prec', IC.prec, 'Son précédent')}<button type="button" class="lp-gros" data-e="lire" title="Lecture ou pause" aria-label="Lecture ou pause">${IC.play}</button>${bt('suiv', IC.suiv, 'Son suivant')}</span>
@@ -25744,7 +25752,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     };
 
     // --- La vague : elle suit le niveau du morceau, sans toucher au chemin du son ---
-    const toile = lec.querySelector('canvas'), niveaux = new Map();
+    const toile = lec.querySelector('.lp-vague'), niveaux = new Map();
     let anime = 0, dernier = 0;
     async function mesurer(url) {
         if (niveaux.has(url)) return;
@@ -25827,15 +25835,18 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const g = toile.getContext('2d'), cs = getComputedStyle(html), dts = Math.min(.1, Math.max(0, (t - avant) / 1000)); avant = t;
         const cible = niveau();
         ampli += (cible - ampli) * (1 - Math.exp(-dts / (cible > ampli ? .12 : .9)));
+        const fx = effetsActifs(); lec.classList.toggle('fx', fx);
+        sauter(dts, fx);
+        const H = 58, k = saut * SAUT;
         const c1 = cs.getPropertyValue('--da-1').trim() || '#00f3ff', c2 = cs.getPropertyValue('--da-2').trim() || '#8f5cff';
-        g.clearRect(0, 0, w, h);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.translate(0, h - H);   // au repos, la vague reste exactement à sa place
         const TP = Math.PI * 2, fq = 1 / 4.5, serre = Math.max(1, 1 + 2 * (innerWidth - 412) / (1920 - 412));
         [[18, 1, c1, c2, .55], [13, -1, c2, c1, .5], [9, 1, c1, c2, .4]].forEach(([A, sens, a1, a2, al], j) => {
             phases[j] += dts * TP * fq * [1, 1.3, 1.6][j] * (j === 2 ? 1.6 : 1.25);
-            const ph = phases[j], k1 = serre * TP * [1, 1.3, 1.6][j] / (w * 1.25), amp = A * (h / 58) * (.35 + 1.15 * ampli), base = h * [.55, .66, .77][j];
-            const gr = g.createLinearGradient(0, base - amp, w * .25, h);
+            const ph = phases[j], k1 = serre * TP * [1, 1.3, 1.6][j] / (w * 1.25), amp = A * (.35 + 1.15 * ampli) * (1 + k * [2.6, 3.2, 2.2][j]), base = H * ([.55, .66, .77][j] - k * [.28, .2, .12][j]);
+            const gr = g.createLinearGradient(0, base - amp, w * .25, H);
             gr.addColorStop(0, a1); gr.addColorStop(1, a2);
-            g.beginPath(); g.moveTo(0, h);
+            g.beginPath(); g.moveTo(0, H);
             for (let x = 0; x <= w + 4; x += 4) {
                 const xn = x / w - .5;
                 const mA = .6 * Math.sin(TP * 1.1 * xn - sens * ph * .31 + j * 2.1) + .4 * Math.sin(TP * .55 * xn - sens * ph * .19 + j * 1.7);
@@ -25843,10 +25854,120 @@ return{besoin,sortie,parler,stopPlatines,platines,
                 const v = (Math.sin(th) + .18 * Math.sin(1.7 * k1 * x - sens * ph * 1.3 + j * 1.9)) / 1.18;
                 g.lineTo(x, base + v * amp * (1 + .35 * mA));
             }
-            g.lineTo(w, h); g.closePath();
+            g.lineTo(w, H); g.closePath();
             g.globalAlpha = al * (.55 + .3 * ampli); g.fillStyle = gr; g.fill();
         });
         g.globalAlpha = 1;
+        if (fx && L.etat === 'joue') effets(dts, c1, c2); else effacerEffets();
+    }
+    // --- Les effets du lecteur (arcs électriques, anneaux, grille, gelée en globe), réglables dans les réglages du lecteur ---
+    const SAUT = .55;   // hauteur du saut des vagues au kick
+    const effetsActifs = () => R.effets !== 0 && !calme.matches;
+    const fxToile = lec.querySelector('.lp-fx'), gelee = document.createElement('canvas');
+    gelee.className = 'lp-gel'; gelee.width = gelee.height = 128; gelee.setAttribute('aria-hidden', 'true');
+    const onde = new Float32Array(1024);
+    let saut = 0, elan = 0, force = 0, phase = 0, grille = 0, eclat = .5, choc = 0, eclairs = [], dernierBattement = -1, ecoute = null, ecoutee = null;
+    // Les temps sont connus d'avance : la vague part un peu avant le kick, puis retombe doucement, presque à plat au suivant
+    function sauter(dt, actif) {
+        const m = actif && L.etat === 'joue' && L.el && !L.el.paused && mesure();
+        let cible = 0, P = .47; choc *= Math.exp(-dt / .13);
+        if (m && m.k.t.length) {
+            const rythme = L.el.playbackRate || 1, t = L.el.currentTime + .02, T = m.k.t; P = 60 / (m.k.bpm || 128) / rythme;
+            let a = 0, z = T.length; while (a < z) { const mi = (a + z) >> 1; if (T[mi] <= t) a = mi + 1; else z = mi; }
+            if (a && (t - T[a - 1]) / rythme < .07) {
+                cible = m.k.f[a - 1];
+                if (dernierBattement !== a) { dernierBattement = a; choc = cible; if (cible > .45) for (const c of [-1, 1]) eclairs.push({ c, f: cible, age: 0, graine: Math.random() * 9 }); }
+            }
+            const reste = a < T.length ? (T[a] - t) / rythme : 9;
+            if (reste < .12) cible = Math.max(cible, m.k.f[a] * Math.sin((1 - reste / .12) * Math.PI / 2));
+            force = m.k.f[Math.max(0, a - 1)];
+        } else force = 0;
+        elan = Math.max(cible, elan * Math.exp(-dt / (P * .45)));
+        saut += (elan - saut) * (1 - Math.exp(-dt / (elan > saut ? .035 : .07)));
+    }
+    // La forme du son : lue à la sortie de l'égaliseur du lecteur quand il y passe, sinon dessinée d'après le volume
+    function lireOnde(vol) {
+        const a = L.el, sortie = a && a.eqMix && a.eqMix.h;
+        if (sortie) {
+            if (!ecoute || ecoute.context !== sortie.context) { ecoute = sortie.context.createAnalyser(); ecoute.fftSize = 1024; ecoutee = null; }
+            try { sortie.connect(ecoute); ecoutee = sortie; ecoute.getFloatTimeDomainData(onde); if (onde.some(v => v > .01 || v < -.01)) return; } catch (e) {}
+        }
+        for (let i = 0; i < 1024; i++) onde[i] = vol * (.32 * Math.sin(i * .09 + phase * 11) + .2 * Math.sin(i * .31 - phase * 17) + .16 * (Math.random() - .5));
+    }
+    function effacerEffets() {
+        const g = fxToile.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fxToile.width, fxToile.height);
+        gelee.getContext('2d').clearRect(0, 0, 128, 128); eclairs = [];
+    }
+    function effets(dt, c1, c2) {
+        const gros = lec.querySelector('.lp-gros');
+        if (gelee.parentNode !== gros) gros.prepend(gelee);   // l'icône lecture/pause remplace le contenu du bouton
+        const r = lec.getBoundingClientRect(), W = lec.clientWidth, H = lec.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+        if (!W || !H) return;
+        if (fxToile.width !== (W * dpr | 0) || fxToile.height !== (H * dpr | 0)) { fxToile.width = W * dpr; fxToile.height = H * dpr; }
+        const g = fxToile.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        const b = gros.getBoundingClientRect(), cx = b.left + b.width / 2 - r.left - 1, cy = b.top + b.height / 2 - r.top - 1, k = Math.min(1, choc), vol = Math.max(0, niveau() - .15);
+        phase += dt; lireOnde(vol);
+        const v = Math.min(1, vol * 1.4), m = mesure(); grille += dt * (m && m.k.bpm ? m.k.bpm / 60 : 1.5);
+        // grille discrète qui fuit vers le bouton
+        const loin = Math.hypot(Math.max(cx, W - cx), H);
+        g.lineWidth = 1; g.strokeStyle = c1; g.globalAlpha = (.1 + .12 * k) * .35;
+        for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + grille * .04; g.beginPath(); g.moveTo(cx + Math.cos(a) * 40, cy + Math.sin(a) * 40); g.lineTo(cx + Math.cos(a) * loin, cy + Math.sin(a) * loin); g.stroke(); }
+        g.strokeStyle = c2;
+        for (let i = 0; i < 9; i++) { const p = ((i + grille) % 9) / 9, R0 = 30 * Math.pow(loin / 30, p); g.globalAlpha = Math.min(1, (.08 + .4 * p) * (1 + k)) * .35; g.beginPath(); g.ellipse(cx, cy, R0 * 1.6, R0 * .55, 0, 0, 6.283); g.stroke(); }
+        g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+        // arcs électriques : du bouton jusqu'aux bords
+        const arc = (x0, y0, x1, y1, amp, larg, alpha, decal, casse) => {
+            const N = Math.max(24, Math.abs(x1 - x0) / 9 | 0); g.beginPath();
+            for (let i = 0; i <= N; i++) {
+                const q = i / N, env = Math.sin(Math.PI * Math.min(1, q * .92 + .04)), o = onde[(i * 4 + decal) % 1024] || 0;
+                const y = y0 + (y1 - y0) * q + env * (o * amp * 2.2 + Math.sin(q * 23 + phase * 7 + decal) * amp * .12 + (Math.random() - .5) * casse), x = x0 + (x1 - x0) * q;
+                i ? g.lineTo(x, y) : g.moveTo(x, y);
+            }
+            const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#fff'); gr.addColorStop(.12, c1); gr.addColorStop(1, c2); g.strokeStyle = gr;
+            g.globalAlpha = alpha * .3; g.lineWidth = larg * 5; g.stroke(); g.globalAlpha = alpha; g.lineWidth = larg; g.stroke();
+        };
+        for (const c of [-1, 1]) {
+            const x1 = c < 0 ? 0 : W;
+            arc(cx + c * 26, cy, x1, cy + 8, 10 + 24 * k, 1.3, .3 + .45 * v, c < 0 ? 0 : 300, 2);
+            arc(cx + c * 26, cy, x1, cy - 10, 6 + 14 * k, .8, .2 + .3 * v, c < 0 ? 600 : 100, 3);
+        }
+        eclairs = eclairs.filter(e => (e.age += dt) < .24);
+        for (const e of eclairs) {
+            const a = (1 - e.age / .24) * e.f, x1 = e.c < 0 ? 0 : W, y1 = cy + Math.sin(e.graine * 7) * H * .3, xm = cx + (x1 - cx) * .45;
+            arc(cx + e.c * 30, cy, x1, y1, 12, 1.2 + 1.8 * a, a, e.graine * 99 | 0, 26 * e.f);
+            arc(xm, (cy + y1) / 2, xm + e.c * W * .16, y1 + (e.graine > 4.5 ? 32 : -32), 6, .9, a * .7, 500, 16);
+        }
+        // anneaux en forme d'onde autour du bouton
+        for (let n = 0; n < 3; n++) {
+            const ray = 43 + n * 13 + k * (6 + n * 9); g.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const a = i / 120 * 6.283 + phase * (n % 2 ? -.5 : .4), j = (i <= 60 ? i : 120 - i) * 7 + n * 90, d = ray + (onde[j % 1024] || 0) * (16 + n * 5), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+                i ? g.lineTo(x, y) : g.moveTo(x, y);
+            }
+            g.strokeStyle = n === 1 ? c2 : n ? c1 : '#3dff90'; g.lineWidth = n ? 1.1 : 1.8; g.globalAlpha = (.55 - n * .14) * (.6 + .6 * k); g.stroke();
+        }
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        geler(dt, k, vol);
+    }
+    // La gelée de lumière dans le bouton vert, et le relief en globe
+    function geler(dt, k, vol) {
+        const g = gelee.getContext('2d'), vague = Math.pow(.5 + .5 * Math.sin(phase * .85), 2);
+        eclat += (Math.min(1, .15 * vague + .6 * vague * Math.min(1, vol * 2) + k) - eclat) * Math.min(1, dt * 5);
+        g.clearRect(0, 0, 128, 128); g.globalAlpha = .55 + .45 * eclat;
+        const e = Math.min(1, vol * 1.3);
+        for (const [c, a, s, d] of [['255,255,255', .95, 1.1, 0], ['190,255,60', .9, -.8, 2], ['150,255,245', .95, .6, 4], ['40,255,130', .8, -1.3, 5]]) {
+            const x = 64 + Math.cos(phase * s * 1.7 + d) * (26 + 18 * k), y = 64 + Math.sin(phase * s * 2.3 + d * 2) * (24 + 16 * e), ray = 34 + 18 * e + 22 * k, gr = g.createRadialGradient(x, y, 0, x, y, ray);
+            gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        }
+        g.beginPath();
+        for (let i = 0; i <= 128; i += 4) { const y = 78 - e * 14 - k * 16 + Math.sin(i / 17 + phase * 5) * (4 + 7 * k) + (onde[i * 6] || 0) * 22; i ? g.lineTo(i, y) : g.moveTo(i, y); }
+        g.lineTo(128, 128); g.lineTo(0, 128); g.fillStyle = 'rgba(0,215,95,.3)'; g.fill(); g.globalAlpha = 1;
+        let d = g.createRadialGradient(52, 44, 8, 64, 64, 66);
+        d.addColorStop(0, 'rgba(255,255,255,.22)'); d.addColorStop(.62, 'rgba(255,255,255,0)'); d.addColorStop(.86, 'rgba(0,120,55,.28)'); d.addColorStop(1, 'rgba(0,75,40,.72)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128);
+        const va = Math.sin(phase * .8) * .7 + Math.sin(phase * .31) * .3;
+        d = g.createLinearGradient(0, 6, 0, 52); d.addColorStop(0, `rgba(255,255,255,${(.55 + .4 * eclat).toFixed(2)})`); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d;
+        g.beginPath(); g.ellipse(62 + va * 13, 27 + Math.abs(va) * 3, 36, 20, va * .3, 0, 7); g.fill();
+        g.strokeStyle = `rgba(215,255,230,${(.08 + .3 * eclat).toFixed(2)})`; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.arc(64, 64, 55, .65 - va * .45, 1.75 - va * .45); g.stroke();
     }
     const calme = matchMedia('(prefers-reduced-motion: reduce)');
     function bouger(t) {
@@ -25854,6 +25975,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const actif = !document.hidden && !!vue() && L.etat === 'joue' && !calme.matches;
         battre(actif);
         if (t - dernier > 33) { dernier = t; dessinerVague(t); }
+        if (!actif) effacerEffets();
         if (actif) anime = requestAnimationFrame(bouger);
     }
     const reveiller = () => { if (!anime && vue()) { dernier = 0; anime = requestAnimationFrame(bouger); } };
@@ -25879,7 +26001,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const vox = lec.querySelector('.lp-vox'), dit = x ? [testRythme(x), direVoix()].filter(Boolean).join(' · ') : ''; vox.hidden = !dit; if (vox.textContent !== dit) vox.textContent = dit;
         lec.querySelector('.lp-info').textContent = x ? (L.auto ? 'En pause pendant l’autre son' : x.b ? 'En boucle' : (X.dit ? X.dit : suite(L.src).nom) + ' · ' + (o.indexOf(L.cur) + 1) + ' sur ' + o.length) : l.length + ' son' + (l.length > 1 ? 's' : '') + (total ? ' · ' + formatTime(total) : '');
         const seg = (k, c, val = R[k]) => `<div class="lp-seg">${c.map(([v, n]) => `<button type="button" data-e="regle" data-k="${k}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
-        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Marquage automatique « vocal » (peu fiable pour l’instant)</small>${seg('marquage', [['non', 'Non'], ['oui', 'Oui']], R.marquage || 'non')}<small>Voix : éviter deux chants en même temps (avec le marquage automatique)</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}` : '');
+        met(reg, ouvert ? `<small>Quand je lance un son ailleurs, celui de la liste :</small>${seg('autres', [['dessus', 'Continue'], ['baisse', 'Baisse'], ['pause', 'Pause'], ['arrete', 'S’arrête']])}<small>D’un son au suivant</small>${seg('entre', [[0, 'Direct'], [2, 'Fondu 2 s'], ['mix', 'Mix simple'], ['eq', 'Mix DJ']])}${mixte() || !tel() ? `${mixte() ? '' : '<small class="lp-note">Les réglages ci-dessous servent avec Mix simple ou Mix DJ.</small>'}<small>Durée du mélange, en temps</small>${seg(R.entre === 'mix' ? 'mixTs' : 'mixT', [[8, '8'], [16, '16'], [32, '32'], [64, '64'], [128, '128']], temps32())}<small>Longueur des morceaux</small>${seg('long', [['normale', 'Normale'], ['rapide', 'Mix rapide, environ 1 min']], R.long || 'normale')}<small>Morceaux trop longs, à ne pas mixer</small>${seg('maxMin', [[10, '10 min'], [20, '20 min'], [40, '40 min'], [0, 'Tout prendre']], maxMin())}<small>BPM du morceau suivant</small>${seg('ordBpm', [['libre', 'Libre'], ['fixe', 'Stable'], ['monte', 'Crescendo'], ['vague', 'Vague']], R.ordBpm || 'libre')}<small>Style du morceau suivant</small>${seg('ordSty', [['libre', 'Libre'], ['meme', 'Même style'], ['glisse', 'De style en style']], R.ordSty || 'libre')}<small>Hasard : morceau suivant et endroits du mix</small>${seg('hasard', [['oui', 'Un peu'], ['non', 'Pas de hasard']], R.hasard || 'oui')}<small>Mix 2/3 : 120 BPM avec 80 ou 160</small>${seg('tiers', [['non', 'Non'], ['oui', 'De temps en temps']], R.tiers || 'non')}<small>Tonalité quand la vitesse change</small>${seg('key', [['garde', 'Gardée'], ['libre', 'Libre, comme un vinyle']], R.key || 'garde')}<small>Morceau chanté : finir au frein, puis drop</small>${seg('frein', [['non', 'Non'], ['oui', 'Oui']], R.frein || 'non')}<small>Marquage automatique « vocal » (peu fiable pour l’instant)</small>${seg('marquage', [['non', 'Non'], ['oui', 'Oui']], R.marquage || 'non')}<small>Voix : éviter deux chants en même temps (avec le marquage automatique)</small>${seg('voix', [['non', 'Non'], ['oui', 'Oui, quand c’est possible']], R.voix || 'non')}<small>Où joue le mix automatique</small>${seg('plat', [['non', 'Dans le lecteur'], ['oui', 'Sur les Platines A et B']], R.plat || 'non')}<div class="lp-seg"><button type="button" data-e="rapport">Voir les dernières transitions</button></div>` : ''}<small>BPM à l’écran</small>${seg('voirBpm', [[1, 'Affiché'], [0, 'Caché']], R.voirBpm === false || R.voirBpm === 0 ? 0 : 1)}<small>Effets du lecteur</small>${seg('effets', [[1, 'Affichés'], [0, 'Masqués']], R.effets === 0 ? 0 : 1)}` : '');
         reg.style.display = ouvert ? '' : 'none';
         majBpm();
         afficherDodo();
