@@ -86,7 +86,7 @@ a+=vec2(n(d*5.+T)-.5,n(d*5.-T)-.5)*.022*w;a+=(texture2D(S,u).rg-.4)*.035*w;if(m=
 vec4 v=texture2D(P,a*inv+.5)*mix(1.,.93,w)*step(.0001,w);v=max(v-w*.004,0.);
 float e=1.+.7*pow(max(0.,1.-age/.6),2.);vec4 x=texture2D(X,tourne(d,(e-1.)*.25)*inv/e+.5)*pose;
 gl_FragColor=vec4(x.rgb+v.rgb*(1.-x.a),x.a+v.a*(1.-x.a));}`;
-const final=`precision highp float;uniform sampler2D A,X;uniform vec2 R;uniform float f;void main(){vec2 u=gl_FragCoord.xy/R;vec4 t=texture2D(X,u);vec3 s=texture2D(A,u).rgb;s=texture2D(A,u+(t.rg-t.a*.5)*.04*f).rgb;vec3 net=s*(1.-t.a)+t.rgb;vec3 fondu=s+t.a*(s*1.5+.12);gl_FragColor=vec4(mix(net,fondu,f),1.);}`;
+const final=`precision highp float;uniform sampler2D A,X;uniform vec2 R;uniform float f,z;void main(){vec2 u=gl_FragCoord.xy/R;vec4 t=texture2D(X,u);vec2 q=(u-.5)*(1.-.09*z)+.5;vec3 s=texture2D(A,q+(t.rg-t.a*.5)*.04*f).rgb*(1.+.12*z);vec3 net=s*(1.-t.a)+t.rgb;vec3 fondu=s+t.a*(s*1.5+.12);gl_FragColor=vec4(mix(net,fondu,f),1.);}`;
 function prog(fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};return{p,u:k=>k in u?u[k]:u[k]=gl.getUniformLocation(p,k)}}
 
@@ -186,23 +186,29 @@ function envois(dt){const w=dessus.width,h=dessus.height;g2.clearRect(0,0,w,h);f
  effets=effets.filter(e=>e.t<e.dur);if(microOuvert)dessinMicro(w,h)}
 function noter(d){const k=cle();if(!k)return 3;notes[k]=Math.max(1,Math.min(5,note_(k)+d));chiffre.textContent=notes[k];chiffre.style.opacity=.85;finChiffre=performance.now()+1600;if(opts.surNote)opts.surNote(k,notes[k]);return notes[k]}
 const octetsLus={t:new Uint8Array(1024).fill(128),bas:new Uint8Array(1024).fill(128)};
+/* « Réaction au son » : ce qu'on donne aux visuels est amplifié, et les kicks sont exagérés. Le son des enceintes n'est pas touché. */
+let reac=.5,crete=40;const fort=new Uint8Array(1024);
+function pousser(t,joue,dt){if(!reac||!joue)return t;let m=0;for(const v of t)m=Math.max(m,Math.abs(v-128));crete=Math.max(12,m,crete*Math.exp(-dt/4));
+ const niveau=1+reac*(Math.min(6,100/crete)-1),g=Math.max(0,niveau)*(1-.4*reac*(1-K))*(1+2.2*reac*K);
+ for(let i=0;i<t.length;i++)fort[i]=Math.max(0,Math.min(255,Math.round(128+(t[i]-128)*g)));return fort}
 const rms=a=>{let s=0;for(const v of a){const x=(v-128)/128;s+=x*x}return Math.sqrt(s/a.length)};
 function image(ms){if(mort)return;boucle=requestAnimationFrame(image);const t=ms/1000,dt=Math.min(.05,t-(av||t));av=t;
- let son=null;try{son=opts.son()}catch(e){}son=son||octetsLus;octets=son.t;const v=rms(son.t),l=rms(son.bas),joue=v>.004;
+ let son=null;try{son=opts.son()}catch(e){}son=son||octetsLus;const v=rms(son.t),l=rms(son.bas),joue=v>.004;
  pic=Math.max(.08,pic*Math.exp(-dt/20),l);K*=Math.exp(-dt/.16);E*=Math.exp(-dt/.9);
  const coup=joue&&l-avant>pic*.18&&t-dern>.22;if(coup){dern=t;K=Math.max(K,Math.pow(Math.min(1,l/pic),2))}avant=l;
+ octets=pousser(son.t,joue,dt);
  /* break : plus de kick depuis un moment ; drop : le kick revient (on compte alors les temps à partir de lui) */
  if(joue&&!calme&&dern&&t-dern>1.4){calme=true;attente='break'}else if(calme&&coup&&l>pic*.55){calme=false;attente='drop';temps=0}
  let un=false;if(coup&&temps++%4==0)un=true;else if(calme&&attente)un=true;
  if(un||(!joue&&depuis>22)){const a=attente;attente=null;if(a=='drop')E=1;mesure(a)}
  V+=(Math.min(1,v*4)-V)*Math.min(1,dt*7);M+=(Math.min(1,v*5)-M)*Math.min(1,dt*7);T+=dt*(.8+V*1.6+K*2.4);depuis+=dt;battements+=dt*(joue?2:.5);
  const r=c.getBoundingClientRect(),q=Math.min(1.5,window.devicePixelRatio||1,1600/(r.width||1600)),w=Math.round(r.width*q),h=Math.round(r.height*q);if(!w||!h)return;if(w!=W||h!=Hh){tailles(w,h);dessus.width=w;dessus.height=h}
- const val={T,K,V,M,E};prog_=Math.min(1,prog_+dt/dureeTr);
+ const F=1+reac*1.2,val={T,K:Math.min(1,K*F),V:Math.min(1,V*F),M:Math.min(1,M*F),E};prog_=Math.min(1,prog_+dt/dureeTr);
  const sortie_=cib['O'+iO],prec=cib['O'+(1-iO)];iO=1-iO;precedente=prec.t;
  if(prog_<1){visuel(ancien,cib.A,val);visuel(actuel,cib.B,val);passe(PT,sortie_,{A:cib.A.t,B:cib.B.t,P:prec.t},{p:prog_,T,K,m:mode})}else visuel(actuel,sortie_,val);
  titreT+=dt;const tr=cib['T'+iT],tp=cib['T'+(1-iT)];iT=1-iT;const u=titreT-(tenue-1.7),pose=titreT>=0&&titreT<tenue?1:0,emporte=Math.min(1,Math.max(0,u-.7));
  if(titreT>=0&&u<7)passe(PR,tr,{P:tp.t,X:txTitre,S:sortie_.t},{T,pose,w:pose&&u<.9?0:emporte,age:titreT,m:titreM});else{gl.bindFramebuffer(gl.FRAMEBUFFER,tr.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
- passe(PF,null,{A:sortie_.t,X:tr.t},{f:Math.min(1,Math.max(0,(u-.8)/1.4))});
+ passe(PF,null,{A:sortie_.t,X:tr.t},{f:Math.min(1,Math.max(0,(u-.8)/1.4)),z:reac*K});
  envois(dt);if(finChiffre&&performance.now()>finChiffre){chiffre.style.opacity=0;finChiffre=0}}
 boucle=requestAnimationFrame(image);
 charger().then(()=>{if(mort)return;const lib=window.butterchurn.default||window.butterchurn,A=window.AudioContext||window.webkitAudioContext;audioViz=new A();
@@ -214,7 +220,7 @@ return{
  choisir(x){if(x.startsWith('rp:')){const i=scenes.findIndex(s=>'rp:'+s.nom===x);if(i>0)aller({i})}else if(viz&&presets[x])aller({i:0,p:x})},
  liste(){return{maison:scenes.filter(s=>!s.milk).map(s=>s.nom),milk:noms}},
  auto(v){if(v!==undefined){auto=!!v;depuis=0}return auto},
- texte,coeurs,danseurs,noter,micro(v){microOuvert=!!v},
+ texte,coeurs,danseurs,noter,reaction(v){reac=Math.max(0,Math.min(1,v/100))},micro(v){microOuvert=!!v},
  nom(){return titreVisuel()},note(){return note_(cle())},notes(n){notes=Object.assign({},n)},
  detruire(){mort=true;cancelAnimationFrame(boucle);try{gl.getExtension('WEBGL_lose_context').loseContext()}catch(e){}try{audioViz&&audioViz.close()}catch(e){}c.remove();dessus.remove();chiffre.remove()}
 }};
