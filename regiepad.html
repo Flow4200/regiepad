@@ -23306,7 +23306,7 @@ window.MIXPLAT={
   reprendre:(id,p)=>{const s=S1(id);if(soundBoardPads[id]&&!s.absent)triggerPad(id,s.pad.sourceUrl,false,s.deb+p)},
   aEtudier:id=>{const p=soundBoardPads[id];if(p&&p.fileName&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&MIXPLAT.vdjPad(id))return false;return !!p&&(!p.mixGrille||p.mixGrille===2||p.mixGrille===4)&&/^blob:/.test(getEffectiveSourceUrlForPad(p)||'')&&!S1(id).absent&&S1(id).dur>8&&S1(id).dur<900},
   async charger(id,seulBpm){const s=S1(id),p=s.pad,url=getEffectiveSourceUrlForPad(p);if(s.absent)throw{dit:'« '+s.nom+' » est à réassocier.'};if(ytIdDe(url))throw{dit:'« '+s.nom+' » est une vidéo YouTube : elle ne peut pas aller sur une platine.'};const f=loadPadFile(url);f.users++;wakePadFileLoads();let data;try{data=await f.promise}finally{f.users--;wakePadFileLoads()}
-    if(p.mixGrille===5&&!(s.deb>.05)){const t=MIXPLAT.silence(data);p.mixGrille=6;p.mixTemps=+((p.mixTemps||0)-t).toFixed(4);bientot()}
+    if(p.mixGrille===5){const t=MIXPLAT.silence(data);p.mixGrille=6;p.mixTemps=+((p.mixTemps||0)-t).toFixed(4);bientot()}
     const ctx=getSharedAudioContext(),b=await(seulBpm?decodeSound(new OfflineAudioContext(1,1,44100),data):decodePadFile(ctx,data,p.duration||0));
     /* Rognage du pad : on ne garde que la partie utile */
     const a=Math.floor(s.deb*b.sampleRate),z=Math.min(b.length,p.trimEnd>0?Math.ceil(p.trimEnd*b.sampleRate):b.length);if(a<b.sampleRate*.05&&b.length-z<b.sampleRate*.05||z-a<b.sampleRate*.2)return b;
