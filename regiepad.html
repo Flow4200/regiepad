@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V227, enregistrée le 30 décembre 2026, 20 h 52 (heure de Paris)
+  CE FICHIER : V228, enregistrée le 31 décembre 2026, 05 h 56 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V228 31 décembre 2026, 05 h 56
+       Projection : visuels au son sur un autre écran (avec régie : mots, micro, cœurs, danseuses, notes) ou en grand sur l'appareil ; bouton écran en haut (PC) et entrée dans le menu.
   V227 30 décembre 2026, 20 h 52
        Après « Plus tard », une petite flèche verte apparaît à côté de la version en bas du menu ; un appui installe la mise à jour.
   V226 30 décembre 2026, 20 h 17
@@ -5240,7 +5242,7 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
            Le localStorage garde une copie, utilisée hors connexion. « reglagesCompte » : { u: compte, t: dates, a: réglages à envoyer }.
            Réglage retiré de l'application : enlever son nom de CLES et le mettre dans ANCIENNES, il sera effacé des comptes. */
         window.COMPTE = (() => {
-            const CLES = ['daReglages', 'navIcons', 'bgWaves', 'introAnim', 'introSon', 'padDisplaySettings', 'searchOptions', 'ytSfx', 'micAutoCut', 'platines-casque', 'rapideReglages'];
+            const CLES = ['daReglages', 'navIcons', 'bgWaves', 'introAnim', 'introSon', 'padDisplaySettings', 'searchOptions', 'ytSfx', 'micAutoCut', 'platines-casque', 'rapideReglages', 'projNotes'];
             const ANCIENNES = [], MARQUE = 'reglagesCompte', LONGUEUR_MAX = 1500, suivis = {};
             let client = null, minuteur = 0;
             const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -5958,6 +5960,9 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
         <div class="header-actions">
             <button type="button" class="quick-scan-header-btn" id="quickScanHeaderBtn" onclick="quickScanHeaderTrigger()" title="Réassocier les sons"><span class="ec-old">⚡</span><svg class="ec-new" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
 
+            <button type="button" class="icon-btn header-audio-btn pc-only" id="projBtn" onclick="ouvrirProjection()" title="Projection" aria-label="Projection">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.2v4.600l4-2.300z" style="fill:currentColor;stroke:none"/></svg>
+            </button>
             <button type="button" class="icon-btn header-audio-btn" id="hdrRec" onclick="ouvrirLive()" title="Live" aria-label="Live" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M4.6 9v6H7M9.2 9v6M11.2 9l1.9 6L15 9M19.4 9h-2.6v6h2.6M16.8 12h2.2"/></svg><small id="recTemps"></small></button>
             <button type="button" class="icon-btn header-audio-btn global-cue-btn" id="globalCueBtn" onclick="toggleGlobalCue()" title="Mode Casque Global">
                 <svg class="headset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
@@ -8478,6 +8483,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <div class="hb-tete" id="hbTete">
                 <button type="button" class="hb-top hb-installer" data-t="installer" onclick="installerApplication()"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M7 7h10l-5 7z"/><path d="M5 19h14"/></svg>Installer l’application</button>
                 <button type="button" class="hb-top" data-t="partager" onclick="partagerSonopad()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Partager Sonopad</button>
+                <button type="button" class="hb-top" data-t="projection" onclick="closeHamburgerMenu(); ouvrirProjection()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Projection</button>
             </div>
 
             <details class="hb-section" open>
@@ -8761,7 +8767,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V227 · 30 décembre 2026, 20 h 52</div>
+            <div class="hb-version" id="hbVersion">Version V228 · 31 décembre 2026, 05 h 56</div>
         </div>
     </div>
 
@@ -10258,6 +10264,17 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 sharedReverbBuffer = impulse;
             }
             return sharedAudioCtx;
+        }
+
+        /* Projection (module chargé seulement quand on l'ouvre) : elle écoute la sortie master sans la modifier. */
+        window.PROJSON = () => ({ ctx: sharedAudioCtx, bus: headerLevelAnalyser });
+        function ouvrirProjection() {
+            if (window.PROJECTION) return PROJECTION.menu();
+            const s = document.createElement('script');
+            s.src = 'projection/regie.js';
+            s.onload = () => PROJECTION.menu();
+            s.onerror = () => { s.remove(); showAppNotice('La projection n’a pas pu se charger : vérifie la connexion.', 'warning'); };
+            document.head.appendChild(s);
         }
 
         function applyGlobalCompressorRouting() {
@@ -24390,6 +24407,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     // --- Ce qui est en lecture : etat = '', 'joue' ou 'pause' ---
     const L = { src: null, cur: null, etat: '', el: null, auto: false, tir: [], fini: false, rates: 0, montee: null, fonds: new Set(), ignore: new Set(), horloge: 0, deb: 0 };
     E.etat = () => ({ src: L.src, cur: L.cur, etat: L.etat, auto: L.auto });
+    E.element = () => L.el;
     // Pour le slam : le morceau qui joue, son tempo et un temps 1 (grille enregistrée, sinon celle de la vague)
     E.tempo = () => {
         if (L.etat !== 'joue' || !L.el || L.el.paused) return null;
