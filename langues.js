@@ -583,7 +583,7 @@ window.SONOPAD_DICO = {
 "Change la place des blocs à l’écran": ["Changes where blocks sit on screen", "Cambia la posición de los bloques en pantalla"],
 "Place des ondes des deux desks": ["Position of both decks’ waveforms", "Posición de las ondas de los dos desks"],
 "Ondes superposées : à quel point la platine master cache l’autre": ["Overlaid waveforms: how much the master deck hides the other", "Ondas superpuestas: cuánto tapa el plato master al otro"],
-"Ce que l’onde montre : les kicks, les trois bandes de fréquences ou la forme générale": ["What the waveform shows: kicks, three frequency bands or the overall shape", "Lo que muestra la onda: los kicks, las tres bandas de frecuencias o la forma general"],
+"Ce que l’onde montre : les kicks, les trois bandes de fréquences ou la forme générale. Virtual DJ : d’un seul côté, kicks détachés, petit aperçu épuré": ["What the waveform shows: kicks, three frequency bands or the overall shape. Virtual DJ: one side only, kicks set apart, cleaner mini preview", "Lo que muestra la onda: los kicks, las tres bandas de frecuencias o la forma general. Virtual DJ: un solo lado, kicks separados, vista previa más limpia"],
 "Style des curseurs aigus, médiums et basses": ["Style of the high, mid and bass sliders", "Estilo de los cursores de agudos, medios y graves"],
 "Couleurs des desks A et B": ["Colours of desks A and B", "Colores de los desks A y B"],
 "Sons qui ont un aperçu et une onde : les deux premières places, ou tous": ["Sounds with a preview and waveform: the first two slots, or all", "Sonidos con vista previa y onda: los dos primeros puestos o todos"],
