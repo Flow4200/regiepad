@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Régie Pad : projection</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}#h{position:fixed;inset:0}
+#aide{position:fixed;left:50%;bottom:5%;transform:translateX(-50%);font:600 15px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.65);padding:10px 18px;border-radius:30px;white-space:nowrap;transition:opacity 1s;pointer-events:none}</style></head>
+<body><div id="h"></div><div id="aide">Fais glisser cette fenêtre sur le second écran, puis double-clique pour le plein écran</div>
+<script src="moteur.js"></script>
+<script>
+/* La fenêtre projetée : elle demande le son et les réglages à l'application qui l'a ouverte. */
+(function(){
+ const app=window.opener,aide=document.getElementById('aide');
+ if(!app||!app.PROJECTION){aide.textContent='Ouvre la projection depuis Régie Pad (bouton écran).';document.body.style.cursor='auto';return}
+ const moteur=MoteurProjection(document.getElementById('h'),app.PROJECTION.options(window));
+ app.PROJECTION.brancher(moteur,window);
+ const plein=()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()};
+ addEventListener('dblclick',plein);
+ addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')plein();else app.PROJECTION.touche(e)});
+ let t;const montrer=()=>{aide.style.opacity=1;clearTimeout(t);t=setTimeout(()=>aide.style.opacity=0,5000)};montrer();
+ addEventListener('mousemove',()=>{document.body.style.cursor='auto';clearTimeout(montrer.c);montrer.c=setTimeout(()=>document.body.style.cursor='none',2500)});
+ addEventListener('pagehide',()=>{try{app.PROJECTION.fermee(moteur)}catch(e){}});
+})();
+</script></body></html>
