@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V238, enregistrée le 31 décembre 2026, 16 h 18 (heure de Paris)
+  CE FICHIER : V239, enregistrée le 31 décembre 2026, 16 h 19 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V239 31 décembre 2026, 16 h 19
+       Réimporter database.xml met à jour tous les morceaux venus de Virtual DJ (temps 1 recalé compris) ; les réglages faits à la main restent.
   V238 31 décembre 2026, 16 h 18
        Le BPM de Virtual DJ passe avant le calcul de l'application dans les dossiers des Platines et à la réanalyse ; les réglages à la main restent prioritaires.
   V237 31 décembre 2026, 15 h 59
@@ -7911,7 +7913,8 @@ image();
    Ailleurs, il faut le choisir de nouveau. Les BPM déjà trouvés sont retenus, par nom et par taille de fichier. */
 const SONS=/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i,DOS=[];let cherche='',trie='nom',autoBpm=true,occupe=false,faits={};const ANA=4,vieux=c=>c[4]===0&&c[5]!==ANA;
 /* Ce qu'on sait déjà d'un morceau : réglé à la main d'abord, puis la base Virtual DJ (3 en dernière place), puis l'ancienne analyse */
-function grilleSue(k,nom,dur){const h=k&&H.fichiers()[k];if(h&&h[4]===1)return h;const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
+const aLaMain=e=>!!e&&!!e[4]&&(!!e[6]||(e[5]!==3&&e[5]!==6));
+function grilleSue(k,nom,dur){const h=k&&H.fichiers()[k],c=k&&faits[k];if(aLaMain(h)&&h[4]===1)return h;if(aLaMain(c))return c;const v=H.vdj(nom);if(!v)return c;if(h&&h[4]===1&&(h[5]===3||h[5]===6))return h;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
 function cale(k,c,oct){return c&&c[5]===3?H.caler(k,c,oct):c}
 try{faits=JSON.parse(localStorage.getItem('platines-bpm2')||'{}')}catch(e){}
 /* faits : [BPM, durée, nom, place du 1, corrigé à la main, version de l'analyse]. Une analyse d'une version plus ancienne est refaite quand le dossier est ouvert. Ceux mis dans un desk ou corrigés suivent aussi le compte. */
@@ -7940,7 +7943,7 @@ $('dir').onchange=async e=>{const F=[...e.target.files].filter(f=>SONS.test(f.na
 async function reconnecter(n){if(!n.h)return $('dir').click();try{if(await n.h.requestPermission({mode:'read'})!='granted')return;n.attente=false;n.ouvert=true;await lireDossier(n)}catch(e){return toast('Dossier introuvable : '+n.nom)}drawExp();analyser()}
 if(window.indexedDB)base2(s=>s.getAll()).then(async L=>{for(const d of L){if(DOS.some(x=>x.nom==d.nom))continue;const n=noeud(d.nom,{h:d.h,attente:true});try{if(d.h&&await d.h.queryPermission({mode:'read'})=='granted')n.attente=false}catch(e){}DOS.push(n)}drawExp()}).catch(()=>{});
 /* Le BPM sûr d'un fichier : réglé à la main, sinon Virtual DJ. L'application ne calcule que ce qu'aucun des deux ne connaît. */
-function sure(p,dur){if(!p.k)return null;const h=H.fichiers()[p.k],c=faits[p.k],m=h&&h[4]?h:c&&c[4]?c:null;if(m)return m;const v=H.vdj(p.fic);if(!v)return null;const n=[v[0],+(+dur||0).toFixed(1),p.nom,v[1],1,3];faits[p.k]=n;retenir();if(h)H.noterFichier(p.k,n);return n}
+function sure(p,dur){if(!p.k)return null;const h=H.fichiers()[p.k],c=faits[p.k],m=aLaMain(h)?h:aLaMain(c)?c:null;if(m)return m;const v=H.vdj(p.fic);if(!v)return null;if(h&&h[4]&&(h[5]===3||h[5]===6))return h;const n=[v[0],+(+dur||0).toFixed(1),p.nom,v[1],1,3];faits[p.k]=n;retenir();if(h)H.noterFichier(p.k,n);return n}
 /* BPM et durée des dossiers ouverts, un morceau à la fois, en arrière-plan */
 const ouvertes=()=>{const L=[],va=n=>{if(!n.ouvert||n.attente)return;L.push(...n.pistes);n.sub.forEach(va)};DOS.forEach(va);return L};
 async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());const s=sure(p,b.duration);if(s){p.bpm=s[0];p.dur=b.duration;p.vu=true}else noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
@@ -8821,7 +8824,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V238 · 31 décembre 2026, 16 h 18</div>
+            <div class="hb-version" id="hbVersion">Version V239 · 31 décembre 2026, 16 h 19</div>
         </div>
     </div>
 
@@ -26424,7 +26427,9 @@ return{besoin,sortie,parler,stopPlatines,platines,
         let gardes = 0;
         ids.forEach(i => { if (!MIXPLAT.vdjPad(i) && soundBoardPads[i].fileName && MIXPLAT.vdj(soundBoardPads[i].fileName)) gardes++; });
         const C = MIXPLAT.fichiers(), vus = new Set();
-        sons.forEach(x => { const k = cleBpm(x.f), v = MIXPLAT.vdj(x.f.n); if (!v || vus.has(k)) return; vus.add(k); const c = C[k]; if (c && c[6]) gardes++; else if (c && c[4] && c[5] !== 3) { if (c[5] !== 6 && (c[0] !== v[0] || c[3] !== v[1])) gardes++; else if (c[5] === 6 && c[0] !== v[0]) vdjFichier(k, x.f, v); } else vdjFichier(k, x.f, v); });
+        sons.forEach(x => { const k = cleBpm(x.f), v = MIXPLAT.vdj(x.f.n); if (!v || vus.has(k)) return; vus.add(k); const c = C[k]; if (c && c[6]) gardes++; else if (c && c[4] && c[5] !== 3) { if (c[5] !== 6 && (c[0] !== v[0] || c[3] !== v[1])) gardes++; else if (c[5] === 6) vdjFichier(k, x.f, v); } else vdjFichier(k, x.f, v); });
+        // les autres morceaux déjà connus (dossiers des Platines) qui venaient de Virtual DJ
+        Object.entries(C).forEach(([k, c]) => { if (vus.has(k) || !c || c[6] || (c[5] !== 3 && c[5] !== 6)) return; const v = MIXPLAT.vdj(c[2] && /\.\w{2,4}$/.test(c[2]) ? c[2] : k.slice(0, k.lastIndexOf('|'))); if (v) MIXPLAT.noterFichier(k, [v[0], c[1], c[2], v[1], 1, 3]); });
         garderListes(); dessiner();
         const nb = n => n.toLocaleString('fr-FR');
         showAppNotice('Virtual DJ : ' + nb(base.size) + ' morceaux lus, dont ' + nb(pads.length) + ' dans tes pads et ' + nb(listes.length) + ' dans tes listes. ' + nb(autres.length) + ' autres gardés pour plus tard.' + (gardes ? ' ' + nb(gardes) + (gardes > 1 ? ' réglages faits à la main ici conservés.' : ' réglage fait à la main ici conservé.') : '') + (autres.length < avant ? ' ' + nb(avant - autres.length) + ' laissés de côté, faute de place.' : ''), 'success');
