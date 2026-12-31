@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V232, enregistrée le 31 décembre 2026, 7 h 17 (heure de Paris)
+  CE FICHIER : V233, enregistrée le 31 décembre 2026, 14 h 40 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V233 31 décembre 2026, 14 h 40
+       Platines : un même son peut être sur A et B ; glisser un son rend la platine master ; retirer un son qui joue demande confirmation puis l'arrête. Contrôleur : molettes à 1 % par cran.
   V232 31 décembre 2026, 7 h 17
        Bouton lecture : fondu entre pause et lecture, et au repos une sphère de verre presque immobile.
   V231 31 décembre 2026, 7 h 13
@@ -5992,7 +5994,7 @@ html.kb-open #liesDlg { top: var(--kb-top, 0px); bottom: var(--kb-bottom, 0px); 
                 <button type="button" class="master-btn-led" id="masterBtnLed" onclick="toggleMasterMute()" title="Master ON / OFF">
                     <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                 </button>
-                <input type="range" class="master-slider" id="masterSlider" min="0" max="1" step="0.05" value="1" oninput="onMasterSliderInput(this.value)" title="Volume Master">
+                <input type="range" class="master-slider" id="masterSlider" min="0" max="1" step="0.01" value="1" oninput="onMasterSliderInput(this.value)" title="Volume Master">
             </div>
 
             <button type="button" class="stop-square-btn" onclick="stopAllWithFade()" title="STOP" aria-label="STOP">
@@ -7549,14 +7551,14 @@ class Desk{
   liste(){
     const l=this.q('.sons'),vus=$('mix').classList.contains('p')?this.visibles():this.sons.slice(0,4),k=this.sons.length;this.q('.add').innerHTML=`<b>+</b> <span>${k?'Glisse un '+(k+1)+'e son ici':'Glisse un son ici'}</span>`;l.innerHTML='';this.sons.forEach((p,i)=>{const r=document.createElement('div'),vu=vus.includes(p),lk=i&&p.inf.bpm?`<button class="lk ${p.cale?'on':''}">${p.cale?'CALÉ':'SYNC'}</button>`:'';r.className='son'+(p.joue?' play':'')+(i?'':' main');r.dataset.i=i;r.style.setProperty('--c',p.c);r.style.setProperty('--s',teinte(this,p));
       r.innerHTML=`<div class="l1"><span class="pla" aria-label="Place ${i+1}">${i+1}</span><button class="jo" aria-label="${p.joue?'Pause':'Lecture'}">${p.joue?IC.pause:IC.play}</button><span class="n" data-nom="${esc(p.nom)}">${nomHtml(p.nom,24,26)}${vu?'':'<small></small>'}</span><div class="sl m"></div>${p.niv||!p.vide?`<button class="nva ${p.autoOn()?'on':''}" aria-pressed="${p.autoOn()}" aria-label="Niveau automatique">Auto<i>${p.autoOn()?signeDb(p.autoDb()):'éteint'}</i></button>`:''}${vu?'':lk}${i?`<button class="mo" aria-label="Monter en place ${i}">▲</button>`:''}<button class="fxs ${p.nofx?'':'on'}" aria-pressed="${!p.nofx}" aria-label="Effets sur ce son">FX</button><button class="so" aria-label="Sortir du desk">✕</button></div>${vu?`<div class="l2"><div><canvas class="ov"></canvas><small></small></div>${lk}</div>`:''}`;
-      const z=c=>r.querySelector(c);z('.jo').onclick=()=>{audio();p.joue?p.pause():p.lance()};z('.so').onclick=()=>poser(p,null);z('.fxs').onclick=()=>p.prendFx();if(z('.nva'))z('.nva').onclick=()=>p.basculerNiveau();z('.n').onclick=()=>this.principal(p);if(lk)z('.lk').onclick=()=>p.basculer();if(i)z('.mo').onclick=()=>this.echanger(i,i-1);
+      const z=c=>r.querySelector(c);z('.jo').onclick=()=>{audio();p.joue?p.pause():p.lance()};z('.so').onclick=()=>retirer(p,this);z('.fxs').onclick=()=>p.prendFx();if(z('.nva'))z('.nva').onclick=()=>p.basculerNiveau();z('.n').onclick=()=>this.principal(p);if(lk)z('.lk').onclick=()=>p.basculer();if(i)z('.mo').onclick=()=>this.echanger(i,i-1);
       p.lb=z('small');p.ov=z('.ov');if(p.ov)p.ov.onclick=v=>{const b=loc(v,p.ov);this.viser(p,b.x/b.w)};
       z('.pla').onpointerdown=v=>this.saisir(p,v);curseur(z('.sl'),{val:p.v,def:.85,nom:'Volume '+p.nom,on:v=>p.vol(v)});r.oncontextmenu=e=>menuMorceau(e,p,p.exp);l.append(r)});
     this.lire();
   }
   /* Attraper un son par son numéro : le lâcher sur un autre échange les places, sur la zone + d'un autre desk il y va */
   saisir(p,v){v.preventDefault();tenir(true);const t=trainer(p.nom,p,v.clientX,v.clientY),mv=z=>t.va(z.clientX,z.clientY),stop=z=>z.preventDefault();
-    const fin=z=>{for(const[n,f]of[['pointermove',mv],['pointerup',fin],['pointercancel',fin],['touchmove',stop]])removeEventListener(n,f);const c=t.fin(z.type=='pointerup'&&z);tenir(false);if(c)deposer(p,c.d,c.i)};
+    const fin=z=>{for(const[n,f]of[['pointermove',mv],['pointerup',fin],['pointercancel',fin],['touchmove',stop]])removeEventListener(n,f);const c=t.fin(z.type=='pointerup'&&z);tenir(false);if(c)deposer(p,c.d,c.i,null,true)};
     addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);addEventListener('touchmove',stop,{passive:false})}
 }
 /* Écart de battement entre deux desks, en temps du desk d : ce qu'il faut ajouter à d */
@@ -7587,7 +7589,7 @@ function menuMorceau(e,q,x){e.preventDefault();e.stopPropagation();fermerMenu();
 const fermerMenu=()=>{const m=$('mm');if(m)m.remove()};
 /* Morceaux liés (« Va bien avec ») : clé d'une ligne de l'explorateur, et d'un morceau posé sur un desk */
 const cleP=p=>p.pad&&p.pad.id&&!p.pad.exp?H.cleId(p.pad.id):H.cle(p.fic||p.nom);
-const cleDesk=q=>q.exp?H.cle(q.exp.fic||q.exp.nom):q.id?H.cleId(q.id):H.cle(q.nom);
+const cleDesk=q=>(q=q.de||q).exp?H.cle(q.exp.fic||q.exp.nom):q.id?H.cleId(q.id):H.cle(q.nom);
 let lieF='';const liesDe=l=>desks[l]&&desks[l].main?H.liens(cleDesk(desks[l].main)):null;
 const liesMap=()=>{const M=new Map(),va=n=>{n.pistes.forEach(p=>M.set(cleP(p),p));n.sub.forEach(va)};DOS.forEach(va);
   for(const x of H.biblioLies())if(!M.has(x.cle)){const t=pisteListe(x);if(t)M.set(x.cle,t)}return M};
@@ -7633,20 +7635,22 @@ function gains(){
 }
 /* ---------- Déplacer un pad ---------- */
 async function poser(p,d){
-  if(!p.id)return poser0(p,d);if(p.desk==d||p.charge_)return;if(d&&manque(p))return H.relier(p.id);
-  if(!d){const j=p._j,q=p.pos();if(j)p.couper(.03);p.retenir();poser0(p,null);if(j)H.reprendre(p.id,q);p.liberer();recents=recents.filter(x=>x!=p||!j);return rendre()}
+  if(!p.id){if(!d&&p.joue)p.couper(.03);return poser0(p,d)}if(p.desk==d||p.charge_)return;if(d&&manque(p))return H.relier(p.id);
+  if(!d){const j=p._j;if(j)p.couper(.03);p.retenir();poser0(p,null);p.liberer();recents=recents.filter(x=>x!=p||!j);return rendre()}
   if(p.vide){audio();p.charge_=true;toast('Je charge '+titre(p.nom).t+'…',60000);try{const b=await H.charger(p.id),[i,nv]=await Promise.all([etude(b),niveau(b)]),o=p.inf;p.niv=nv;i.auto=[i.bpm,i.off];if(o.bpm&&o.main){const g=H.place(p.id);if(g!==null)o.off=g;i.bpm=o.bpm;i.off=o.off||0;i.main=true}p.buf=b;p.dur=b.duration;p.inf=i;p.vide=false;p.retenir();toast(titre(p.nom).t+' : '+(i.bpm?i.bpm.toFixed(1).replace('.',',')+' BPM':'pas de tempo net'))}catch(e){return toast(e&&e.dit||'Impossible de lire '+titre(p.nom).t)}finally{p.charge_=false}}
   const j=p.dehors()&&H.joue(p.id);poser0(p,d);if(j){p.brut=true;p.reglerNiveau();p.p=p.replier(H.pos(p.id)+.03);p.lance();H.couper(p.id);p.brut=false;p.reglerNiveau()}rendre()}
 function poser0(p,d){
   if(p.desk==d)return;p.gh=null;p.cale=false;p.r0=1;const o=p.desk;if(o&&o.main==p)o.finBoucle();p.ent=null;if(o){o.sons=o.sons.filter(x=>x!=p);if(o.main==p){const n=o.sons.find(x=>x.inf.bpm)||o.sons[0]||null;if(n){const v=n.taux();o.main=null;o.sons.forEach(x=>{if(x!=n)x.r0=x==p?1:x.r0});o.pitch=v-1;n.cale=false;o.main=n;o.sons=[n,...o.sons.filter(x=>x!=n)];o.sp.set(o.pitch,1)}else{o.main=null;o.pitch=0;o.sp.set(0,1)}o.suit=false}if(!o.sons.length)o.suit=false}
   Object.values(desks).forEach(x=>{if(o&&x.suit==o.id&&!o.main)x.suit=false});
-  p.desk=d;if(d){const c=H.repere(p.id,p.exp&&p.exp.k);p.cue=c<p.dur-.05?c:0}if(d){d.sons.push(p);if(!d.main||(!d.main.inf.bpm&&p.inf.bpm)){d.main=p;d.sons=[p,...d.sons.filter(x=>x!=p)];d.suit=false}else if(p.inf.bpm&&d.main.inf.bpm)toast(p.nom+' est en place '+d.sons.length+(d.sons.length>2&&cho.p==1?'. Clique sur son nom pour voir sa grande onde.':'. SYNC le met au même BPM que la place 1.'),6000)}
+  p.desk=d;if(d){const o0=p.de||p,c=H.repere(o0.id,o0.exp&&o0.exp.k);p.cue=c<p.dur-.05?c:0}if(d){d.sons.push(p);if(!d.main||(!d.main.inf.bpm&&p.inf.bpm)){d.main=p;d.sons=[p,...d.sons.filter(x=>x!=p)];d.suit=false}else if(p.inf.bpm&&d.main.inf.bpm)toast(p.nom+' est en place '+d.sons.length+(d.sons.length>2&&cho.p==1?'. Clique sur son nom pour voir sa grande onde.':'. SYNC le met au même BPM que la place 1.'),6000)}
+  /* La copie d'un son disparaît dès qu'elle quitte les desks */
+  if(!d&&p.de){p.rendreCle();const k=pads.indexOf(p);if(k>=0)pads.splice(k,1);recents=recents.filter(x=>x!=p);try{p.out&&p.out.disconnect()}catch(e){}}
   if(ctx&&p.out){p.sortie();p.regler();p.accorder()}if(d&&!p.niv&&p.buf.getChannelData)niveau(p.buf).then(n=>{p.niv=n;p.reglerNiveau();rendre()});if(d){audio();p.prechauffer()}rendre(); // le son continue de jouer
 }
 let placeP=null;
 /* Téléphone : toucher la lettre d'un desk vide ouvre les fichiers de l'appareil. Rend faux si le desk a déjà un son. */
 function chargerVide(d){if(!tel()||d.sons.length)return false;cible=d;placeP=null;$('file').click();return true}
-function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>p.desk!=d).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassocier</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}if(!expVu())ongletsPick(d);liesPick(d);$('pick').classList.add('on')}
+function choisir(d){cible=d;placeP=null;$('pt').textContent='Mettre un son dans le desk '+d.id;{const M=$('pm'),B=[null,...d.sons];M.hidden=B.length<2;M.replaceChildren(...B.map(o=>{const b=document.createElement('button');b.textContent=o?'Remplacer '+titre(o.nom).t:'+ Ajouter';b.className=o?'':'on';if(o)b.style.setProperty('--s',teinte(d,o));b.onclick=()=>{placeP=o;for(const x of M.children)x.classList.toggle('on',x==b)};return b}))}$('pl').innerHTML='';{const b=bandeau();if(b)$('pl').append(b)}for(const p of pads.filter(p=>!p.de&&!dejaSur(p,d)).sort((a,b)=>manque(a)-manque(b))){if(manque(p)){const b=document.createElement('button');b.className='abs';b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}</small><span class="re">${ICD}Réassocier</span>`;b.onclick=()=>{fermer();H.relier(p.id)};$('pl').append(b);continue}const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${nomHtml(p.nom,30,30)}</span><small>${esc(p.cat)}${p.desk?', desk '+p.desk.id:''}</small><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b> BPM':NOBPM}</span>`;b.onclick=()=>{const i=placeP?d.sons.indexOf(placeP):-1;fermer();deposer(p,d,i)};$('pl').append(b)}if(!expVu())ongletsPick(d);liesPick(d);$('pick').classList.add('on')}
 /* Sans explorateur à côté (téléphone, tablette) : la fenêtre de choix propose aussi les listes de la Playlist */
 function ongletsPick(d){const P=$('pl'),sons=[...P.children],o=document.createElement('div'),z=document.createElement('div');o.className='lis';z.className='pls';
   const B=['Pads','Mes listes'].map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>va(i);o.append(b);return b});let id=null;
@@ -7668,15 +7672,22 @@ function trainer(nom,p,x0,y0){const g=document.createElement('div');g.id='ghost'
   const va=(x,y)=>{if(Math.hypot(x-x0,y-y0)>12)bouge=true;g.style.left=x+'px';g.style.top=y+'px';net();const c=bouge?cible2(x,y):null,o=c&&c.d.sons[c.i];let t='';if(c&&!(o?o==p:p&&p.desk==c.d)){t=o?(p&&p.desk?'Échanger avec ':'Remplacer ')+titre(o.nom).t:'Ajouter au desk '+c.d.id;if(o)c.e.classList.add('vise');else{c.e.classList.add('vise');if(c.k)c.k.classList.add('over')}}g.innerHTML=esc(titre(nom).t)+(t?`<small>${esc(t)}</small>`:'');return t?c:null};
   va(x0,y0);return{va,fin(z){const c=z?va(z.clientX,z.clientY):null;g.remove();net();m.classList.remove('glisse');$('depot').className='';return c}}}
 /* Prévenir si le son à remplacer joue. Rend 'oui', 'aj' (ajouter à côté) ou 'non' */
-function prevenir(o,d,ech){return new Promise(ok=>{const D=$('rempl'),fin=v=>{removeEventListener('keydown',k,true);D.classList.remove('on');ok(v)},k=e=>{e.stopPropagation();if(e.key=='Escape'){e.preventDefault();fin('non')}};
-  $('rt').textContent='« '+titre(o.nom).t+' » joue sur le desk '+d.id;$('rx').textContent=ech?'Si tu échanges, il continue de jouer sur l’autre desk.':'Si tu le remplaces, il s’arrête.';$('ro').textContent=ech?'Échanger':'Remplacer';$('rn').onclick=()=>fin('non');$('ra').onclick=()=>fin('aj');$('ro').onclick=()=>fin('oui');D.onclick=e=>{if(e.target==D)fin('non')};addEventListener('keydown',k,true);D.classList.add('on');$('rn').focus()})}
+function prevenir(o,d,ech,ret){return new Promise(ok=>{const D=$('rempl'),fin=v=>{removeEventListener('keydown',k,true);D.classList.remove('on');ok(v)},k=e=>{e.stopPropagation();if(e.key=='Escape'){e.preventDefault();fin('non')}};
+  $('rt').textContent='« '+titre(o.nom).t+' » joue sur le desk '+d.id;$('rx').textContent=ech?'Si tu échanges, il continue de jouer sur l’autre desk.':'Si tu le remplaces, il s’arrête.';$('ro').textContent=ech?'Échanger':'Remplacer';if(ret){$('rx').textContent='Si tu le retires, il s’arrête.';$('ro').textContent='Retirer'}$('ra').style.display=ret?'none':'';$('rn').onclick=()=>fin('non');$('ra').onclick=()=>fin('aj');$('ro').onclick=()=>fin('oui');D.onclick=e=>{if(e.target==D)fin('non')};addEventListener('keydown',k,true);D.classList.add('on');$('rn').focus()})}
+async function retirer(p,d){if(p.joue&&await prevenir(p,d,false,true)!='oui')return;if(p.desk==d)await poser(p,null)}
+/* Le même son sur un 2e desk : une copie, qui partage le fichier et la grille */
+function copie(p){const o=p.de||p,q=new Pad(p.nom,p.cat,p.c,p.buf,p.inf,p.boucle);Object.assign(q,{de:o,v:p.v,niv:p.niv,nivo:p.nivo});return q}
+const dejaSur=(p,d)=>d.sons.find(x=>(x.de||x)==(p.de||p));
 /* Lâcher un son : i = rang du son visé, -1 pour ajouter. mettre charge un morceau de dossier et rend son pad. */
-async function deposer(p,d,i,mettre){
+/* dep : le son est pris sur un desk, on le déplace. Sinon (liste, pads), on le copie s'il est déjà sur l'autre desk */
+async function deposer(p,d,i,mettre,dep){
   if(p&&manque(p))return H.relier(p.id);
-  if(p&&p.desk==d){if(i>=0)d.echanger(d.sons.indexOf(p),i);return}
-  const de=p&&p.desk,rang=de?de.sons.indexOf(p):-1;let o=i>=0&&d.sons[i]||null;
+  if(p&&!dep&&p.desk&&p.desk!=d&&dejaSur(p,d))p=dejaSur(p,d);
+  if(p&&p.desk==d){if(i>=0)d.echanger(d.sons.indexOf(p),i);activer(d.id);return}
+  const dup=!!(p&&!dep&&p.desk),de=p&&!dup&&p.desk,rang=de?de.sons.indexOf(p):-1;let o=i>=0&&d.sons[i]||null;
   if(o&&o.joue){const v=await prevenir(o,d,!!de);if(v=='non')return;if(v=='aj')o=null}
-  const q=mettre?await mettre():(await poser(p,d),p);if(!q||q.desk!=d||!o||o==q||o.desk!=d)return;
+  if(dup)p=copie(p);
+  const q=mettre?await mettre():(await poser(p,d),p);if(!q||q.desk!=d)return;activer(d.id);if(!o||o==q||o.desk!=d)return;
   d.echanger(d.sons.indexOf(q),d.sons.indexOf(o));
   if(de){await poser(o,de);de.echanger(de.sons.indexOf(o),rang);}else{if(o.joue)o.couper(.12);await poser(o,null)}
   rendre();toast(de?titre(q.nom).t+' et '+titre(o.nom).t+' ont échangé leurs places.':titre(q.nom).t+' remplace '+titre(o.nom).t+' sur le desk '+d.id+'.')}
@@ -7695,7 +7706,7 @@ function chip(p){
   if(manque(p)){const e=document.createElement('div');e.className='chip abs';e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}">${nomHtml(p.nom,16,18)}</span>${boutonRe(1)}`;p.bar=p.cb=null;e.onclick=()=>H.relier(p.id);return e}
   const e=document.createElement('div');e.className='chip'+(p.joue?' play':'');e.style.setProperty('--c',p.c);const L=cho.l==4?'ABC':'AB';
   e.innerHTML=`<span class="n" data-nom="${esc(p.nom)}">${nomHtml(p.nom,16,18)}</span><span class="cb ${p.inf.bpm?'':'sans'}">${p.inf.bpm?'<b></b><i> BPM</i>':NOBPM}</span>${p.desk?`<em>${p.desk.id}</em>`:''}${p.joue?`<button data-x="fade" aria-label="Fondu">${IC.fade}</button>`:`<button data-x="go" aria-label="Relancer">${IC.play}</button>`}${[...L].filter(l=>!p.desk||p.desk.id!=l).map(l=>`<button class="d${l}" data-x="${l}">${l}</button>`).join('')}<i class="p"></i>`;p.bar=e.querySelector('.p');p.cb=e.querySelector('.cb b');
-  e.onclick=v=>{const x=v.target.closest('[data-x]');if(!x)return;const a=x.dataset.x;a=='fade'?p.fondu():a=='go'?(p.p=0,p.lance()):poser(p,desks[a])};
+  e.onclick=v=>{const x=v.target.closest('[data-x]');if(!x)return;const a=x.dataset.x;a=='fade'?p.fondu():a=='go'?(p.p=0,p.lance()):deposer(p,desks[a],-1)};
   tirable(e,p.nom,()=>p,c=>deposer(p,c.d,c.i));
   return e;
 }
@@ -7915,8 +7926,8 @@ const ouvertes=()=>{const L=[],va=n=>{if(!n.ouvert||n.attente)return;L.push(...n
 async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
 function noter(p,b,i){p.bpm=i.bpm||0;p.dur=b.duration;p.vu=true;if(p.k){faits[p.k]=[+(p.bpm).toFixed(3),+p.dur.toFixed(1),p.nom,+(i.off||0).toFixed(4),0,ANA];retenir();if(H.fichiers()[p.k])H.noterFichier(p.k,faits[p.k])}}
 /* Mettre un morceau dans un desk. Bouton A ou B : il remplace ce qui est à l'arrêt. Glissé : il s'ajoute. */
-async function charger(p,d,ajoute){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,grilleSue(p.k,p.nom,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
-  if(!ajoute&&!d.sons.some(x=>x.joue))d.sons.slice().forEach(x=>x!=q&&poser(x,null));await poser(q,d);toast(titre(q.nom).t+' est dans le desk '+d.id+(d.sons.length>1?', en place '+(d.sons.indexOf(q)+1):'')+(q.inf.bpm?', '+(+q.inf.bpm.toFixed(1)).toLocaleString('fr')+' BPM.':'.'));
+async function charger(p,d,ajoute,mixAuto){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,grilleSue(p.k,p.nom,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
+  if(!ajoute&&!d.sons.some(x=>x.joue))d.sons.slice().forEach(x=>x!=q&&poser(x,null));if(!mixAuto&&q.desk&&q.desk!=d)q=dejaSur(q,d)||copie(q);await poser(q,d);if(!ajoute&&!mixAuto&&q.desk==d)activer(d.id);toast(titre(q.nom).t+' est dans le desk '+d.id+(d.sons.length>1?', en place '+(d.sons.indexOf(q)+1):'')+(q.inf.bpm?', '+(+q.inf.bpm.toFixed(1)).toLocaleString('fr')+' BPM.':'.'));
   /* Libérer la mémoire des morceaux de dossiers qui ne servent plus */
   for(const x of pads.slice())if(x.exp&&!x.desk&&!x.joue&&x!=q&&!recents.includes(x)){x.rendreCle();pads.splice(pads.indexOf(x),1);x.exp.pad=null;try{x.out&&x.out.disconnect()}catch(e){}}drawExp();return q}
 const bpmDe=p=>p.pad&&p.pad.inf?p.pad.inf.bpm||0:p.bpm||0,durDe=p=>p.pad?p.pad.dur:p.dur||0;
@@ -8061,7 +8072,7 @@ $('exb').onclick=()=>{cho.qo=cho.qo?0:1;garder();ecran();rendre()};$('gsb').oncl
 let catG=null;
 function tuile(p){if(manque(p)){const e=document.createElement('div');e.className='tu abs';e.innerHTML=`<span class="n" style="padding-left:6px" data-nom="${esc(p.nom)}">${nomHtml(p.nom,22,24)}</span>${boutonRe(1)}`;p.bar2=null;e.onclick=()=>H.relier(p.id);return e}
   const e=document.createElement('div');e.className='tu'+(p.joue?' play':'');e.style.setProperty('--c',p.c);e.innerHTML=`<button class="tj" aria-label="${p.joue?'Fondu et arrêt':'Lecture'}">${p.joue?IC.fade:IC.play}</button><span class="n" data-nom="${esc(p.nom)}">${nomHtml(p.nom,22,24)}</span><span class="cb">${p.inf.bpm?'<b>'+(+p.inf.bpm.toFixed(1)).toLocaleString('fr')+'</b>':NOBPM}</span><div class="sl m"></div>${p.desk?`<i style="--k:var(--${p.desk.id})">${p.desk.id}</i>`:''}${qui().filter(l=>!p.desk||p.desk.id!=l).map(l=>`<button data-x="${l}" style="--k:var(--${l})">${l}</button>`).join('')}<i class="p"></i>`;
-  e.querySelector('.tj').onclick=()=>{audio();if(p.joue)p.fondu();else{p.p=0;p.lance()}};e.onclick=v=>{const b=v.target.closest('[data-x]');if(b)poser(p,desks[b.dataset.x])};p.bar2=e.querySelector('.p');curseur(e.querySelector('.sl'),{val:p.v,def:.85,nom:'Volume '+p.nom,on:v=>p.vol(v)});e.querySelector('.n').onpointerdown=0;e.oncontextmenu=v=>menuMorceau(v,p,p.exp);tirable(e,p.nom,()=>p,c=>deposer(p,c.d,c.i));return e}
+  e.querySelector('.tj').onclick=()=>{audio();if(p.joue)p.fondu();else{p.p=0;p.lance()}};e.onclick=v=>{const b=v.target.closest('[data-x]');if(b)deposer(p,desks[b.dataset.x],-1)};p.bar2=e.querySelector('.p');curseur(e.querySelector('.sl'),{val:p.v,def:.85,nom:'Volume '+p.nom,on:v=>p.vol(v)});e.querySelector('.n').onpointerdown=0;e.oncontextmenu=v=>menuMorceau(v,p,p.exp);tirable(e,p.nom,()=>p,c=>deposer(p,c.d,c.i));return e}
 function drawGes(){if($('ges').hidden)return;const C=['Tous',...new Set(pads.map(p=>p.cat))];if(!C.includes(catG))catG=C[1]||'Tous';$('gec').replaceChildren(...C.map(c=>{const b=document.createElement('button');b.textContent=c;b.className=c==catG?'on':'';b.onclick=()=>{catG=c;drawGes()};return b}));const y=$('geg').scrollTop;{const m=$('gei').querySelector('.manq'),b=bandeau();if(m)m.remove();if(b)$('gec').after(b)}$('geg').replaceChildren(...pads.filter(p=>catG=='Tous'||p.cat==catG).sort((a,b)=>b.joue-a.joue||manque(a)-manque(b)).map(tuile));$('geg').scrollTop=y}
 
 /* ---------- Plein écran ----------
@@ -8198,13 +8209,13 @@ const ratesB=new Set;(async()=>{for(;;){await new Promise(r=>setTimeout(r,700));
    Un crossfader n'est touché qu'au moment d'un palier : entre deux, il est au DJ. Tenu au doigt pendant un palier, il reste au DJ jusqu'au palier suivant. */
 const MA={der:[],
   libre(){const a=desks.A,b=desks.B;return!a.sons.length?'A':!b.sons.length?'B':!a.joue()?'A':!b.joue()?'B':''},
-  async mettre(x){audio();const t=pisteListe(x);if(!t)return null;if(t.pad&&t.pad.desk)return t.pad.desk.id;const l=MA.libre();if(!l)return'';const p=await charger(t,desks[l]);return p&&p.desk?p.desk.id:null},
+  async mettre(x){audio();const t=pisteListe(x);if(!t)return null;if(t.pad&&t.pad.desk)return t.pad.desk.id;const l=MA.libre();if(!l)return'';const p=await charger(t,desks[l],false,true);return p&&p.desk?p.desk.id:null},
   async charger(x,pris,force){audio();const t=pisteListe(x);if(!t||t.pad&&t.pad.joue)return null;
     let d=t.pad&&t.pad.desk;if(d&&(d.id=='C'||pris.includes(d.id)))d=null;if(!d)d=['A','B'].filter(l=>!pris.includes(l)).map(l=>desks[l]).sort((a,b)=>a.joue()-b.joue())[0];if(!d)return null;
     if(d.joue()&&!(t.pad&&t.pad.desk==d)){if(!force)return null;d.sons.forEach(p=>p.joue&&p.couper(.3))}
     for(const p of d.sons.slice())if(p!=t.pad&&!p.joue)await poser(p,null);
     recents=recents.filter(p=>!p.auto||p.desk||p.joue);for(const p of pads.slice())if(p.auto&&p.exp&&!p.desk&&!p.joue&&p!=t.pad){p.rendreCle();pads.splice(pads.indexOf(p),1);p.exp.pad=null;try{p.out&&p.out.disconnect()}catch(e){}} // la mémoire d'abord : un morceau décodé est lourd
-    const p=t.pad&&t.pad.desk==d?t.pad:await charger(t,d);if(!p)return false;if(p.desk!=d)return null;if(d.main!=p)d.principal(p);p.auto=true;d.suit=false;if(d.v<.05)d.sv.set(1);d.lire();return MA.poignee(p,d)},
+    const p=t.pad&&t.pad.desk==d?t.pad:await charger(t,d,false,true);if(!p)return false;if(p.desk!=d)return null;if(d.main!=p)d.principal(p);p.auto=true;d.suit=false;if(d.v<.05)d.sv.set(1);d.lire();return MA.poignee(p,d)},
   poignee:(p,d)=>{let lu=0;return{desk:d.id,dur:p.dur,vivant:()=>p.desk==d,joue:()=>p.joue,gel:()=>!!d.gel,
     /* En boucle ou pendant un frein : la place où le morceau en serait. Le mix continue donc d'avancer. */
     pos(t){const f=p.fant();if(f!==null)return f;if(p.loop&&p.fan&&p.joue)return Math.min(p.dur,p.fantome(t===undefined?ctx.currentTime:t));return p.pos(t)},
@@ -8265,7 +8276,7 @@ let attendus={},occupeR=false;const remis=new Set;
   /* Les morceaux sont gardés sans limite, leur place seulement 6 h */
   if(g&&Date.now()-g.t>parent.REPRISE_DUREE)for(const L of Object.values(attendus))L.forEach(x=>x.at=0)}
 function garderDesks(){const o={};
-  for(const l in desks){const d=desks[l],L=d.sons.map(p=>({id:p.id||null,k:p.id?null:p.exp&&p.exp.k,nom:p.nom,at:+(p.pos()||0).toFixed(2),main:p==d.main})).filter(x=>x.id||x.k);
+  for(const l in desks){const d=desks[l],L=d.sons.map(p=>{const o=p.de||p;return{id:o.id||null,k:o.id?null:o.exp&&o.exp.k,nom:p.nom,at:+(p.pos()||0).toFixed(2),main:p==d.main}}).filter(x=>x.id||x.k);
     const reste=attendus[l]||[];if(L.length||reste.length)o[l]=[...L,...reste]}
   try{parent.localStorage.setItem('repriseDesks',JSON.stringify({t:Date.now(),d:o}))}catch(e){}}
 const trouverPiste=k=>{let t=null;const va=n=>{if(t||n.attente)return;t=n.pistes.find(p=>p.k==k)||null;n.sub.forEach(va)};DOS.forEach(va);return t};
@@ -8273,7 +8284,7 @@ const trouverPiste=k=>{let t=null;const va=n=>{if(t||n.attente)return;t=n.pistes
 async function reprendreDesks(){if(occupeR)return;occupeR=true;try{
   for(const l in attendus){const d=desks[l],L=attendus[l];if(!d||!Array.isArray(L)||d.sons.some(x=>!remis.has(x))){delete attendus[l];continue} // desk rempli à la main : on n'y ajoute plus rien
     for(const x of L.slice()){let q=null;
-      if(x.id){const p=pads.find(p=>p.id==x.id);if(!p||manque(p)||p.desk)continue;remis.add(p);await poser(p,d);if(p.desk==d)q=p}
+      if(x.id){const p=pads.find(p=>p.id==x.id);if(!p||manque(p)||p.desk==d)continue;const c=p.desk?copie(p):p;remis.add(c);await poser(c,d);if(c.desk==d)q=c}
       else{const f=parent.DESK_FICHIERS.get(x.k),t=trouverPiste(x.k)||f&&{...piste(f.name,{f}),k:x.k};if(!t)continue;q=await charger(t,d,true);if(q)remis.add(q)}
       const i=L.indexOf(x);if(i>=0)L.splice(i,1); // chargé, ou illisible : on n'insiste pas
       if(q&&q.desk==d&&!q.joue){q.aller(x.at);if(x.main&&d.main!=q)d.principal(q);rendre()}}
@@ -8784,7 +8795,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V232 · 31 décembre 2026, 7 h 17</div>
+            <div class="hb-version" id="hbVersion">Version V233 · 31 décembre 2026, 14 h 40</div>
         </div>
     </div>
 
@@ -28840,7 +28851,7 @@ window.CTL = (() => {
             const av = dernierTour[id]; dernierTour[id] = val;
             const pas = (av === undefined ? 0 : val - av) || (val === 127 ? 1 : val === 0 ? -1 : 0), sens = Math.sign(pas);
             for (const a of L) if (sens || CONTINU.test(a)) {
-                const m = { sens, rel: borne(pas, -8, 8) / 127, id }; // part de la valeur actuelle : pas de saut
+                const m = { sens, rel: sens / 100, id }; // part de la valeur actuelle : pas de saut
                 /* Un pad d'effet gardé appuyé : la vitesse va à cet effet, qui reste allumé */
                 if (fxTenu && /^vit/.test(a) && lien()) { fxTenu.tourne = true; m.fx = fxTenu.fx; lien().ctl('allume:' + fxTenu.fx + ':' + a.slice(-1), {}); }
                 jouer(o, a, m);
