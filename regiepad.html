@@ -2,11 +2,13 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V250, enregistrée le 31 décembre 2026, 18 h 11 (heure de Paris)
+  CE FICHIER : V251, enregistrée le 31 décembre 2026, 18 h 12 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
-  V250 31 décembre 2026, 18 h 11
+  V251 31 décembre 2026, 18 h 12
        Styles : plus aucun masqué d’office ; un style supprimé le reste partout (plus de bouton pour tout remettre).
+  V250 31 décembre 2026, 18 h 11
+       Téléphone : les sections du menu sont repliées au départ ; celles que tu déplies restent dépliées la fois suivante.
   V249 31 décembre 2026, 17 h 34
        Colonnes étirables aussi au milieu de la liste, BPM, durée et Desk centrés, numéros au choix (PC), Style, Note et Année dans les Platines, deux styles sous chaque morceau sur téléphone.
   V248 31 décembre 2026, 17 h 31
@@ -8875,7 +8877,7 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V250 · 31 décembre 2026, 18 h 11</div>
+            <div class="hb-version" id="hbVersion">Version V251 · 31 décembre 2026, 18 h 12</div>
         </div>
     </div>
 
@@ -10005,6 +10007,16 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
         window.REPRISE_NAV = lireReprise('repriseNav') || {};
         window.scanAutoOn = () => { try { return localStorage.getItem('scanAuto') !== '0'; } catch (e) { return true; } };
         document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('scanAutoChk'); if (c) c.checked = scanAutoOn(); });
+        // Téléphone : les sections du menu ☰ sont repliées, sauf celles que la personne a dépliées (gardées sur l'appareil)
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!document.documentElement.classList.contains('phone-device')) return;
+            const L = [...document.querySelectorAll('#hamburgerModal .hb-section')];
+            let vu = []; try { vu = JSON.parse(localStorage.getItem('menuSections')) || []; } catch (e) {}
+            L.forEach((d, i) => {
+                d.open = !!vu[i];
+                d.querySelector('summary').addEventListener('click', () => setTimeout(() => { try { localStorage.setItem('menuSections', JSON.stringify(L.map(x => x.open))); } catch (e) {} }, 0));
+            });
+        });
         // Sons des pistes du Mix venus d'un dossier : la réassociation les met de côté pour les Platines
         window.DESK_FICHIERS = new Map();
         window.deskBiblio = async k => {
