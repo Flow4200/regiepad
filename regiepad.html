@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V240, enregistrée le 31 décembre 2026, 16 h 20 (heure de Paris)
+  CE FICHIER : V241, enregistrée le 31 décembre 2026, 16 h 38 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V241 31 décembre 2026, 16 h 38
+       Slam : exercice « 5 mots » (ils restent, puis défilent), mots compliqués, bouton « Grand écran » (fenêtre à part pour le second écran, ou par-dessus les visuels projetés).
   V240 31 décembre 2026, 16 h 20
        Import database.xml : choix « Uniquement les nouveaux morceaux » ou « Tout réimporter » (remplace les retouches).
   V239 31 décembre 2026, 16 h 19
@@ -8826,7 +8828,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V240 · 31 décembre 2026, 16 h 20</div>
+            <div class="hb-version" id="hbVersion">Version V241 · 31 décembre 2026, 16 h 38</div>
         </div>
     </div>
 
@@ -27813,6 +27815,9 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     #slam .sl-mot { font-weight: 900; line-height: 1.05; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(44px, 13vw, 190px); text-shadow: 0 0 30px color-mix(in srgb, var(--da-1, #00f3ff) 55%, transparent); }
     #slam .sl-mot.neuf { animation: slMot .35s ease-out; }
     @keyframes slMot { from { transform: scale(1.35); opacity: .2; } }
+    #slam .sl-cinq { display: flex; flex-direction: column; gap: .6vh; font-weight: 900; line-height: 1.15; font-size: clamp(30px, min(9vw, 7.5vh), 84px); max-width: 100%; overflow-wrap: anywhere; text-shadow: 0 0 22px color-mix(in srgb, var(--da-1, #00f3ff) 55%, transparent); }
+    #slam .sl-cinq span.neuf { animation: slMot .35s ease-out; }
+    html.phone-device #slam [data-s="ecran"] { display: none; }
     #slam .sl-apres { font-size: clamp(15px, 3vw, 26px); opacity: .5; min-height: 1.4em; }
     #slam .sl-temps { display: grid; gap: 6px 4px; width: min(720px, 100%); grid-template-columns: repeat(16, 1fr); }
     #slam .sl-temps.huit { grid-template-columns: repeat(8, 1fr); width: min(420px, 100%); }
@@ -27881,13 +27886,23 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         'guerrier soldat chevalier épée bouclier armure lance flèche arc canon trêve conquête empire royaume château donjon rempart fossé prince princesse roi reine valet bouffon sorcier magie potion grimoire talisman totem prophète pèlerin nomade pirate corsaire trésor carte',
         'art peinture toile pinceau palette sculpture danse ballet théâtre rideau masque acteur rôle musique chanson note gamme accord mélodie harmonie tambour trompette guitare piano violon flûte orchestre chorale écho résonance vacarme murmure cri hurlement chuchotement'
     ];
+    // Des mots exprès compliqués : longs, rares à rimer ou durs à placer
+    const DURS = ('quatorze quinze treize pauvre meurtre monstre triomphe simple goinfre belge humble larve dogme algue siècle ' +
+        'kaléidoscope labyrinthe métamorphose quintessence paradoxe ostracisme éphémère soliloque palindrome oxymore anagramme hiéroglyphe mausolée amphithéâtre stratosphère ' +
+        'équinoxe solstice cataclysme apocalypse archipel presqu’île belligérant magnanime mégalomane misanthrope philanthrope schizophrène hypothèse synthèse antithèse ' +
+        'chrysalide libellule salamandre ornithorynque rhinocéros hippopotame caméléon scarabée sarcophage nécropole parchemin alambic athanor alchimie obélisque ' +
+        'sémaphore périscope stéthoscope microscope télescope gyroscope métronome chronomètre baromètre thermomètre dynamite locomotive hélicoptère parallélépipède ' +
+        'exubérant incandescent évanescent phosphorescent effervescence réminiscence résilience obsolescence turpitude vicissitude béatitude mansuétude ' +
+        'ubiquité iniquité acuité vacuité perpétuité ambiguïté subterfuge stratagème dilemme anathème blasphème diadème phonème théorème ' +
+        'cacophonie euphonie épiphanie hégémonie ignominie pandémonium capharnaüm brouhaha charivari tintamarre saltimbanque funambule noctambule somnambule préambule ' +
+        'rocambolesque gargantuesque pittoresque ubuesque dantesque chevaleresque cauchemardesque').split(' ');
     const enMots = l => l.map(t => t.split(' '));
     const THEMES = enMots([...RAP, ...COURANT]);
     const uniques = l => [...new Set(l.flat())];
     const UNIVERS = { rap: uniques(enMots(RAP)), courant: uniques(enMots(COURANT)), tout: uniques(THEMES) };
     // Pour les rimes seulement : verbes et adjectifs qui aident à finir une phrase
     const EN_PLUS = 'avancer lâcher lancer chercher trouver rêver crever lever tomber monter briller crier prier plier oublier parier voler sauver garder marcher courir partir mourir finir grandir choisir trahir fuir dire lire écrire rire conduire détruire construire savoir pouvoir vouloir devoir voir croire boire revoir prendre rendre vendre attendre comprendre apprendre défendre descendre battre abattre mettre promettre connaître naître paraître tenir venir devenir revenir souvenir maintenir sentir mentir sortir dormir servir offrir ouvrir souffrir couvrir éteindre peindre craindre atteindre rejoindre fort mort tort port bord dehors encore alors décor record accord effort confort ressort passeport réconfort libre vivre ivre suivre givre cuivre pur sûr dur mur obscur futur blessure rupture aventure nature culture armure brûlure morsure figure mesure allure posture dorure fêlure sincère mystère colère poussière lumière frontière prière rivière carrière barrière manière dernière première entière fière hier enfer éclair désert concert envers travers revers amer ouvert offert couvert lucide solide rapide timide avide livide aride limpide candide perfide splendide bitume volume costume écume coutume amertume plume enclume légume fatal brutal total vital natal idéal métal cristal signal journal festival tribunal capital carnaval royal loyal banal égal moral violence silence absence présence patience conscience confiance distance enfance naissance puissance souffrance balance avance chance danse transe errance vengeance élégance arrogance ignorance insouciance'.split(' ');
-    const TOUS = [...new Set([...UNIVERS.tout, ...EN_PLUS])];
+    const TOUS = [...new Set([...UNIVERS.tout, ...EN_PLUS, ...DURS])];
     // --- Comment se prononce un mot (règles du français, approximatives) : sert aux rimes ---
     const SONS = (() => {
         const EXC = { flow: 'flo', beat: 'bit', beatmaker: 'bitmEkER', freestyle: 'fRistajl', punchline: 'p2nSlajn', crew: 'kRu', hood: 'ud', cash: 'kaS', game: 'gEm', clash: 'klaS', mic: 'majk', beef: 'bif', street: 'stRit', money: 'mOnE', gang: 'g@g', gangsta: 'g@gsta', drip: 'dRip', ghetto: 'gEto', show: 'So', kick: 'kik', sample: 's@pl', loop: 'lup', top: 'tOp', boss: 'bOs', king: 'kiN', queen: 'kwin', deal: 'dil', feat: 'fit', show_: 'So', hustle: '2s2l', vibe: 'vajb', squad: 'skwad', ville: 'vil', villes: 'vil', mille: 'mil', tranquille: 'tR@kil', fils: 'fis', femme: 'fam', monsieur: 'm2sj2', sept: 'sEt', six: 'sis', dix: 'dis', huit: '8it', cinq: '5k', hiver: 'ivER', mer: 'mER', fer: 'fER', ver: 'vER', hier: 'jER', cher: 'SER', enfer: '@fER', amer: 'amER', super: 'sypER', respect: 'REspE', nerf: 'nER', clef: 'kle', pied: 'pje', doigt: 'dwa', automne: 'otOn', seconde: 's2g§d', yeux: 'j2', oeil: '2j', pays: 'pei', paysage: 'peizaZ', abbaye: 'abei', tabac: 'taba', blanc: 'bl@', banc: 'b@', flanc: 'fl@', franc: 'fR@', porc: 'pOR', estomac: 'EstOma', outil: 'uti', fusil: 'fyzi', sourcil: 'suRsi', gentil: 'Z@ti', nez: 'ne', chez: 'Se', et: 'e', est: 'E', les: 'le', des: 'de', mes: 'me', tes: 'te', ses: 'se', ces: 'se', amour: 'amuR', orgueil: 'ORg2j', accueil: 'ak2j', cercueil: 'sERk2j', sud: 'syd', but: 'byt', net: 'nEt', ouest: 'wEst', direct: 'diREkt', correct: 'kOREkt', album: 'albOm', rhum: 'ROm', zen: 'zEn', gaz: 'gaz', bus: 'bys', virus: 'viRys', os: 'Os', as: 'as', mars: 'maRs', ours: 'uRs', sens: 's@s', tennis: 'tEnis', oasis: 'oazis', jazz: 'dZaz', rap: 'rap', club: 'kl2b', job: 'dZOb' };
@@ -28010,13 +28025,13 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const android = /Android/i.test(navigator.userAgent);
     const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const R = Object.assign({ temps: 16, univers: 'tout', apres: true, compte: 1, bpm: 90, clic: false, casque: false, reco: !android, retard: 0.12 }, lire('slamReglages', {}));
+    const R = Object.assign({ temps: 16, univers: 'tout', apres: true, compte: 1, bpm: 90, clic: false, casque: false, reco: !android, retard: 0.12, mode: 'un', durs: 'parfois', delai: 3, pas: 8 }, lire('slamReglages', {}));
     const garder = () => poser('slamReglages', R);
 
     // --- Tirage des mots : aucun ne revient tant que tous ne sont pas sortis (gardé d'une fois à l'autre) ---
     let sortis = new Set(lire('slamSortis', []));
     function tirer() {
-        const l = UNIVERS[R.univers] || UNIVERS.tout;
+        const l = R.durs === 'toujours' || R.durs === 'parfois' && Math.random() < 0.25 ? DURS : UNIVERS[R.univers] || UNIVERS.tout;
         let reste = l.filter(m => !sortis.has(m));
         if (!reste.length) { l.forEach(m => sortis.delete(m)); reste = l; }
         const m = reste[Math.floor(Math.random() * reste.length)];
@@ -28029,10 +28044,10 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     function construire() {
         boite = document.createElement('div'); boite.id = 'slam'; boite.setAttribute('role', 'dialog'); boite.setAttribute('aria-label', 'Mode slam');
         boite.innerHTML = `<div class="sl-tete"><b>SLAM</b><span class="sl-tempo"></span><button type="button" class="sl-x" data-s="fermer" aria-label="Fermer">✕</button></div>
-            <div class="sl-scene"><div class="sl-mot">Prêt ?</div><div class="sl-apres">Lance ta musique, puis « Lancer les mots ».</div><div class="sl-temps"></div><div class="sl-compte"></div><div class="sl-dit"></div></div>
+            <div class="sl-scene"><div class="sl-mot" data-i18n-non>Prêt ?</div><div class="sl-cinq" data-i18n-non hidden></div><div class="sl-apres" data-i18n-non>Lance ta musique, puis « Lancer les mots ».</div><div class="sl-temps"></div><div class="sl-compte"></div><div class="sl-dit"></div></div>
             <div class="sl-ana" hidden></div>
             <div class="sl-volet" hidden></div>
-            <div class="sl-bas"><button type="button" data-s="mots">Lancer les mots</button><button type="button" class="rec" data-s="rec">● Enregistrer</button><button type="button" data-s="analyse" hidden>Analyse</button><button type="button" data-s="reglages">Réglages</button></div>`;
+            <div class="sl-bas"><button type="button" data-s="mots">Lancer les mots</button><button type="button" class="rec" data-s="rec">● Enregistrer</button><button type="button" data-s="ecran">Grand écran</button><button type="button" data-s="analyse" hidden>Analyse</button><button type="button" data-s="reglages">Réglages</button></div>`;
         document.body.appendChild(boite);
         boite.addEventListener('click', clic);
         // rien ne doit passer à l'application derrière (glissements d'onglet, raccourcis clavier)
@@ -28059,20 +28074,109 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     // --- Le défilement des mots ---
     let jeu = null, mot = '', suivant = '', boucle = 0, dernierTemps = null, derniereCle = null, ctx = null;
     function montrerMot(m) {
-        mot = m; const z = $('.sl-mot'); z.textContent = m; z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
+        mot = m; $('.sl-cinq').hidden = true;
+        const z = $('.sl-mot'); z.hidden = false; z.textContent = m; z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
         $('.sl-apres').textContent = R.apres ? 'ensuite : ' + suivant : '';
     }
+    // --- « 5 mots » : ils restent à l'écran ; après le délai, un nouveau entre et le plus ancien sort ---
+    function montrerCinq(neuf) {
+        const z = $('.sl-cinq'); $('.sl-mot').hidden = true; z.hidden = false; $('.sl-apres').textContent = '';
+        z.innerHTML = jeu.cinq.map((m, i) => `<span class="${neuf && i === 4 ? 'neuf' : ''}">${esc(m.w)}</span>`).join('');
+    }
+    function suivreCinq(n, dur) {
+        const t = performance.now(), reste = R.delai * 60 - (t - jeu.debut) / 1000;
+        let texte;
+        if (reste > 0) texte = 'Les mots défilent dans ' + Math.floor(Math.ceil(reste) / 60) + ':' + String(Math.ceil(reste) % 60).padStart(2, '0');
+        else {
+            texte = 'Ça défile : un mot tous les ' + R.pas + ' temps';
+            if (!jeu.prochain) jeu.prochain = t;
+            if (t >= jeu.prochain) {
+                jeu.prochain += R.pas * dur * 1000; if (jeu.prochain < t) jeu.prochain = t + R.pas * dur * 1000;
+                const sorti = jeu.cinq.shift(), neuf = { w: tirer(), t: maintenant() }; jeu.cinq.push(neuf);
+                if (rec) { if (sorti.note) sorti.note.fin = maintenant(); noterMot(neuf); }
+                montrerCinq(true);
+            }
+        }
+        if ($('.sl-compte').textContent !== texte) $('.sl-compte').textContent = texte;
+    }
+    const noterMot = m => { m.note = { t: maintenant(), w: m.w }; rec.mots.push(m.note); };
     function lancerMots() {
         const s = source();
-        jeu = { depart: Math.ceil(s.pos / 4 - 0.05) * 4, bloc: -1 };
-        suivant = tirer(); const premier = suivant; suivant = tirer(); montrerMot(premier);
-        if (rec) rec.mots.push({ t: maintenant(), w: premier });
+        if (R.mode === 'cinq') {
+            jeu = { cinq: Array.from({ length: 5 }, () => ({ w: tirer() })), debut: performance.now(), prochain: 0 };
+            if (rec) jeu.cinq.forEach(noterMot);
+            montrerCinq();
+        } else {
+            jeu = { depart: Math.ceil(s.pos / 4 - 0.05) * 4, bloc: -1 };
+            suivant = tirer(); const premier = suivant; suivant = tirer(); montrerMot(premier);
+            if (rec) rec.mots.push({ t: maintenant(), w: premier });
+        }
+        dernierTemps = null;
         $('[data-s="mots"]').textContent = 'Arrêter les mots'; $('[data-s="mots"]').classList.add('on');
     }
     function arreterMots() {
         jeu = null; $('[data-s="mots"]').textContent = 'Lancer les mots'; $('[data-s="mots"]').classList.remove('on');
         $('.sl-compte').textContent = '';
     }
+
+    // --- Grand écran : une fenêtre à part à glisser sur l'autre écran (ou par-dessus les visuels déjà projetés) ---
+    let ecran = null;
+    const CSS_ECRAN = `#slamEcran{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:0 4vw;box-sizing:border-box;text-align:center;color:#fff;font-family:Goldman,system-ui,sans-serif;pointer-events:none;background:rgba(0,0,0,.3)}
+#slamEcran [hidden]{display:none!important}
+#slamEcran .sl-mot{font-weight:900;font-size:min(17vw,34vh);line-height:1.05;max-width:100%;overflow-wrap:anywhere;text-shadow:0 0 40px #00c8ff,0 4px 18px #000}
+#slamEcran .sl-cinq{display:flex;flex-direction:column;gap:1vh;font-weight:900;font-size:min(8vw,12vh);line-height:1.15;text-shadow:0 0 28px #00c8ff,0 3px 12px #000}
+#slamEcran .neuf{animation:slE .4s ease-out}@keyframes slE{from{transform:translateY(5vh) scale(1.2);opacity:0}}
+#slamEcran .sl-apres{font-size:3.5vh;opacity:.7}#slamEcran .sl-compte{font:600 2.6vh system-ui,sans-serif;opacity:.75}
+#slamEcran .sl-temps{display:grid;grid-template-columns:repeat(16,1fr);gap:1vh .5vw;width:min(80vw,1400px)}#slamEcran .sl-temps.huit{grid-template-columns:repeat(8,1fr);width:50vw}
+#slamEcran .sl-temps i{height:1.6vh;border-radius:4px;background:rgba(255,255,255,.18)}#slamEcran .sl-temps i:nth-child(4n+1){background:rgba(255,255,255,.4)}
+#slamEcran .sl-temps i.fait{background:#8f5cff}#slamEcran .sl-temps i.ici{background:#00f3ff;box-shadow:0 0 14px #00f3ff}`;
+    const PARTS = ['.sl-mot', '.sl-cinq', '.sl-apres', '.sl-temps', '.sl-compte'];
+    function habiller(w, propre) {
+        const d = w.document;
+        const st = d.createElement('style'); st.id = 'slamEcranCss'; st.textContent = CSS_ECRAN + (propre ? 'html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#131b3a,#070913 60%,#030308)}' : ''); d.head.appendChild(st);
+        const el = d.createElement('div'); el.id = 'slamEcran'; el.innerHTML = PARTS.map(() => '<div></div>').join(''); d.body.appendChild(el);
+        ecran = { w, el, propre, vu: [] };
+        ecran.horloge = w.setInterval(() => { battement(); }, 50);
+        refleter();
+    }
+    function refleter() {
+        if (!ecran) return;
+        if (ecran.w.closed || !ecran.el.isConnected) return quitterEcran();
+        PARTS.forEach((q, i) => {
+            const z = $(q), sig = z.className + '|' + z.hidden + '|' + z.innerHTML;
+            if (ecran.vu[i] === sig) return;
+            ecran.vu[i] = sig; const c = ecran.el.children[i]; c.className = z.className; c.hidden = z.hidden; c.innerHTML = z.innerHTML;
+        });
+    }
+    function quitterEcran() {
+        const e = ecran; if (!e) return; ecran = null;
+        if (!e.w.closed) {
+            e.w.clearInterval(e.horloge);
+            if (e.propre) e.w.close(); else { e.el.remove(); e.w.document.getElementById('slamEcranCss')?.remove(); }
+        }
+        $('[data-s="ecran"]').classList.remove('on');
+    }
+    function grandEcran() {
+        if (ecran) return quitterEcran();
+        // les visuels sont déjà projetés : les mots se posent par-dessus
+        const v = window.PROJECTION && PROJECTION.fenetre && PROJECTION.fenetre();
+        if (v) { habiller(v, false); }
+        else {
+            const w = window.open('', 'sonopad-slam', 'popup=yes,width=960,height=540');
+            if (!w) return showAppNotice('La fenêtre a été bloquée : autorise les fenêtres surgissantes pour ce site.', 'warning');
+            w.document.open(); w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Sonopad : slam</title></head><body></body></html>'); w.document.close();
+            habiller(w, true);
+            const police = w.document.createElement('style'); police.textContent = '@font-face{font-family:Goldman;font-weight:700;src:url(' + new URL('projection/goldman.woff2', location.href).href + ')}'; w.document.head.appendChild(police);
+            const aide = w.document.createElement('div'); aide.textContent = 'Fais glisser cette fenêtre sur l’autre écran, puis double-clique pour le plein écran';
+            aide.style.cssText = 'position:fixed;left:50%;bottom:4%;transform:translateX(-50%);font:600 15px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.7);padding:10px 18px;border-radius:30px;white-space:nowrap;transition:opacity .6s';
+            w.document.body.appendChild(aide); w.setTimeout(() => { aide.style.opacity = 0; }, 8000);
+            w.document.addEventListener('dblclick', () => { const d = w.document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.(); });
+            // Chrome et Edge peuvent placer la fenêtre tout seuls sur le second écran, après autorisation
+            if (window.getScreenDetails && screen.isExtended) getScreenDetails().then(d => { const x = d.screens.find(y => y !== d.currentScreen); if (x && ecran && ecran.w === w) { w.moveTo(x.availLeft, x.availTop); w.resizeTo(x.availWidth, x.availHeight); } }).catch(() => {});
+        }
+        $('[data-s="ecran"]').classList.add('on');
+    }
+    addEventListener('pagehide', quitterEcran);
     function bip(fort) {
         try {
             ctx = ctx || new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
@@ -28088,12 +28192,12 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     }
     function battement() {
         if (!ouvert) return;
-        const s = source(), n = Math.floor(s.pos), N = R.temps;
+        const s = source(), n = Math.floor(s.pos), cinq = R.mode === 'cinq', N = cinq ? 16 : R.temps;
         const t = $('.sl-tempo'), txt = Math.round(s.bpm) + ' BPM · ' + (s.auto ? 'calé sur « ' + s.nom + ' »' : 'tempo à la main');
         if (t.textContent !== txt) t.textContent = txt;
         // autre morceau ou retour en arrière : on recale sur la prochaine mesure, le mot reste
         const saute = derniereCle !== null && (s.cle !== derniereCle || (dernierTemps !== null && (n < dernierTemps - 1 || n > dernierTemps + 8)));
-        if (jeu && saute) { jeu.depart = Math.ceil(s.pos / 4) * 4; jeu.bloc = -1; }
+        if (jeu && saute && !jeu.cinq) { jeu.depart = Math.ceil(s.pos / 4) * 4; jeu.bloc = -1; }
         if (rec && (!rec.seg || saute || s.cle !== rec.seg.cle || (s.auto && Math.abs(rec.seg.pos + (maintenant() - rec.seg.t) * rec.seg.taux - s.ici) > 0.4))) {
             rec.seg = { t: maintenant(), cle: s.cle, url: s.url || '', pos: s.ici || 0, taux: s.taux || 1 }; rec.segs.push(rec.seg);
         }
@@ -28104,7 +28208,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
             if (R.clic && !s.auto && (jeu || rec)) bip(((n % 4) + 4) % 4 === 0);
             if (rec) rec.temps.push({ t: maintenant() - (s.pos - n) * s.dur, un: ((n % 4) + 4) % 4 === 0 });
             let dans = ((n % N) + N) % N;
-            if (jeu) {
+            if (jeu && !jeu.cinq) {
                 const d = n - jeu.depart;
                 if (d >= 0) {
                     const bloc = Math.floor(d / N); dans = d % N;
@@ -28118,6 +28222,8 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
             const cases = $('.sl-temps').children;
             for (let i = 0; i < cases.length; i++) cases[i].className = i < dans ? 'fait' : i === dans ? 'ici' : '';
         }
+        if (jeu && jeu.cinq) suivreCinq(n, s.dur);
+        refleter();
     }
 
     // --- L'enregistrement de la voix (micro propre au slam) ---
@@ -28136,7 +28242,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
             const mr = new MediaRecorder(micro), morceaux = [];
             const r = { t0: performance.now(), temps: [], mots: [], segs: [], seg: null, dits: [], mr, micro };
             mr.ondataavailable = e => { if (e.data.size) morceaux.push(e.data); };
-            mr.onstart = () => { r.t0 = performance.now(); r.temps = []; r.seg = null; r.segs = []; r.mots = jeu ? [{ t: 0, w: mot }] : []; rec = r; };
+            mr.onstart = () => { r.t0 = performance.now(); r.temps = []; r.seg = null; r.segs = []; r.mots = []; rec = r; if (jeu && jeu.cinq) jeu.cinq.forEach(noterMot); else if (jeu) r.mots.push({ t: 0, w: mot }); };
             mr.onstop = () => {
                 micro.getTracks().forEach(t => t.stop());
                 if (!morceaux.length) return;
@@ -28219,7 +28325,8 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         for (let x = 0; x < w; x += 2) { const i = Math.round((L.a + x / w * (L.b - L.a) + r) * 100), v = (p.env[i] || 0) * 30; g.fillRect(x, 57 - v, 1.5, v * 2 + 0.5); }
         p.att.forEach(t0 => { const t = t0 - r; if (t < L.a || t >= L.b) return; g.fillStyle = COUL[place(p, t)]; g.beginPath(); g.arc(X(t), 93 - 4, 3.2, 0, 7); g.fill(); });
         g.textBaseline = 'top'; g.font = '800 13px system-ui'; g.fillStyle = '#fff';
-        p.mots.filter(m => m.t >= L.a - 0.05 && m.t < L.b - 0.05).forEach(m => g.fillText('▼ ' + m.w, Math.max(1, X(m.t)), 2));
+        const ici = p.mots.filter(m => m.t >= L.a - 0.05 && m.t < L.b - 0.05);
+        ici.filter((m, i) => !i || m.t - ici[i - 1].t > 0.5).forEach(m => g.fillText('▼ ' + ici.filter(x => x.t >= m.t && x.t - m.t <= 0.5).map(x => x.w).join(' · '), Math.max(1, X(m.t)), 2));
         g.font = '11px system-ui'; let fin = [-9, -9];
         p.dits.forEach(m => {
             const t = m.t; if (t < L.a || t >= L.b) return;
@@ -28258,7 +28365,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         const lignes = lignesDe(p);
         // pour chaque mot proposé : l'a-t-on entendu, et où dans la mesure
         const places = p.mots.map((m, i) => {
-            const fin = p.mots[i + 1] ? p.mots[i + 1].t : 1e9, cle = net(m.w);
+            const fin = m.fin || (m.fin === undefined && p.mots.slice(i + 1).find(x => x.t > m.t + 0.5) || {}).t || 1e9, cle = net(m.w);
             const d = p.dits.find(x => x.t >= m.t - 1 && x.t < fin + 1 && net(x.w) === cle);
             if (!d) return p.dits.length ? '<br><span>Je ne l’ai pas entendu dans ta prise.</span>' : '';
             const q = surGrille(p, d.t); if (!q) return '';
@@ -28337,9 +28444,11 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         const z = $('.sl-volet');
         const seg = (k, l) => `<div class="sl-seg">${l.map(([v, n]) => `<button type="button" data-s="regle" data-k="${k}" data-v="${v}" class="${String(R[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
         const ouiNon = [[true, 'Oui'], [false, 'Non']];
-        z.innerHTML = `<small>Un nouveau mot tous les</small>${seg('temps', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']])}
+        z.innerHTML = `<small>Exercice</small>${seg('mode', [['un', '1 mot au tempo'], ['cinq', '5 mots']])}
+            ${R.mode === 'cinq' ? `<small>Les mots commencent à défiler après</small>${seg('delai', [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min']])}<small>Puis un nouveau mot tous les</small>${seg('pas', [[4, '4 temps'], [8, '8 temps'], [16, '16 temps']])}` : `<small>Un nouveau mot tous les</small>${seg('temps', [[8, '8 temps'], [16, '16 temps'], [32, '32 temps'], [64, '64 temps']])}`}
+            <small>Mots compliqués</small>${seg('durs', [['jamais', 'Jamais'], ['parfois', 'Parfois'], ['toujours', 'Que ça']])}
             <small>Les mots</small>${seg('univers', [['tout', 'Tout'], ['rap', 'Univers rap'], ['courant', 'Mots courants']])}
-            <small>Voir le mot suivant</small>${seg('apres', ouiNon)}
+            ${R.mode === 'cinq' ? '' : `<small>Voir le mot suivant</small>${seg('apres', ouiNon)}`}
             <small>Compter les temps (si l’instru paraît deux fois trop rapide ou lente)</small>${seg('compte', [[0.5, '÷ 2'], [1, 'Normal'], [2, '× 2']])}
             <small>Tempo à la main, quand aucun morceau du lecteur ne joue : <b>${R.bpm} BPM</b></small><div class="sl-seg"><button type="button" data-s="bpm" data-v="-1">−</button><button type="button" data-s="bpm" data-v="1">+</button><button type="button" data-s="tap">Taper le tempo</button></div>
             <small>Clic du métronome (tempo à la main)</small>${seg('clic', ouiNon)}
@@ -28350,17 +28459,18 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     function regler(b) {
         const k = b.dataset.k, v = b.dataset.v;
         R[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; garder(); volet();
-        if (k === 'temps') { caseN = 0; if (jeu) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } dernierTemps = null; }
-        if (k === 'compte') { dernierTemps = null; if (jeu) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } }
-        if (k === 'univers' && jeu) suivant = tirer();
-        if (k === 'apres') $('.sl-apres').textContent = R.apres && jeu ? 'ensuite : ' + suivant : '';
+        if (k === 'temps') { caseN = 0; if (jeu && !jeu.cinq) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } dernierTemps = null; }
+        if (k === 'compte') { dernierTemps = null; if (jeu && !jeu.cinq) { jeu.depart = Math.ceil(source().pos / 4) * 4; jeu.bloc = -1; } }
+        if ((k === 'univers' || k === 'durs') && jeu && !jeu.cinq) suivant = tirer();
+        if (k === 'mode') { caseN = 0; dernierTemps = null; const tournait = !!jeu; arreterMots(); if (tournait) lancerMots(); }
+        if (k === 'apres' && !(jeu && jeu.cinq)) $('.sl-apres').textContent = R.apres && jeu ? 'ensuite : ' + suivant : '';
     }
     function tap() {
         const t = performance.now(); taps = taps.filter(x => t - x < 8000);
         if (taps.length && t - taps[taps.length - 1] > 2000) taps = [];
         taps.push(t);
         if (taps.length > 3) R.bpm = Math.max(40, Math.min(220, Math.round(60000 * (taps.length - 1) / (t - taps[0]))));
-        t0 = t; dernierTemps = null; if (jeu) { jeu.depart = 0; jeu.bloc = -1; }
+        t0 = t; dernierTemps = null; if (jeu && !jeu.cinq) { jeu.depart = 0; jeu.bloc = -1; }
         garder(); volet();
     }
 
@@ -28375,6 +28485,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
         else if (a === 'regle') regler(b);
         else if (a === 'bpm') { R.bpm = Math.max(40, Math.min(220, R.bpm + +b.dataset.v)); garder(); volet(); dernierTemps = null; }
         else if (a === 'tap') tap();
+        else if (a === 'ecran') grandEcran();
         else if (a === 'analyse') { if ($('.sl-ana').hidden) analyser(); else voirScene(); }
         else actionAnalyse(a, b);
     }
@@ -28389,7 +28500,7 @@ xUUoASNIUMtVZVYFS7qv//tyROoP4fMovQAgQMBMx5dHQSe2CKz64Aawr8EaE5rIDLUw//7hC4if///S
     }
     function fermer() {
         if (!ouvert) return;
-        finEnregistrement(); arreterMots(); arreterEcoute();
+        finEnregistrement(); arreterMots(); arreterEcoute(); quitterEcran();
         ouvert = false; boite.classList.remove('on'); $('.sl-volet').hidden = true; voirScene();
         clearInterval(boucle); veille(false);
     }
