@@ -7170,7 +7170,7 @@ function analyse(x, sr) {
     let sz = 0; for (let i = zd; i < zf; i++) sz += o[i];
     conf = Math.max(four(o, bpm / 60, zd, zf)[0], four(o, bpm / 30, zd, zf)[0]) / (sz || 1);
   }
-  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm) : 0, off, conf, zone };
+  return { fr, low, mid, high, mL, mAll, bpm: conf > SEUIL ? (bpm >= 155 ? bpm / 2 : bpm >= 74.5 && bpm < 77.5 ? bpm * 2 : bpm) : 0, off, conf, zone };   // 74,5 à 77,5 : presque toujours un 149 à 155 pris à moitié
 }
 'use strict';
 /* Platines de Régie Pad. Cette page vit dans l'appli : H est le lien vers ses pads, son moteur audio et ses réglages. */
