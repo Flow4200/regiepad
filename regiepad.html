@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V234, enregistrée le 31 décembre 2026, 15 h 45 (heure de Paris)
+  CE FICHIER : V235, enregistrée le 31 décembre 2026, 15 h 53 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V235 31 décembre 2026, 15 h 53
+       Menu Start : « Réassocier mes sons » ouvre directement le choix d'un dossier quand aucun n'est mémorisé, avec un bouton dossier si on annule.
   V234 31 décembre 2026, 15 h 45
        Contrôleur : molettes à 5 % par cran, qui vont toujours jusqu'à 0 et 100 %.
   V233 31 décembre 2026, 14 h 40
@@ -8797,7 +8799,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V234 · 31 décembre 2026, 15 h 45</div>
+            <div class="hb-version" id="hbVersion">Version V235 · 31 décembre 2026, 15 h 53</div>
         </div>
     </div>
 
@@ -13403,7 +13405,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             const t = ev.target;
             if (t.closest && t.closest('#fullscreenHeaderBtn, #appTitleB')) { fsReturn.wanted = false; return; } // il gère le plein écran lui-même
             if (t.closest && t.closest('input, textarea, select')) return; // ne pas gêner le clavier
-            if (t.closest && t.closest('.hm-up, #iHomeMenu [data-a="re"], #iHomeMenu [data-ask]')) return; // ils ouvrent un dossier : l'appui est pour eux
+            if (t.closest && t.closest('.hm-up, #iHomeMenu [data-a="re"], #iHomeMenu [data-ask], #iHomeMenu [data-add]')) return; // ils ouvrent un dossier : l'appui est pour eux
             setTimeout(returnToFullscreen, 0); // après l'action du bouton : si elle rouvre un dossier, on attend encore
         }, true);
 
@@ -21628,7 +21630,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
             function reassocHtml() {
                 const f = hmFolders(), off = f.off.filter(n => !hm.wait.includes(n));
                 let h = '<div class="hm-re">';
-                if (!f.conn.length && !f.off.length && !f.wait) h += '<div class="hm-pt">Aucun dossier mémorisé. Ajoute-en un avec le bouton ⚡ en haut, ou dans le menu ☰ > Réassocier.</div>';
+                if (!f.conn.length && !f.off.length && !f.wait) h += '<div class="hm-pt">Aucun dossier mémorisé.</div><div class="hm-row"><button type="button" class="hm-sm pri" data-add="1">' + FLD + ' Choisir mon dossier de sons</button></div>';
                 h += f.conn.map(n => '<div class="hm-fo"><span>' + FLD + ' ' + esc(n) + '</span><div class="hm-fa">' + etoileDossier(n) + CHK + croixDossier(n) + '</div></div>').join('');
                 if (f.wait) h += '<div class="hm-fo"><span>' + FLD + ' ' + esc(f.wait) + ' · connexion…</span></div>';
                 h += hm.wait.map(n => '<div class="hm-fo off"><span>' + FLD + ' ' + esc(n) + ' · à autoriser</span><div class="hm-fa">' + etoileDossier(n) + croixDossier(n) + '</div></div>').join('');
@@ -21667,6 +21669,8 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 if (f.conn.length) { hm.re = false; hm.lance = true; await hmRun(); }   // les dossiers déjà ouverts sont scannés sans attendre
                 else {
                     hm.scan = false; hm.re = !!appui; buildHomeMenu();   // à l'arrivée, le bloc reste fermé
+                    // Aucun dossier encore mémorisé : l'appui ouvre tout de suite le choix d'un dossier
+                    if (appui && !f.off.length && !f.wait && !hm.wait.length) { if (!navigator.userActivation || navigator.userActivation.isActive) await hmAjouter(); return; }
                     // Appui sur « Réassocier » : le dossier seul, ou le favori, s'ouvre tout de suite (un appui de moins)
                     const nom = rememberedFolderNames.length === 1 ? rememberedFolderNames[0] : dossierFavori();
                     if (appui && nom && f.off.includes(nom) && !hm.wait.includes(nom) && navigator.userActivation && navigator.userActivation.isActive) {
@@ -21677,6 +21681,11 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                         if (g.conn.length) { hm.pick = false; hm.re = false; hm.lance = true; await hmRun(); } else buildHomeMenu();
                     }
                 }
+            }
+            async function hmAjouter() {
+                hm.pick = true;
+                try { await addFolderToScanList(); } catch (e) { console.error(e); }
+                buildHomeMenu(); hmPicked();   // sur téléphone et tablette, les fichiers arrivent après coup
             }
             // Après la connexion : la version en ligne d'abord (elle remplace les pads), le scan ensuite
             async function hmAfterLogin() {
@@ -21789,6 +21798,7 @@ setTimeout(async()=>{await reprendreDesks();setInterval(()=>{if(!document.hidden
                 m.querySelectorAll('.hm-up').forEach(b => b.addEventListener('click', async ev => { ev.stopPropagation(); hm.pick = true; try { await reconnectFolder(b.dataset.rc); } catch (e) { console.error(e); } buildHomeMenu(); hmPicked(); }));
                 m.querySelectorAll('.hm-fav').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); basculerFavori(b.dataset.fav); buildHomeMenu(); }));
                 m.querySelectorAll('.hm-x').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmOublier(b.dataset.rm).catch(e => console.error(e)); }));
+                m.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmAjouter(); }));
                 m.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmReassoc().catch(e => console.error(e)); }));
                 m.querySelectorAll('[data-ld]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hmLoadOnline(b.dataset.ld === 'always'); }));
                 // Déjà connecté à l'ouverture : la réassociation part toute seule
