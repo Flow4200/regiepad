@@ -7909,7 +7909,7 @@ image();
    Ailleurs, il faut le choisir de nouveau. Les BPM déjà trouvés sont retenus, par nom et par taille de fichier. */
 const SONS=/\.(mp3|m4a|aac|wav|flac|ogg|opus|aif|aiff|webm)$/i,DOS=[];let cherche='',trie='nom',autoBpm=true,occupe=false,faits={};const ANA=4,vieux=c=>c[4]===0&&c[5]!==ANA;
 /* Ce qu'on sait déjà d'un morceau : réglé à la main d'abord, puis la base Virtual DJ (3 en dernière place), puis l'ancienne analyse */
-function grilleSue(k,nom,dur){const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
+function grilleSue(k,nom,dur){const h=k&&H.fichiers()[k];if(h&&h[4]===1)return h;const c=k&&faits[k];if(c&&c[4])return c;const v=H.vdj(nom);if(!v)return c;const n=[v[0],+dur.toFixed(1),nom,v[1],1,3];if(k){faits[k]=n;retenir()}return n}
 function cale(k,c,oct){return c&&c[5]===3?H.caler(k,c,oct):c}
 try{faits=JSON.parse(localStorage.getItem('platines-bpm2')||'{}')}catch(e){}
 /* faits : [BPM, durée, nom, place du 1, corrigé à la main, version de l'analyse]. Une analyse d'une version plus ancienne est refaite quand le dossier est ouvert. Ceux mis dans un desk ou corrigés suivent aussi le compte. */
@@ -7925,7 +7925,7 @@ const fichier=async p=>p.f||(p.f=await p.h.getFile());
 /* Le navigateur a repris l'accès au dossier : il reste dans la liste, avec « Reconnecter » */
 function perdu(p,e){const n=p.rac;if(!n||!e||!/NotAllowed|Security/.test(e.name))return false;p.ko=false;if(!n.attente){n.attente=true;n.lu=false;n.sub=[];n.pistes=[];drawExp();toast('Le navigateur a coupé l’accès au dossier '+n.nom+' : clique sur Reconnecter.',7000)}return true}
 /* Titre, artiste et BPM déjà connus : affichés tout de suite */
-async function connu(p){try{const f=await fichier(p);p.k=cleF(p.fic,f.size);const c=faits[p.k];if(c){p.bpm=c[0];p.dur=c[1];p.vu=!vieux(c);if(c[2])p.nom=c[2]}else if(!titre(p.nom).a){const t=id3(await f.slice(0,131072).arrayBuffer());if(t&&t.t)p.nom=(t.a?t.a+' - ':'')+t.t}}catch(e){p.ko=true}}
+async function connu(p){try{const f=await fichier(p);p.k=cleF(p.fic,f.size);const c=faits[p.k];if(c){p.bpm=c[0];p.dur=c[1];p.vu=!vieux(c);if(c[2])p.nom=c[2];const s=sure(p,c[1]);if(s){p.bpm=s[0];p.vu=true}}else if(!titre(p.nom).a){const t=id3(await f.slice(0,131072).arrayBuffer());if(t&&t.t)p.nom=(t.a?t.a+' - ':'')+t.t}}catch(e){p.ko=true}}
 /* Étiquettes ID3v2 d'un MP3 : TIT2 = titre, TPE1 = artiste */
 function id3(b){const u=new Uint8Array(b);if(u.length<20||u[0]!=73||u[1]!=68||u[2]!=51||u[3]<3)return null;const v=u[3],syn=i=>u[i]<<21|u[i+1]<<14|u[i+2]<<7|u[i+3],n32=i=>(u[i]<<24|u[i+1]<<16|u[i+2]<<8|u[i+3])>>>0,fin=Math.min(u.length,10+syn(6)),o={};let i=10;if(u[5]&64)i+=v==4?syn(10):4+n32(10);
   while(i+10<fin){const k=String.fromCharCode(...u.subarray(i,i+4)),t=v==4?syn(i+4):n32(i+4);if(!/^[A-Z0-9]{4}$/.test(k)||t<1)break;if((k=='TIT2'||k=='TPE1')&&i+10+t<=u.length){const e=u[i+10];o[k]=new TextDecoder(['windows-1252','utf-16','utf-16be','utf-8'][e]||'utf-8').decode(u.subarray(i+11,i+10+t)).split('\0')[0].trim()}i+=10+t}
@@ -7937,12 +7937,14 @@ $('dir').onchange=async e=>{const F=[...e.target.files].filter(f=>SONS.test(f.na
   const T=[];const va=n=>{T.push(...n.pistes);n.sub.forEach(va)};va(r);drawExp();for(let i=0;i<T.length;i+=40)await Promise.all(T.slice(i,i+40).map(connu));base2(s=>s.put({nom}),'readwrite').catch(()=>{});drawExp();analyser()};
 async function reconnecter(n){if(!n.h)return $('dir').click();try{if(await n.h.requestPermission({mode:'read'})!='granted')return;n.attente=false;n.ouvert=true;await lireDossier(n)}catch(e){return toast('Dossier introuvable : '+n.nom)}drawExp();analyser()}
 if(window.indexedDB)base2(s=>s.getAll()).then(async L=>{for(const d of L){if(DOS.some(x=>x.nom==d.nom))continue;const n=noeud(d.nom,{h:d.h,attente:true});try{if(d.h&&await d.h.queryPermission({mode:'read'})=='granted')n.attente=false}catch(e){}DOS.push(n)}drawExp()}).catch(()=>{});
+/* Le BPM sûr d'un fichier : réglé à la main, sinon Virtual DJ. L'application ne calcule que ce qu'aucun des deux ne connaît. */
+function sure(p,dur){if(!p.k)return null;const h=H.fichiers()[p.k],c=faits[p.k],m=h&&h[4]?h:c&&c[4]?c:null;if(m)return m;const v=H.vdj(p.fic);if(!v)return null;const n=[v[0],+(+dur||0).toFixed(1),p.nom,v[1],1,3];faits[p.k]=n;retenir();if(h)H.noterFichier(p.k,n);return n}
 /* BPM et durée des dossiers ouverts, un morceau à la fois, en arrière-plan */
 const ouvertes=()=>{const L=[],va=n=>{if(!n.ouvert||n.attente)return;L.push(...n.pistes);n.sub.forEach(va)};DOS.forEach(va);return L};
-async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
+async function analyser(){if(occupe)return;occupe=true;try{let p;while(autoBpm&&(p=ouvertes().find(p=>!p.vu&&!p.ko))){p.enCours=true;majLigne(p);try{const f=await fichier(p),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());const s=sure(p,b.duration);if(s){p.bpm=s[0];p.dur=b.duration;p.vu=true}else noter(p,b,await etude(b))}catch(e){if(!perdu(p,e))p.ko=true}p.enCours=false;majLigne(p);etatExp();await new Promise(r=>setTimeout(r,60))}}finally{occupe=false;etatExp()}}
 function noter(p,b,i){p.bpm=i.bpm||0;p.dur=b.duration;p.vu=true;if(p.k){faits[p.k]=[+(p.bpm).toFixed(3),+p.dur.toFixed(1),p.nom,+(i.off||0).toFixed(4),0,ANA];retenir();if(H.fichiers()[p.k])H.noterFichier(p.k,faits[p.k])}}
 /* Mettre un morceau dans un desk. Bouton A ou B : il remplace ce qui est à l'arrêt. Glissé : il s'ajoute. */
-async function charger(p,d,ajoute,mixAuto){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,grilleSue(p.k,p.nom,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
+async function charger(p,d,ajoute,mixAuto){if(p.pad&&manque(p.pad))return H.relier(p.pad.id);const c=audio();let q=p.pad;if(!q){toast('Je charge '+titre(p.nom).t+'…',60000);try{const oct=await(await fichier(p)).arrayBuffer(),deb=H.silence(oct),b=await c.decodeAudioData(oct),i=await etude(b),c0=cale(p.k,grilleSue(p.k,p.fic,b.duration),deb);i.bpm=H.tempo(p.nom,i.bpm);i.auto=[i.bpm,i.off];if(c0&&c0[4]===2){c0[3]=+(i.off||0).toFixed(4);c0[4]=1}if(c0&&c0[3]!==undefined&&c0[4]!==0){i.bpm=c0[0];i.off=c0[3];i.main=true;if(p.k)faits[p.k]=c0}else noter(p,b,i);if(p.k)H.noterFichier(p.k,faits[p.k]);q=p.pad=new Pad(p.nom,p.dossier||'Mes dossiers','#c77dff',b,i,false);q.exp=p}catch(e){if(perdu(p,e))return;p.ko=true;majLigne(p);return toast('Impossible de lire '+p.fic)}}
   if(!ajoute&&!d.sons.some(x=>x.joue))d.sons.slice().forEach(x=>x!=q&&poser(x,null));if(!mixAuto&&q.desk&&q.desk!=d)q=dejaSur(q,d)||copie(q);await poser(q,d);if(!ajoute&&!mixAuto&&q.desk==d)activer(d.id);toast(titre(q.nom).t+' est dans le desk '+d.id+(d.sons.length>1?', en place '+(d.sons.indexOf(q)+1):'')+(q.inf.bpm?', '+(+q.inf.bpm.toFixed(1)).toLocaleString('fr')+' BPM.':'.'));
   /* Libérer la mémoire des morceaux de dossiers qui ne servent plus */
   for(const x of pads.slice())if(x.exp&&!x.desk&&!x.joue&&x!=q&&!recents.includes(x)){x.rendreCle();pads.splice(pads.indexOf(x),1);x.exp.pad=null;try{x.out&&x.out.disconnect()}catch(e){}}drawExp();return q}
@@ -26768,14 +26770,14 @@ return{besoin,sortie,parler,stopPlatines,platines,
                         const a = await MIXPLAT.charger(x.id, true), m = new Float32Array(a.length);
                         for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[i] / a.numberOfChannels; }
                         r = await analyser(m, a.sampleRate);
-                        if (quoi.bpm && !soundBoardPads[x.id].mixGrille) MIXPLAT.noter(x.id, r.bpm || -1, r.off);
+                        if (quoi.bpm && !soundBoardPads[x.id].mixGrille && !MIXPLAT.vdjPad(x.id)) MIXPLAT.noter(x.id, r.bpm || -1, r.off);
                     } else {
                         const tous = [E.act, ...E.listes].flatMap(s => s.sons), y = tous.find(z => z.u === x.u), f = y && fichierDe(y.f);
                         if (!f || mort(f)) continue;
                         const blob = await (await fetch(f.url)).blob(); if (blob.size > 6e7) continue;
                         r = await analyserSon(blob);
                         const c = MIXPLAT.fichiers()[cleBpm(y.f)];
-                        if (quoi.bpm && !(c && c[4])) { const v = r.bpm > 0 ? +MIXPLAT.tempo(y.f.n, r.bpm).toFixed(2) : -1, kb = cleBpm(y.f); tous.forEach(z => { if (z.f && cleBpm(z.f) === kb) z.f.b = v; }); }
+                        if (quoi.bpm && !(c && c[4])) { const d = MIXPLAT.vdj(y.f.n), v = d ? d[0] : r.bpm > 0 ? +MIXPLAT.tempo(y.f.n, r.bpm).toFixed(2) : -1, kb = cleBpm(y.f); tous.forEach(z => { if (z.f && cleBpm(z.f) === kb) z.f.b = v; }); }
                     }
                     if (quoi.bk) noterRythme(k, r);
                 } catch (e) { console.error(e); }
