@@ -2,9 +2,11 @@
 <!--
   RÉGIE PAD : application de régie sonore (pads, playlist, web, mix)
 
-  CE FICHIER : V253, enregistrée le 31 décembre 2026, 18 h 31 (heure de Paris)
+  CE FICHIER : V254, enregistrée le 31 décembre 2026, 23 h 25 (heure de Paris)
 
   NOUVEAUTÉS, la plus récente en premier
+  V254 31 décembre 2026, 23 h 25
+       À l’import, les BPM manquants sont calculés d’office (décochable dans la roue ⚙).
   V253 31 décembre 2026, 18 h 31
        BPM : la roue ⚙ ne calcule que les BPM manquants de la liste affichée ; un BPM déjà là n’est jamais recalculé.
   V252 31 décembre 2026, 18 h 27
@@ -8882,7 +8884,7 @@ setTimeout(async()=>{majAttente();await reprendreDesks();setInterval(()=>{if(!do
             <button type="button" class="modal-close-btn hb-plein" onclick="closeHamburgerMenu(); toggleFullscreen()">⛶ Plein écran</button>
             <button class="modal-close-btn" onclick="closeHamburgerMenu()">Fermer</button>
             <!-- à changer à chaque version : numéro, date et heure de Paris -->
-            <div class="hb-version" id="hbVersion">Version V253 · 31 décembre 2026, 18 h 31</div>
+            <div class="hb-version" id="hbVersion">Version V254 · 31 décembre 2026, 23 h 25</div>
         </div>
     </div>
 
@@ -26336,7 +26338,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         const cle = s.id + '|' + racine; if (cle !== lvCle) { lvCle = cle; lvA = 0; }
         if (appui) aRefaire = true;
         else if (!tire) fenetre();
-        if (R.bpm === true) lancerBpm();
+        if (R.bpmAuto !== false) lancerBpm();
         if (R.bk === true) lancerBk();
         const n = l.filter(x => x.abs && !x.id).length, np = l.filter(x => x.abs && x.id).length;
         $('lpRelier').textContent = [n ? n + ' son' + (n > 1 ? 's' : '') + ' à réassocier : choisis leur dossier avec ⚡ en haut.' : '', np ? np + ' pad' + (np > 1 ? 's' : '') + ' à réassocier, comme d’habitude (bouton de recherche en haut).' : ''].filter(Boolean).join(' ');
@@ -26463,7 +26465,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
     }
     function barreBpm(b, titre) {
         let el = $('lpBpm');
-        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; if (reana) { el.style.display = 'none'; return; } R.bpm = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
+        if (!el) { el = document.createElement('div'); el.id = 'lpBpm'; $('lpColonnes').before(el); el.addEventListener('click', e => { if (e.target.closest('button')) { bpmStop = true; if (reana) { el.style.display = 'none'; return; } R.bpmAuto = false; garder(); el.style.display = 'none'; document.documentElement.classList.remove('bpm-fond'); showAppNotice('Calcul des BPM arrêté. Il reprend depuis « Trier ».', 'info'); } }); }
         document.documentElement.classList.toggle('bpm-fond', !!b);
         if (b) barreDuBas().firstChild.style.width = (b.total ? b.faits / b.total * 100 : 0) + '%';
         if (!b) { el.style.display = 'none'; return; }
@@ -26952,7 +26954,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             [IC.reg, 'Réanalyser les années', () => { const A = aff(); A.col.annee = true; affChoix = A; try { localStorage.setItem('lpAffichage', JSON.stringify(A)); } catch (e) {} dessiner(); const l = lignes(s.id); showAppNotice(l.filter(x => x.an).length + ' années trouvées sur ' + l.length + ' morceaux.' + (tel() ? ' Cherche par exemple 1984 ou -2000.' : ' La colonne Année est affichée.'), 'success'); }],
             [IC.reg, 'Calculer les BPM manquants', () => reanalyser(lignes(s.id), { bpm: true })],
             [IC.reg, 'Réanalyser beat et kick', () => reanalyser(lignes(s.id), { bk: true })],
-            [R.bpm === true ? '☑' : '☐', 'À l’ajout : calculer les BPM', () => { R.bpm = R.bpm !== true; garder(); dessiner(); menuAnalyses(); }, R.bpm === true ? 'on' : ''],
+            [R.bpmAuto !== false ? '☑' : '☐', 'À l’ajout : calculer les BPM', () => { R.bpmAuto = R.bpmAuto === false; garder(); dessiner(); menuAnalyses(); }, R.bpmAuto !== false ? 'on' : ''],
             [R.bk === true ? '☑' : '☐', 'À l’ajout : beat et kick', () => { R.bk = R.bk !== true; garder(); dessiner(); menuAnalyses(); }, R.bk === true ? 'on' : '']]);
     }
 
@@ -27107,7 +27109,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
             [IC.doss, 'Un dossier', () => inDossier.click()],
             [IC.plus, 'Des pads', () => { $('enchChoix').style.display = 'flex'; dessinerChoix(); }],
             [IC.reg, 'BPM de Virtual DJ (database.xml)', () => inVdj.click()],
-            [R.bpm === true ? '☑' : '☐', 'Calculer les BPM', () => { R.bpm = R.bpm !== true; garder(); if (R.bpm === true) lancerBpm(); ACT.importer(); }, R.bpm === true ? 'on' : '']]),
+            [R.bpmAuto !== false ? '☑' : '☐', 'Calculer les BPM', () => { R.bpmAuto = R.bpmAuto === false; garder(); if (R.bpmAuto !== false) lancerBpm(); ACT.importer(); }, R.bpmAuto !== false ? 'on' : '']]),
         enreg: () => {
             const s = courante();
             feuille('Renommer la liste', [[IC.save, 'Renommer', v => { if (!v) return; recordUndoSnapshot('Nom de la liste'); s.nom = v.slice(0, 40); s.auto = false; delete s.dossier; change(); }]], s.nom);
@@ -27142,7 +27144,7 @@ return{besoin,sortie,parler,stopPlatines,platines,
         stylesou: () => { R.stOu = !R.stOu; },
         style: b => { const s = courante(), v = b.dataset.v; if (filtre.id !== s.id) { filtre.id = s.id; filtre.set.clear(); filtre.non.clear(); } if (!v) { filtre.set.clear(); filtre.non.clear(); } else if (exclus() && exclus().has(v)) filtre.non.delete(v); else if (!filtre.set.delete(v)) filtre.set.add(v); },
         stylesplus: () => { stylesTous = !stylesTous; },
-        trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpm !== true ? [[IC.reg, 'Calculer les BPM', () => { R.bpm = true; garder(); lancerBpm(); }]] : [])]); },
+        trier: () => { const s = courante(), actif = (k, d) => s.tri === k && (s.sens === -1) === (d === -1); feuille('Trier « ' + s.nom + ' »', [...TRIS.map(([k, t, d]) => [actif(k, d) ? '☑' : '☐', t, () => { s.tri = k; s.sens = d || 1; change(); }, actif(k, d) ? 'on' : '']), ...(R.bpmAuto === false ? [[IC.reg, 'Calculer les BPM', () => { R.bpmAuto = true; garder(); lancerBpm(); }]] : [])]); },
         vider: () => {
             const s = courante();
             if (s === E.act && !E.listes.length && vierge(s)) return showAppNotice('La liste est déjà vide.', 'info');
