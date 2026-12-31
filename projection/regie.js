@@ -58,7 +58,7 @@ const reglages=Object.assign({auto:true,titres:true,reaction:50,phrases:['Bienve
 const garder=()=>{try{localStorage.setItem('projReglages',JSON.stringify(reglages))}catch(e){}};
 function appliquerNotes(){const l=moteur.liste();moteur.notes(notesPour([...l.milk,...l.maison.map(n=>'rp:'+n)]))}
 function options(){return{son,pret:()=>{appliquerNotes();remplirListe();majRegie()},surNote:(c,n)=>{garderNote(c,n);majRegie()},surChangement:()=>majRegie(),erreur:()=>window.showAppNotice&&showAppNotice('MilkDrop n’a pas pu se charger. Les autres visuels restent disponibles.','warning')}}
-function brancher(m){if(moteur&&moteur!==m)moteur.detruire();moteur=m;moteur.auto(reglages.auto);moteur.reaction(reglages.reaction);dernierTitre='';clearInterval(minuteur);minuteur=setInterval(surveiller,400);surveiller()}
+function brancher(m){if(moteur&&moteur!==m)moteur.detruire();moteur=m;moteur.auto(reglages.auto);moteur.reaction(reglages.reaction);dernierTitre='';clearInterval(minuteur);minuteur=setInterval(surveiller,400);surveiller();window.garderEcranAllume&&garderEcranAllume()}
 function arreter(){micOff();clearInterval(minuteur);const m=moteur,f=fenetre,i=ici;moteur=fenetre=ici=null;dernierTitre='';if(m)try{m.detruire()}catch(e){}if(f&&!f.closed)f.close();if(i){if(document.fullscreenElement===i)document.exitFullscreen().catch(()=>{});i.remove()}regie.hidden=true;document.getElementById('projBtn')?.classList.remove('on')}
 function fermee(m){if(m===moteur)arreter()}
 
@@ -163,6 +163,6 @@ window.PROJECTION={
  menu(){/* sur téléphone : un seul choix, le grand écran sur place */
   if(!moteur&&!ici&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)return void grandIci();
   if(moteur||fenetre||ici){if(fenetre){regie.hidden=false;regie.classList.toggle('petit');return}}menu.hidden=!menu.hidden},
- options,brancher,touche,fermee,arreter,fenetre:()=>fenetre&&!fenetre.closed&&moteur?fenetre:null
+ options,brancher,touche,fermee,arreter,active:()=>!!(ici||(fenetre&&!fenetre.closed)),fenetre:()=>fenetre&&!fenetre.closed&&moteur?fenetre:null
 };
 })();
