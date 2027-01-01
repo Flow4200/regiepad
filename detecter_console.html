@@ -1,58 +1,102 @@
 <!doctype html>
-<!-- Créé le 30/12/2026. Essai des lumières de la Samson Conspiracy, en un bouton. Il ne modifie RIEN dans les réglages de la console. -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Essai des lumières</title>
+<!-- Créé le 01/01/2027. Test de communication entre le PC et la Samson Conspiracy (et ses lumières). Il ne modifie RIEN dans les réglages de la console. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test de la console</title>
 <style>
-body{margin:auto;max-width:640px;background:#0a0a12;color:#eee;font:17px/1.5 system-ui,sans-serif;padding:24px;text-align:center}
-h1{font-size:22px}small{color:#99a}
-#b{font:800 22px system-ui;background:#ffa502;color:#160f00;border:0;border-radius:12px;padding:22px 30px;margin:18px 0;cursor:pointer;width:100%}
-#etat{font-weight:700;min-height:3em}
-pre{text-align:left;background:#12121e;border:1px solid #334;border-radius:8px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px;scrollbar-width:thin;scrollbar-color:#7b4dff #12121e}
+body{margin:auto;max-width:680px;background:#0a0a12;color:#eee;font:17px/1.5 system-ui,sans-serif;padding:24px}
+h1{font-size:22px;margin:0}small{color:#99a}
+button{font:800 18px system-ui;background:#ffa502;color:#160f00;border:0;border-radius:12px;padding:16px 22px;cursor:pointer}
+#go{width:100%;margin:16px 0;font-size:22px}
+#etat{font-weight:700;background:#17172a;border:1px solid #445;border-radius:10px;padding:14px}
+#choix{display:flex;gap:12px;margin:12px 0}#choix button{flex:1}
+[hidden]{display:none!important}
+li{margin:6px 0}
+pre{background:#12121e;border:1px solid #334;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
 </style></head><body>
-<h1>Essai des lumières de ta console</h1>
-<p>Branche la console, clique sur le bouton, <b>ne touche à rien sur la console</b> et regarde-la pendant 40 secondes.</p>
-<button id="b">Essayer les lumières</button>
-<p id="etat"></p>
+<small>Créé le 01/01/2027 · Test de communication avec la Samson Conspiracy</small>
+<h1>Le PC peut-il parler à ta console ?</h1>
+<p>Avant de commencer : <b>ferme Sonopad</b>, l'éditeur Samson, Virtual DJ et les autres logiciels de musique. Branche la console <b>directement sur le PC</b> et appuie sur sa touche <b>STOP</b> (pour la réveiller). Ne la mets pas en mode réglage (« Edit »).</p>
+<button id="go">Lancer le test</button>
+<p id="etat" hidden></p>
+<div id="choix" hidden></div>
+<ul id="liste"></ul>
+<button id="copier" hidden>Copier le résultat</button>
 <pre id="j" hidden></pre>
-<p><small>Créé le 30/12/2026. Cet essai ne modifie pas les réglages de la console.</small></p>
+<p><small>Ce test ne modifie rien dans les réglages de la console : il lui pose des questions et essaie d'allumer ses lumières.</small></p>
 <script>
-const $=i=>document.getElementById(i),R=[];
-let mode='pret',sorties=[],etape='',vus=0,identite=false,prereglage=false,minuterie;
-const note=t=>{R.push(t);$('j').textContent=R.join('\n')},dire=t=>{$('etat').textContent=t},bouton=t=>{$('b').textContent=t};
-const hex=d=>[...d].map(x=>x.toString(16).padStart(2,'0')).join(' ');
-const pause=ms=>new Promise(r=>minuterie=setTimeout(r,ms));
-function envoyer(d){for(const o of sorties)try{o.send(d)}catch(e){if(!R.includes('Erreur d’envoi : '+e.message))note('Erreur d’envoi : '+e.message)}}
-function recu(e){const d=e.data;if(d[0]!==0xF0)return;
-  if(d[1]===0x7E&&d[3]===6&&d[4]===2&&!identite){identite=true;note('Identité de la console : '+hex(d))}
-  else if(d.length===348&&!prereglage){prereglage=true;const can=x=>x===16?'global':x+1,pads=[];
-    for(let i=0;i<25;i++){const a=63+6*i;pads.push((d[a]?'CC':'n')+d[a+3]+'/c'+can(d[a+2])+'/m'+d[a+1]+'/coul'+d[a+5])}
-    note('Préréglage '+(d[9]+1)+' · pads : '+pads.join(' '))}
+const $=i=>document.getElementById(i),R=[],PADS=[...Array(25).keys()];
+const pause=ms=>new Promise(r=>setTimeout(r,ms)),hex=d=>[...d].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+const note=t=>{R.push(t);$('j').textContent=R.join('\n')},dire=t=>{$('etat').hidden=false;$('etat').textContent=t};
+function ligne(ok,texte,code){const li=document.createElement('li');li.textContent=(ok===true?'✅ ':ok===false?'❌ ':'⚠️ ')+texte+(code?' ['+code+']':'');$('liste').append(li);note(li.textContent)}
+const choisir=noms=>new Promise(r=>{const c=$('choix');c.textContent='';c.hidden=false;for(const[v,n]of noms){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{c.hidden=true;r(v)};c.append(b)}});
+function fin(verdict){dire(verdict);note('VERDICT : '+verdict);$('copier').hidden=false;$('j').hidden=false;$('go').disabled=false;$('go').textContent='Refaire le test'}
+
+let touches=0,autres=0,identite=null,reglages=null,envoiRate=null;
+function recu(e){const d=e.data;
+  if(d[0]===0xF0){
+    if(d[1]===0x7E&&d[3]===6&&d[4]===2)identite=hex(d);
+    else if(d.length===348)reglages=d;
+    else if(autres++<5)note('Autre réponse ('+d.length+' octets) : '+hex(d.slice(0,24)));
+  }else if(d[0]<0xF0){if(touches++<4)note('Reçu de la console : '+hex(d))}
 }
-async function essai(){
+function envoyer(sorties,d){for(const o of sorties)try{o.send(d)}catch(e){if(!envoiRate)envoiRate=e.name+' : '+e.message}}
+async function allumer(sorties,couleur){for(const n of PADS){envoyer(sorties,[0x90,n,couleur]);await pause(12)}}
+
+async function test(){
+  R.length=0;$('liste').textContent='';$('copier').hidden=true;$('j').hidden=true;touches=autres=0;identite=reglages=envoiRate=null;
+  note('Test du '+new Date().toLocaleString('fr-FR'));note(navigator.userAgent);
+  if(!navigator.requestMIDIAccess){ligne(false,'Ce navigateur ne sait pas parler aux consoles.','E1');return fin('Ouvre cette page avec Google Chrome sur le PC.')}
+  ligne(true,'Le navigateur sait parler aux consoles.');
+  dire('Si Chrome pose une question sur les appareils MIDI, clique sur « Autoriser ».');
   let acces;
   try{acces=await navigator.requestMIDIAccess({sysex:true})}
-  catch(e){dire('Chrome a refusé ('+e.name+'). Clique sur l’icône à gauche de l’adresse, autorise les appareils MIDI, puis recharge la page.');mode='pret';return}
-  const tri=m=>{const L=[...m.values()],S=L.filter(p=>/conspiracy/i.test(p.name));return S.length?S:L};
-  sorties=tri(acces.outputs);
-  note('Sorties : '+([...acces.outputs.values()].map(p=>p.name).join(', ')||'aucune'));
-  if(!sorties.length){dire('Console introuvable : vérifie le câble, puis recharge la page.');mode='pret';return}
-  for(const i of tri(acces.inputs))i.onmidimessage=recu;
-  for(const o of sorties)try{const p=o.open&&o.open();if(p)p.catch(()=>note('Sortie bloquée : '+o.name))}catch(e){}
-  bouton('J’ai vu une lumière !');
-  envoyer([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);await pause(600);envoyer([0xF0,0,0,0,0,0x7F,0x62,0,0,0xF7]);await pause(1500);
-  note('Identité reçue : '+(identite?'oui':'non')+' · réglages reçus : '+(prereglage?'oui':'non'));
-  /* La commande du logiciel interne : 90 numéro couleur (canal 1). Lentement, un message à la fois. */
-  const tous=async(de,a,c)=>{for(let n=de;n<=a;n++){envoyer([0x90,n,c]);await pause(15)}};
-  for(let tour=1;tour<=2;tour++)for(const[c,nom]of[[1,'rouge'],[2,'vert'],[3,'bleu'],[27,'blanc']]){
-    etape=nom;dire('Tour '+tour+' sur 2 : les 25 pads devraient être '+nom+'. Si tu vois une lumière, clique sur le gros bouton.');
-    await tous(0,24,c);await pause(3000);await tous(0,24,0);await pause(300)}
-  etape='boutons';dire('Les boutons devraient s’allumer. Si tu en vois, clique sur le gros bouton.');
-  await tous(25,42,1);await pause(4000);await tous(25,42,0);
-  note('Essai terminé (commande du logiciel interne). Lumière signalée : '+(vus?vus+' fois':'jamais'));
-  mode='fini';bouton('Copier le résultat');dire('Terminé. Clique sur le bouton, puis colle le résultat à Claude.');$('j').hidden=false;
+  catch(e){ligne(false,'Autorisation refusée ('+e.name+' : '+e.message+').','E2');return fin('Clique sur l’icône à gauche de l’adresse, autorise les appareils MIDI, puis recharge la page.')}
+  ligne(true,'Autorisation accordée.');
+  const decrire=p=>(p.name||'sans nom')+' ('+(p.manufacturer||'?')+', '+p.state+')';
+  const E=[...acces.inputs.values()],S=[...acces.outputs.values()];
+  note('Entrées : '+(E.map(decrire).join(' | ')||'aucune'));note('Sorties : '+(S.map(decrire).join(' | ')||'aucune'));
+  const miens=L=>{const c=L.filter(p=>/conspiracy/i.test(p.name));return c.length?c:L};
+  const entrees=miens(E),sorties=miens(S);
+  if(!entrees.length||!sorties.length){ligne(false,'Console introuvable : '+entrees.length+' entrée, '+sorties.length+' sortie.','E3');return fin('Le PC ne voit pas la console en entier. Change de câble ou de prise USB, puis recharge la page.')}
+  ligne(true,'Console vue par le PC : '+sorties.map(p=>p.name).join(', ')+'.');
+  let bloque=false;
+  for(const p of [...entrees,...sorties])try{await p.open()}
+    catch(e){bloque=true;ligne(false,'Impossible d’ouvrir « '+p.name+' » ('+p.type+') : '+e.name+' : '+e.message+'.','E4')}
+  if(bloque)return fin('Un autre logiciel utilise sûrement la console. Ferme-les tous (ou redémarre le PC), puis refais le test.');
+  ligne(true,'Les deux portes de la console sont ouvertes.');
+  for(const i of entrees)i.onmidimessage=recu;
+
+  dire('Appuie maintenant sur quelques pads de la console (tu as 30 secondes).');
+  for(let t=0;t<120&&touches<2;t++)await pause(250);
+  if(touches)ligne(true,'Console → PC : le PC reçoit bien tes appuis.');
+  else ligne(false,'Console → PC : aucun appui reçu.','E5');
+
+  dire('Je pose des questions à la console…');
+  for(let essai=0;essai<3&&!(identite&&reglages);essai++){
+    if(!identite)envoyer(sorties,[0xF0,0x7E,0x7F,0x06,0x01,0xF7]);
+    await pause(500);
+    if(!reglages)envoyer(sorties,[0xF0,0,0,0,0,0x7F,0x62,0,0,0xF7]); // lecture du préréglage : n'écrit rien
+    await pause(1500);
+  }
+  if(envoiRate)ligne(false,'Envoi impossible : '+envoiRate+'.','E6');
+  if(identite)note('Identité : '+identite);
+  if(reglages)note('Réglages lus : '+hex(reglages.slice(0,16))+' …');
+  const repond=!!(identite||reglages);
+  if(repond)ligne(true,'PC → console : la console répond (identité '+(identite?'oui':'non')+', réglages '+(reglages?'oui':'non')+').');
+  else ligne(false,'PC → console : la console ne répond à aucune question.','E7');
+
+  dire('Regarde les 25 pads : ils devraient devenir rouges, puis verts, puis bleus.');
+  await pause(2500);
+  for(const c of [1,2,3]){await allumer(sorties,c);await pause(2000)}
+  await allumer(sorties,27);
+  dire('As-tu vu des lumières changer sur la console ? (les pads devraient être blancs maintenant)');
+  const vu=await choisir([[true,'Oui, j’en ai vu'],[false,'Non, rien']]);
+  await allumer(sorties,0);
+  ligne(vu,vu?'Lumières : tu les as vues.':'Lumières : rien vu.',vu?'':'E8');
+
+  if(vu)return fin('C’est possible : le PC commande les lumières de ta console. Copie le résultat et envoie-le à Claude.');
+  if(repond)return fin('La console répond au PC, mais les lumières ne bougent pas. La communication marche : copie le résultat et envoie-le à Claude.');
+  fin('Les messages du PC n’arrivent pas à la console. Refais le test sur une autre prise USB (sans multiprise). Puis envoie le résultat à Claude.');
 }
-$('b').onclick=()=>{
-  if(mode==='pret'){mode='essai';R.length=0;vus=0;essai()}
-  else if(mode==='essai'){vus++;note('LUMIÈRE VUE pendant : '+etape)}
-  else navigator.clipboard.writeText(R.join('\n')).then(()=>dire('Résultat copié. Colle-le à Claude.'),()=>dire('Sélectionne le texte ci-dessous et copie-le.'));
-};
+$('go').onclick=()=>{$('go').disabled=true;$('go').textContent='Test en cours…';test().catch(e=>{ligne(false,'Erreur inattendue : '+e.name+' : '+e.message,'E9');fin('Copie le résultat et envoie-le à Claude.')})};
+$('copier').onclick=()=>navigator.clipboard.writeText(R.join('\n')).then(()=>dire('Résultat copié. Colle-le à Claude.'),()=>dire('Sélectionne le texte en bas de page et copie-le.'));
 </script></body></html>
